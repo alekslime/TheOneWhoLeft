@@ -1,0 +1,177 @@
+[gd_scene format=3 uid="uid://eqbaw6lqu8a"]
+
+[ext_resource type="PackedScene" uid="uid://bsy4kx5xs0j6l" path="res://scenes/player/player.tscn" id="1_ddwea"]
+[ext_resource type="PackedScene" uid="uid://deo0vwl776d74" path="res://menus/PauseMenu.tscn" id="3_hc6b8"]
+[ext_resource type="PackedScene" uid="uid://dessxnq7084o1" path="res://scenes/ui/hud.tscn" id="3_nweu1"]
+[ext_resource type="Script" uid="uid://cf66vaypto2ba" path="res://scenes/ui/hud.gd" id="4_acnbp"]
+[ext_resource type="PackedScene" uid="uid://brrfftrnv42ls" path="res://pickupable/Medkit.tscn" id="12_0ajne"]
+[ext_resource type="Environment" uid="uid://c7ryv36kk50e3" path="res://environment.tres" id="12_hc6b8"]
+[ext_resource type="PackedScene" uid="uid://1a5brlttxmhf" path="res://music/MusicManager.tscn" id="14_fixga"]
+[ext_resource type="Shader" uid="uid://d0de685sshyn4" path="res://scenes/player/crt.gdshader" id="15_aapoj"]
+[ext_resource type="Shader" uid="uid://cfsunswhajpkq" path="res://scenes/player/test_level.gdshader" id="15_e14y5"]
+[ext_resource type="PackedScene" uid="uid://dt1pceq6yhijb" path="res://assets/chapel/low-poly_church.glb" id="16_kdquw"]
+[ext_resource type="PackedScene" uid="uid://qbux8phgwvb4" path="res://assets/ui/DeathScreenOverlay.tscn" id="21_cddy5"]
+[ext_resource type="PackedScene" uid="uid://bqty0xxlecre1" path="res://Bari.tscn" id="28_aa4jf"]
+[ext_resource type="PackedScene" uid="uid://dweylrb55l4il" path="res://scenes/intro/Forest.tscn" id="30_77k2j"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kdquw"]
+shader = ExtResource("15_e14y5")
+shader_parameter/grain_strength = 0.08
+shader_parameter/grain_scale = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4v5r2"]
+shader = ExtResource("15_aapoj")
+shader_parameter/resolution_x = 793
+shader_parameter/resolution_y = 484
+shader_parameter/color_bit_depth = 4
+shader_parameter/dither_strength = 0.0
+shader_parameter/jitter_amount = 0.001
+shader_parameter/jitter_speed = 0.11
+shader_parameter/jitter_frequency = 13.41
+shader_parameter/chromatic_aberration_strength = 0.0
+shader_parameter/vignette_strength = 0.9470000449825
+shader_parameter/vignette_radius = 0.800000038
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_nweu1"]
+vertices = PackedVector3Array(186.34612, 3.102178, -251.27675, -133.15388, 3.102178, -251.27675, -133.40388, 3.102178, -245.77675, -142.90388, 2.852178, 240.97325, 186.34612, 3.102178, 240.97325, -142.90388, 2.852178, -245.77675)
+polygons = [PackedInt32Array(1, 0, 2), PackedInt32Array(2, 0, 4), PackedInt32Array(2, 4, 3), PackedInt32Array(3, 5, 2)]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e14y5"]
+size = Vector3(161.88562, 1, 268.27426)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cddy5"]
+
+[node name="TestLevel" type="Node3D" unique_id=1500266787]
+
+[node name="MusicManager" parent="." unique_id=634783044 instance=ExtResource("14_fixga")]
+
+[node name="HUD" parent="." unique_id=464664150 instance=ExtResource("3_nweu1")]
+visible = false
+script = ExtResource("4_acnbp")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=764981364]
+layer = 10
+
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=825763280]
+material = SubResource("ShaderMaterial_kdquw")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect2" type="ColorRect" parent="CanvasLayer" unique_id=441651354]
+material = SubResource("ShaderMaterial_4v5r2")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect3" type="ColorRect" parent="CanvasLayer" unique_id=113404505]
+material = SubResource("ShaderMaterial_4v5r2")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PauseMenu" parent="." unique_id=252563126 instance=ExtResource("3_hc6b8")]
+visible = false
+
+[node name="Player" parent="." unique_id=2004408079 instance=ExtResource("1_ddwea")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.20697, 10.696222, -48.001606)
+
+[node name="Enemies" type="Node3D" parent="." unique_id=1956567446]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 543.9769)
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1462321222]
+navigation_mesh = SubResource("NavigationMesh_nweu1")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="NavigationRegion3D" unique_id=1347256124]
+transform = Transform3D(2.01, 0, 0, 0, 1, 0, 0, 0, 1.8173333, 0, 0, 572.7331)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/StaticBody3D" unique_id=968090165]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.597595, 2.0187225, -316.42575)
+shape = SubResource("BoxShape3D_e14y5")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/StaticBody3D" unique_id=648941909]
+transform = Transform3D(159.40506, 0, 0, 0, 2.8, 0, 0, 0, 271.27695, 13.217136, 1.2521782, -318.05365)
+mesh = SubResource("BoxMesh_cddy5")
+
+[node name="Medkits" type="Node3D" parent="." unique_id=1760557411]
+
+[node name="Medkit" parent="Medkits" unique_id=1483463105 instance=ExtResource("12_0ajne")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.70444, 2.9429126, 22.991299)
+
+[node name="Medkit2" parent="Medkits" unique_id=725636732 instance=ExtResource("12_0ajne")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.446915, 2.9429126, 19.96429)
+
+[node name="Chapel" parent="." unique_id=1544220290 instance=ExtResource("16_kdquw")]
+transform = Transform3D(-8.653962e-08, 0.28356484, 1.9797957, 0.07872892, 1.9782611, -0.28334504, -1.9984498, 0.07793357, -0.011162463, 20.16505, -4.929695, 39.822083)
+
+[node name="OmniLight3D2" type="OmniLight3D" parent="Chapel" unique_id=1710544918]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 49.800964, 6.82244, -27.750242)
+light_color = Color(0.7515759, 0.30485228, 0, 1)
+light_energy = 3.413
+omni_range = 19.887
+omni_attenuation = -0.046
+
+[node name="OmniLight3D4" type="OmniLight3D" parent="Chapel" unique_id=1799227412]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 50.75186, 4.088373, -27.711288)
+light_color = Color(0.56028485, 0.24683918, 0.20021337, 1)
+light_energy = 9.582
+light_indirect_energy = 7.982
+light_volumetric_fog_energy = 11.704
+omni_range = 19.887
+omni_attenuation = -0.046
+
+[node name="OmniLight3D3" type="OmniLight3D" parent="Chapel" unique_id=1598044093]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 46.312576, 6.4556456, -27.765879)
+light_color = Color(0.7515759, 0.30485228, 0, 1)
+light_energy = 3.413
+omni_range = 19.887
+omni_attenuation = -0.046
+
+[node name="Chapel2" parent="." unique_id=2136877242 instance=ExtResource("16_kdquw")]
+transform = Transform3D(3.2509305, -0.23304395, 2.3188663, 0.1897247, 3.9932055, 0.13532932, -2.3228118, 0, 3.256462, -29.241402, 5.8020515, 158.38206)
+
+[node name="OmniLight3D2" type="OmniLight3D" parent="Chapel2" unique_id=1702648681]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 49.800964, 6.82244, -27.750242)
+light_color = Color(0.7515759, 0.30485228, 0, 1)
+light_energy = 3.413
+omni_range = 21.125116
+
+[node name="OmniLight3D4" type="OmniLight3D" parent="Chapel2" unique_id=586850780]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 50.75186, 4.088373, -27.711288)
+light_color = Color(0.56028485, 0.24683918, 0.20021337, 1)
+light_energy = 9.582
+light_indirect_energy = 7.982
+light_volumetric_fog_energy = 11.704
+omni_range = 11.694
+
+[node name="OmniLight3D3" type="OmniLight3D" parent="Chapel2" unique_id=835844823]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 46.312576, 6.4556456, -27.765879)
+light_color = Color(0.7515759, 0.30485228, 0, 1)
+light_energy = 3.413
+omni_range = 21.125116
+
+[node name="DeathScreenOverlay" parent="." unique_id=2101101841 instance=ExtResource("21_cddy5")]
+
+[node name="Grass" parent="." unique_id=1858996503 instance=ExtResource("28_aa4jf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108.040436, 1.4104514, 951.6331)
+visible = false
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=800313407]
+environment = ExtResource("12_hc6b8")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=274841640]
+visible = false
+light_energy = 1.891
+light_indirect_energy = 13.8
+light_volumetric_fog_energy = 15.109
+directional_shadow_mode = 0
+sky_mode = 1
+
+[node name="Forest" parent="." unique_id=405674404 instance=ExtResource("30_77k2j")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.185753, 0)

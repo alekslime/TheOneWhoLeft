@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://dmyd428tmd48h"]
+
+[ext_resource type="Script" uid="uid://bfa402r6wimju" path="res://weapons/remnant.gd" id="1_53dqc"]
+[ext_resource type="PackedScene" uid="uid://blenit6xr3wp6" path="res://weapons/BulletTrace.tscn" id="2_my7me"]
+[ext_resource type="PackedScene" uid="uid://cshh7rcfl4qe" path="res://assets/gun/heavy_revolver_concept.glb" id="2_v7avc"]
+[ext_resource type="Script" uid="uid://btrlgcfrjt20h" path="res://weapons/weapon_animator.gd" id="4_gu1ob"]
+
+[node name="Remnant" type="Node3D" unique_id=79001301]
+script = ExtResource("1_53dqc")
+bullet_trace_scene = ExtResource("2_my7me")
+
+[node name="Sketchfab_Scene" parent="." unique_id=1848214949 instance=ExtResource("2_v7avc")]
+
+[node name="FirePoint" type="Node3D" parent="." unique_id=1989877710]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055908978, 6.732785, 22.54773)
+
+[node name="FireTimer" type="Timer" parent="." unique_id=1076593880]
+
+[node name="ReloadTimer" type="Timer" parent="." unique_id=1445259645]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=769586330]
+
+[node name="FireSound" type="AudioStreamPlayer3D" parent="." unique_id=668229773]
+
+[node name="ReloadSound" type="AudioStreamPlayer3D" parent="." unique_id=2021660682]
+
+[node name="EmptySound" type="AudioStreamPlayer3D" parent="." unique_id=1747101561]
+
+[node name="CockSound" type="AudioStreamPlayer3D" parent="." unique_id=1870406806]
+
+[node name="WeaponAnimator" type="Node" parent="." unique_id=1332415077 node_paths=PackedStringArray("weapon_mesh")]
+script = ExtResource("4_gu1ob")
+weapon_mesh = NodePath("../Sketchfab_Scene")
