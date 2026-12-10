@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://dessxnq7084o1" path="res://scenes/ui/hud.tscn" id="3_nweu1"]
 [ext_resource type="Script" uid="uid://cf66vaypto2ba" path="res://scenes/ui/hud.gd" id="4_acnbp"]
 [ext_resource type="PackedScene" uid="uid://brrfftrnv42ls" path="res://pickupable/Medkit.tscn" id="12_0ajne"]
-[ext_resource type="Environment" uid="uid://c7ryv36kk50e3" path="res://environment.tres" id="12_hc6b8"]
 [ext_resource type="PackedScene" uid="uid://1a5brlttxmhf" path="res://music/MusicManager.tscn" id="14_fixga"]
 [ext_resource type="Shader" uid="uid://d0de685sshyn4" path="res://scenes/player/crt.gdshader" id="15_aapoj"]
 [ext_resource type="Shader" uid="uid://cfsunswhajpkq" path="res://scenes/player/test_level.gdshader" id="15_e14y5"]
@@ -13,7 +12,6 @@
 [ext_resource type="PackedScene" uid="uid://qbux8phgwvb4" path="res://assets/ui/DeathScreenOverlay.tscn" id="21_cddy5"]
 [ext_resource type="PackedScene" uid="uid://bqty0xxlecre1" path="res://Bari.tscn" id="28_aa4jf"]
 [ext_resource type="PackedScene" uid="uid://dweylrb55l4il" path="res://scenes/intro/Forest.tscn" id="30_77k2j"]
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kdquw"]
 shader = ExtResource("15_e14y5")
 shader_parameter/grain_strength = 0.08
@@ -41,6 +39,9 @@ size = Vector3(161.88562, 1, 268.27426)
 
 [sub_resource type="BoxMesh" id="BoxMesh_cddy5"]
 
+[sub_resource type="Environment" id="Environment_t0ar4"]
+background_mode = 1
+
 [node name="TestLevel" type="Node3D" unique_id=1500266787]
 
 [node name="MusicManager" parent="." unique_id=634783044 instance=ExtResource("14_fixga")]
@@ -51,6 +52,7 @@ script = ExtResource("4_acnbp")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=764981364]
 layer = 10
+visible = false
 
 [node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=825763280]
 material = SubResource("ShaderMaterial_kdquw")
@@ -163,7 +165,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108.040436, 1.4104514, 951.63
 visible = false
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=800313407]
-environment = ExtResource("12_hc6b8")
+environment = SubResource("Environment_t0ar4")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=274841640]
 visible = false
@@ -175,3 +177,4 @@ sky_mode = 1
 
 [node name="Forest" parent="." unique_id=405674404 instance=ExtResource("30_77k2j")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.185753, 0)
+
