@@ -1,15 +1,5 @@
 extends CanvasLayer
 
-const LORE_LINES = [
-	"IT NOTICED YOU",
-	"THE PRESENCE FELT YOU FALL",
-	"DID ANY OF IT MEAN ANYTHING?",
-	"YOU ARE LOUD",
-	"THE DECAY REMEMBERS",
-	"IT WAS ALREADY WATCHING",
-	"SOMETHING OLDER THAN DEATH SAW THIS",
-]
-
 var video_player: VideoStreamPlayer
 var black_bg: ColorRect
 var lore_label: Label
@@ -61,7 +51,7 @@ func _build_ui() -> void:
 	restart_label.position.y += 20
 	restart_label.add_theme_font_size_override("font_size", 14)
 	restart_label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.65, 0.0))
-	restart_label.text = "PRESS [R] TO CONTINUE"
+	restart_label.text = "PRESS [R] TO RESTART"
 	restart_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	restart_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(restart_label)
@@ -71,8 +61,7 @@ func show_death() -> void:
 	is_active = true
 	can_restart = false
 
-	# Pick random lore line
-	lore_label.text = LORE_LINES[randi() % LORE_LINES.size()]
+	lore_label.text = "REACHED WAVE %d\n%d KILLS  -  %s" % [maxi(GameManager.wave, 1), GameManager.kills, GameManager.get_time_string()]
 	# Reset label alphas
 	lore_label.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9, 0.0))
 	restart_label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.65, 0.0))

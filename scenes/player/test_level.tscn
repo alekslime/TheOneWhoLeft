@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://deo0vwl776d74" path="res://menus/PauseMenu.tscn" id="3_hc6b8"]
 [ext_resource type="PackedScene" uid="uid://dessxnq7084o1" path="res://scenes/ui/hud.tscn" id="3_nweu1"]
 [ext_resource type="Script" uid="uid://cf66vaypto2ba" path="res://scenes/ui/hud.gd" id="4_acnbp"]
+[ext_resource type="Script" path="res://scripts/wave_spawner.gd" id="40_wspawn"]
+[ext_resource type="Script" path="res://scenes/ui/wave_hud.gd" id="41_whud"]
 [ext_resource type="PackedScene" uid="uid://brrfftrnv42ls" path="res://pickupable/Medkit.tscn" id="12_0ajne"]
 [ext_resource type="PackedScene" uid="uid://1a5brlttxmhf" path="res://music/MusicManager.tscn" id="14_fixga"]
 [ext_resource type="Shader" uid="uid://d0de685sshyn4" path="res://scenes/player/crt.gdshader" id="15_aapoj"]
@@ -47,7 +49,6 @@ background_mode = 1
 [node name="MusicManager" parent="." unique_id=634783044 instance=ExtResource("14_fixga")]
 
 [node name="HUD" parent="." unique_id=464664150 instance=ExtResource("3_nweu1")]
-visible = false
 script = ExtResource("4_acnbp")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=764981364]
@@ -86,6 +87,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.20697, 10.696222, -48.001
 
 [node name="Enemies" type="Node3D" parent="." unique_id=1956567446]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 543.9769)
+
+[node name="WaveSpawner" type="Node" parent="."]
+script = ExtResource("40_wspawn")
+
+[node name="WaveHUD" type="CanvasLayer" parent="WaveSpawner"]
+script = ExtResource("41_whud")
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1462321222]
 navigation_mesh = SubResource("NavigationMesh_nweu1")

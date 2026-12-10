@@ -100,6 +100,7 @@ func die() -> void:
 	if is_dead:
 		return
 	is_dead = true
+	GameManager.register_kill()
 
 	if gives_rage and player and player.has_method("add_rage"):
 		player.add_rage(rage_on_kill)
