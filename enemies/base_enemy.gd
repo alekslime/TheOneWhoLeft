@@ -18,7 +18,7 @@ extends CharacterBody3D
 @export var range_check_interval: float = 0.5
 
 # --- Nodes (assigned in _ready) ---
-@onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
+@onready var nav_agent: NavigationAgent3D = get_node_or_null("NavigationAgent3D")
 @onready var hit_sound: AudioStreamPlayer3D = $HitSound
 @onready var death_sound: AudioStreamPlayer3D = $DeathSound
 @onready var attack_area: Area3D = $AttackArea

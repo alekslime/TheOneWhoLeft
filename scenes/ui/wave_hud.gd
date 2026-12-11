@@ -7,7 +7,9 @@ const FONT_PATH := "res://assets/font/DeadSecretary.ttf"
 const TEXT_COLOR := Color(0.92, 0.92, 0.92, 1.0)
 const ACCENT_COLOR := Color(0.9, 0.15, 0.1, 1.0)
 
-var spawner: WaveSpawner = null
+const SpawnerScript := preload("res://scripts/wave_spawner.gd")
+
+var spawner = null
 var wave_label: Label
 var enemies_label: Label
 var kills_label: Label
@@ -18,7 +20,7 @@ var _banner_tween: Tween = null
 
 func _ready() -> void:
 	layer = 2
-	spawner = get_parent() as WaveSpawner
+	spawner = get_parent()
 	_build_ui()
 
 	if spawner:
@@ -80,14 +82,16 @@ func _process(_delta: float) -> void:
 		return
 
 	var shown_wave: int = int(spawner.wave)
-	if spawner.state == WaveSpawner.State.WAITING:
+	if spawner.state == SpawnerScript.State.WAITING:
 		shown_wave += 1
 		wave_label.text = "WAVE %d" % shown_wave
 		enemies_label.text = ""
 		countdown_label.text = "NEXT WAVE IN %d" % int(ceil(maxf(spawner.time_left, 0.0)))
-	elif spawner.state == WaveSpawner.State.ACTIVE:
+	elif spawner.state == SpawnerScript.State.ACTIVE:
 		wave_label.text = "WAVE %d" % shown_wave
 		enemies_label.text = "ENEMIES: %d" % (spawner.alive_count + spawner.to_spawn_count)
+		if spawner.debug_log:
+			enemies_label.text += "   (spawned %d, alive %d, failed %d)" % [spawner.spawned_this_wave, spawner.alive_count, spawner.spawn_failures]
 		countdown_label.text = ""
 	else:
 		countdown_label.text = ""
