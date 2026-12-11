@@ -19,6 +19,11 @@ var is_attacking := false
 var attack_timer := 0.0
 const ATTACK_DURATION := 0.18        # how long the lunge/animation takes
 
+# --- PARRY: punching an enemy projectile sends it back ---
+const PARRY_RANGE := 4.0
+const PARRY_CONE := 0.5              # dot product with look direction (0.5 = within 60 degrees)
+const PARRY_DAMAGE := 60.0
+
 var player: CharacterBody3D = null
 var camera: Camera3D = null
 
@@ -74,6 +79,10 @@ func _do_melee() -> void:
 	if player and player.has_method("shake"):
 		player.shake(0.04)
 
+	# Punching an incoming projectile parries it
+	if _try_parry():
+		return
+
 	# Find target in front of player
 	var target = _get_melee_target()
 
@@ -86,6 +95,8 @@ func _do_melee() -> void:
 			combo_timer = COMBO_WINDOW
 			combo_step = 1
 		return
+
+	GameManager.last_melee_time = Time.get_ticks_msec() / 1000.0
 
 	var target_health = target.get("current_health")
 	var target_max = target.get("max_health")
@@ -165,6 +176,67 @@ func _hit_effects(target: Node, is_kill: bool) -> void:
 	# Rage on hit
 	if player and player.has_method("add_rage"):
 		player.add_rage(5.0)
+
+
+func _try_parry() -> bool:
+	if camera == null:
+		return false
+	var origin: Vector3 = camera.global_position
+	var forward: Vector3 = -camera.global_transform.basis.z
+	var best = null
+	var best_dist: float = PARRY_RANGE
+	for p in get_tree().get_nodes_in_group("enemy_projectile"):
+		if not is_instance_valid(p) or p.get("parried") == true:
+			continue
+		var to_p: Vector3 = p.global_position - origin
+		var d: float = to_p.length()
+		if d > best_dist:
+			continue
+		if d > 0.01 and forward.dot(to_p / d) < PARRY_CONE:
+			continue
+		best = p
+		best_dist = d
+	if best == null:
+		return false
+
+	best.parry(_parry_direction(origin, forward), PARRY_DAMAGE)
+	GameManager.register_parry()
+
+	# Feedback
+	if player and player.has_method("shake"):
+		player.shake(0.1)
+	if player and player.has_method("add_rage"):
+		player.add_rage(15.0)
+	var hud = get_tree().get_first_node_in_group("hud")
+	if hud and hud.has_method("flash_crit"):
+		hud.flash_crit()
+	cooldown_timer = 0.15
+	_hitstop(0.07)
+	return true
+
+
+# Sends the projectile at the enemy you are looking at (with some aim assist), else straight ahead.
+func _parry_direction(origin: Vector3, forward: Vector3) -> Vector3:
+	var best_dir: Vector3 = forward
+	var best_dot: float = 0.8
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(e) or e.get("is_dead") == true:
+			continue
+		var to_e: Vector3 = (e.global_position + Vector3(0, 0.9, 0)) - origin
+		var d: float = to_e.length()
+		if d < 0.5 or d > 70.0:
+			continue
+		var dot: float = forward.dot(to_e / d)
+		if dot > best_dot:
+			best_dot = dot
+			best_dir = to_e / d
+	return best_dir
+
+
+func _hitstop(duration: float) -> void:
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(duration, true, false, true).timeout
+	Engine.time_scale = 1.0
 
 
 func _play_whiff() -> void:

@@ -18,16 +18,20 @@ signal intermission_started(next_wave: int, seconds: float)
 signal run_ended(wave: int)
 
 # --- TIMING ---
-@export var first_wave_delay: float = 4.0
-@export var intermission_time: float = 6.0
-@export var spawn_interval: float = 0.5      # seconds between individual spawns
+@export var first_wave_delay: float = 2.0
+@export var intermission_time: float = 1.5
+@export var spawn_interval: float = 0.3      # seconds between individual spawns
+# The next wave starts when this many enemies (or fewer) are left, so waves overlap
+# and there is almost no downtime. Set to 0 to wait for a full clear.
+@export var overlap_remaining: int = 3
 
 # --- DIFFICULTY ---
 # budget = budget_base + budget_per_wave * n + budget_growth * n^2
 @export var budget_base: float = 4.0
 @export var budget_per_wave: float = 3.0
 @export var budget_growth: float = 0.3
-@export var max_alive: int = 20              # cap on simultaneous enemies
+@export var max_alive: int = 30              # cap on simultaneous enemies
+@export var enemy_speed_multiplier: float = 1.0  # scales every enemy's move_speed
 
 # --- SPAWNING ---
 @export var spawn_min_distance: float = 18.0
@@ -40,10 +44,10 @@ signal run_ended(wave: int)
 @export var debug_log: bool = true           # prints spawn info to the Output panel
 
 # --- REWARDS / DROPS ---
-@export var clear_heal: float = 10.0         # HP restored instantly when a wave is cleared
+@export var clear_heal: float = 5.0          # HP restored instantly when a wave is cleared (kills heal you too)
 @export var drops_enabled: bool = true
-@export var health_drop_chance: float = 0.10 # base chance per kill (tougher enemies add to it)
-@export var pity_kills: int = 12             # guaranteed health drop after this many kills without one
+@export var health_drop_chance: float = 0.05 # base chance per kill (tougher enemies add to it)
+@export var pity_kills: int = 20             # guaranteed health drop after this many kills without one
 @export var clear_drop_count: int = 1        # medium health pickups placed near you when a wave is cleared
 @export var pickup_lifetime: float = 25.0    # seconds a dropped pickup stays before vanishing
 
@@ -99,6 +103,10 @@ func _ready() -> void:
 	_enemy_parent = get_parent().get_node_or_null("Enemies")
 	if _enemy_parent == null:
 		_enemy_parent = get_parent()
+	var meter := Node.new()
+	meter.name = "StyleMeter"
+	meter.set_script(preload("res://scripts/style_meter.gd"))
+	add_child(meter)
 	if debug_log:
 		print("[WaveSpawner] loaded %d/%d enemy types, enemy parent: %s" % [_types.size(), ENEMY_TYPES.size(), _enemy_parent.get_path()])
 	call_deferred("_begin_run")
@@ -123,6 +131,8 @@ func _process(delta: float) -> void:
 	match state:
 		State.WAITING:
 			time_left -= delta
+			_prune_tick(delta)
+			alive_count = _alive.size()
 			if time_left <= 0.0:
 				_start_wave()
 		State.ACTIVE:
@@ -137,16 +147,21 @@ func _process_active(delta: float) -> void:
 			_queue.pop_back()
 		_spawn_timer = spawn_interval
 
-	_prune_timer -= delta
-	if _prune_timer <= 0.0:
-		_prune_timer = 0.1
-		_prune_alive()
+	_prune_tick(delta)
 
 	alive_count = _alive.size()
 	to_spawn_count = _queue.size()
 
-	if _queue.is_empty() and _alive.is_empty():
+	# Wave is done once everything has spawned and only a few stragglers remain.
+	if _queue.is_empty() and _alive.size() <= overlap_remaining:
 		_finish_wave()
+
+
+func _prune_tick(delta: float) -> void:
+	_prune_timer -= delta
+	if _prune_timer <= 0.0:
+		_prune_timer = 0.05
+		_prune_alive()
 
 
 func _start_wave() -> void:
@@ -171,7 +186,7 @@ func _finish_wave() -> void:
 			_drop_health(_spot_near_player(), 1)
 	state = State.WAITING
 	time_left = intermission_time
-	alive_count = 0
+	alive_count = _alive.size()
 	to_spawn_count = 0
 	intermission_started.emit(wave + 1, time_left)
 
@@ -257,6 +272,8 @@ func _spawn_enemy(scene: PackedScene) -> bool:
 	enemy.set_meta("wave_cost", _cost_by_scene.get(scene, 1))
 	_enemy_parent.add_child(enemy)
 	enemy.global_position = (pos as Vector3) + Vector3(0.0, 1.0, 0.0)
+	if enemy_speed_multiplier != 1.0 and "move_speed" in enemy:
+		enemy.move_speed *= enemy_speed_multiplier
 	_alive.append(enemy)
 	spawned_this_wave += 1
 	if debug_log:

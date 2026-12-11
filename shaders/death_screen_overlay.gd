@@ -61,7 +61,7 @@ func show_death() -> void:
 	is_active = true
 	can_restart = false
 
-	lore_label.text = "REACHED WAVE %d\n%d KILLS  -  %s" % [maxi(GameManager.wave, 1), GameManager.kills, GameManager.get_time_string()]
+	lore_label.text = "REACHED WAVE %d\n%d KILLS  -  %s\nSCORE %d" % [maxi(GameManager.wave, 1), GameManager.kills, GameManager.get_time_string(), GameManager.score]
 	# Reset label alphas
 	lore_label.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9, 0.0))
 	restart_label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.65, 0.0))

@@ -4,6 +4,7 @@ extends CharacterBody3D
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var hud = get_tree().current_scene.get_node_or_null("HUD")
+@onready var body_shape: CollisionShape3D = $CollisionShape3D
 @onready var footstep_sound: AudioStreamPlayer = $FootstepSound
 @onready var rage_activate_sound: AudioStreamPlayer = $RageActivateSound
 @onready var rage_breathing_sound: AudioStreamPlayer = $RageBreathingSound
@@ -21,38 +22,82 @@ var max_health: float = 100.0
 var current_health: float = 100.0
 
 # --- SPEED ---
-const WALK_SPEED = 4.5
-const SPRINT_SPEED = 7.5
-const JUMP_VELOCITY = 7.0
-const GRAVITY = 20.0
+const RUN_SPEED := 16.0
+const CROUCH_SPEED := 8.0
+const JUMP_VELOCITY := 11.0
+const GRAVITY := 34.0
+const MAX_FALL_SPEED := 70.0
 
 # --- ACCELERATION ---
-const ACCEL_GROUND = 10.0
-const ACCEL_AIR = 3.0
-const FRICTION = 8.0
-const AIR_FRICTION = 0.5
+const ACCEL_GROUND := 150.0
+const FRICTION := 110.0
+const AIR_ACCEL := 70.0
+const OVERSPEED_DECAY := 14.0    # how fast extra speed (from dash/slide) bleeds off on the ground
+const OVERSPEED_STEER := 8.0     # how fast you can turn while carrying extra speed
+const COYOTE_TIME := 0.10
+const JUMP_BUFFER := 0.12
+
+# --- DASH ---
+const MAX_DASHES := 3
+const DASH_SPEED := 42.0
+const DASH_TIME := 0.16
+const DASH_EXIT_SPEED := 22.0
+const DASH_RECHARGE := 0.75      # seconds per charge (charges refill one after another)
+var dash_timers: Array = []      # one entry per used charge; only the first one counts down
+var is_dashing := false
+var dash_timer := 0.0
+var dash_dir := Vector3.ZERO
+var last_dash_time := -10.0
+
+# --- SLIDE ---
+const SLIDE_SPEED := 24.0
+const SLIDE_DECEL := 6.0
+const SLIDE_END_SPEED := 7.0
+const SLIDE_COOLDOWN := 0.3
+const STAND_HEIGHT := 1.8
+const CROUCH_HEIGHT := 0.9
+const CROUCH_HEAD_Y := 0.0
+var is_sliding := false
+var is_crouched := false
+var slide_dir := Vector3.ZERO
+var slide_speed := 0.0
+var slide_cooldown := 0.0
+
+# --- SLAM ---
+const SLAM_SPEED := 60.0
+const SLAM_RADIUS := 7.0
+const SLAM_DAMAGE := 90.0
+const SLAM_BOUNCE_WINDOW := 0.3
+var is_slamming := false
+var slam_jump_timer := 0.0
+var last_slam_time := -10.0
+
+var coyote_timer := 0.0
+var jump_buffer_timer := 0.0
+var fov_kick := 0.0
+var default_head_y := 0.65
+var _was_grounded := true
+var _capsule: CapsuleShape3D = null
 
 # --- MOUSE LOOK ---
 var MOUSE_SENSITIVITY = 0.002
 var pitch := 0.0
 
 # --- CAMERA BOB ---
-const BOB_FREQUENCY_WALK = 6.0
-const BOB_FREQUENCY_SPRINT = 9.0
-const BOB_AMPLITUDE_WALK = 0.03
-const BOB_AMPLITUDE_SPRINT = 0.05
+const BOB_FREQUENCY = 9.0
+const BOB_AMPLITUDE = 0.04
 var bob_timer := 0.0
 var default_camera_y := 0.0
 
 # --- CAMERA FOV ---
 const FOV_DEFAULT = 90.0
-const FOV_SPRINT = 93.0
-const FOV_SPEED = 6.0
+const FOV_SPEED_BONUS = 8.0   # extra FOV at dash speed
+const FOV_SMOOTH = 10.0
 const FOV_ADS_MULTIPLIER := 0.65
 var is_ads := false
 
 # --- STATE ---
-var current_speed := WALK_SPEED
+var current_speed := RUN_SPEED
 
 # --- SCREEN SHAKE ---
 const SHAKE_DECAY = 5.0
@@ -84,6 +129,11 @@ func _ready() -> void:
 		push_error("WeaponHolder not found!")
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	default_camera_y = camera.position.y
+	default_head_y = head.position.y
+	if body_shape and body_shape.shape is CapsuleShape3D:
+		_capsule = (body_shape.shape as CapsuleShape3D).duplicate()
+		body_shape.shape = _capsule
+	_update_dash_hud()
 
 
 func _input(event: InputEvent) -> void:
@@ -108,9 +158,26 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
-	_handle_gravity(delta)
-	_handle_movement(delta)
-	_handle_jump()
+	_tick_timers(delta)
+
+	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var wish_dir := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+
+	_handle_dash_input(wish_dir)
+	_handle_slide_input(wish_dir)
+	_handle_slam_input()
+
+	if is_dashing:
+		_process_dash(delta)
+	else:
+		_handle_gravity(delta)
+		if is_sliding:
+			_process_slide(delta, wish_dir)
+		else:
+			_handle_movement(delta, wish_dir)
+		_handle_jump()
+
+	_handle_crouch_state(delta)
 	_handle_camera(delta)
 	_handle_rage(delta)
 	_handle_footsteps(delta)
@@ -118,35 +185,222 @@ func _physics_process(delta: float) -> void:
 	if weapon_manager:
 		weapon_manager.handle_input(delta)
 	move_and_slide()
+	_after_move(wish_dir)
+
+
+func _tick_timers(delta: float) -> void:
+	if is_on_floor():
+		coyote_timer = COYOTE_TIME
+	else:
+		coyote_timer -= delta
+	if Input.is_action_just_pressed("jump"):
+		jump_buffer_timer = JUMP_BUFFER
+	else:
+		jump_buffer_timer -= delta
+	slide_cooldown -= delta
+	slam_jump_timer -= delta
+
+	# Dash charges refill one after another.
+	if not dash_timers.is_empty():
+		dash_timers[0] -= delta
+		if dash_timers[0] <= 0.0:
+			dash_timers.pop_front()
+		_update_dash_hud()
 
 
 func _handle_gravity(delta: float) -> void:
+	if is_slamming:
+		velocity.y = -SLAM_SPEED
+		return
 	if not is_on_floor():
-		velocity.y -= GRAVITY * delta
+		velocity.y = maxf(velocity.y - GRAVITY * delta, -MAX_FALL_SPEED)
 
 
 func _handle_jump() -> void:
-	if Input.is_action_just_pressed("jump") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
+	if jump_buffer_timer > 0.0 and (is_on_floor() or coyote_timer > 0.0):
+		var jump_v := JUMP_VELOCITY
+		if slam_jump_timer > 0.0:
+			jump_v *= 1.6          # slam bounce: jump right after landing a slam
+			slam_jump_timer = 0.0
+		velocity.y = jump_v
+		jump_buffer_timer = 0.0
+		coyote_timer = 0.0
+		if is_sliding:
+			_end_slide()           # slide-jump keeps your speed
+			velocity.x *= 1.08
+			velocity.z *= 1.08
 
 
-func _handle_movement(delta: float) -> void:
-	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	if Input.is_action_pressed("sprint"):
-		current_speed = SPRINT_SPEED
+func _handle_movement(delta: float, wish_dir: Vector3) -> void:
+	var rage_boost := RAGE_SPEED_MULTIPLIER if is_raging else 1.0
+	var target_speed := (CROUCH_SPEED if is_crouched else RUN_SPEED) * rage_boost
+	current_speed = target_speed
+	var horiz := Vector3(velocity.x, 0.0, velocity.z)
+
+	if is_on_floor():
+		if wish_dir != Vector3.ZERO:
+			if horiz.length() <= target_speed * 1.02:
+				horiz = horiz.move_toward(wish_dir * target_speed, ACCEL_GROUND * delta)
+			else:
+				# Carrying extra speed (dash / slide / hop): steer it, bleed it off slowly.
+				var spd := maxf(horiz.length() - OVERSPEED_DECAY * delta, target_speed)
+				var dir := horiz.normalized().lerp(wish_dir, clampf(OVERSPEED_STEER * delta, 0.0, 1.0))
+				horiz = dir.normalized() * spd
+		else:
+			horiz = horiz.move_toward(Vector3.ZERO, FRICTION * delta)
 	else:
-		current_speed = WALK_SPEED
-	var rage_boost = RAGE_SPEED_MULTIPLIER if is_raging else 1.0
-	var effective_speed = current_speed * rage_boost
-	var accel = ACCEL_GROUND if is_on_floor() else ACCEL_AIR
-	var friction = FRICTION if is_on_floor() else AIR_FRICTION
-	if direction:
-		velocity.x = move_toward(velocity.x, direction.x * effective_speed, accel * effective_speed * delta)
-		velocity.z = move_toward(velocity.z, direction.z * effective_speed, accel * effective_speed * delta)
+		# Air control: you can add speed toward where you want to go, but your momentum is kept.
+		if wish_dir != Vector3.ZERO:
+			var along := horiz.dot(wish_dir)
+			var add := clampf(target_speed - along, 0.0, AIR_ACCEL * delta)
+			horiz += wish_dir * add
+
+	velocity.x = horiz.x
+	velocity.z = horiz.z
+
+
+# ── DASH ─────────────────────────────────────────────────────────────────────
+
+func _handle_dash_input(wish_dir: Vector3) -> void:
+	if not Input.is_action_just_pressed("dash") or is_dashing:
+		return
+	if dash_timers.size() >= MAX_DASHES:
+		return
+	var dir := wish_dir if wish_dir != Vector3.ZERO else -transform.basis.z
+	dir.y = 0.0
+	dash_dir = dir.normalized()
+	is_dashing = true
+	dash_timer = DASH_TIME
+	dash_timers.append(DASH_RECHARGE)
+	last_dash_time = Time.get_ticks_msec() / 1000.0
+	fov_kick = 16.0
+	shake(0.05)
+	if is_sliding:
+		_end_slide()
+	is_slamming = false
+	_update_dash_hud()
+
+
+func _process_dash(delta: float) -> void:
+	dash_timer -= delta
+	velocity = dash_dir * DASH_SPEED       # horizontal burst, you are invulnerable while it lasts
+	if dash_timer <= 0.0:
+		is_dashing = false
+		velocity.x = dash_dir.x * DASH_EXIT_SPEED
+		velocity.z = dash_dir.z * DASH_EXIT_SPEED
+
+
+func _update_dash_hud() -> void:
+	if hud == null or not hud.has_method("update_dash_charges"):
+		return
+	var charges: int = MAX_DASHES - dash_timers.size()
+	var arr: Array = []
+	for i in MAX_DASHES:
+		if i < charges:
+			arr.append(0.0)
+		else:
+			arr.append(dash_timers[i - charges])
+	hud.update_dash_charges(charges, arr, DASH_RECHARGE)
+
+
+# ── SLIDE ────────────────────────────────────────────────────────────────────
+
+func _handle_slide_input(wish_dir: Vector3) -> void:
+	if Input.is_action_just_pressed("slide") and is_on_floor():
+		_start_slide(wish_dir)
+
+
+func _start_slide(wish_dir: Vector3) -> void:
+	if is_sliding or is_dashing or slide_cooldown > 0.0:
+		return
+	var horiz := Vector3(velocity.x, 0.0, velocity.z)
+	if horiz.length() > 2.0:
+		slide_dir = horiz.normalized()
+	elif wish_dir != Vector3.ZERO:
+		slide_dir = wish_dir
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, friction * effective_speed * delta)
-		velocity.z = move_toward(velocity.z, 0.0, friction * effective_speed * delta)
+		slide_dir = -transform.basis.z
+		slide_dir.y = 0.0
+		slide_dir = slide_dir.normalized()
+	slide_speed = maxf(horiz.length(), SLIDE_SPEED)
+	is_sliding = true
+	shake(0.03)
+
+
+func _process_slide(delta: float, wish_dir: Vector3) -> void:
+	if not is_on_floor() or not Input.is_action_pressed("slide") or slide_speed < SLIDE_END_SPEED:
+		_end_slide()
+		return
+	if wish_dir != Vector3.ZERO:
+		slide_dir = slide_dir.lerp(wish_dir, clampf(2.5 * delta, 0.0, 1.0)).normalized()
+	slide_speed = maxf(slide_speed - SLIDE_DECEL * delta, 0.0)
+	velocity.x = slide_dir.x * slide_speed
+	velocity.z = slide_dir.z * slide_speed
+
+
+func _end_slide() -> void:
+	if is_sliding:
+		is_sliding = false
+		slide_cooldown = SLIDE_COOLDOWN
+
+
+func _handle_crouch_state(delta: float) -> void:
+	if is_sliding and not is_crouched:
+		_set_crouched(true)
+	elif not is_sliding and is_crouched:
+		# Only stand up if there is room above you.
+		if not test_move(global_transform, Vector3.UP * (STAND_HEIGHT - CROUCH_HEIGHT)):
+			_set_crouched(false)
+	var target_y := CROUCH_HEAD_Y if is_crouched else default_head_y
+	head.position.y = lerpf(head.position.y, target_y, clampf(delta * 14.0, 0.0, 1.0))
+
+
+func _set_crouched(value: bool) -> void:
+	is_crouched = value
+	if _capsule == null:
+		return
+	if value:
+		_capsule.height = CROUCH_HEIGHT
+		body_shape.position.y = -(STAND_HEIGHT - CROUCH_HEIGHT) / 2.0
+	else:
+		_capsule.height = STAND_HEIGHT
+		body_shape.position.y = 0.0
+
+
+# ── SLAM ─────────────────────────────────────────────────────────────────────
+
+func _handle_slam_input() -> void:
+	if Input.is_action_just_pressed("slide") and not is_on_floor() and not is_slamming and not is_dashing:
+		is_slamming = true
+		velocity.x *= 0.2
+		velocity.z *= 0.2
+		velocity.y = -SLAM_SPEED
+
+
+func _after_move(wish_dir: Vector3) -> void:
+	var grounded := is_on_floor()
+	if is_slamming and grounded:
+		_slam_impact()
+	elif grounded and not _was_grounded:
+		# Landed while holding the slide key: slide straight away.
+		if Input.is_action_pressed("slide") and not is_slamming:
+			_start_slide(wish_dir)
+	_was_grounded = grounded
+
+
+func _slam_impact() -> void:
+	is_slamming = false
+	last_slam_time = Time.get_ticks_msec() / 1000.0
+	slam_jump_timer = SLAM_BOUNCE_WINDOW
+	shake(0.22)
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(e) or e.get("is_dead") == true:
+			continue
+		var d: float = global_position.distance_to(e.global_position)
+		if d <= SLAM_RADIUS and e.has_method("take_damage"):
+			e.take_damage(SLAM_DAMAGE * (1.0 - 0.5 * (d / SLAM_RADIUS)))
+	if hud and hud.has_method("flash_crit"):
+		hud.flash_crit()
 
 
 func _handle_camera(delta: float) -> void:
@@ -159,11 +413,9 @@ func _handle_camera(delta: float) -> void:
 func _handle_camera_bob(delta: float) -> void:
 	var horizontal_velocity = Vector3(velocity.x, 0, velocity.z)
 	var speed = horizontal_velocity.length()
-	if is_on_floor() and speed > 0.5:
-		var freq = BOB_FREQUENCY_SPRINT if Input.is_action_pressed("sprint") else BOB_FREQUENCY_WALK
-		var amp = BOB_AMPLITUDE_SPRINT if Input.is_action_pressed("sprint") else BOB_AMPLITUDE_WALK
-		bob_timer += delta * freq
-		camera.position.y = default_camera_y + sin(bob_timer) * amp
+	if is_on_floor() and speed > 0.5 and not is_sliding and not is_dashing:
+		bob_timer += delta * BOB_FREQUENCY
+		camera.position.y = default_camera_y + sin(bob_timer) * BOB_AMPLITUDE
 	else:
 		bob_timer = 0.0
 		camera.position.y = lerp(camera.position.y, default_camera_y, delta * 10.0)
@@ -171,19 +423,20 @@ func _handle_camera_bob(delta: float) -> void:
 
 func _handle_camera_fov(delta: float) -> void:
 	var target_fov: float
+	fov_kick = lerpf(fov_kick, 0.0, clampf(delta * 8.0, 0.0, 1.0))
 	if is_ads:
 		target_fov = FOV_DEFAULT * FOV_ADS_MULTIPLIER
-	elif Input.is_action_pressed("sprint"):
-		target_fov = FOV_SPRINT
 	else:
-		target_fov = FOV_DEFAULT
-	camera.fov = lerp(camera.fov, target_fov, delta * 2.0)
+		var horiz_speed := Vector3(velocity.x, 0.0, velocity.z).length()
+		var speed_t := clampf((horiz_speed - RUN_SPEED) / (DASH_SPEED - RUN_SPEED), 0.0, 1.0)
+		target_fov = FOV_DEFAULT + speed_t * FOV_SPEED_BONUS + fov_kick
+	camera.fov = lerp(camera.fov, target_fov, clampf(delta * FOV_SMOOTH, 0.0, 1.0))
 
 
 
 func take_damage(amount: float) -> void:
-	if is_dead:
-		return
+	if is_dead or is_dashing:
+		return   # dashing makes you invulnerable
 	current_health -= amount
 	shake(0.06)
 	if weapon_manager and weapon_manager.current_weapon:
@@ -253,8 +506,8 @@ func _handle_landing_bob(delta: float) -> void:
 func _handle_footsteps(delta: float) -> void:
 	var on_floor = is_on_floor()
 	var speed = Vector3(velocity.x, 0, velocity.z).length()
-	if on_floor and speed > 1.0:
-		var interval = 0.5 if not Input.is_action_pressed("sprint") else 0.35
+	if on_floor and speed > 1.0 and not is_sliding and not is_dashing:
+		var interval = 0.3
 		footstep_timer -= delta
 		if footstep_timer <= 0:
 			footstep_sound.play()

@@ -15,6 +15,18 @@ var enemies_label: Label
 var kills_label: Label
 var banner_label: Label
 var countdown_label: Label
+var score_label: Label
+var rank_label: Label
+var style_bar_bg: ColorRect
+var style_bar_fill: ColorRect
+var bonus_label: Label
+var style_meter = null
+var _bonus_feed: Array = []     # [text, seconds_left]
+
+const RANK_COLORS: Array = [
+	Color(0.6, 0.6, 0.65), Color(0.4, 0.7, 1.0), Color(0.4, 1.0, 0.5),
+	Color(1.0, 0.85, 0.2), Color(1.0, 0.5, 0.1), Color(1.0, 0.15, 0.15),
+]
 var _banner_tween: Tween = null
 
 
@@ -60,6 +72,39 @@ func _build_ui() -> void:
 	countdown_label.offset_top = 280.0
 	countdown_label.offset_bottom = 330.0
 
+	# --- Style meter (top right, under the kill counter) ---
+	score_label = _make_label(root, 20, Control.PRESET_TOP_RIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
+	score_label.offset_left = -300.0
+	score_label.offset_right = -24.0
+	score_label.offset_top = 56.0
+	score_label.offset_bottom = 86.0
+
+	rank_label = _make_label(root, 72, Control.PRESET_TOP_RIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
+	rank_label.offset_left = -300.0
+	rank_label.offset_right = -24.0
+	rank_label.offset_top = 90.0
+	rank_label.offset_bottom = 180.0
+
+	style_bar_bg = ColorRect.new()
+	style_bar_bg.color = Color(0, 0, 0, 0.6)
+	style_bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	style_bar_bg.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	style_bar_bg.offset_left = -204.0
+	style_bar_bg.offset_right = -24.0
+	style_bar_bg.offset_top = 184.0
+	style_bar_bg.offset_bottom = 194.0
+	root.add_child(style_bar_bg)
+	style_bar_fill = ColorRect.new()
+	style_bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	style_bar_fill.size = Vector2(0, 10)
+	style_bar_bg.add_child(style_bar_fill)
+
+	bonus_label = _make_label(root, 18, Control.PRESET_TOP_RIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
+	bonus_label.offset_left = -300.0
+	bonus_label.offset_right = -24.0
+	bonus_label.offset_top = 202.0
+	bonus_label.offset_bottom = 330.0
+
 
 func _make_label(parent: Control, size: int, preset: int, align: int) -> Label:
 	var l := Label.new()
@@ -77,9 +122,10 @@ func _make_label(parent: Control, size: int, preset: int, align: int) -> Label:
 	return l
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if spawner == null:
 		return
+	_update_style(delta)
 
 	var shown_wave: int = int(spawner.wave)
 	if spawner.state == SpawnerScript.State.WAITING:
@@ -118,3 +164,41 @@ func _show_banner(text: String, color: Color) -> void:
 	_banner_tween = create_tween()
 	_banner_tween.tween_interval(1.2)
 	_banner_tween.tween_property(banner_label, "modulate:a", 0.0, 0.8)
+
+
+func _update_style(delta: float) -> void:
+	if style_meter == null:
+		style_meter = spawner.get_node_or_null("StyleMeter")
+		if style_meter:
+			style_meter.bonus.connect(_on_bonus)
+	score_label.text = "SCORE: %d" % GameManager.score
+	if style_meter == null:
+		return
+
+	var rank_color: Color = RANK_COLORS[style_meter.rank]
+	rank_label.text = style_meter.get_rank_name()
+	rank_label.add_theme_color_override("font_color", rank_color)
+	rank_label.modulate.a = 0.35 + 0.65 * clampf(style_meter.style / 20.0, 0.0, 1.0)
+	style_bar_fill.color = rank_color
+	var bar_width: float = style_bar_bg.size.x
+	var within_rank: float = fmod(style_meter.style, 100.0 / 6.0) / (100.0 / 6.0)
+	style_bar_fill.size = Vector2(bar_width * within_rank, 10.0)
+
+	# Bonus feed: newest at the top, fades after a moment.
+	for entry in _bonus_feed:
+		entry[1] -= delta
+	_bonus_feed = _bonus_feed.filter(func(e): return e[1] > 0.0)
+	var lines: Array = []
+	for i in range(_bonus_feed.size() - 1, -1, -1):
+		lines.append(_bonus_feed[i][0])
+	bonus_label.text = "\n".join(lines)
+
+
+func _on_bonus(text: String) -> void:
+	for entry in _bonus_feed:
+		if entry[0] == text:
+			entry[1] = 1.6
+			return
+	_bonus_feed.append([text, 1.6])
+	if _bonus_feed.size() > 6:
+		_bonus_feed.pop_front()

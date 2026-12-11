@@ -12,6 +12,10 @@ const SPEED_MULTIPLIER := 2.2     # max_speed = initial speed * this
 var elapsed := 0.0
 var initial_speed: float = 0.0
 
+# --- PARRY ---
+var parried := false
+var _destroyed := false
+
 # --- LIFETIME ---
 const LIFETIME := 5.0
 var lifetime_timer := 0.0
@@ -26,6 +30,7 @@ var pulse_time := 0.0
 
 
 func _ready() -> void:
+	add_to_group("enemy_projectile")
 	body_entered.connect(_on_body_entered)
 
 
@@ -81,7 +86,35 @@ func _physics_process(delta: float) -> void:
 		light.omni_range = lerp(3.0, 6.0, eased)
 
 
+# Called by the player's melee: turns the projectile around and makes it hurt enemies.
+func parry(new_direction: Vector3, new_damage: float) -> void:
+	parried = true
+	direction = new_direction.normalized()
+	damage = new_damage
+	initial_speed = 38.0
+	elapsed = 0.0
+	lifetime_timer = 0.0
+	if direction != Vector3.ZERO:
+		look_at(global_position + direction, Vector3.UP)
+	if mesh:
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.2, 0.8, 1.0)
+		mat.emission_enabled = true
+		mat.emission = Color(0.2, 0.8, 1.0)
+		mat.emission_energy_multiplier = 5.0
+		mesh.set_surface_override_material(0, mat)
+	if light:
+		light.light_color = Color(0.2, 0.8, 1.0)
+
+
 func _on_body_entered(body: Node) -> void:
+	if parried:
+		if body.is_in_group("player"):
+			return   # a parried shot never hurts you
+		if body.is_in_group("enemies") and body.has_method("take_damage"):
+			body.take_damage(damage)
+		_destroy()
+		return
 	if body.is_in_group("player"):
 		body.take_damage(damage)
 		_destroy()
@@ -90,6 +123,9 @@ func _on_body_entered(body: Node) -> void:
 
 
 func _destroy() -> void:
+	if _destroyed:
+		return
+	_destroyed = true
 	_spawn_impact_particles()
 	set_physics_process(false)
 	if mesh:
