@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://1a5brlttxmhf" path="res://music/MusicManager.tscn" id="14_fixga"]
 [ext_resource type="Shader" uid="uid://d0de685sshyn4" path="res://scenes/player/crt.gdshader" id="15_aapoj"]
 [ext_resource type="Shader" uid="uid://cfsunswhajpkq" path="res://scenes/player/test_level.gdshader" id="15_e14y5"]
+[ext_resource type="PackedScene" uid="uid://ce3a8r7qy4f8k" path="res://assets/gald/hell_arena.glb" id="15_kdquw"]
 [ext_resource type="PackedScene" uid="uid://dt1pceq6yhijb" path="res://assets/chapel/low-poly_church.glb" id="16_kdquw"]
 [ext_resource type="PackedScene" uid="uid://qbux8phgwvb4" path="res://assets/ui/DeathScreenOverlay.tscn" id="21_cddy5"]
 [ext_resource type="PackedScene" uid="uid://bqty0xxlecre1" path="res://Bari.tscn" id="28_aa4jf"]
@@ -45,6 +46,8 @@ size = Vector3(161.88562, 1, 268.27426)
 [sub_resource type="Environment" id="Environment_t0ar4"]
 background_mode = 1
 background_color = Color(0.5867469, 0.42250174, 0.25357845, 1)
+fog_light_color = Color(0.80616933, 0.50848466, 0.28089193, 1)
+fog_height_density = 0.4485
 
 [node name="TestLevel" type="Node3D" unique_id=1500266787]
 
@@ -84,7 +87,7 @@ grow_vertical = 2
 visible = false
 
 [node name="Player" parent="." unique_id=2004408079 instance=ExtResource("1_ddwea")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.20697, 10.696222, -48.001606)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.727087, 22.646587, 59.799988)
 
 [node name="Enemies" type="Node3D" parent="." unique_id=1956567446]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 543.9769)
@@ -96,6 +99,7 @@ script = ExtResource("40_wspawn")
 script = ExtResource("41_whud")
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1462321222]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 343.45135, 0, 0)
 navigation_mesh = SubResource("NavigationMesh_nweu1")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="NavigationRegion3D" unique_id=1347256124]
@@ -176,7 +180,7 @@ visible = false
 environment = SubResource("Environment_t0ar4")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=274841640]
-visible = false
+light_color = Color(1, 0.33333334, 0.18039216, 1)
 light_energy = 1.891
 light_indirect_energy = 13.8
 light_volumetric_fog_energy = 15.109
@@ -185,3 +189,7 @@ sky_mode = 1
 
 [node name="Forest" parent="." unique_id=405674404 instance=ExtResource("30_77k2j")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.185753, 0)
+visible = false
+
+[node name="Sketchfab_Scene" parent="." unique_id=302066350 instance=ExtResource("15_kdquw")]
+transform = Transform3D(11.345, 0, 0, 0, 11.345, 0, 0, 0, 11.345, -22.44172, 11.615987, 40.980324)
