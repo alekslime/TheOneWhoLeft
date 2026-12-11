@@ -39,8 +39,13 @@ signal run_ended(wave: int)
 # --- DEBUG ---
 @export var debug_log: bool = true           # prints spawn info to the Output panel
 
-# --- REWARDS ---
-@export var clear_heal: float = 25.0         # HP restored when a wave is cleared
+# --- REWARDS / DROPS ---
+@export var clear_heal: float = 10.0         # HP restored instantly when a wave is cleared
+@export var drops_enabled: bool = true
+@export var health_drop_chance: float = 0.10 # base chance per kill (tougher enemies add to it)
+@export var pity_kills: int = 12             # guaranteed health drop after this many kills without one
+@export var clear_drop_count: int = 1        # medium health pickups placed near you when a wave is cleared
+@export var pickup_lifetime: float = 25.0    # seconds a dropped pickup stays before vanishing
 
 # cost = budget points; min_wave = first wave it can appear in; weight = how
 # often it is picked relative to the others.
@@ -71,6 +76,9 @@ var _prune_timer: float = 0.0
 var _player: Node3D = null
 var _enemy_parent: Node = null
 var _fail_streak: int = 0
+var _health_pickup_scene: PackedScene = null
+var _cost_by_scene: Dictionary = {}
+var _kills_since_drop: int = 0
 
 
 func _ready() -> void:
@@ -80,8 +88,14 @@ func _ready() -> void:
 			var entry: Dictionary = t.duplicate()
 			entry["scene"] = scene
 			_types.append(entry)
+			_cost_by_scene[scene] = t["cost"]
 		else:
 			push_warning("WaveSpawner: could not load %s" % t["path"])
+	var pickup = load("res://pickupable/HealthPickup.tscn")
+	if pickup is PackedScene:
+		_health_pickup_scene = pickup
+	else:
+		push_warning("WaveSpawner: HealthPickup.tscn not found, drops disabled")
 	_enemy_parent = get_parent().get_node_or_null("Enemies")
 	if _enemy_parent == null:
 		_enemy_parent = get_parent()
@@ -152,6 +166,9 @@ func _finish_wave() -> void:
 	wave_cleared.emit(wave)
 	if clear_heal > 0.0 and _player.has_method("heal"):
 		_player.heal(clear_heal)
+	if drops_enabled:
+		for i in clear_drop_count:
+			_drop_health(_spot_near_player(), 1)
 	state = State.WAITING
 	time_left = intermission_time
 	alive_count = 0
@@ -237,6 +254,7 @@ func _spawn_enemy(scene: PackedScene) -> bool:
 	if "activation_range" in enemy:
 		enemy.activation_range = 9999.0
 
+	enemy.set_meta("wave_cost", _cost_by_scene.get(scene, 1))
 	_enemy_parent.add_child(enemy)
 	enemy.global_position = (pos as Vector3) + Vector3(0.0, 1.0, 0.0)
 	_alive.append(enemy)
@@ -252,6 +270,7 @@ func _prune_alive() -> void:
 		if not is_instance_valid(e):
 			continue
 		if e.get("is_dead"):
+			_on_enemy_killed(e)
 			continue
 		# Rescue enemies that ended up far below the player (fell through, or
 		# landed on a lower platform): put them back on the player's level.
@@ -326,3 +345,61 @@ func _ground_at(candidate: Vector3) -> Variant:
 	if absf(pos.y - py) > ground_window:
 		return null     # roof, tree top, or a different level
 	return pos
+
+
+# ── Drops ────────────────────────────────────────────────────────────────────
+
+func _on_enemy_killed(e: Node3D) -> void:
+	if not drops_enabled or _health_pickup_scene == null:
+		return
+	_kills_since_drop += 1
+	var cost: int = int(e.get_meta("wave_cost", 1))
+	var chance: float = health_drop_chance + 0.04 * (cost - 1)
+	var ratio: float = _player_health_ratio()
+	if ratio < 0.35:
+		chance *= 2.5
+	elif ratio < 0.6:
+		chance *= 1.5
+	if _kills_since_drop >= pity_kills or randf() < chance:
+		_kills_since_drop = 0
+		_drop_health(e.global_position, _roll_pickup_size(cost))
+
+
+# 0 = small (10 HP), 1 = medium (25 HP), 2 = large (50 HP)
+func _roll_pickup_size(cost: int) -> int:
+	var r: float = randf()
+	if cost >= 5:
+		return 2 if r < 0.2 else 1
+	return 1 if r < 0.2 else 0
+
+
+func _drop_health(origin: Vector3, size: int) -> void:
+	if _health_pickup_scene == null:
+		return
+	var ground = _ground_at(origin)
+	var at: Vector3 = (ground as Vector3) if ground != null else origin
+	var pickup = _health_pickup_scene.instantiate()
+	pickup.lifetime = pickup_lifetime
+	pickup.setup(size, at)          # must be called before it enters the tree
+	get_parent().add_child(pickup)
+	if debug_log:
+		print("[WaveSpawner] dropped health (size %d) at %s" % [size, at.snappedf(0.1)])
+
+
+func _spot_near_player() -> Vector3:
+	var origin: Vector3 = _player.global_position
+	for i in 10:
+		var a: float = randf() * TAU
+		var spot: Vector3 = origin + Vector3(cos(a), 0.0, sin(a)) * randf_range(4.0, 8.0)
+		var ground = _ground_at(spot)
+		if ground != null:
+			return ground
+	return origin
+
+
+func _player_health_ratio() -> float:
+	var cur = _player.get("current_health")
+	var mx = _player.get("max_health")
+	if cur == null or mx == null or float(mx) <= 0.0:
+		return 1.0
+	return float(cur) / float(mx)
