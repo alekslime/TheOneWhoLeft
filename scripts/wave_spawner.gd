@@ -37,8 +37,9 @@ signal run_ended(wave: int)
 @export var spawn_min_distance: float = 18.0
 @export var spawn_max_distance: float = 35.0
 @export var prefer_behind_from_wave: int = 3  # before this wave enemies may spawn in front of you
-@export var ground_window: float = 5.0        # spawn surface must be within this height of the player
-@export var fall_rescue_depth: float = 8.0    # enemies this far below the player get moved back up
+@export var ground_below_tolerance: float = 1.2  # a spawn surface may be this far below your feet
+@export var ground_above_tolerance: float = 1.8  # ...or this far above them (low walls ok, roofs not)
+@export var fall_rescue_depth: float = 3.0       # enemies this far below your ground get moved up to you
 
 # --- ARENA ---
 @export var arena_enabled: bool = true      # build walls + cover around the player's start
@@ -85,6 +86,9 @@ var _prune_timer: float = 0.0
 var _player: Node3D = null
 var _enemy_parent: Node = null
 var _fail_streak: int = 0
+const PLAYER_FEET_OFFSET: float = 0.9   # player origin is the centre of the capsule
+var _stand_y: float = 0.0               # player's height the last time they stood on the ground
+var _warned_no_spot: bool = false
 var arena_rect: Rect2 = Rect2()    # set by the ArenaBuilder; enemies only spawn inside it
 var _health_pickup_scene: PackedScene = null
 var _cost_by_scene: Dictionary = {}
@@ -127,6 +131,7 @@ func _ready() -> void:
 
 func _begin_run() -> void:
 	_player = get_tree().get_first_node_in_group("player") as Node3D
+	_stand_y = _player.global_position.y
 	GameManager.start_run()
 	time_left = first_wave_delay
 	state = State.WAITING
@@ -140,6 +145,9 @@ func _process(delta: float) -> void:
 	if _player.get("is_dead"):
 		_end_run()
 		return
+
+	if _player is CharacterBody3D and (_player as CharacterBody3D).is_on_floor():
+		_stand_y = _player.global_position.y
 
 	match state:
 		State.WAITING:
@@ -272,6 +280,7 @@ func _spawn_enemy(scene: PackedScene) -> bool:
 		# Last resort so a wave can never stall: spawn on a ring around the player.
 		var a: float = randf() * TAU
 		pos = _player.global_position + Vector3(cos(a), 0.0, sin(a)) * spawn_min_distance
+		pos.y = _stand_y - PLAYER_FEET_OFFSET
 		if arena_rect.has_area():
 			var inner: Rect2 = arena_rect.grow(-3.0)
 			pos = Vector3(clampf(pos.x, inner.position.x, inner.end.x), pos.y, clampf(pos.z, inner.position.y, inner.end.y))
@@ -293,7 +302,7 @@ func _spawn_enemy(scene: PackedScene) -> bool:
 	_alive.append(enemy)
 	spawned_this_wave += 1
 	if debug_log:
-		print("[WaveSpawner] spawned %s at %s (player at %s)" % [enemy.name, enemy.global_position.snappedf(0.1), _player.global_position.snappedf(0.1)])
+		print("[WaveSpawner] spawned %s at %s (player at %s, your floor y=%.1f)" % [enemy.name, enemy.global_position.snappedf(0.1), _player.global_position.snappedf(0.1), _stand_y - PLAYER_FEET_OFFSET])
 	return true
 
 
@@ -305,21 +314,27 @@ func _prune_alive() -> void:
 		if e.get("is_dead"):
 			_on_enemy_killed(e)
 			continue
-		# Rescue enemies that ended up far below the player (fell through, or
-		# landed on a lower platform): put them back on the player's level.
-		if e.global_position.y < _player.global_position.y - fall_rescue_depth:
-			var p = _find_spawn_position()
-			if p == null:
-				e.queue_free()
-				continue
-			e.global_position = (p as Vector3) + Vector3(0.0, 1.0, 0.0)
-			if e is CharacterBody3D:
-				(e as CharacterBody3D).velocity = Vector3.ZERO
+		# Rescue enemies stuck far below the ground you stand on (fell through, or landed
+		# on a lower platform you can't see): move them up to your level after a second.
+		var floor_y: float = _stand_y - PLAYER_FEET_OFFSET
+		if e.global_position.y < floor_y - fall_rescue_depth:
+			var below: float = float(e.get_meta("below_time", 0.0)) + 0.05
+			e.set_meta("below_time", below)
+			if below > 1.0:
+				e.set_meta("below_time", 0.0)
+				var p = _find_spawn_position(true)
+				if p == null:
+					p = _spot_near_player()
+				e.global_position = (p as Vector3) + Vector3(0.0, 1.0, 0.0)
+				if e is CharacterBody3D:
+					(e as CharacterBody3D).velocity = Vector3.ZERO
+		else:
+			e.set_meta("below_time", 0.0)
 		still_alive.append(e)
 	_alive = still_alive
 
 
-func _find_spawn_position() -> Variant:
+func _find_spawn_position(close: bool = false) -> Variant:
 	# Hand-placed spawn points take priority if the level has any.
 	var markers: Array = get_tree().get_nodes_in_group("wave_spawn_point")
 	if not markers.is_empty():
@@ -335,33 +350,43 @@ func _find_spawn_position() -> Variant:
 		forward.y = 0.0
 		forward = forward.normalized() if forward.length() > 0.001 else Vector3.FORWARD
 
+	var min_d: float = 8.0 if close else spawn_min_distance
+	var max_d: float = 16.0 if close else spawn_max_distance
 	for attempt in 40:
 		var angle: float = randf() * TAU
 		var dir := Vector3(cos(angle), 0.0, sin(angle))
 		# First tries prefer behind/beside the player so enemies don't pop in view.
-		if wave >= prefer_behind_from_wave and attempt < 25 and dir.dot(forward) > 0.35:
+		if not close and wave >= prefer_behind_from_wave and attempt < 25 and dir.dot(forward) > 0.35:
 			continue
-		var candidate: Vector3 = origin + dir * randf_range(spawn_min_distance, spawn_max_distance)
+		var candidate: Vector3 = origin + dir * randf_range(min_d, max_d)
 		var ground = _ground_at(candidate)
 		if ground == null:
 			continue
-		if (ground as Vector3).distance_to(origin) < spawn_min_distance * 0.8:
+		if (ground as Vector3).distance_to(origin) < min_d * 0.8:
 			continue
 		return ground
+	if not close:
+		# Nothing at your height far away (small plateau?): try closer before giving up.
+		var near = _find_spawn_position(true)
+		if near != null:
+			return near
+		if debug_log and not _warned_no_spot:
+			_warned_no_spot = true
+			push_warning("WaveSpawner: no ground at your height to spawn on (feet y=%.1f)" % (_stand_y - PLAYER_FEET_OFFSET))
 	return null
 
 
-# Finds the walkable surface at the same height as the player (so enemies end up
-# on the ground you are standing on, not on some platform above or below it).
+# Finds walkable ground at the same height as the ground you are standing on (so enemies
+# and pickups end up where you can reach them, not on a platform above or below you).
 func _ground_at(candidate: Vector3) -> Variant:
 	if arena_rect.has_area() and not arena_rect.grow(-3.0).has_point(Vector2(candidate.x, candidate.z)):
 		return null     # outside the walls
 	var space := _player.get_world_3d().direct_space_state
-	var py: float = _player.global_position.y
-	var reach: float = ground_window + 10.0
+	var floor_y: float = _stand_y - PLAYER_FEET_OFFSET
+	# Only look inside the band around your floor height: a lower platform is never hit.
 	var query := PhysicsRayQueryParameters3D.create(
-		Vector3(candidate.x, py + reach, candidate.z),
-		Vector3(candidate.x, py - reach, candidate.z))
+		Vector3(candidate.x, floor_y + ground_above_tolerance + 0.3, candidate.z),
+		Vector3(candidate.x, floor_y - ground_below_tolerance, candidate.z))
 	var exclude: Array[RID] = []
 	if _player is CollisionObject3D:
 		exclude.append((_player as CollisionObject3D).get_rid())
@@ -373,13 +398,10 @@ func _ground_at(candidate: Vector3) -> Variant:
 	var hit: Dictionary = space.intersect_ray(query)
 	if hit.is_empty():
 		return null
-	var pos: Vector3 = hit["position"]
 	var normal: Vector3 = hit["normal"]
 	if normal.y < 0.6:
 		return null     # a wall or steep slope
-	if absf(pos.y - py) > ground_window:
-		return null     # roof, tree top, or a different level
-	return pos
+	return hit["position"]
 
 
 # ── Drops ────────────────────────────────────────────────────────────────────
@@ -412,7 +434,9 @@ func _drop_health(origin: Vector3, size: int) -> void:
 	if _health_pickup_scene == null:
 		return
 	var ground = _ground_at(origin)
-	var at: Vector3 = (ground as Vector3) if ground != null else origin
+	if ground == null:
+		ground = _spot_near_player()   # the enemy died somewhere you can't reach: drop it by you
+	var at: Vector3 = ground as Vector3
 	var pickup = _health_pickup_scene.instantiate()
 	pickup.lifetime = pickup_lifetime
 	pickup.setup(size, at)          # must be called before it enters the tree
@@ -429,7 +453,7 @@ func _spot_near_player() -> Vector3:
 		var ground = _ground_at(spot)
 		if ground != null:
 			return ground
-	return origin
+	return Vector3(origin.x, _stand_y - PLAYER_FEET_OFFSET, origin.z)
 
 
 func _player_health_ratio() -> float:
