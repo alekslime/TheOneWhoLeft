@@ -192,4 +192,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.185753, 0)
 visible = false
 
 [node name="Sketchfab_Scene" parent="." unique_id=302066350 instance=ExtResource("15_kdquw")]
-transform = Transform3D(11.345, 0, 0, 0, 11.345, 0, 0, 0, 11.345, -22.44172, 11.615987, 40.980324)
+transform = Transform3D(11.345, 0, 0, 0, 11.345, 0, 0, 0, 11.345, -90.61118, 11.615987, -25.098717)
