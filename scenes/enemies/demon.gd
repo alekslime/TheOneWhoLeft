@@ -34,12 +34,12 @@ var is_staggered := false
 # --- NODES ---
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var attack_timer: Timer = $AttackTimer
-@onready var mesh: MeshInstance3D = $Ch36_nonPBR/Skeleton3D/Ch36
+@onready var mesh: MeshInstance3D = _find_mesh()
 @onready var hit_sound: AudioStreamPlayer = $HitSound
 @onready var death_sound: AudioStreamPlayer = $DeathSound
 
 @export var health_pickup_scene: PackedScene
-@onready var anim: AnimationPlayer = $Ch36_nonPBR/AnimationPlayer
+@onready var anim: AnimationPlayer = _find_anim()
 const GRAVITY = 24.0
 
 enum State { IDLE, CHASE, ATTACK, DEAD }
@@ -47,13 +47,15 @@ var state: State = State.IDLE
 
 
 func _ready() -> void:
-	anim.play("idle")
+	if anim and anim.has_animation("idle"):
+		anim.play("idle")
 	add_to_group("enemies")
 	current_health = max_health
 	player = get_tree().get_first_node_in_group("player")
 	attack_timer.timeout.connect(_on_attack_timer_timeout)
 	attack_timer.start()
-	original_material = mesh.get_active_material(0)
+	if mesh:
+		original_material = mesh.get_active_material(0)
 	flash_material = StandardMaterial3D.new()
 	flash_material.albedo_color = Color(0.8, 0.0, 0.0)
 	flash_material.emission_enabled = true
@@ -138,7 +140,8 @@ func take_damage(amount: float) -> void:
 
 func _flash_hit() -> void:
 	flash_timer = FLASH_DURATION
-	mesh.set_surface_override_material(0, flash_material)
+	if mesh:
+		mesh.set_surface_override_material(0, flash_material)
 
 
 func die() -> void:
@@ -184,4 +187,24 @@ func _handle_flash(delta: float) -> void:
 	if flash_timer > 0:
 		flash_timer -= delta
 		if flash_timer <= 0:
-			mesh.set_surface_override_material(0, original_material)
+			if mesh:
+				mesh.set_surface_override_material(0, original_material)
+
+
+# The model comes from an imported FBX. If its node layout is different from what this
+# script expects (depends on the Godot version / import settings), search for the nodes
+# instead of crashing.
+func _find_mesh() -> MeshInstance3D:
+	var exact := get_node_or_null("Ch36_nonPBR/Skeleton3D/Ch36")
+	if exact is MeshInstance3D:
+		return exact
+	var found := find_children("*", "MeshInstance3D", true, false)
+	return found[0] as MeshInstance3D if not found.is_empty() else null
+
+
+func _find_anim() -> AnimationPlayer:
+	var exact := get_node_or_null("Ch36_nonPBR/AnimationPlayer")
+	if exact is AnimationPlayer:
+		return exact
+	var found := find_children("*", "AnimationPlayer", true, false)
+	return found[0] as AnimationPlayer if not found.is_empty() else null
