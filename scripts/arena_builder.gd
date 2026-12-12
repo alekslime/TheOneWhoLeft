@@ -16,11 +16,12 @@ extends Node
 var size: float = 100.0          # arena width and depth in metres
 var cover_count: int = 12
 var chamfer: float = 24.0        # corner cut: the arena is an octagon (convex, so enemies can't get stuck on the perimeter)
-var wall_height: float = 42.0
+var wall_height: float = 30.0   # 18m above the floor (12m sunk below). Low enough to see the skyline over it
 var wall_thickness: float = 4.0
 var seed_value: int = 7          # same seed = same layout every run
 
 var atmosphere: bool = true      # dark sky, fog, dim light, wet floor. false = old look
+var backdrop: bool = true        # burning ruined skyline, hell spires, rifts in the sky
 var gore_props: bool = true      # carcasses, chains, gibs, flesh growths, ember lights
 var fog_density: float = 0.008           # distance fog (walls fade out at the far end)
 var ground_fog_density: float = 0.08     # extra mist that sits low, around knee height
@@ -192,6 +193,73 @@ void fragment() {
 }
 """
 
+# Hell sky: dark dome, lit red clouds, glowing rifts tearing open, a black eclipse sun.
+const SKY_SHADER := """
+shader_type sky;
+uniform vec3 sun_dir = vec3(0.3, 0.45, 0.84);
+//NOISE//
+void sky() {
+	vec3 d = EYEDIR;
+	float up = clamp(d.y, 0.0, 1.0);
+	vec3 col = mix(vec3(0.22, 0.05, 0.02), vec3(0.012, 0.004, 0.004), pow(up, 0.45));
+	if (d.y < 0.0) {
+		col = vec3(0.03, 0.01, 0.006);
+	}
+	vec2 uv = d.xz / (abs(d.y) * 0.8 + 0.35);
+	float t = TIME * 0.012;
+	float clouds = fbm(uv * 1.3 + vec2(t, t * 0.5));
+	col += vec3(0.28, 0.035, 0.015) * smoothstep(0.42, 0.78, clouds) * (0.25 + up);
+	float rn = fbm(uv * 0.9 + 3.0 + vec2(0.0, t * 3.0));
+	float rift = 1.0 - smoothstep(0.0, 0.03, abs(rn - 0.5));
+	rift *= smoothstep(0.05, 0.4, d.y);
+	col += vec3(1.0, 0.3, 0.05) * rift * (0.9 + 0.3 * sin(TIME * 0.7 + uv.x * 3.0));
+	float a = dot(d, normalize(sun_dir));
+	float disc = smoothstep(0.9945, 0.9950, a);
+	col += vec3(1.0, 0.25, 0.05) * pow(max(a, 0.0), 80.0) * 1.5;
+	col = mix(col, vec3(0.0), disc);
+	COLOR = col;
+}
+"""
+
+# Distant silhouettes: burnt-out towers with fires in the windows, and lava-veined spires.
+# Unshaded, does its own haze so it sits properly against the sky.
+const BACKDROP_SHADER := """
+shader_type spatial;
+render_mode unshaded, fog_disabled;
+uniform float lava = 0.0;
+uniform vec3 arena_center = vec3(0.0);
+varying vec3 wp;
+varying vec3 wn;
+//NOISE//
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+void fragment() {
+	vec3 horizon = vec3(0.22, 0.05, 0.02);
+	float dist = length(wp.xz - arena_center.xz);
+	float h = wp.y - arena_center.y;
+	bool is_top = wn.y > 0.7;
+	float u = dot(wp.xz, vec2(-wn.z, wn.x));
+	vec3 col = vec3(0.014, 0.009, 0.009);
+	col += horizon * 0.9 * (1.0 - smoothstep(0.0, 45.0, h));
+	vec2 cell = vec2(u / 4.0, h / 5.0);
+	vec2 id = floor(cell);
+	vec2 f = fract(cell);
+	float lit = step(0.93, hash21(id + 3.7));
+	float win = step(0.25, f.x) * step(f.x, 0.75) * step(0.3, f.y) * step(f.y, 0.7) * lit;
+	win *= is_top ? 0.0 : 1.0;
+	col += vec3(1.0, 0.35, 0.08) * win * (0.7 + 0.3 * sin(TIME * 3.0 + hash21(id) * 20.0)) * (1.0 - lava);
+	if (lava > 0.5) {
+		float rn = fbm(vec2(u * 0.05, h * 0.04) + TIME * 0.02);
+		float vein = 1.0 - smoothstep(0.0, 0.035, abs(rn - 0.5));
+		col += vec3(1.0, 0.3, 0.04) * vein * 1.6;
+	}
+	col = mix(col, horizon * 0.55, (1.0 - exp(-dist * 0.004)) * 0.5);
+	ALBEDO = col;
+}
+"""
+
 var arena_root: Node3D
 var ground_y: float = 0.0
 var center: Vector3 = Vector3.ZERO
@@ -263,6 +331,8 @@ func _build() -> void:
 	if atmosphere:
 		_build_floor()
 		_apply_atmosphere()
+	if backdrop:
+		_build_backdrop()
 	if gore_props:
 		_build_rails_and_carcasses()
 		_build_growths()
@@ -451,21 +521,30 @@ func _build_floor() -> void:
 func _apply_atmosphere() -> void:
 	var level: Node = arena_root.get_parent()
 
+	# The old orange sun becomes a dim dead one. The sky draws a black eclipse in its direction.
+	var sun_dir := Vector3(0.4, 0.47, 0.78).normalized()
+	var sun := level.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	if sun != null:
+		sun.light_color = Color(0.85, 0.5, 0.35)
+		sun.light_energy = 1.0
+		sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+		sun.rotation_degrees = Vector3(-28.0, 35.0, 0.0)
+		sun_dir = sun.global_transform.basis.z
+
 	var we := level.get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if we != null and we.environment != null:
 		var env: Environment = we.environment
 
-		# Sky: near-black, with a dried-blood glow low on the horizon.
-		var sky_mat := ProceduralSkyMaterial.new()
-		sky_mat.sky_top_color = Color(0.008, 0.004, 0.004)
-		sky_mat.sky_horizon_color = Color(0.11, 0.028, 0.012)
-		sky_mat.ground_horizon_color = Color(0.03, 0.01, 0.006)
-		sky_mat.ground_bottom_color = Color(0, 0, 0)
-		sky_mat.sky_curve = 0.1
-		sky_mat.sun_angle_max = 45.0     # big soft smear instead of a hard disc
-		sky_mat.sun_curve = 0.35
+		# Sky: custom hell sky (see SKY_SHADER). Cheap radiance settings, it animates.
+		var sky_shader := Shader.new()
+		sky_shader.code = SKY_SHADER.replace("//NOISE//", NOISE_GLSL)
+		var sky_mat := ShaderMaterial.new()
+		sky_mat.shader = sky_shader
+		sky_mat.set_shader_parameter("sun_dir", sun_dir)
 		var sky := Sky.new()
 		sky.sky_material = sky_mat
+		sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+		sky.radiance_size = Sky.RADIANCE_SIZE_32
 		env.background_mode = Environment.BG_SKY
 		env.sky = sky
 
@@ -478,7 +557,7 @@ func _apply_atmosphere() -> void:
 		env.fog_enabled = true
 		env.fog_light_color = Color(0.07, 0.035, 0.03)
 		env.fog_density = fog_density
-		env.fog_sky_affect = 0.55        # keeps a little horizon glow through the fog
+		env.fog_sky_affect = 0.2         # keep the sky dramatic, fog mostly stays in the arena
 		env.fog_height = ground_y + ground_fog_height
 		env.fog_height_density = ground_fog_density
 
@@ -486,14 +565,6 @@ func _apply_atmosphere() -> void:
 		env.ssr_enabled = true
 		env.ssr_max_steps = 48
 		env.glow_enabled = true
-
-	# The old orange sun becomes a dim, low, dead one that shows as a smear on the horizon.
-	var sun := level.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
-	if sun != null:
-		sun.light_color = Color(0.85, 0.5, 0.35)
-		sun.light_energy = 1.0
-		sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
-		sun.rotation_degrees = Vector3(-7.0, 35.0, 0.0)
 
 
 # ── Walls ────────────────────────────────────────────────────────────────────
@@ -621,6 +692,59 @@ func _pick_kind(kinds: Array) -> Dictionary:
 		if roll <= 0.0:
 			return k
 	return kinds[0]
+
+
+# ── Backdrop ─────────────────────────────────────────────────────────────────
+
+func _build_backdrop() -> void:
+	var shader := Shader.new()
+	shader.code = BACKDROP_SHADER.replace("//NOISE//", NOISE_GLSL)
+	var ruin_mat := ShaderMaterial.new()
+	ruin_mat.shader = shader
+	ruin_mat.set_shader_parameter("arena_center", center)
+	var spire_mat := ShaderMaterial.new()
+	spire_mat.shader = shader
+	spire_mat.set_shader_parameter("arena_center", center)
+	spire_mat.set_shader_parameter("lava", 1.0)
+
+	var box := BoxMesh.new()
+	var spire := CylinderMesh.new()
+	spire.top_radius = 0.0
+	spire.bottom_radius = 1.0
+	spire.height = 1.0
+	spire.radial_segments = 5
+
+	var rng := RandomNumberGenerator.new()    # own seed so the skyline never shifts the arena layout
+	rng.seed = seed_value + 99
+	var ruin_xf: Array = []
+	var spire_xf: Array = []
+
+	# Ring of burnt-out towers, each with a broken, leaning top.
+	for i in 44:
+		var ang: float = (i + rng.randf_range(-0.4, 0.4)) / 44.0 * TAU
+		var dist: float = rng.randf_range(115.0, 165.0)
+		var w: float = rng.randf_range(10.0, 26.0)
+		var d: float = rng.randf_range(10.0, 24.0)
+		var h: float = rng.randf_range(60.0, 140.0)   # tall enough to clear the arena walls
+		var base := Vector3(center.x + cos(ang) * dist, ground_y - 25.0, center.z + sin(ang) * dist)
+		var tilt := Basis.from_euler(Vector3(rng.randf_range(-0.08, 0.08), rng.randf() * TAU, rng.randf_range(-0.08, 0.08)))
+		ruin_xf.append(Transform3D(tilt * Basis.from_scale(Vector3(w, h, d)), base + Vector3(0, h / 2.0, 0)))
+		var chunk_h: float = h * rng.randf_range(0.15, 0.3)
+		var chunk := Basis.from_euler(Vector3(rng.randf_range(-0.35, 0.35), rng.randf() * TAU, rng.randf_range(-0.35, 0.35)))
+		ruin_xf.append(Transform3D(chunk * Basis.from_scale(Vector3(w * 0.55, chunk_h, d * 0.55)), base + Vector3(rng.randf_range(-3.0, 3.0), h + chunk_h * 0.3, rng.randf_range(-3.0, 3.0))))
+
+	# Far ring of lava-veined spires. Hell breaking through behind the ruins.
+	for i in 16:
+		var ang: float = (i + rng.randf_range(-0.4, 0.4)) / 16.0 * TAU
+		var dist: float = rng.randf_range(230.0, 320.0)
+		var rad: float = rng.randf_range(30.0, 60.0)
+		var hgt: float = rng.randf_range(100.0, 230.0)
+		var base := Vector3(center.x + cos(ang) * dist, ground_y - 30.0, center.z + sin(ang) * dist)
+		var tilt := Basis.from_euler(Vector3(rng.randf_range(-0.12, 0.12), rng.randf() * TAU, rng.randf_range(-0.12, 0.12)))
+		spire_xf.append(Transform3D(tilt * Basis.from_scale(Vector3(rad, hgt, rad)), base + Vector3(0, hgt / 2.0, 0)))
+
+	_add_multimesh(box, ruin_xf, ruin_mat, "BackdropRuins")
+	_add_multimesh(spire, spire_xf, spire_mat, "BackdropSpires")
 
 
 # ── Gore props ───────────────────────────────────────────────────────────────
