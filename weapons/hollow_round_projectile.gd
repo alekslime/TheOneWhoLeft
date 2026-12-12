@@ -86,7 +86,7 @@ func _implode() -> void:
 	await get_tree().create_timer(1.0).timeout
 	explosion_audio.queue_free()
 
-	_spawn_implosion_effect()
+	_spawn_implosion_effect()	
 	queue_free()
 
 func _spawn_implosion_effect() -> void:
