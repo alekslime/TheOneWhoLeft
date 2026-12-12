@@ -8,7 +8,7 @@ var damage: float = 12.0
 # --- ACCELERATION ---
 # Projectile starts slow and ramps to max_speed — terrifying to watch approach
 const SPEED_RAMP_TIME := 0.6      # seconds to reach max speed
-const SPEED_MULTIPLIER := 2.2     # max_speed = initial speed * this
+const SPEED_MULTIPLIER := 1.6     # max_speed = initial speed * this
 var elapsed := 0.0
 var initial_speed: float = 0.0
 

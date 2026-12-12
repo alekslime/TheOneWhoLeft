@@ -22,27 +22,27 @@ var max_health: float = 100.0
 var current_health: float = 100.0
 
 # --- SPEED ---
-const RUN_SPEED := 16.0
-const CROUCH_SPEED := 8.0
-const JUMP_VELOCITY := 11.0
-const GRAVITY := 34.0
+const RUN_SPEED := 11.0         # was 16
+const CROUCH_SPEED := 5.5       # was 8
+const JUMP_VELOCITY := 10.0    # was 11
+const GRAVITY := 42.0           # was 34 (heavier, shorter hang time)
 const MAX_FALL_SPEED := 70.0
 
 # --- ACCELERATION ---
-const ACCEL_GROUND := 150.0
-const FRICTION := 110.0
-const AIR_ACCEL := 70.0
-const OVERSPEED_DECAY := 14.0    # how fast extra speed (from dash/slide) bleeds off on the ground
-const OVERSPEED_STEER := 8.0     # how fast you can turn while carrying extra speed
+const ACCEL_GROUND := 90.0     # was 150
+const FRICTION := 150.0         # was 110 (stops fast, no sliding)
+const AIR_ACCEL := 35.0         # was 70 (less air steering)
+const OVERSPEED_DECAY := 45.0    # how fast extra speed (from dash/slide) bleeds off on the ground
+const OVERSPEED_STEER := 4.0     # how fast you can turn while carrying extra speed
 const COYOTE_TIME := 0.10
 const JUMP_BUFFER := 0.12
 
 # --- DASH ---
 const MAX_DASHES := 3
-const DASH_SPEED := 42.0
-const DASH_TIME := 0.16
-const DASH_EXIT_SPEED := 22.0
-const DASH_RECHARGE := 0.75      # seconds per charge (charges refill one after another)
+const DASH_SPEED := 28.0        # was 42
+const DASH_TIME := 0.14         # was 0.16
+const DASH_EXIT_SPEED := 12.0   # was 22
+const DASH_RECHARGE := 1.1      # seconds per charge (charges refill one after another)
 var dash_timers: Array = []      # one entry per used charge; only the first one counts down
 var is_dashing := false
 var dash_timer := 0.0
@@ -50,10 +50,10 @@ var dash_dir := Vector3.ZERO
 var last_dash_time := -10.0
 
 # --- SLIDE ---
-const SLIDE_SPEED := 24.0
-const SLIDE_DECEL := 6.0
-const SLIDE_END_SPEED := 7.0
-const SLIDE_COOLDOWN := 0.3
+const SLIDE_SPEED := 15.0       # was 24
+const SLIDE_DECEL := 14.0       # was 6
+const SLIDE_END_SPEED := 5.0   # was 7
+const SLIDE_COOLDOWN := 0.5    # was 0.3
 const STAND_HEIGHT := 1.8
 const CROUCH_HEIGHT := 0.9
 const CROUCH_HEAD_Y := 0.0
@@ -64,7 +64,7 @@ var slide_speed := 0.0
 var slide_cooldown := 0.0
 
 # --- SLAM ---
-const SLAM_SPEED := 60.0
+const SLAM_SPEED := 45.0        # was 60
 const SLAM_RADIUS := 7.0
 const SLAM_DAMAGE := 90.0
 const SLAM_BOUNCE_WINDOW := 0.3
@@ -85,19 +85,19 @@ var _was_grounded := true
 var _capsule: CapsuleShape3D = null
 
 # --- MOUSE LOOK ---
-var MOUSE_SENSITIVITY = 0.002
+var MOUSE_SENSITIVITY = 0.0012   # was 0.002
 var pitch := 0.0
 
 # --- CAMERA BOB ---
-const BOB_FREQUENCY = 9.0
+const BOB_FREQUENCY = 7.5     # was 9
 const BOB_AMPLITUDE = 0.04
 var bob_timer := 0.0
 var default_camera_y := 0.0
 
 # --- CAMERA FOV ---
 const FOV_DEFAULT = 90.0
-const FOV_SPEED_BONUS = 8.0   # extra FOV at dash speed
-const FOV_SMOOTH = 10.0
+const FOV_SPEED_BONUS = 3.0   # extra FOV at dash speed
+const FOV_SMOOTH = 18.0         # was 10 (tighter, less soft)
 const FOV_ADS_MULTIPLIER := 0.65
 var is_ads := false
 
@@ -112,13 +112,13 @@ var shake_intensity := 0.0
 var was_in_air := false
 var land_bob_timer := 0.0
 const LAND_BOB_DURATION := 0.18
-const LAND_BOB_AMOUNT := 0.08
+const LAND_BOB_AMOUNT := 0.12   # was 0.08 (heavier landing)
 
 # --- RAGE ---
 const RAGE_PER_KILL = 25.0
 const RAGE_PER_DAMAGE = 0.8
 const RAGE_DURATION = 8.0
-const RAGE_SPEED_MULTIPLIER = 1.4
+const RAGE_SPEED_MULTIPLIER = 1.25   # was 1.4
 const RAGE_DAMAGE_MULTIPLIER = 1.5
 var rage := 0.0
 var is_raging := false
@@ -278,7 +278,7 @@ func _handle_dash_input(wish_dir: Vector3) -> void:
 	dash_timer = DASH_TIME
 	dash_timers.append(DASH_RECHARGE)
 	last_dash_time = Time.get_ticks_msec() / 1000.0
-	fov_kick = 16.0
+	fov_kick = 7.0   # was 16
 	shake(0.05)
 	if is_sliding:
 		_end_slide()

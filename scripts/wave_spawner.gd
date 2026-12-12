@@ -31,7 +31,7 @@ signal run_ended(wave: int)
 @export var budget_per_wave: float = 3.0
 @export var budget_growth: float = 0.3
 @export var max_alive: int = 30              # cap on simultaneous enemies
-@export var enemy_speed_multiplier: float = 1.0  # scales every enemy's move_speed
+@export var enemy_speed_multiplier: float = 0.7  # scales every enemy's move_speed
 
 # --- SPAWNING ---
 @export var spawn_min_distance: float = 18.0

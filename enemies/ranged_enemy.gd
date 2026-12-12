@@ -7,7 +7,7 @@ extends CharacterBody3D
 @export var preferred_range: float = 12.0
 @export var min_range: float = 6.0
 @export var max_range: float = 22.0
-@export var projectile_speed: float = 16.0
+@export var projectile_speed: float = 12.0
 
 # --- BURST FIRE ---
 @export var burst_count: int = 3
