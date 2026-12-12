@@ -24,7 +24,7 @@ var gore_props: bool = true      # carcasses, chains, gibs, flesh growths, ember
 var fog_density: float = 0.008           # distance fog (walls fade out at the far end)
 var ground_fog_density: float = 0.08     # extra mist that sits low, around knee height
 var ground_fog_height: float = 5.0       # metres above the arena floor
-var ambient_energy: float = 0.5          # raise this if it gets too dark to play
+var ambient_energy: float = 0.8          # raise this if it gets too dark to play
 
 const TEX_DIR := "res://assets/arena/"
 
@@ -81,8 +81,8 @@ void fragment() {
 	vec3 col = texture(tex, p / tile).rgb * tint;
 
 	// Blood: splatter blotches, pooling up from the floor, long drips.
-	float splat = smoothstep(0.58, 0.66, fbm(p * 0.35) + fbm(p * 2.5) * 0.12);
-	float rise = 1.0 - smoothstep(0.0, 1.6, h + (fbm(p * 0.8) - 0.5) * 2.5);
+	float splat = smoothstep(0.74, 0.82, fbm(p * 0.35) + fbm(p * 2.5) * 0.12);
+	float rise = 1.0 - smoothstep(0.0, 1.1, h + (fbm(p * 0.8) - 0.5) * 2.0);
 	float cx = floor(u * 2.5);
 	float hc = hash21(vec2(cx, 1.7));
 	float fx = abs(fract(u * 2.5) - 0.5);
@@ -90,15 +90,15 @@ void fragment() {
 	float y0 = 2.0 + hc * top_height * 0.6;
 	float drip_len = 2.0 + hash21(vec2(cx, 9.1)) * 9.0;
 	float drip = thin * step(h, y0) * (1.0 - smoothstep(0.0, drip_len, y0 - h));
-	drip *= (hc > 0.45 && !is_top) ? 1.0 : 0.0;
+	drip *= (hc > 0.72 && !is_top) ? 1.0 : 0.0;
 	float blood = clamp(max(max(splat, rise), drip), 0.0, 1.0) * blood_amount;
 	vec3 blood_col = mix(vec3(0.34, 0.015, 0.01), vec3(0.12, 0.005, 0.004), fbm(p * 1.7));
-	col = mix(col, blood_col, blood * 0.92);
+	col = mix(col, blood_col, blood * 0.9);
 
 	// Flesh: creeps down from the top and grows in patches. Veins throb.
 	float beat = heartbeat(TIME * 2.4);
-	float patch = smoothstep(0.60, 0.68, fbm(p * 0.06 + 3.0));
-	float up = smoothstep(top_height * 0.35, top_height * 0.65, h + (fbm(p * 0.12) - 0.5) * 14.0);
+	float patch = smoothstep(0.70, 0.76, fbm(p * 0.06 + 3.0));
+	float up = smoothstep(top_height * 0.6, top_height * 0.9, h + (fbm(p * 0.12) - 0.5) * 14.0);
 	float fm = clamp(max(patch * 0.9, up), 0.0, 1.0) * flesh_amount;
 	vec2 w = p * 0.5 + vec2(fbm(p * 0.4), fbm(p * 0.4 + 5.0)) * 2.0;
 	float ridge = 1.0 - abs(fbm(w) * 2.0 - 1.0);
@@ -128,14 +128,14 @@ void vertex() {
 }
 void fragment() {
 	vec2 p = wp.xz;
-	vec3 col = texture(tex, p / tile).rgb * vec3(0.36, 0.31, 0.30);
+	vec3 col = texture(tex, p / tile).rgb * vec3(0.62, 0.56, 0.52);
 	float grime = fbm(p * 0.5);
 	col *= 0.6 + 0.7 * grime;
 
 	float pool_n = fbm(p * 0.045 + 11.0);
-	float pool = smoothstep(0.50, 0.56, pool_n);
-	float rim = smoothstep(0.45, 0.50, pool_n) * (1.0 - pool);
-	float spots = smoothstep(0.64, 0.70, fbm(p * 0.4 + 4.0));
+	float pool = smoothstep(0.57, 0.63, pool_n);
+	float rim = smoothstep(0.52, 0.57, pool_n) * (1.0 - pool);
+	float spots = smoothstep(0.72, 0.78, fbm(p * 0.4 + 4.0));
 	float wet = max(pool, spots);
 	col = mix(col, vec3(0.2, 0.025, 0.015), rim * 0.8);
 	col = mix(col, vec3(0.14, 0.006, 0.005), wet * 0.95);
@@ -271,13 +271,13 @@ func _make_materials() -> void:
 	_flesh_shader.code = FLESH_SHADER.replace("//NOISE//", NOISE_GLSL)
 
 	var top: float = wall_height - 12.0
-	_mats["wall_ns"] = _gore_mat("wall_concrete", Color(0.55, 0.42, 0.40), 8.0, 1.0, 1.0, top)
-	_mats["wall_ew"] = _gore_mat("wall_brick", Color(0.6, 0.45, 0.42), 6.0, 1.0, 1.0, top)
-	_mats["rust"] = _gore_mat("cover_rust", Color(0.6, 0.45, 0.4), 5.0, 0.2, 0.8, top)
-	_mats["brick"] = _gore_mat("wall_brick", Color(0.55, 0.42, 0.4), 4.0, 0.2, 1.0, top)
-	_mats["concrete"] = _gore_mat("wall_concrete", Color(0.5, 0.4, 0.38), 5.0, 0.15, 1.0, top)
-	_mats["corrugated"] = _gore_mat("cover_corrugated", Color(0.5, 0.4, 0.38), 4.0, 0.2, 0.9, top)
-	_mats["plate"] = _gore_mat("cover_plate", Color(0.45, 0.38, 0.36), 4.0, 0.0, 0.8, top)
+	_mats["wall_ns"] = _gore_mat("wall_concrete", Color(0.85, 0.78, 0.74), 8.0, 1.0, 1.0, top)
+	_mats["wall_ew"] = _gore_mat("wall_brick", Color(0.9, 0.8, 0.76), 6.0, 1.0, 1.0, top)
+	_mats["rust"] = _gore_mat("cover_rust", Color(0.9, 0.8, 0.72), 5.0, 0.2, 0.8, top)
+	_mats["brick"] = _gore_mat("wall_brick", Color(0.85, 0.75, 0.7), 4.0, 0.2, 1.0, top)
+	_mats["concrete"] = _gore_mat("wall_concrete", Color(0.8, 0.72, 0.68), 5.0, 0.15, 1.0, top)
+	_mats["corrugated"] = _gore_mat("cover_corrugated", Color(0.8, 0.72, 0.68), 4.0, 0.2, 0.9, top)
+	_mats["plate"] = _gore_mat("cover_plate", Color(0.75, 0.68, 0.65), 4.0, 0.0, 0.8, top)
 	_mats["rail"] = _gore_mat("cover_rust", Color(0.4, 0.3, 0.28), 3.0, 0.0, 0.3, top)
 
 	var steel := StandardMaterial3D.new()
@@ -443,12 +443,12 @@ func _apply_atmosphere() -> void:
 
 		# Dim rust ambient so the ember lights and glowing cracks do the real work.
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		env.ambient_light_color = Color(0.16, 0.05, 0.03)
+		env.ambient_light_color = Color(0.32, 0.22, 0.2)
 		env.ambient_light_energy = ambient_energy
 
 		# Fog: swallows the tops of the walls, mist crawls along the ground.
 		env.fog_enabled = true
-		env.fog_light_color = Color(0.09, 0.02, 0.01)
+		env.fog_light_color = Color(0.07, 0.035, 0.03)
 		env.fog_density = fog_density
 		env.fog_sky_affect = 0.55        # keeps a little horizon glow through the fog
 		env.fog_height = ground_y + ground_fog_height
@@ -462,8 +462,8 @@ func _apply_atmosphere() -> void:
 	# The old orange sun becomes a dim, low, dead one that shows as a smear on the horizon.
 	var sun := level.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
 	if sun != null:
-		sun.light_color = Color(0.75, 0.18, 0.1)
-		sun.light_energy = 0.7
+		sun.light_color = Color(0.85, 0.5, 0.35)
+		sun.light_energy = 1.0
 		sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
 		sun.rotation_degrees = Vector3(-7.0, 35.0, 0.0)
 
@@ -569,7 +569,7 @@ func _pick_kind(kinds: Array) -> Dictionary:
 
 # A meat rail along each wall, with chains and hanging carcasses.
 func _build_rails_and_carcasses() -> void:
-	var rail_y: float = ground_y + 8.5
+	var rail_y: float = ground_y + 7.0
 	var link_mesh := TorusMesh.new()
 	link_mesh.inner_radius = 0.045
 	link_mesh.outer_radius = 0.095
@@ -698,13 +698,13 @@ func _build_ember_lights() -> void:
 			_: pos = Vector3(center.x + half - inset, ground_y + 3.0, center.z + along)
 		var l := OmniLight3D.new()
 		l.name = "Ember%d" % i
-		l.light_color = Color(1.0, 0.25, 0.08)
-		l.omni_range = 30.0
+		l.light_color = Color(1.0, 0.4, 0.12)
+		l.omni_range = 36.0
 		l.omni_attenuation = 1.5
 		l.shadow_enabled = false
 		arena_root.add_child(l)
 		l.global_position = pos
-		var base: float = _rng.randf_range(1.2, 2.2)
+		var base: float = _rng.randf_range(2.5, 4.0)
 		l.light_energy = base
 		l.set_meta("base", base)
 		l.set_meta("ph", _rng.randf_range(0.0, TAU))
