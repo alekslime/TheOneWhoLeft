@@ -40,6 +40,11 @@ signal run_ended(wave: int)
 @export var ground_window: float = 5.0        # spawn surface must be within this height of the player
 @export var fall_rescue_depth: float = 8.0    # enemies this far below the player get moved back up
 
+# --- ARENA ---
+@export var arena_enabled: bool = true      # build walls + cover around the player's start
+@export var arena_size: float = 100.0       # width and depth in metres
+@export var arena_cover_count: int = 12
+
 # --- DEBUG ---
 @export var debug_log: bool = true           # prints spawn info to the Output panel
 
@@ -80,6 +85,7 @@ var _prune_timer: float = 0.0
 var _player: Node3D = null
 var _enemy_parent: Node = null
 var _fail_streak: int = 0
+var arena_rect: Rect2 = Rect2()    # set by the ArenaBuilder; enemies only spawn inside it
 var _health_pickup_scene: PackedScene = null
 var _cost_by_scene: Dictionary = {}
 var _kills_since_drop: int = 0
@@ -103,6 +109,13 @@ func _ready() -> void:
 	_enemy_parent = get_parent().get_node_or_null("Enemies")
 	if _enemy_parent == null:
 		_enemy_parent = get_parent()
+	if arena_enabled:
+		var builder := Node.new()
+		builder.name = "ArenaBuilder"
+		builder.set_script(preload("res://scripts/arena_builder.gd"))
+		builder.set("size", arena_size)
+		builder.set("cover_count", arena_cover_count)
+		add_child(builder)
 	var meter := Node.new()
 	meter.name = "StyleMeter"
 	meter.set_script(preload("res://scripts/style_meter.gd"))
@@ -259,6 +272,9 @@ func _spawn_enemy(scene: PackedScene) -> bool:
 		# Last resort so a wave can never stall: spawn on a ring around the player.
 		var a: float = randf() * TAU
 		pos = _player.global_position + Vector3(cos(a), 0.0, sin(a)) * spawn_min_distance
+		if arena_rect.has_area():
+			var inner: Rect2 = arena_rect.grow(-3.0)
+			pos = Vector3(clampf(pos.x, inner.position.x, inner.end.x), pos.y, clampf(pos.z, inner.position.y, inner.end.y))
 	_fail_streak = 0
 
 	var enemy: Node3D = scene.instantiate() as Node3D
@@ -338,6 +354,8 @@ func _find_spawn_position() -> Variant:
 # Finds the walkable surface at the same height as the player (so enemies end up
 # on the ground you are standing on, not on some platform above or below it).
 func _ground_at(candidate: Vector3) -> Variant:
+	if arena_rect.has_area() and not arena_rect.grow(-3.0).has_point(Vector2(candidate.x, candidate.z)):
+		return null     # outside the walls
 	var space := _player.get_world_3d().direct_space_state
 	var py: float = _player.global_position.y
 	var reach: float = ground_window + 10.0

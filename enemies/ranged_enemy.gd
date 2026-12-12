@@ -208,11 +208,16 @@ func _handle_strafe(delta: float) -> void:
 
 
 func _move_along_nav(delta: float) -> void:
-	if nav_agent.is_navigation_finished():
-		return
-	var next = nav_agent.get_next_path_position()
-	var dir = (next - global_position).normalized()
+	var dir := Vector3.ZERO
+	if nav_agent and not nav_agent.is_navigation_finished():
+		var next = nav_agent.get_next_path_position()
+		# Ignore waypoints on a different level than us (navmesh baked on another surface).
+		if absf(next.y - global_position.y) < 3.0:
+			dir = next - global_position
+	if dir.length() < 0.1 and nav_agent:
+		dir = nav_agent.target_position - global_position   # no usable path: walk straight
 	dir.y = 0
+	dir = dir.normalized()
 	velocity.x = dir.x * move_speed
 	velocity.z = dir.z * move_speed
 
