@@ -13,6 +13,11 @@ var cover_count: int = 12
 var wall_height: float = 42.0
 var wall_thickness: float = 4.0
 var seed_value: int = 7          # same seed = same layout every run
+var atmosphere: bool = true      # dark sky, fog, dim light, wet floor. false = old look
+var fog_density: float = 0.008           # distance fog (walls fade out at the far end)
+var ground_fog_density: float = 0.08     # extra mist that sits low, around knee height
+var ground_fog_height: float = 5.0       # metres above the arena floor
+var ambient_energy: float = 0.35         # raise this if it gets too dark to play
 
 const WALL_SHADER := """
 shader_type spatial;
@@ -42,6 +47,54 @@ void fragment() {
 	ALBEDO = mix(base_color.rgb, line_color.rgb * 0.5, l);
 	EMISSION = line_color.rgb * l * line_energy;
 	ROUGHNESS = 0.9;
+}
+"""
+
+# Dark, wet, stained floor. Faint broken grid so it reads as the same place as the walls.
+# Low roughness lets SSR throw the red wall lines back up off the ground.
+const FLOOR_SHADER := """
+shader_type spatial;
+uniform vec4 base_color : source_color = vec4(0.022, 0.016, 0.016, 1.0);
+uniform vec4 stain_color : source_color = vec4(0.05, 0.004, 0.003, 1.0);
+uniform vec4 line_color : source_color = vec4(0.9, 0.2, 0.1, 1.0);
+uniform float cell_size = 12.0;
+uniform float line_energy = 0.22;
+varying vec3 wp;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+			mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) {
+	float v = 0.0;
+	float a = 0.5;
+	for (int i = 0; i < 4; i++) {
+		v += a * vnoise(p);
+		p *= 2.03;
+		a *= 0.5;
+	}
+	return v;
+}
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	vec2 p = wp.xz;
+	float grime = fbm(p * 0.6);
+	float stain = smoothstep(0.45, 0.75, fbm(p * 0.08));
+	vec2 q = p / cell_size;
+	vec2 g = abs(fract(q - 0.5) - 0.5) / fwidth(q);
+	float l = 1.0 - clamp(min(g.x, g.y) / 1.2, 0.0, 1.0);
+	l *= 0.35 + 0.65 * smoothstep(0.35, 0.7, fbm(p * 0.15 + 7.0));
+	vec3 col = base_color.rgb * (0.6 + 0.8 * grime);
+	col = mix(col, stain_color.rgb, stain * 0.85);
+	ALBEDO = col;
+	EMISSION = line_color.rgb * l * line_energy;
+	ROUGHNESS = clamp(0.18 + grime * 0.35 - stain * 0.12, 0.05, 0.7);
+	SPECULAR = 0.6;
 }
 """
 
@@ -94,6 +147,9 @@ func _build() -> void:
 	_build_walls()
 	_build_centerpiece()
 	_build_cover()
+	if atmosphere:
+		_build_floor()
+		_apply_atmosphere()
 
 	var rect := Rect2(Vector2(center.x - half, center.z - half), Vector2(size, size))
 	var spawner: Node = get_parent()
@@ -154,6 +210,73 @@ func _flat_ground_at(x: float, z: float) -> Variant:
 	if normal.y < 0.9 or absf(y - ground_y) > 2.0:
 		return null
 	return y
+
+
+# ── Atmosphere ───────────────────────────────────────────────────────────────
+
+func _build_floor() -> void:
+	var shader := Shader.new()
+	shader.code = FLOOR_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(size + wall_thickness * 2.0, size + wall_thickness * 2.0)
+	var floor_mesh := MeshInstance3D.new()
+	floor_mesh.name = "WetFloor"
+	floor_mesh.mesh = plane
+	floor_mesh.material_override = mat
+	floor_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	arena_root.add_child(floor_mesh)
+	# Just above the real ground so it doesn't z-fight with it.
+	floor_mesh.global_position = Vector3(center.x, ground_y + 0.05, center.z)
+
+
+func _apply_atmosphere() -> void:
+	var level: Node = arena_root.get_parent()
+
+	var we := level.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we != null and we.environment != null:
+		var env: Environment = we.environment
+
+		# Sky: near-black, with a dried-blood glow low on the horizon.
+		var sky_mat := ProceduralSkyMaterial.new()
+		sky_mat.sky_top_color = Color(0.008, 0.004, 0.004)
+		sky_mat.sky_horizon_color = Color(0.11, 0.028, 0.012)
+		sky_mat.ground_horizon_color = Color(0.03, 0.01, 0.006)
+		sky_mat.ground_bottom_color = Color(0, 0, 0)
+		sky_mat.sky_curve = 0.1
+		sky_mat.sun_angle_max = 45.0     # big soft smear instead of a hard disc
+		sky_mat.sun_curve = 0.35
+		var sky := Sky.new()
+		sky.sky_material = sky_mat
+		env.background_mode = Environment.BG_SKY
+		env.sky = sky
+
+		# Dim rust ambient so the grid becomes the main light source.
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color(0.16, 0.05, 0.03)
+		env.ambient_light_energy = ambient_energy
+
+		# Fog: swallows the tops of the walls, mist crawls along the ground.
+		env.fog_enabled = true
+		env.fog_light_color = Color(0.09, 0.02, 0.01)
+		env.fog_density = fog_density
+		env.fog_sky_affect = 0.55        # keeps a little horizon glow through the fog
+		env.fog_height = ground_y + ground_fog_height
+		env.fog_height_density = ground_fog_density
+
+		# Wet floor reflects the red wall lines.
+		env.ssr_enabled = true
+		env.ssr_max_steps = 48
+		env.glow_enabled = true
+
+	# The old orange sun becomes a dim, low, dead one that shows as a smear on the horizon.
+	var sun := level.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	if sun != null:
+		sun.light_color = Color(0.75, 0.18, 0.1)
+		sun.light_energy = 0.7
+		sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
+		sun.rotation_degrees = Vector3(-7.0, 35.0, 0.0)
 
 
 # ── Walls ────────────────────────────────────────────────────────────────────
