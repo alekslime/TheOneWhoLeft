@@ -15,6 +15,7 @@ extends Node
 
 var size: float = 100.0          # arena width and depth in metres
 var cover_count: int = 12
+var chamfer: float = 24.0        # corner cut: the arena is an octagon (convex, so enemies can't get stuck on the perimeter)
 var wall_height: float = 42.0
 var wall_thickness: float = 4.0
 var seed_value: int = 7          # same seed = same layout every run
@@ -121,6 +122,7 @@ shader_type spatial;
 uniform sampler2D tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform float tile = 8.0;
 uniform float crack_energy = 1.2;
+uniform vec2 ritual_center = vec2(0.0);
 varying vec3 wp;
 //NOISE//
 void vertex() {
@@ -146,10 +148,21 @@ void fragment() {
 	crack *= 1.0 - wet;
 	float heat = 0.5 + 0.5 * sin(TIME * 1.3 + p.x * 0.05);
 
+	// Summoning circle etched into the floor around the player's start.
+	vec2 rc = p - ritual_center;
+	float d = length(rc);
+	float ang = atan(rc.y, rc.x);
+	float ring1 = 1.0 - smoothstep(0.0, 0.2, abs(d - 10.0));
+	float ring2 = 1.0 - smoothstep(0.0, 0.13, abs(d - 7.5));
+	float spokes = (1.0 - smoothstep(0.0, 0.07, abs(sin(ang * 4.0)))) * step(7.5, d) * step(d, 10.0);
+	float ritual = max(max(ring1, ring2), spokes);
+	col = mix(col, vec3(0.04, 0.012, 0.01), step(d, 10.4) * 0.6);
+
 	ALBEDO = col;
 	ROUGHNESS = clamp(mix(0.7 - grime * 0.2, 0.05, wet), 0.05, 0.8);
 	SPECULAR = 0.6;
-	EMISSION = vec3(1.0, 0.22, 0.04) * crack * (0.8 + 0.6 * heat) * crack_energy;
+	EMISSION = vec3(1.0, 0.22, 0.04) * crack * (0.8 + 0.6 * heat) * crack_energy
+			+ vec3(1.0, 0.3, 0.05) * ritual * (1.2 + 0.6 * heat);
 }
 """
 
@@ -245,6 +258,7 @@ func _build() -> void:
 	_make_materials()
 	_build_walls()
 	_build_centerpiece()
+	_build_nests()
 	_build_cover()
 	if atmosphere:
 		_build_floor()
@@ -255,7 +269,9 @@ func _build() -> void:
 		_build_gibs()
 		_build_ember_lights()
 
-	var rect := Rect2(Vector2(center.x - half, center.z - half), Vector2(size, size))
+	# The spawner only knows rectangles: give it the biggest square that fits inside the octagon.
+	var inner: float = half - chamfer / 2.0
+	var rect := Rect2(Vector2(center.x - inner, center.z - inner), Vector2(inner * 2.0, inner * 2.0))
 	var spawner: Node = get_parent()
 	if "arena_rect" in spawner:
 		spawner.arena_rect = rect
@@ -392,10 +408,21 @@ func _flat_ground_at(x: float, z: float) -> Variant:
 	return y
 
 
+func _in_arena(p: Vector2, margin: float) -> bool:
+	var dx: float = absf(p.x - center.x)
+	var dz: float = absf(p.y - center.z)
+	return dx <= half - margin and dz <= half - margin and dx + dz <= (half * 2.0 - chamfer) - margin * 1.414
+
+
 func _rand_in_arena(margin: float) -> Vector2:
-	return Vector2(
-		center.x + _rng.randf_range(-half + margin, half - margin),
-		center.z + _rng.randf_range(-half + margin, half - margin))
+	var p := Vector2.ZERO
+	for i in 20:
+		p = Vector2(
+			center.x + _rng.randf_range(-half + margin, half - margin),
+			center.z + _rng.randf_range(-half + margin, half - margin))
+		if _in_arena(p, margin):
+			return p
+	return Vector2(center.x, center.z)
 
 
 # ── Atmosphere ───────────────────────────────────────────────────────────────
@@ -408,6 +435,7 @@ func _build_floor() -> void:
 	var path: String = TEX_DIR + "floor.png"
 	if ResourceLoader.exists(path):
 		mat.set_shader_parameter("tex", load(path))
+	mat.set_shader_parameter("ritual_center", Vector2(center.x, center.z))
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(size + wall_thickness * 2.0, size + wall_thickness * 2.0)
 	var floor_mesh := MeshInstance3D.new()
@@ -472,15 +500,23 @@ func _apply_atmosphere() -> void:
 
 func _build_walls() -> void:
 	var t: float = wall_thickness
-	var span: float = size + t * 2.0
+	var c: float = chamfer
 	var bottom: float = ground_y - 12.0
 	var height: float = wall_height
 	var cy: float = bottom + height / 2.0
-	var s := Vector3(span, height, t)
+	var s := Vector3(size - c * 2.0 + t * 2.0, height, t)
 	_add_box(s, Vector3(center.x, cy, center.z - half - t / 2.0), 0.0, _mats["wall_ns"], "WallNorth")
 	_add_box(s, Vector3(center.x, cy, center.z + half + t / 2.0), 0.0, _mats["wall_ns"], "WallSouth")
 	_add_box(s, Vector3(center.x - half - t / 2.0, cy, center.z), PI / 2.0, _mats["wall_ew"], "WallWest")
 	_add_box(s, Vector3(center.x + half + t / 2.0, cy, center.z), PI / 2.0, _mats["wall_ew"], "WallEast")
+	# The four cut corners.
+	var diag := Vector3(c * sqrt(2.0) + t * 2.0, height, t)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			var n := Vector2(sx, sz).normalized()
+			var mid := Vector2(center.x + sx * (half - c / 2.0), center.z + sz * (half - c / 2.0))
+			var pos: Vector2 = mid + n * (t / 2.0)
+			_add_box(diag, Vector3(pos.x, cy, pos.y), atan2(-n.x, -n.y), _mats["wall_ew"], "WallCorner")
 
 
 # ── Raised platform with a ramp on each side ─────────────────────────────────
@@ -514,6 +550,26 @@ func _build_centerpiece() -> void:
 		ramp.rotation.z = -side * angle
 
 
+# ── Sandbag nests: a crescent of low wall in each cut corner ─────────────────
+
+func _build_nests() -> void:
+	var seg_w: float = 3.8
+	var h: float = 1.5
+	for k in 4:
+		var a: float = PI / 4.0 + k * PI / 2.0
+		var c2 := Vector2(center.x, center.z) + Vector2(cos(a), sin(a)) * 31.0
+		cover_positions.append(c2)
+		var face: float = a + PI        # the crescent faces the middle of the arena
+		for i in 5:
+			var phi: float = face + deg_to_rad(-50.0 + i * 25.0)
+			var px: float = c2.x + cos(phi) * 7.0
+			var pz: float = c2.y + sin(phi) * 7.0
+			var gy = _flat_ground_at(px, pz)
+			if gy == null:
+				continue
+			_add_box(Vector3(seg_w, h, 1.3), Vector3(px, gy + h / 2.0 - 0.3, pz), atan2(-cos(phi), -sin(phi)), _mats["brick"], "Nest%d_%d" % [k, i])
+
+
 # ── Scattered cover ──────────────────────────────────────────────────────────
 
 func _build_cover() -> void:
@@ -531,6 +587,8 @@ func _build_cover() -> void:
 		var x: float = center.x + _rng.randf_range(-half + 8.0, half - 8.0)
 		var z: float = center.z + _rng.randf_range(-half + 8.0, half - 8.0)
 		var p := Vector2(x, z)
+		if not _in_arena(p, 8.0):
+			continue
 		if p.distance_to(Vector2(center.x, center.z)) < 12.0:
 			continue    # keep the player's start clear
 		var too_close := false
@@ -597,11 +655,12 @@ func _build_rails_and_carcasses() -> void:
 		var rail_center := Vector3(wall_face.x, rail_y, wall_face.z) + n * 1.8
 
 		var rail := BoxMesh.new()
-		rail.size = Vector3(size * 0.92, 0.22, 0.22) if absf(a.x) > 0.5 else Vector3(0.22, 0.22, size * 0.92)
+		var rail_len: float = size - chamfer * 2.0 - 4.0
+		rail.size = Vector3(rail_len, 0.22, 0.22) if absf(a.x) > 0.5 else Vector3(0.22, 0.22, rail_len)
 		_add_mesh(rail, rail_center, _mats["rail"], "MeatRail%d" % idx)
 
 		for i in 3:
-			var off: float = _rng.randf_range(-half * 0.75, half * 0.75)
+			var off: float = _rng.randf_range(-(half - chamfer - 3.0), half - chamfer - 3.0)
 			var chain_len: float = _rng.randf_range(2.8, 5.0)
 			var anchor: Vector3 = rail_center + a * off
 			var links: int = int(chain_len / 0.13)
@@ -631,7 +690,7 @@ func _build_growths() -> void:
 		if g < 10:
 			# Against a wall.
 			var side: int = g % 4
-			var along: float = _rng.randf_range(-half + 4.0, half - 4.0)
+			var along: float = _rng.randf_range(-(half - chamfer - 3.0), half - chamfer - 3.0)
 			var inset: float = _rng.randf_range(1.0, 2.5)
 			match side:
 				0: pos2 = Vector2(center.x + along, center.z - half + inset)
@@ -688,7 +747,7 @@ func _build_gibs() -> void:
 func _build_ember_lights() -> void:
 	for i in 8:
 		var side: int = i % 4
-		var along: float = _rng.randf_range(-half + 10.0, half - 10.0)
+		var along: float = _rng.randf_range(-(half - chamfer - 3.0), half - chamfer - 3.0)
 		var inset: float = 3.0
 		var pos := Vector3.ZERO
 		match side:
