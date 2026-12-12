@@ -2,18 +2,18 @@ extends CharacterBody3D
 
 # --- STATS ---
 @export var max_health: float = 45.0
-@export var move_speed: float = 25
+@export var move_speed: float = 13   # was 25 (x0.7 from the spawner = ~9, player runs 11)
 @export var attack_damage: float = 8.0
 @export var attack_range: float = 1.8
 @export var chase_range: float = 28.0
 @export var leap_range: float = 8.0
 
 # --- LEAP ---
-const LEAP_SPEED := 22.0
+const LEAP_SPEED := 14.0         # was 22
 const LEAP_UPWARD := 5.0
-const LEAP_COOLDOWN_MIN := 1.4
-const LEAP_COOLDOWN_MAX := 3.5
-const LEAP_DAMAGE := 20.0
+const LEAP_COOLDOWN_MIN := 3.0   # was 1.4
+const LEAP_COOLDOWN_MAX := 5.5   # was 3.5
+const LEAP_DAMAGE := 15.0        # was 20
 var leap_cooldown_timer := 0.0
 var is_leaping := false
 
