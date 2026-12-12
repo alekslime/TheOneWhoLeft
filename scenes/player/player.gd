@@ -72,6 +72,11 @@ var is_slamming := false
 var slam_jump_timer := 0.0
 var last_slam_time := -10.0
 
+# --- GUN RECOIL (view kick that recovers quickly) ---
+const RECOIL_RECOVERY := 14.0
+var recoil_pitch := 0.0
+var recoil_roll := 0.0
+
 var coyote_timer := 0.0
 var jump_buffer_timer := 0.0
 var fov_kick := 0.0
@@ -404,10 +409,25 @@ func _slam_impact() -> void:
 
 
 func _handle_camera(delta: float) -> void:
+	_handle_recoil(delta)
 	_handle_camera_bob(delta)
 	_handle_camera_fov(delta)
 	_handle_screen_shake(delta)
 	_handle_landing_bob(delta)
+
+
+# Called by weapons when they fire: kicks the view up and tilts it slightly.
+func kick(pitch_deg: float, roll_deg: float = 0.0) -> void:
+	recoil_pitch = clampf(recoil_pitch + deg_to_rad(pitch_deg), 0.0, deg_to_rad(8.0))
+	recoil_roll += deg_to_rad(roll_deg)
+
+
+func _handle_recoil(delta: float) -> void:
+	var t := clampf(delta * RECOIL_RECOVERY, 0.0, 1.0)
+	recoil_pitch = lerpf(recoil_pitch, 0.0, t)
+	recoil_roll = lerpf(recoil_roll, 0.0, t)
+	camera.rotation.x = recoil_pitch
+	camera.rotation.z = recoil_roll
 
 
 func _handle_camera_bob(delta: float) -> void:

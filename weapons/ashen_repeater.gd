@@ -81,10 +81,13 @@ func _fire() -> void:
 		if result:
 			var hit = result["collider"]
 			var hit_pos = result["position"]
+			var dmg := 0.0
 			if hit.has_method("take_damage"):
-				hit.take_damage(calculate_damage())
+				dmg = calculate_damage()
+				hit.take_damage(dmg)
 				do_shake(shake_amount + 0.06)
-			_spawn_hit_effect(hit_pos)
+				_spawn_hit_effect(hit_pos)
+			report_hit(hit, hit_pos, result["normal"], dmg)
 	if muzzle_flash:
 		muzzle_flash.restart()
 		muzzle_flash.emitting = true

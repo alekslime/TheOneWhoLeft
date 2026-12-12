@@ -75,9 +75,12 @@ func _fire() -> void:
 				if not result: break
 				var hit = result["collider"]
 				var hit_pos = result["position"]
+				var dmg := 0.0
 				if hit.has_method("take_damage"):
-					hit.take_damage(calculate_damage())
-				_spawn_hit_effect(hit_pos)
+					dmg = calculate_damage()
+					hit.take_damage(dmg)
+					_spawn_hit_effect(hit_pos)
+				report_hit(hit, hit_pos, result["normal"], dmg)
 				exclude.append(hit)
 				from = hit_pos + direction * 0.1
 				hits_remaining -= 1

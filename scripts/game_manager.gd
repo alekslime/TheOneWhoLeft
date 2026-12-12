@@ -4,6 +4,8 @@ extends Node
 signal kills_changed(kills: int)
 signal kill_event(info: Dictionary)   # fired once per kill with details about how it happened
 signal parry_event
+# Fired for every shot that lands: what was hit, where, surface normal, damage, crit?, enemy?
+signal hit_event(hit: Object, pos: Vector3, normal: Vector3, damage: float, crit: bool, is_enemy: bool)
 
 var kills: int = 0
 var wave: int = 0
@@ -19,6 +21,14 @@ var last_melee_time: float = -10.0
 var is_freeze_active: bool = false
 var freeze_cooldown: float = 0.0
 const FREEZE_COOLDOWN_TIME: float = 1.0  # seconds before another freeze can trigger
+
+
+func _ready() -> void:
+	# Hit markers, hit sounds, enemy hit flash and wall sparks live in their own node.
+	var feedback := CanvasLayer.new()
+	feedback.name = "HitFeedback"
+	feedback.set_script(preload("res://scripts/hit_feedback.gd"))
+	add_child(feedback)
 
 
 func _process(delta: float) -> void:
@@ -52,6 +62,10 @@ func register_kill() -> void:
 
 func register_parry() -> void:
 	parry_event.emit()
+
+
+func report_hit(hit: Object, pos: Vector3, normal: Vector3, damage: float, crit: bool = false) -> void:
+	hit_event.emit(hit, pos, normal, damage, crit, damage > 0.0)
 
 
 func get_time_string() -> String:

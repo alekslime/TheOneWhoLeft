@@ -74,6 +74,7 @@ func try_fire() -> void:
 		start_reload()
 		return
 	_fire()
+	_after_fire()
 
 func start_reload() -> void:
 	if is_reloading or current_ammo == magazine_size:
@@ -105,6 +106,52 @@ func calculate_damage() -> float:
 	if randf() < CRIT_CHANCE:
 		return damage * CRIT_MULTIPLIER
 	return damage
+
+# ── Gun feel ─────────────────────────────────────────────────────────────────
+var _muzzle_light: OmniLight3D = null
+var _muzzle_tween: Tween = null
+
+# kick = view kick in degrees, roll = random sideways tilt, fov = FOV punch, light = muzzle light brightness
+func _feel_profile() -> Dictionary:
+	match weapon_name:
+		"The Remnant":
+			return {"kick": 2.2, "roll": 0.8, "fov": 3.0, "light": 5.0}
+		"The Grief":
+			return {"kick": 3.0, "roll": 1.0, "fov": 4.0, "light": 6.0}
+		"Ashen Repeater":
+			return {"kick": 0.35, "roll": 0.25, "fov": 0.5, "light": 2.5}
+		"The Hollow Round":
+			return {"kick": 2.0, "roll": 0.6, "fov": 2.5, "light": 4.0}
+	return {"kick": 1.0, "roll": 0.3, "fov": 1.0, "light": 3.0}
+
+func _after_fire() -> void:
+	var f: Dictionary = _feel_profile()
+	if player and player.has_method("kick"):
+		player.kick(f["kick"], randf_range(-f["roll"], f["roll"]))
+	if player and "fov_kick" in player:
+		player.fov_kick += f["fov"]
+	_flash_muzzle_light(f["light"])
+
+func _flash_muzzle_light(energy: float) -> void:
+	var fp := get_node_or_null("FirePoint")
+	if fp == null:
+		return
+	if _muzzle_light == null:
+		_muzzle_light = OmniLight3D.new()
+		_muzzle_light.light_color = Color(1.0, 0.72, 0.38)
+		_muzzle_light.omni_range = 12.0
+		_muzzle_light.shadow_enabled = false
+		_muzzle_light.light_energy = 0.0
+		fp.add_child(_muzzle_light)
+	_muzzle_light.light_energy = energy
+	if _muzzle_tween:
+		_muzzle_tween.kill()
+	_muzzle_tween = create_tween()
+	_muzzle_tween.tween_property(_muzzle_light, "light_energy", 0.0, 0.07)
+
+# ── Hit reporting (drives hit markers, hit sounds, enemy flash, wall sparks) ──
+func report_hit(hit: Object, pos: Vector3, normal: Vector3, dmg: float) -> void:
+	GameManager.report_hit(hit, pos, normal, dmg, dmg > damage * 1.5)
 
 # ── Override in child weapons ─────────────────────────────────────────────────
 func _fire() -> void:

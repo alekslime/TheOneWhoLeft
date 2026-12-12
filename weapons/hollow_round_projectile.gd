@@ -74,6 +74,7 @@ func _implode() -> void:
 			body.velocity += pull_dir * pull_force
 		if body.has_method("take_damage"):
 			body.take_damage(damage)
+			GameManager.report_hit(body, body.global_position, Vector3.UP, damage, false)
 	# Play explosion sound at implosion point
 	var explosion_audio = AudioStreamPlayer3D.new()
 	get_tree().current_scene.add_child(explosion_audio)
