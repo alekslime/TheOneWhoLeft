@@ -99,13 +99,21 @@ func _build_dash_icons(parent: Control) -> void:
 
 # Ammo block (bottom right) and the blood along the screen edges.
 func _build_occult_frame(parent: Control) -> void:
-	# Thin blood along the right edge only, so it never covers the action.
+	# Blood along the right edge only, so it never covers the left side of the action.
 	var edge_w := 54.0
 	var right := UI.art(parent, "blood_border_right", Vector2.ZERO, Vector2(edge_w, 0), false, Color(1, 1, 1, 0.8))
 	right.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	right.offset_left = -edge_w
 	right.offset_right = 0.0
 	parent.move_child(right, 0)
+
+	# On top of that band: an irregular blood mass with veins creeping farther inward (art from tools/gen_blood_creep.py).
+	var creep_w := 300.0
+	var creep := UI.art(parent, "blood_creep_right", Vector2.ZERO, Vector2(creep_w, 0), false, Color(1, 1, 1, 0.9))
+	creep.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	creep.offset_left = -creep_w
+	creep.offset_right = 0.0
+	parent.move_child(creep, 0)       # under the band, still under everything else
 
 	ammo_label.visible = false
 	var br := UI.group(parent, 1.0, 1.0)

@@ -19,11 +19,12 @@ var subtitle_label: Label
 var countdown_label: Label
 var score_label: Label
 var rank_label: Label
+var rank_frame: TextureRect
+var _last_rank := 0
 var style_bar_bg: ColorRect
 var style_bar_fill: ColorRect
 var bonus_label: Label
 var timer_label: Label
-var debug_label: Label
 var progress_clip: Control
 var progress_fill: ColorRect
 var bonus_plate: Panel
@@ -107,7 +108,9 @@ func _build_ui() -> void:
 	kills_label.pivot_offset = Vector2(92, 28)
 
 	UI.plate(tr, Rect2(-297, 126, 185, 62))
-	rank_label = UI.label(tr, Rect2(-293, 128, 78, 58), 44)
+	rank_frame = UI.art(tr, "rank_frame", Vector2(-293, 128), Vector2(78, 58))      # engraved frame around the letter
+	rank_label = UI.label(tr, Rect2(-293, 128, 78, 58), 44, HORIZONTAL_ALIGNMENT_CENTER, UI.BONE)   # ivory, whatever the rank
+	rank_label.pivot_offset = Vector2(39, 29)
 	score_label = UI.label(tr, Rect2(-212, 130, 96, 28), 22, HORIZONTAL_ALIGNMENT_RIGHT)
 	style_bar_bg = ColorRect.new()
 	style_bar_bg.color = Color(1, 1, 1, 0.12)
@@ -124,13 +127,6 @@ func _build_ui() -> void:
 	bonus_plate = UI.plate(tr, Rect2(-297, 194, 185, 40))
 	bonus_plate.modulate.a = 0.0
 	bonus_label = UI.label(bonus_plate, Rect2(0, 0, 185, 40), 24)
-
-	# Spawner debug numbers (only when debug_log is on) live in the corner, not in the plate.
-	debug_label = _make_label(root, 16, Control.PRESET_TOP_LEFT, HORIZONTAL_ALIGNMENT_LEFT)
-	debug_label.offset_left = 16.0
-	debug_label.offset_top = 12.0
-	debug_label.offset_right = 600.0
-	debug_label.offset_bottom = 40.0
 
 	# ---------- centre text (screen pixels, below the top plates) ----------
 	countdown_label = _make_label(root, 28, Control.PRESET_TOP_WIDE, HORIZONTAL_ALIGNMENT_CENTER)
@@ -198,8 +194,6 @@ func _process(delta: float) -> void:
 		enemies_label.add_theme_font_size_override("font_size", 28)
 		progress_fill.color = UI.BLOOD
 		enemies_label.text = "%d / %d" % [done, total]
-		if spawner.debug_log:
-			debug_label.text = "spawned %d, alive %d, failed %d" % [spawner.spawned_this_wave, spawner.alive_count, spawner.spawn_failures]
 		target = float(done) / float(maxi(total, 1))
 		countdown_label.text = ""
 	else:
@@ -262,8 +256,12 @@ func _update_style(delta: float) -> void:
 
 	var rank_color: Color = RANK_COLORS[style_meter.rank]
 	rank_label.text = style_meter.get_rank_name()
-	rank_label.add_theme_color_override("font_color", rank_color)
-	rank_label.modulate.a = 0.35 + 0.65 * clampf(style_meter.style / 20.0, 0.0, 1.0)
+	rank_label.modulate.a = 0.8 + 0.2 * clampf(style_meter.style / 20.0, 0.0, 1.0)
+	if style_meter.rank != _last_rank:
+		if style_meter.rank > _last_rank:      # rank up: the letter thumps in
+			rank_label.scale = Vector2(1.35, 1.35)
+			create_tween().tween_property(rank_label, "scale", Vector2.ONE, 0.25)
+		_last_rank = style_meter.rank
 	style_bar_fill.color = rank_color
 	var bar_width: float = style_bar_bg.size.x
 	var within_rank: float = fmod(style_meter.style, 100.0 / 6.0) / (100.0 / 6.0)

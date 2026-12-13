@@ -7,12 +7,21 @@ const SCALE := 0.82                      # overall size
 const ART_POS := Vector2(14, -490)      # from the bottom-left corner of the screen
 const HINGE := Vector2(360, 280)         # the point (in art pixels) the wing flaps around
 const CELL := 46                         # size of a torn-off piece
+# Each damage stage gets its own tone on top of the art (index 0 = stage 1, almost gone),
+# so a stage change is readable even where two frames look alike.
+const STAGE_TONE := [
+	Color(1.0, 0.5, 0.45), Color(1.0, 0.66, 0.6), Color(1.0, 0.8, 0.76),
+	Color(1.0, 0.92, 0.89), Color(1.0, 1.0, 1.0),
+]
+const GHOST := Color(0.55, 0.03, 0.03, 0.55)   # the part of the wing you've lost, drawn as a dark red ghost
 
 var player: Node
 var frames: Array = []                   # index 0 = stage 1 (almost gone)
 var pieces := {}                         # stage -> cells that stage loses on the way down
 
 var stage := 5
+var tone := Color.WHITE
+var drop := 0.0                          # 1 right after a stage is lost, fades out
 var hp := -1.0
 var t := 0.0
 var shake := 0.0
@@ -83,6 +92,8 @@ func _process(delta: float) -> void:
 	beat += delta * lerpf(9.0, 2.0, hp)      # heartbeat speeds up as you weaken
 	shake = move_toward(shake, 0.0, delta * 45.0)
 	hurt = move_toward(hurt, 0.0, delta * 3.0)
+	drop = move_toward(drop, 0.0, delta * 1.6)
+	tone = tone.lerp(STAGE_TONE[stage - 1], minf(delta * 6.0, 1.0))
 	heal_glow = move_toward(heal_glow, 0.0, delta * 1.5)
 	flap = move_toward(flap, 0.0, delta * 2.5)
 
@@ -112,6 +123,9 @@ func _on_hurt(amount: float, new_stage: int) -> void:
 		var list: Array = pieces.get(stage, [])
 		for i in mini(3, list.size()):
 			_add_shard(list.pick_random(), true)
+	if new_stage < stage:
+		drop = 1.0                         # a whole stage gone: bigger shake and a swell
+		shake = maxf(shake, 24.0)
 	stage = mini(stage, new_stage)
 
 
@@ -143,12 +157,12 @@ func _draw() -> void:
 	var jitter := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * (shake + low * 3.0)
 	# A slow breath, plus a harder fold when something happens.
 	var fold := 1.0 - (0.5 + 0.5 * sin(t * 2.2)) * 0.035 - absf(sin(flap * PI * 3.0)) * flap * 0.22
-	var size_now := SCALE * (1.0 + pulse * 0.025 * (0.4 + low))
+	var size_now := SCALE * (1.0 + pulse * 0.025 * (0.4 + low) + drop * 0.1)
 	var origin := ART_POS + HINGE * SCALE + sway + jitter
 	var base := Transform2D(sin(t * 1.3) * 0.012 + sway.x * 0.0015, origin)
 	base = base * Transform2D(0.0, Vector2(size_now * fold, size_now), 0.0, Vector2.ZERO)
 
-	var tint := Color.WHITE.lerp(Color(1.0, 0.35, 0.3), low * (0.35 + 0.65 * pulse))
+	var tint := tone.lerp(Color(1.0, 0.35, 0.3), low * (0.35 + 0.65 * pulse))
 	tint = tint.lerp(Color(1.0, 0.08, 0.05), hurt)
 	tint = tint.lerp(Color(0.75, 1.0, 0.6), heal_glow)
 
@@ -157,6 +171,10 @@ func _draw() -> void:
 	if shards.any(func(s): return not s.falling):
 		shown = 1 if stage <= 1 else stage - 1   # regrowing: pieces are still flying in
 	if hp > 0.0:
+		if shown < 5:
+			var g := GHOST
+			g.a *= 0.75 + 0.25 * pulse
+			draw_texture(frames[4], -HINGE, g)      # silhouette of the whole wing under what's left
 		draw_texture(frames[shown - 1], -HINGE, tint)
 
 	for s in shards:
@@ -166,3 +184,14 @@ func _draw() -> void:
 		var c := tint
 		c.a = 1.0 - clampf((s.age - 0.6) / 0.5, 0.0, 1.0)
 		draw_texture_rect_region(s.tex, Rect2(-half, s.rect.size), s.rect, c)
+
+
+# Debug builds only: [ takes a stage off the wing, ] puts one back, so all five stages can be checked in a minute.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not OS.is_debug_build() or player == null or not is_instance_valid(player):
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_BRACKETLEFT:
+			player.current_health = maxf(player.current_health - player.max_health * 0.2, 1.0)
+		elif event.keycode == KEY_BRACKETRIGHT:
+			player.current_health = minf(player.current_health + player.max_health * 0.2, player.max_health)

@@ -172,7 +172,6 @@ void fragment() {
 	col = mix(col, blood_col, blood * 0.9);
 
 	// Flesh: creeps down from the top and grows in patches. Veins throb.
-	float beat = heartbeat(TIME * 2.4);
 	float patch = smoothstep(patch_lo, patch_lo + 0.06, fbm(p * 0.1 + 3.0));
 	float up = smoothstep(top_height * 0.6, top_height * 0.9, h + (fbm(p * 0.12) - 0.5) * 14.0);
 	float fm = clamp(max(patch * 0.9, up), 0.0, 1.0) * flesh_amount;
@@ -181,13 +180,16 @@ void fragment() {
 	float veins = smoothstep(0.82, 0.97, ridge);
 	vec3 flesh_col = mix(vec3(0.22, 0.025, 0.03), vec3(0.45, 0.08, 0.07), fbm(p * 1.2));
 	flesh_col = mix(flesh_col, vec3(0.1, 0.01, 0.02), veins * 0.6);
+	// Darker, and modulated by the brick/concrete underneath so flesh reads as stained stone,
+	// not a flat red slab. (Under 8-energy torches the old bright flesh clipped to flat red.)
+	float stone = dot(col, vec3(0.3, 0.59, 0.11)) / max(dot(tint, vec3(0.3, 0.59, 0.11)), 0.05);
+	flesh_col *= 0.62 * (0.55 + 0.6 * clamp(stone, 0.0, 1.5));
 	col = mix(col, flesh_col, fm);
 
 	float wet = max(blood, fm);
 	ALBEDO = col;
-	ROUGHNESS = mix(0.9, 0.18, wet);
-	SPECULAR = mix(0.2, 0.7, wet);
-	EMISSION = vec3(0.6, 0.04, 0.03) * veins * fm * (0.12 + beat * 0.8);
+	ROUGHNESS = mix(0.9, 0.5, wet);
+	SPECULAR = mix(0.2, 0.3, wet);
 }
 """
 
@@ -249,8 +251,8 @@ void fragment() {
 	ALBEDO = col;
 	ROUGHNESS = clamp(mix(0.7 - grime * 0.2, 0.05, wet), 0.05, 0.8);
 	SPECULAR = 0.6;
-	EMISSION = vec3(0.9, 0.04, 0.03) * crack * (0.8 + 0.6 * heat) * crack_energy
-			+ vec3(0.9, 0.05, 0.03) * ritual * (1.2 + 0.6 * heat);
+	// No emission: cracks and ritual lines are darker stained marks instead of glowing ones.
+	ALBEDO = mix(ALBEDO, vec3(0.03, 0.004, 0.004), clamp(crack * 0.6 + ritual * 0.5, 0.0, 0.8));
 }
 """
 
@@ -264,7 +266,6 @@ varying vec3 lp;
 //NOISE//
 void vertex() {
 	lp = VERTEX;
-	VERTEX += NORMAL * heartbeat(TIME * 2.4 + phase) * 0.06 * pulse;
 }
 void fragment() {
 	vec3 q = lp * 2.2;
@@ -274,9 +275,8 @@ void fragment() {
 	vec3 base = mix(vec3(0.20, 0.02, 0.03), vec3(0.5, 0.1, 0.09), n);
 	base = mix(base, vec3(0.08, 0.005, 0.01), veins * 0.6);
 	ALBEDO = base;
-	ROUGHNESS = 0.2;
-	SPECULAR = 0.8;
-	EMISSION = vec3(0.7, 0.04, 0.03) * veins * (0.1 + heartbeat(TIME * 2.4 + phase) * 0.9);
+	ROUGHNESS = 0.4;
+	SPECULAR = 0.4;
 }
 """
 
@@ -302,7 +302,7 @@ void sky() {
 	float rn = fbm(uv * 0.9 + 3.0 + vec2(0.0, t * 3.0));
 	float rift = 1.0 - smoothstep(0.0, 0.03, abs(rn - 0.5));
 	rift *= smoothstep(0.05, 0.4, d.y);
-	col += vec3(0.9, 0.05, 0.03) * rift * (0.9 + 0.3 * sin(TIME * 0.7 + uv.x * 3.0)) * mix(0.1, 0.5, hell);
+	col += vec3(0.9, 0.05, 0.03) * rift * 0.9 * mix(0.1, 0.5, hell);
 	float a = dot(d, normalize(sun_dir));
 	float disc = smoothstep(0.9945, 0.9950, a);
 	col += mix(vec3(0.7, 0.75, 0.9), vec3(1.0, 0.08, 0.03), hell) * pow(max(a, 0.0), 80.0) * 0.9;
@@ -340,7 +340,7 @@ void fragment() {
 	float lit = step(0.93, hash21(id + 3.7));
 	float win = step(0.25, f.x) * step(f.x, 0.75) * step(0.3, f.y) * step(f.y, 0.7) * lit;
 	win *= is_top ? 0.0 : 1.0;
-	col += mix(vec3(0.85, 0.85, 0.8), vec3(1.0, 0.08, 0.04), hell) * win * (0.7 + 0.3 * sin(TIME * 3.0 + hash21(id) * 20.0)) * (1.0 - lava) * (1.0 - hell * 0.6);
+	col += mix(vec3(0.85, 0.85, 0.8), vec3(1.0, 0.08, 0.04), hell) * win * 0.85 * (1.0 - lava) * (1.0 - hell * 0.6);
 	if (lava > 0.5 || hell > 0.05) {
 		float rn = fbm(vec2(u * 0.05, h * 0.04) + TIME * 0.02);
 		float vein = 1.0 - smoothstep(0.0, 0.035, abs(rn - 0.5));
@@ -413,13 +413,13 @@ func _process(delta: float) -> void:
 		if is_instance_valid(l) and l.visible:
 			var ph: float = l.get_meta("ph")
 			var base: float = l.get_meta("base")
-			var k: float = 0.72 + 0.28 * sin(_time * 13.0 + ph) * sin(_time * 7.3 + ph * 1.7)
+			var k: float = 1.0      # steady: no flicker
 			l.light_energy = base * k
 			if l.has_meta("flame"):
 				var fl: MeshInstance3D = l.get_meta("flame")
 				if is_instance_valid(fl):
-					fl.scale = Vector3(0.9 + 0.2 * k, 0.55 + 0.7 * k, 0.9 + 0.2 * k)
-					fl.rotation = Vector3(sin(_time * 3.1 + ph) * 0.09, 0.0, cos(_time * 2.3 + ph * 1.3) * 0.09)
+					fl.scale = Vector3(1.0, 1.0, 1.0)
+					fl.rotation = Vector3.ZERO
 	_track_player(delta)
 
 
@@ -692,7 +692,14 @@ func _make_mats(flesh: float, blood: float, top_override: float = -1.0) -> Dicti
 	m["corrugated"] = _gore_mat("cover_corrugated", Color(0.8, 0.72, 0.68), 0.9, flesh * 0.2, blood * 0.9, top)
 	m["plate"] = _gore_mat("cover_plate", Color(0.75, 0.68, 0.65), 0.9, 0.0, blood * 0.8, top)
 	m["rail"] = _gore_mat("cover_rust", Color(0.4, 0.3, 0.28), 1.0, 0.0, blood * 0.3, top)
-	m["ceiling"] = _gore_mat("wall_concrete", Color(0.5, 0.45, 0.43), 2.4, flesh * 0.6, blood * 0.3, top)
+	# Ceilings: dark stained concrete. Flesh only in a few patches (top_height 999 turns off the
+	# "flesh creeps down from the top" band, which swallowed a low ceiling whole) and fewer blood splats.
+	m["ceiling"] = _gore_mat("wall_concrete", Color(0.4, 0.35, 0.34), 2.4, flesh * 0.4, blood * 0.35, 999.0)
+	m["ceiling"].set_shader_parameter("patch_lo", 0.8)
+	# Ribs and beams under the ceiling: dry dark brick. hellstone is wet flesh (gloss + pulsing
+	# emission), which lit up like neon against the red lights up there.
+	m["rib"] = _gore_mat("wall_brick", Color(0.38, 0.3, 0.28), 1.4, 0.15, 0.25, 999.0)
+	m["rib"].set_shader_parameter("patch_lo", 0.82)
 	m["hellstone"] = _gore_mat("wall_brick", Color(0.65, 0.5, 0.46), 1.4, 1.0, 1.0, top)
 	return m
 
@@ -855,7 +862,7 @@ func _build_chamber(c: Dictionary) -> void:
 		var w: float = c["w"]
 		var t: float = wall_thickness
 		var span: float = float(c["l"]) + t * 2.0
-		_add_box(Vector3(w + t * 2.0, 1.5, span), Vector3(0, float(st["ceiling"]) + 0.75, (float(c["v0"]) + float(c["v1"])) / 2.0), 0.0, _m["hellstone"], "Ceiling")
+		_add_box(Vector3(w + t * 2.0, 1.5, span), Vector3(0, float(st["ceiling"]) + 0.75, (float(c["v0"]) + float(c["v1"])) / 2.0), 0.0, _m["ceiling"], "Ceiling")
 
 	match String(st["kind"]):
 		"cellar":
@@ -1007,7 +1014,7 @@ func _kind_cellar(c: Dictionary) -> void:
 			_add_visual_box(Vector3(2.2, 0.5, 2.2), Vector3(u, ch - 0.25, v), _m["wall_ew"], "PierCap%d" % n)
 			_cover_pos.append(Vector2(u, v))
 			n += 1
-		_add_visual_box(Vector3(w, 0.6, 0.9), Vector3(0, ch - 0.3, v), _m["hellstone"], "Rib%d" % n)
+		_add_visual_box(Vector3(w, 0.6, 0.9), Vector3(0, ch - 0.3, v), _m["rib"], "Rib%d" % n)
 		v += 8.0
 
 	# Wine racks against both side walls, bottles on the shelves.
@@ -1270,10 +1277,10 @@ func _kind_hall(c: Dictionary) -> void:
 			_add_visual_box(Vector3(2.1, 0.5, 2.1), Vector3(u, ch - 0.25, v), _m["wall_ew"], "ColonnadeCap%d" % n)
 			_cover_pos.append(Vector2(u, v))
 			n += 1
-		_add_visual_box(Vector3(w, 0.6, 0.8), Vector3(0, ch - 0.3, v), _m["hellstone"], "Rib%d" % n)
+		_add_visual_box(Vector3(w, 0.6, 0.8), Vector3(0, ch - 0.3, v), _m["rib"], "Rib%d" % n)
 		v += 10.0
 	for side in [-1.0, 1.0]:
-		_add_visual_box(Vector3(0.7, 0.7, v1 - v0), Vector3(side * row_u, ch - 0.35, (v0 + v1) / 2.0), _m["hellstone"], "Beam")
+		_add_visual_box(Vector3(0.7, 0.7, v1 - v0), Vector3(side * row_u, ch - 0.35, (v0 + v1) / 2.0), _m["rib"], "Beam")
 
 	# Barricades staggered down the middle (between the pillars), chest high.
 	var vb: float = v0 + 13.0

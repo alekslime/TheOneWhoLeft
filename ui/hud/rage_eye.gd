@@ -25,6 +25,7 @@ var t := 0.0
 var last_hp := -1.0
 var last_kills := 0
 var was_raging := false
+var iris := 0.0                       # 0..1, how red the iris is
 
 
 func _ready() -> void:
@@ -84,6 +85,8 @@ func _process(delta: float) -> void:
 	was_raging = raging
 
 	step_timer -= delta
+	if ready and shown != 5:
+		shown = 5
 	if step_timer <= 0.0 and shown != target:
 		shown += signi(target - shown)
 		step_timer = 0.06
@@ -94,7 +97,7 @@ func _process(delta: float) -> void:
 		if not ready and not raging:
 			blink = 0.12
 	blink = maxf(blink - delta, 0.0)
-	var frame := 1 if blink > 0.0 else shown
+	var frame := 1 if (blink > 0.0 and not ready and not raging) else shown
 
 	look = look.lerp(_where_to_look(delta), minf(delta * 12.0, 1.0))
 	eye.texture = frames[frame - 1]
@@ -109,7 +112,12 @@ func _process(delta: float) -> void:
 	if ready or raging:
 		throb = 0.05 * sin(t * (14.0 if raging else 7.0))
 		jitter = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * (3.5 if raging else 1.5)
-		tint = Color.WHITE.lerp(Color(1.0, 0.55, 0.5), 0.5 + 0.5 * sin(t * 7.0))
+		# Keep the white of the eye white: a pink wash killed the contrast with the red iris.
+		tint = Color.WHITE.lerp(Color(1.0, 0.82, 0.8), 0.5 + 0.5 * sin(t * 7.0))
+	# Red iris: fades in when rage is ready, stays through the rage, fades out after.
+	iris = move_toward(iris, 1.0 if (ready or raging) else 0.0, delta * 6.0)
+	mat.set_shader_parameter("rage_iris", iris)
+	mat.set_shader_parameter("iris_glow", 1.0 + 0.25 * sin(t * (14.0 if raging else 7.0)) * iris)
 	eye.scale = Vector2.ONE * SCALE * (1.0 + throb + pop * 0.12 + sin(t * 1.7) * 0.012)
 	eye.position = CENTRE - eye.size * 0.5 + jitter
 	eye.modulate = tint
