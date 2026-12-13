@@ -46,29 +46,29 @@ const STAGES: Array = [
 	{
 		"name": "THE CELLAR", "sub": "Home. It was never empty.", "kind": "cellar", "w": 0.26, "l": 0.40, "last_wave": 3, "cover": 3, "ceiling": 4.4,
 		"flesh": 0.9, "blood": 0.5, "top": 4.4, "patch": 0.5, "crack": 0.0, "hell": 0.0, "ritual": 0.0,
-		"ambient": Color(0.6, 0.45, 0.38), "ambient_e": 2.2, "fog": Color(0.09, 0.04, 0.03), "fog_d": 0.007, "sun_e": 0.0,
-		"light": Color(1.0, 0.52, 0.25), "light_e": 8.0, "lights": 14, "light_y": 2.9, "light_range": 24.0,
+		"ambient": Color(0.5, 0.4, 0.36), "ambient_e": 1.9, "fog": Color(0.05, 0.025, 0.02), "fog_d": 0.008, "sun_e": 0.0,
+		"light": Color(1.0, 0.58, 0.32), "light_e": 6.5, "lights": 14, "light_y": 2.9, "light_range": 19.0,
 		"rails": false, "growths": 10, "gibs": 6, "fixture": "torch", "slab": 0.0, "pitch": 10.0,
 	},
 	{
 		"name": "THE HALL OF HOOKS", "sub": "They hung their offerings here.", "kind": "hall", "w": 0.28, "l": 0.46, "last_wave": 6, "cover": 2, "ceiling": 5.2,
 		"flesh": 0.9, "blood": 0.7, "top": 5.2, "patch": 0.45, "crack": 0.35, "hell": 0.35, "ritual": 0.0,
-		"ambient": Color(0.58, 0.4, 0.34), "ambient_e": 2.4, "fog": Color(0.1, 0.04, 0.03), "fog_d": 0.008, "sun_e": 0.0,
-		"light": Color(1.0, 0.45, 0.22), "light_e": 9.0, "lights": 10, "light_y": 3.0, "light_range": 22.0,
+		"ambient": Color(0.48, 0.36, 0.32), "ambient_e": 1.9, "fog": Color(0.05, 0.025, 0.02), "fog_d": 0.009, "sun_e": 0.0,
+		"light": Color(1.0, 0.5, 0.28), "light_e": 6.8, "lights": 10, "light_y": 3.0, "light_range": 19.0,
 		"rails": true, "growths": 8, "gibs": 8, "fixture": "sconce", "slab": 0.0, "pitch": 10.0,
 	},
 	{
 		"name": "THE ABATTOIR", "sub": "Salvation through suffering.", "kind": "abattoir", "w": 0.36, "l": 0.48, "last_wave": 9, "cover": 7, "ceiling": 6.5,
 		"flesh": 1.0, "blood": 1.0, "top": 6.5, "patch": 0.38, "crack": 1.2, "hell": 0.65, "ritual": 0.0,
-		"ambient": Color(0.54, 0.33, 0.28), "ambient_e": 2.3, "fog": Color(0.12, 0.03, 0.025), "fog_d": 0.009, "sun_e": 0.0,
-		"light": Color(1.0, 0.34, 0.17), "light_e": 8.5, "lights": 10, "light_y": 4.2, "light_range": 24.0,
+		"ambient": Color(0.44, 0.28, 0.25), "ambient_e": 1.9, "fog": Color(0.07, 0.02, 0.016), "fog_d": 0.01, "sun_e": 0.0,
+		"light": Color(1.0, 0.36, 0.2), "light_e": 6.5, "lights": 10, "light_y": 4.2, "light_range": 20.0,
 		"rails": true, "growths": 14, "gibs": 14, "fixture": "lamp", "slab": 0.0, "pitch": 12.0,
 	},
 	{
 		"name": "THE BREACH", "sub": "It was watching the whole time.", "kind": "breach", "w": 0.42, "l": 0.5, "last_wave": -1, "cover": 6, "ceiling": 0.0,
 		"flesh": 1.0, "blood": 1.0, "top": 9.0, "patch": 0.35, "crack": 2.4, "hell": 1.0, "ritual": 1.0,
-		"ambient": Color(0.34, 0.08, 0.09), "ambient_e": 0.9, "fog": Color(0.14, 0.02, 0.02), "fog_d": 0.010, "sun_e": 0.6,
-		"light": Color(0.9, 0.05, 0.03), "light_e": 4.0, "lights": 10, "light_y": 1.6, "light_range": 30.0,
+		"ambient": Color(0.3, 0.07, 0.08), "ambient_e": 0.95, "fog": Color(0.09, 0.015, 0.015), "fog_d": 0.01, "sun_e": 0.6,
+		"light": Color(0.9, 0.06, 0.04), "light_e": 3.8, "lights": 10, "light_y": 1.6, "light_range": 26.0,
 		"rails": true, "growths": 16, "gibs": 20, "fixture": "vent", "slab": 0.0, "pitch": 12.0,
 	},
 ]
@@ -2156,11 +2156,17 @@ func _apply_atmosphere() -> void:
 		# Wet floor reflects the embers.
 		_env.ssr_enabled = true
 		_env.ssr_max_steps = 48
-		_env.glow_enabled = true
+		_env.glow_enabled = false      # no bloom: it made every lit surface glow
 
 	var crt := level.get_node_or_null("CanvasLayer/ColorRect2") as ColorRect
 	if crt != null:
 		_grade_mat = crt.material as ShaderMaterial
+		if _grade_mat != null:
+			_grade_mat.set_shader_parameter("exposure", 1.2)
+			_grade_mat.set_shader_parameter("gamma", 1.2)
+			_grade_mat.set_shader_parameter("red_keep", 1.0)
+			_grade_mat.set_shader_parameter("black_crush", 0.02)
+			_grade_mat.set_shader_parameter("vignette_strength", 0.8)
 
 	_apply_look(0, true)
 
