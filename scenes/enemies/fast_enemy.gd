@@ -6,22 +6,31 @@ extends CharacterBody3D
 @export var attack_damage: float = 8.0
 @export var attack_range: float = 1.8
 @export var chase_range: float = 28.0
-@export var leap_range: float = 8.0
+@export var leap_range: float = 7.0
 
-# --- LEAP ---
-const LEAP_SPEED := 14.0         # was 22
-const LEAP_UPWARD := 5.0
-const LEAP_COOLDOWN_MIN := 3.0   # was 1.4
-const LEAP_COOLDOWN_MAX := 5.5   # was 3.5
-const LEAP_DAMAGE := 15.0        # was 20
+# --- THE PATTERN (readable, so it can be aimed at) ---
+#   1. ORBIT   circle the player in ONE direction for ~2s, drifting closer (smooth, no jitter)
+#   2. WINDUP  stop dead and glow orange for 0.4s  <- the tell
+#   3. LEAP    one straight committed lunge, no steering
+#   4. RECOVER stand still for 0.7s after landing  <- the shot window
+const LEAP_SPEED := 17.0
+const LEAP_UPWARD := 4.5
+const LEAP_COOLDOWN_MIN := 2.5
+const LEAP_COOLDOWN_MAX := 4.0
+const LEAP_DAMAGE := 15.0
+const WINDUP_TIME := 0.4
+const RECOVER_TIME := 0.7
+const ORBIT_SWITCH_MIN := 1.4
+const ORBIT_SWITCH_MAX := 2.4
+const ORBIT_ACCEL := 60.0        # how fast velocity turns toward where it wants to go (no instant jitter)
 var leap_cooldown_timer := 0.0
 var is_leaping := false
-
-# --- ERRATIC MOVEMENT ---
-const ERRATIC_INTERVAL_MIN := 0.3
-const ERRATIC_INTERVAL_MAX := 0.8
-var erratic_timer := 0.0
-var erratic_offset := Vector3.ZERO
+var leap_time := 0.0
+var leap_hit := false
+var lunge_dir := Vector3.ZERO
+var action_timer := 0.0
+var orbit_dir := 1.0
+var orbit_timer := 0.0
 
 # --- STATE ---
 var current_health: float
@@ -32,6 +41,7 @@ var is_dead: bool = false
 var flash_timer := 0.0
 const FLASH_DURATION := 0.08
 var original_material: Material = null
+var windup_material: StandardMaterial3D = null
 var flash_material: StandardMaterial3D = null
 
 # --- STAGGER ---
@@ -53,7 +63,7 @@ const GRAVITY = 24.0
 
 @export var health_pickup_scene: PackedScene
 
-enum State { IDLE, CHASE, LEAP, ATTACK, DEAD }
+enum State { IDLE, CHASE, WINDUP, LEAP, RECOVER, ATTACK, DEAD }
 var state: State = State.IDLE
 
 
@@ -64,9 +74,15 @@ func _ready() -> void:
 	attack_timer.timeout.connect(_on_attack_timer_timeout)
 	attack_timer.start()
 	leap_cooldown_timer = randf_range(0.5, LEAP_COOLDOWN_MAX)
-	erratic_timer = randf_range(ERRATIC_INTERVAL_MIN, ERRATIC_INTERVAL_MAX)
+	orbit_dir = 1.0 if randf() > 0.5 else -1.0
+	orbit_timer = randf_range(ORBIT_SWITCH_MIN, ORBIT_SWITCH_MAX)
 	original_material = mesh.get_active_material(0)
 	flash_material = StandardMaterial3D.new()
+	windup_material = StandardMaterial3D.new()
+	windup_material.albedo_color = Color(1.0, 0.45, 0.1)
+	windup_material.emission_enabled = true
+	windup_material.emission = Color(1.0, 0.5, 0.1)
+	windup_material.emission_energy_multiplier = 3.0
 	# Angels flash cold blue — not red. They're not evil, just broken.
 	flash_material.albedo_color = Color(0.3, 0.4, 1.0)
 	flash_material.emission_enabled = true
@@ -81,7 +97,7 @@ func _physics_process(delta: float) -> void:
 	_handle_stagger(delta)
 	_handle_leap_cooldown(delta)
 	if not is_staggered:
-		_update_state()
+		_update_state(delta)
 		_handle_state(delta)
 	_handle_flash(delta)
 	move_and_slide()
@@ -107,59 +123,63 @@ func _handle_leap_cooldown(delta: float) -> void:
 		leap_cooldown_timer -= delta
 
 
-func _try_leap() -> bool:
-	if leap_cooldown_timer > 0.0 or is_leaping or player == null:
-		return false
-	if global_position.distance_to(player.global_position) > leap_range:
-		return false
-	if randf() > 0.55:
-		return false
-	_execute_leap()
-	return true
-
-
-func _execute_leap() -> void:
-	is_leaping = true
+func _start_windup() -> void:
+	state = State.WINDUP
+	action_timer = WINDUP_TIME
 	leap_cooldown_timer = randf_range(LEAP_COOLDOWN_MIN, LEAP_COOLDOWN_MAX)
-	var travel_time = global_position.distance_to(player.global_position) / LEAP_SPEED
-	var predicted = player.global_position + player.velocity * travel_time * 0.35
-	var dir = (predicted - global_position).normalized()
-	velocity.x = dir.x * LEAP_SPEED
-	velocity.z = dir.z * LEAP_SPEED
+	mesh.set_surface_override_material(0, windup_material)
+	if GameManager.juice and global_position.distance_to(player.global_position) < 20.0:
+		GameManager.juice.play("tell", -8.0, 1.0, 0.08)
+
+
+func _commit_lunge() -> void:
+	# Aim once, then fly straight. No steering: you can read it and sidestep it.
+	var target: Vector3 = player.global_position + player.velocity * 0.12
+	lunge_dir = target - global_position
+	lunge_dir.y = 0.0
+	lunge_dir = lunge_dir.normalized()
+	velocity.x = lunge_dir.x * LEAP_SPEED
+	velocity.z = lunge_dir.z * LEAP_SPEED
 	velocity.y = LEAP_UPWARD
+	is_leaping = true
+	leap_time = 0.0
+	leap_hit = false
+	state = State.LEAP
+	mesh.set_surface_override_material(0, original_material)
 
 
-func _check_leap_landing() -> void:
-	if is_leaping and is_on_floor():
-		is_leaping = false
-		if global_position.distance_to(player.global_position) <= attack_range * 1.5:
-			player.take_damage(LEAP_DAMAGE)
-			if player.has_method("shake"):
-				player.shake(0.12)
+func _land() -> void:
+	is_leaping = false
+	velocity.x = 0.0
+	velocity.z = 0.0
+	state = State.RECOVER
+	action_timer = RECOVER_TIME
 
 
-func _update_erratic(delta: float) -> void:
-	erratic_timer -= delta
-	if erratic_timer <= 0.0:
-		erratic_timer = randf_range(ERRATIC_INTERVAL_MIN, ERRATIC_INTERVAL_MAX)
-		var right = transform.basis.x.normalized()
-		right.y = 0
-		var strength = randf_range(0.3, 1.0) * (1.0 if randf() > 0.5 else -1.0)
-		erratic_offset = right * strength * move_speed
-
-
-func _update_state() -> void:
+func _update_state(delta: float) -> void:
 	if player == null:
 		state = State.IDLE
 		return
+	match state:
+		State.WINDUP:
+			action_timer -= delta
+			if action_timer <= 0.0:
+				_commit_lunge()
+			return
+		State.LEAP:
+			return    # runs until it lands (see _handle_state)
+		State.RECOVER:
+			action_timer -= delta
+			if action_timer <= 0.0:
+				state = State.CHASE
+			return
 	var dist = global_position.distance_to(player.global_position)
 	if dist <= attack_range:
 		state = State.ATTACK
 	elif dist <= chase_range:
-		if dist <= leap_range and not is_leaping:
-			if _try_leap():
-				state = State.LEAP
-				return
+		if dist <= leap_range and leap_cooldown_timer <= 0.0 and is_on_floor():
+			_start_windup()
+			return
 		state = State.CHASE
 	else:
 		state = State.IDLE
@@ -172,22 +192,44 @@ func _handle_state(delta: float) -> void:
 			velocity.z = move_toward(velocity.z, 0, move_speed)
 		State.CHASE:
 			_chase(delta)
-		State.LEAP:
-			_check_leap_landing()
+		State.WINDUP, State.RECOVER:
+			velocity.x = move_toward(velocity.x, 0, 80.0 * delta)
+			velocity.z = move_toward(velocity.z, 0, 80.0 * delta)
 			_face_player()
+		State.LEAP:
+			leap_time += delta
+			if not leap_hit and global_position.distance_to(player.global_position) <= attack_range * 1.4:
+				leap_hit = true
+				player.take_damage(LEAP_DAMAGE)
+				if player.has_method("shake"):
+					player.shake(0.12)
+			if (leap_time > 0.12 and is_on_floor()) or leap_time > 1.2:
+				_land()
 		State.ATTACK:
 			velocity.x = move_toward(velocity.x, 0, move_speed * 2)
 			velocity.z = move_toward(velocity.z, 0, move_speed * 2)
 			_face_player()
 
 
+# Circle the player in one direction, closing in slowly. Direction only flips every ~2s,
+# and velocity eases toward the new heading, so the swap is visible instead of a twitch.
 func _chase(delta: float) -> void:
-	_update_erratic(delta)
-	var to_player = (player.global_position - global_position).normalized()
-	to_player.y = 0
-	var blended = (to_player * move_speed + erratic_offset).normalized()
-	velocity.x = blended.x * move_speed
-	velocity.z = blended.z * move_speed
+	orbit_timer -= delta
+	if orbit_timer <= 0.0:
+		orbit_timer = randf_range(ORBIT_SWITCH_MIN, ORBIT_SWITCH_MAX)
+		orbit_dir = -orbit_dir
+	var to_p: Vector3 = player.global_position - global_position
+	to_p.y = 0.0
+	var dist: float = to_p.length()
+	var radial: Vector3 = to_p.normalized()
+	var tangent: Vector3 = Vector3(-radial.z, 0.0, radial.x) * orbit_dir
+	var radial_w: float = 1.0 if dist > 12.0 else (0.45 if dist > 8.0 else 0.25)
+	var tangent_w: float = 0.25 if dist > 12.0 else 0.9
+	var speed: float = move_speed if dist > 12.0 else move_speed * 0.8
+	var desired: Vector3 = (radial * radial_w + tangent * tangent_w).normalized() * speed
+	var v := Vector2(velocity.x, velocity.z).move_toward(Vector2(desired.x, desired.z), ORBIT_ACCEL * delta)
+	velocity.x = v.x
+	velocity.z = v.y
 	_face_player()
 
 
@@ -212,6 +254,9 @@ func take_damage(amount: float) -> void:
 		is_staggered = true
 		stagger_timer = STAGGER_DURATION
 		is_leaping = false
+		if state == State.WINDUP or state == State.LEAP:
+			state = State.CHASE
+			mesh.set_surface_override_material(0, original_material)
 	_flash_hit()
 	hit_sound.play()
 	if current_health <= 0:
@@ -227,7 +272,7 @@ func _handle_flash(delta: float) -> void:
 	if flash_timer > 0:
 		flash_timer -= delta
 		if flash_timer <= 0:
-			mesh.set_surface_override_material(0, original_material)
+			mesh.set_surface_override_material(0, windup_material if state == State.WINDUP else original_material)
 
 
 func die() -> void:
