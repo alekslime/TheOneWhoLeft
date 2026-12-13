@@ -43,11 +43,11 @@ const CORRIDOR_LEN := 24.0
 # (-1 = the last hall, endless). The rest is the look: decay climbs from hall to hall.
 const STAGES: Array = [
 	{
-		"name": "THE CELLAR", "sub": "Home. It was never empty.", "kind": "cellar", "w": 0.58, "l": 0.66, "last_wave": 3, "cover": 7, "ceiling": 6.5,
-		"flesh": 0.0, "blood": 0.12, "crack": 0.0, "hell": 0.0, "ritual": 0.6,
-		"ambient": Color(0.24, 0.2, 0.17), "ambient_e": 1.3, "fog": Color(0.055, 0.045, 0.035), "fog_d": 0.008, "sun_e": 0.0,
-		"light": Color(1.0, 0.62, 0.3), "light_e": 3.4, "lights": 10, "light_y": 2.9, "light_range": 19.0,
-		"rails": false, "growths": 0, "gibs": 2, "fixture": "torch", "slab": 2.0, "pitch": 10.0,
+		"name": "THE CELLAR", "sub": "Home. It was never empty.", "kind": "cellar", "w": 0.42, "l": 0.66, "last_wave": 3, "cover": 6, "ceiling": 5.0,
+		"flesh": 0.0, "blood": 0.12, "crack": 0.0, "hell": 0.0, "ritual": 0.0,
+		"ambient": Color(0.6, 0.5, 0.4), "ambient_e": 2.3, "fog": Color(0.09, 0.07, 0.05), "fog_d": 0.006, "sun_e": 0.0,
+		"light": Color(1.0, 0.6, 0.28), "light_e": 9.0, "lights": 14, "light_y": 2.9, "light_range": 24.0,
+		"rails": false, "growths": 0, "gibs": 2, "fixture": "torch", "slab": 0.0, "pitch": 10.0,
 	},
 	{
 		"name": "THE HALL OF HOOKS", "sub": "They hung their offerings here.", "kind": "hall", "w": 0.32, "l": 1.1, "last_wave": 6, "cover": 3, "ceiling": 8.0,
@@ -473,8 +473,7 @@ func _build() -> void:
 
 	# The player starts in the air above the terrain. With a roofed first hall they would land
 	# on the roof (and the enemies would spawn up there too), so stand them on the hall floor.
-	_player.global_position = Vector3(start.x, ground_y + 1.0, start.z)
-	_player.set("velocity", Vector3.ZERO)
+	_place_player(Vector3(start.x, ground_y + 1.0, start.z))
 
 	_start_progression()
 	built = true
@@ -563,6 +562,18 @@ func _clear_scenery(start: Vector2, d: Vector2) -> void:
 			cleared += 1
 	if cleared > 0:
 		print("[ArenaBuilder] switched off %d scenery colliders inside the halls" % cleared)
+
+
+# Puts the player on the first hall's floor a couple of physics frames after the hall's
+# colliders exist (doing it in the same frame as the build made the physics server throw the
+# player out through the new roof).
+func _place_player(pos: Vector3) -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if _player == null or not is_instance_valid(_player):
+		return
+	_player.global_position = pos
+	_player.set("velocity", Vector3.ZERO)
 
 
 func _make_shared() -> void:
@@ -837,7 +848,7 @@ func _build_chamber(c: Dictionary) -> void:
 		var w: float = c["w"]
 		var t: float = wall_thickness
 		var span: float = float(c["l"]) + t * 2.0
-		_add_box(Vector3(w + t * 2.0, 1.5, span), Vector3(0, float(st["ceiling"]) + 0.75, (float(c["v0"]) + float(c["v1"])) / 2.0), 0.0, _m["ceiling"], "Ceiling")
+		_add_box(Vector3(w + t * 2.0, 1.5, span), Vector3(0, float(st["ceiling"]) + 0.75, (float(c["v0"]) + float(c["v1"])) / 2.0), 0.0, (_m["brick"] if String(st["kind"]) == "cellar" else _m["ceiling"]), "Ceiling")
 
 	match String(st["kind"]):
 		"cellar":
@@ -973,7 +984,10 @@ func _kind_cellar(c: Dictionary) -> void:
 	var v0: float = c["v0"]
 	var v1: float = c["v1"]
 	var ch: float = float(st["ceiling"])
-	var wood: Material = _shared["wood"]
+	# Ordinary timber, lighter than the burnt wood used elsewhere.
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.36, 0.23, 0.13)
+	wood.roughness = 0.9
 
 	# Piers in two rows, with a stone rib across the roof at every pair.
 	var n: int = 0
@@ -981,12 +995,12 @@ func _kind_cellar(c: Dictionary) -> void:
 	while v <= v1 - 9.0:
 		for side in [-1.0, 1.0]:
 			var u: float = side * w * 0.22
-			_add_box(Vector3(1.7, ch, 1.7), Vector3(u, ch / 2.0 - 0.1, v), 0.0, _m["concrete"], "Pier%d" % n)
-			_add_visual_box(Vector3(2.2, 0.5, 2.2), Vector3(u, 0.25, v), _m["concrete"], "PierBase%d" % n)
-			_add_visual_box(Vector3(2.2, 0.5, 2.2), Vector3(u, ch - 0.25, v), _m["concrete"], "PierCap%d" % n)
+			_add_box(Vector3(1.7, ch, 1.7), Vector3(u, ch / 2.0 - 0.1, v), 0.0, _m["brick"], "Pier%d" % n)
+			_add_visual_box(Vector3(2.2, 0.5, 2.2), Vector3(u, 0.25, v), _m["brick"], "PierBase%d" % n)
+			_add_visual_box(Vector3(2.2, 0.5, 2.2), Vector3(u, ch - 0.25, v), _m["brick"], "PierCap%d" % n)
 			_cover_pos.append(Vector2(u, v))
 			n += 1
-		_add_visual_box(Vector3(w, 0.6, 0.9), Vector3(0, ch - 0.3, v), _m["concrete"], "Rib%d" % n)
+		_add_visual_box(Vector3(w, 0.6, 0.9), Vector3(0, ch - 0.3, v), _m["brick"], "Rib%d" % n)
 		v += 12.0
 
 	# Wine racks against both side walls, bottles on the shelves.
@@ -1000,17 +1014,17 @@ func _kind_cellar(c: Dictionary) -> void:
 			var rx: float = side * (w / 2.0 - 0.9)
 			_add_visual_box(Vector3(0.5, 2.3, 3.2), Vector3(rx, 1.15, rv), wood, "WineRack%d" % rn)
 			for row in 3:
-				_add_visual_box(Vector3(0.35, 0.18, 2.8), Vector3(rx - side * 0.12, 0.55 + float(row) * 0.65, rv), glass[0], "Bottles%d" % rn)
+				_add_visual_box(Vector3(0.35, 0.18, 2.8), Vector3(rx - side * 0.12, 0.55 + float(row) * 0.65, rv), _shared["steel"], "Bottles%d" % rn)
 			rn += 1
 		rv += 9.0
 
 	# The way you came down: stairs against the back wall, caved in near the top.
 	var sx: float = -w * 0.3
-	for k in 6:
-		var sh: float = float(k + 1)
-		_add_box(Vector3(5.0, sh, 1.0), Vector3(sx, sh / 2.0 - 0.05, v0 + 0.5 + float(5 - k)), 0.0, wood, "CellarStair%d" % k)
+	for k in 5:
+		var sh: float = float(k + 1) * ch / 5.0
+		_add_box(Vector3(5.0, sh, 1.0), Vector3(sx, sh / 2.0 - 0.05, v0 + 0.5 + float(4 - k)), 0.0, wood, "CellarStair%d" % k)
 	_add_visual_box(Vector3(5.0, 0.6, 1.0), Vector3(sx, ch - 0.3, v0 + 0.5), _m["concrete"], "StairLintel")
-	_add_box(Vector3(3.4, 1.4, 1.8), Vector3(sx + 0.8, 0.65, v0 + 7.2), 0.2, _m["concrete"], "StairRubble")
+	_add_box(Vector3(3.4, 1.4, 1.8), Vector3(sx + 0.8, 0.65, v0 + 6.2), 0.2, _m["concrete"], "StairRubble")
 	_cover_pos.append(Vector2(sx, v0 + 6.0))
 
 	# The table, still laid for dinner. Off to one side, clear of the doorway lanes.
@@ -1722,7 +1736,12 @@ func _fixture(kind: String, side: float, pos: Vector2, w: float) -> MeshInstance
 			tfl.bottom_radius = 0.17
 			tfl.height = 0.45
 			tfl.radial_segments = 8
-			return _add_mesh(tfl, Vector3(twall - side * 0.5, 3.0, pos.y), _shared["flame"], "TorchFlame")
+			var tfm := StandardMaterial3D.new()
+			tfm.albedo_color = Color(0.3, 0.12, 0.03)
+			tfm.emission_enabled = true
+			tfm.emission = Color(1.0, 0.5, 0.15)
+			tfm.emission_energy_multiplier = 3.0
+			return _add_mesh(tfl, Vector3(twall - side * 0.5, 3.0, pos.y), tfm, "TorchFlame")
 		"lamp":
 			var chain := CylinderMesh.new()
 			chain.top_radius = 0.02
