@@ -1,10 +1,18 @@
 extends BaseWeapon
 
+# THE GRIEF: shotgun. Brutal up close, falls off with distance. Pellets punch through
+# enemies (not walls), and every pellet shoves what it hits.
+
 @export var range: float = 60.0
-@export var pellet_count: int = 8
-@export var pellet_spread: float = 0.06
+@export var pellet_count: int = 10
+@export var pellet_spread: float = 0.065
 @export var pierce_count: int = 2
-@export var bullet_trace_scene: PackedScene
+@export var bullet_trace_scene: PackedScene   # unused now (tracers come from GunJuice), kept so the scene still loads
+
+const FALLOFF_NEAR: float = 4.0      # full bonus damage inside this distance
+const FALLOFF_FAR: float = 28.0      # minimum damage beyond this distance
+const DAMAGE_NEAR_MULT: float = 1.35
+const DAMAGE_FAR_MULT: float = 0.45
 
 var muzzle_flash = null
 var fire_point: Node3D = null
@@ -13,9 +21,9 @@ var animator = null
 func _ready() -> void:
 	weapon_name = "The Grief"
 	damage = 18.0
-	fire_rate = 1.1
+	fire_rate = 0.75
 	magazine_size = 6
-	reload_time = 2.8
+	reload_time = 2.0
 	super()
 	if has_node("FirePoint"): fire_point = $FirePoint
 	if has_node("FirePoint/MuzzleFlash"): muzzle_flash = $FirePoint/MuzzleFlash
@@ -26,6 +34,7 @@ func _ready() -> void:
 	if has_node("CockSound"): cock_sound = $CockSound
 	if fire_sound:
 		fire_sound.stream = load("res://assets/audio/weapons/shotgun_shot.mp3")
+		fire_sound.volume_db = -4.0
 	if reload_sound:
 		reload_sound.stream = load("res://assets/audio/weapons/reload.mp3")
 	if cock_sound:
@@ -40,50 +49,58 @@ func _ready() -> void:
 
 func _fire() -> void:
 	current_ammo -= 1
-	can_fire = false 
+	can_fire = false
 	fire_timer.start()
-	do_shake(0.45)
 	if animator: animator.grief_fire()
-	if fire_sound:
+	if fire_sound and fire_sound.stream:
 		fire_sound.pitch_scale = randf_range(0.93, 1.0)
 		fire_sound.play()
-		_play_cock_delayed()
-	var cam = get_camera()
+	_play_cock_delayed()
+	var cam := get_camera()
 	if cam:
-		var space = cam.get_world_3d().direct_space_state
-		var forward = -cam.global_transform.basis.z
-		var right = cam.global_transform.basis.x
-		var up = cam.global_transform.basis.y
+		var space: PhysicsDirectSpaceState3D = cam.get_world_3d().direct_space_state
+		var forward: Vector3 = -cam.global_transform.basis.z
+		var right: Vector3 = cam.global_transform.basis.x
+		var up: Vector3 = cam.global_transform.basis.y
 		var player_node = get_tree().get_first_node_in_group("player")
+		# One crit roll per blast, so a lucky shot feels like a lucky shot, not 3 pellets of noise.
+		var blast_crit: bool = randf() < CRIT_CHANCE
+		var crit_mult: float = CRIT_MULTIPLIER if blast_crit else 1.0
+		var any_hit := false
 		for i in range(pellet_count):
-			var spread_x = randf_range(-pellet_spread, pellet_spread)
-			var spread_y = randf_range(-pellet_spread, pellet_spread)
-			var direction = (forward + right * spread_x + up * spread_y).normalized()
-			if bullet_trace_scene and fire_point:
-				var trace = bullet_trace_scene.instantiate()
-				get_tree().current_scene.add_child(trace)
-				trace.setup(fire_point.global_position, direction)
-			var from = cam.global_position
-			var hits_remaining = pierce_count
-			var exclude = []
+			# Pellet 0 flies dead centre so a point-blank shot always connects.
+			var sx: float = 0.0 if i == 0 else randf_range(-pellet_spread, pellet_spread)
+			var sy: float = 0.0 if i == 0 else randf_range(-pellet_spread, pellet_spread)
+			var direction: Vector3 = (forward + right * sx + up * sy).normalized()
+			var from: Vector3 = cam.global_position
+			var end: Vector3 = from + direction * range
+			var exclude: Array = []
 			if player_node: exclude.append(player_node)
+			var hits_remaining: int = pierce_count
 			while hits_remaining > 0:
-				var to = from + direction * range
-				var query = PhysicsRayQueryParameters3D.create(from, to)
+				var query := PhysicsRayQueryParameters3D.create(from, from + direction * range)
 				query.exclude = exclude
-				var result = space.intersect_ray(query)
-				if not result: break
+				var result: Dictionary = space.intersect_ray(query)
+				if not result:
+					break
 				var hit = result["collider"]
-				var hit_pos = result["position"]
-				var dmg := 0.0
+				var hit_pos: Vector3 = result["position"]
+				end = hit_pos
 				if hit.has_method("take_damage"):
-					dmg = calculate_damage()
-					hit.take_damage(dmg)
-					_spawn_hit_effect(hit_pos)
-				report_hit(hit, hit_pos, result["normal"], dmg)
-				exclude.append(hit)
-				from = hit_pos + direction * 0.1
-				hits_remaining -= 1
+					var dist: float = cam.global_position.distance_to(hit_pos)
+					var fall: float = clampf(remap(dist, FALLOFF_NEAR, FALLOFF_FAR, DAMAGE_NEAR_MULT, DAMAGE_FAR_MULT),
+						DAMAGE_FAR_MULT, DAMAGE_NEAR_MULT)
+					_apply_hit(hit, hit_pos, result["normal"], direction, damage * fall * crit_mult, blast_crit)
+					any_hit = true
+					exclude.append(hit)
+					from = hit_pos + direction * 0.1
+					hits_remaining -= 1
+				else:
+					_apply_hit(hit, hit_pos, result["normal"], direction)   # wall: sparks, and the pellet stops here
+					break
+			_tracer(end)
+		if any_hit:
+			do_shake(0.3)
 	if muzzle_flash:
 		muzzle_flash.restart()
 		muzzle_flash.emitting = true
@@ -93,34 +110,8 @@ func _fire() -> void:
 		on_empty.emit()
 		if empty_sound: empty_sound.play()
 
-func _spawn_hit_effect(pos: Vector3) -> void:
-	var particles = GPUParticles3D.new()
-	get_tree().current_scene.add_child(particles)
-	particles.global_position = pos
-	var mat = ParticleProcessMaterial.new()
-	mat.direction = Vector3(0, 1, 0)
-	mat.spread = 180.0
-	mat.initial_velocity_min = 3.0
-	mat.initial_velocity_max = 8.0
-	mat.gravity = Vector3(0, -9.8, 0)
-	mat.scale_min = 0.04
-	mat.scale_max = 0.12
-	mat.color = Color(0.7, 0.0, 0.0)
-	var mesh_ref = SphereMesh.new()
-	mesh_ref.radius = 0.05
-	mesh_ref.height = 0.1
-	particles.process_material = mat
-	particles.draw_pass_1 = mesh_ref
-	particles.amount = 18
-	particles.lifetime = 0.5
-	particles.one_shot = true
-	particles.explosiveness = 0.97
-	particles.emitting = true
-	await get_tree().create_timer(0.7).timeout
-	particles.queue_free()
-
 func _play_cock_delayed() -> void:
-	await get_tree().create_timer(0.25).timeout
+	await get_tree().create_timer(0.3).timeout
 	if cock_sound:
 		cock_sound.pitch_scale = randf_range(0.95, 1.05)
 		cock_sound.play()

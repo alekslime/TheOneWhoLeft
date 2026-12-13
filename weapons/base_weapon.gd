@@ -18,6 +18,12 @@ var is_ads: bool = false
 const CRIT_CHANCE: float = 0.15
 const CRIT_MULTIPLIER: float = 3.0
 
+# ── Input buffer: a click during the cooldown fires the moment the gun is ready,
+#    so tapping fast never eats shots. Automatic weapons turn this off. ─────────
+const FIRE_BUFFER_MS: int = 140
+var buffer_shots: bool = true
+var _buffered_until_ms: int = 0
+
 # ── State ─────────────────────────────────────────────────────────────────────
 var current_ammo: int
 var can_fire: bool = true
@@ -51,11 +57,12 @@ func _ready() -> void:
 	reload_timer.one_shot = true
 	fire_timer.timeout.connect(_on_fire_timer_timeout)
 	reload_timer.timeout.connect(_on_reload_timer_timeout)
-	# Grab player reference for screen shake
 	player = get_tree().get_first_node_in_group("player")
 
 func _on_fire_timer_timeout() -> void:
 	can_fire = true
+	if buffer_shots and visible and not is_reloading and Time.get_ticks_msec() < _buffered_until_ms:
+		try_fire()
 
 func _on_reload_timer_timeout() -> void:
 	current_ammo = magazine_size
@@ -69,10 +76,13 @@ func try_fire() -> void:
 	if is_reloading:
 		return
 	if not can_fire:
+		if buffer_shots:
+			_buffered_until_ms = Time.get_ticks_msec() + FIRE_BUFFER_MS
 		return
 	if current_ammo <= 0:
 		start_reload()
 		return
+	_buffered_until_ms = 0
 	_fire()
 	_after_fire()
 
@@ -81,6 +91,7 @@ func start_reload() -> void:
 		return
 	is_reloading = true
 	can_fire = false
+	_buffered_until_ms = 0
 	on_reload_start.emit()
 	reload_timer.start()
 
@@ -96,10 +107,12 @@ func drain_fuel(_amount: float) -> void:
 func get_camera() -> Camera3D:
 	return get_viewport().get_camera_3d()
 
-# ── Screen shake helper ───────────────────────────────────────────────────────
+# ── Screen shake helper (only ever raises the shake, a hit never softens a shot) ──
 func do_shake(intensity: float) -> void:
 	if player and player.has_method("shake"):
-		player.shake(intensity)
+		var current = player.get("shake_intensity")
+		if current == null or intensity > float(current):
+			player.shake(intensity)
 
 # ── Damage calc ───────────────────────────────────────────────────────────────
 func calculate_damage() -> float:
@@ -108,29 +121,94 @@ func calculate_damage() -> float:
 	return damage
 
 # ── Gun feel ─────────────────────────────────────────────────────────────────
-var _muzzle_light: OmniLight3D = null
-var _muzzle_tween: Tween = null
-
-# kick = view kick in degrees, roll = random sideways tilt, fov = FOV punch, light = muzzle light brightness
+# All the tuning for how a gun feels lives here, one dictionary per weapon.
+#   kick/roll  camera kick in degrees        fov     FOV punch
+#   light      muzzle light energy           flash   muzzle flash sprite size
+#   shake      screen shake                  snd     synthesized shot layer + volume (dB)
+#   tracer_*   bullet trail look             shove   enemy knockback in metres per hit
+#   shell      eject a casing
 func _feel_profile() -> Dictionary:
 	match weapon_name:
 		"The Remnant":
-			return {"kick": 2.2, "roll": 0.8, "fov": 3.0, "light": 5.0}
+			return {"kick": 3.6, "roll": 1.1, "fov": 5.5, "light": 8.0, "flash": 0.75,
+				"shake": 0.11, "snd": "revolver", "snd_db": -2.0,
+				"tracer_w": 0.05, "tracer_life": 0.12, "tracer_color": Color(1.0, 0.85, 0.5),
+				"shove": 0.45, "shell": true}
 		"The Grief":
-			return {"kick": 3.0, "roll": 1.0, "fov": 4.0, "light": 6.0}
+			return {"kick": 5.5, "roll": 1.6, "fov": 8.0, "light": 11.0, "flash": 1.2,
+				"shake": 0.2, "snd": "shotgun", "snd_db": 0.0,
+				"tracer_w": 0.025, "tracer_life": 0.08, "tracer_color": Color(1.0, 0.7, 0.35),
+				"shove": 0.13, "shell": false}
 		"Ashen Repeater":
-			return {"kick": 0.35, "roll": 0.25, "fov": 0.5, "light": 2.5}
+			return {"kick": 0.8, "roll": 0.35, "fov": 0.8, "light": 3.5, "flash": 0.38,
+				"shake": 0.03, "snd": "smg", "snd_db": -5.0,
+				"tracer_w": 0.02, "tracer_life": 0.07, "tracer_color": Color(1.0, 0.9, 0.6),
+				"shove": 0.05, "shell": true}
 		"The Hollow Round":
-			return {"kick": 2.0, "roll": 0.6, "fov": 2.5, "light": 4.0}
-	return {"kick": 1.0, "roll": 0.3, "fov": 1.0, "light": 3.0}
+			return {"kick": 4.5, "roll": 1.0, "fov": 6.5, "light": 7.0, "flash": 0.8,
+				"shake": 0.15, "snd": "launcher", "snd_db": -2.0,
+				"tracer_w": 0.0, "tracer_life": 0.0, "tracer_color": Color.WHITE,
+				"shove": 0.0, "shell": false}
+	return {"kick": 1.0, "roll": 0.3, "fov": 1.0, "light": 3.0, "flash": 0.4,
+		"shake": 0.05, "snd": "smg", "snd_db": -4.0,
+		"tracer_w": 0.03, "tracer_life": 0.09, "tracer_color": Color(1.0, 0.82, 0.4),
+		"shove": 0.2, "shell": false}
 
+# Runs after every shot: camera kick, FOV punch, shake, muzzle light + flash, shot sound, casing.
 func _after_fire() -> void:
 	var f: Dictionary = _feel_profile()
 	if player and player.has_method("kick"):
-		player.kick(f["kick"], randf_range(-f["roll"], f["roll"]))
+		player.kick(float(f["kick"]), randf_range(-float(f["roll"]), float(f["roll"])))
 	if player and "fov_kick" in player:
-		player.fov_kick += f["fov"]
-	_flash_muzzle_light(f["light"])
+		player.fov_kick += float(f["fov"])
+	do_shake(float(f["shake"]))
+	_flash_muzzle_light(float(f["light"]))
+	var j = GameManager.juice
+	if j == null:
+		return
+	j.play(str(f["snd"]), float(f["snd_db"]), 1.0, 0.05)
+	var fp := get_node_or_null("FirePoint")
+	var cam := get_camera()
+	if fp and cam:
+		var forward: Vector3 = -cam.global_transform.basis.z
+		j.muzzle(fp.global_position, forward, float(f["flash"]))
+		if bool(f["shell"]):
+			_eject_shell(fp.global_position, cam)
+
+func _eject_shell(muzzle_pos: Vector3, cam: Camera3D) -> void:
+	# Built in code (no scene or audio asset needed): a little brass cylinder that bounces off the floor.
+	var shell := RigidBody3D.new()
+	shell.collision_layer = 0      # never block bullets or the player
+	shell.collision_mask = 1       # but still bounce off the floor
+	shell.mass = 0.05
+	var col := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.012
+	shape.height = 0.04
+	col.shape = shape
+	shell.add_child(col)
+	var mi := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.012
+	mesh.bottom_radius = 0.012
+	mesh.height = 0.04
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.85, 0.62, 0.2)
+	mat.metallic = 0.9
+	mat.roughness = 0.35
+	mesh.material = mat
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shell.add_child(mi)
+	get_tree().current_scene.add_child(shell)
+	var b: Basis = cam.global_transform.basis
+	shell.global_position = muzzle_pos + b.z * 0.35 + b.x * 0.1
+	var vel: Vector3 = b.x * randf_range(1.8, 3.0) + b.y * randf_range(1.5, 2.6) + b.z * randf_range(0.0, 0.8)
+	if player is CharacterBody3D:
+		vel += (player as CharacterBody3D).velocity * 0.6
+	shell.linear_velocity = vel
+	shell.angular_velocity = Vector3(randf_range(-20.0, 20.0), randf_range(-20.0, 20.0), randf_range(-20.0, 20.0))
+	get_tree().create_timer(1.6).timeout.connect(shell.queue_free)
 
 func _flash_muzzle_light(energy: float) -> void:
 	var fp := get_node_or_null("FirePoint")
@@ -149,9 +227,38 @@ func _flash_muzzle_light(energy: float) -> void:
 	_muzzle_tween = create_tween()
 	_muzzle_tween.tween_property(_muzzle_light, "light_energy", 0.0, 0.07)
 
+var _muzzle_light: OmniLight3D = null
+var _muzzle_tween: Tween = null
+
+# ── Hit handling shared by every weapon ──────────────────────────────────────
+# Applies damage, plays the enemy reaction (blood, knockback, gibs), reports the hit
+# for the hit marker. Returns the damage dealt (0 for walls).
+func _apply_hit(hit: Object, pos: Vector3, normal: Vector3, dir: Vector3,
+		dmg_override: float = -1.0, is_crit: bool = false, shove_override: float = -1.0) -> float:
+	var dmg := 0.0
+	if hit != null and hit.has_method("take_damage"):
+		dmg = dmg_override if dmg_override >= 0.0 else calculate_damage()
+		hit.take_damage(dmg)
+		var crit: bool = is_crit or dmg > damage * 1.5
+		var j = GameManager.juice
+		if j:
+			var shove: float = shove_override if shove_override >= 0.0 else float(_feel_profile()["shove"])
+			j.enemy_hit(hit, pos, dir, dmg, crit, shove)
+		report_hit(hit, pos, normal, dmg, crit)
+	else:
+		report_hit(hit, pos, normal, 0.0)
+	return dmg
+
+func _tracer(to: Vector3) -> void:
+	var f: Dictionary = _feel_profile()
+	var fp := get_node_or_null("FirePoint")
+	var j = GameManager.juice
+	if j and fp and float(f["tracer_w"]) > 0.0:
+		j.tracer(fp.global_position, to, f["tracer_color"], float(f["tracer_w"]), float(f["tracer_life"]))
+
 # ── Hit reporting (drives hit markers, hit sounds, enemy flash, wall sparks) ──
-func report_hit(hit: Object, pos: Vector3, normal: Vector3, dmg: float) -> void:
-	GameManager.report_hit(hit, pos, normal, dmg, dmg > damage * 1.5)
+func report_hit(hit: Object, pos: Vector3, normal: Vector3, dmg: float, crit: bool = false) -> void:
+	GameManager.report_hit(hit, pos, normal, dmg, crit or dmg > damage * 1.5)
 
 # ── Override in child weapons ─────────────────────────────────────────────────
 func _fire() -> void:

@@ -7,6 +7,9 @@ signal parry_event
 # Fired for every shot that lands: what was hit, where, surface normal, damage, crit?, enemy?
 signal hit_event(hit: Object, pos: Vector3, normal: Vector3, damage: float, crit: bool, is_enemy: bool)
 
+# Shooting juice (gunshot layers, tracers, hit reactions). Weapons call GameManager.juice.
+var juice: Node = null
+
 var kills: int = 0
 var wave: int = 0
 var score: int = 0
@@ -29,6 +32,11 @@ func _ready() -> void:
 	feedback.name = "HitFeedback"
 	feedback.set_script(preload("res://scripts/hit_feedback.gd"))
 	add_child(feedback)
+
+	juice = Node.new()
+	juice.name = "GunJuice"
+	juice.set_script(preload("res://scripts/gun_juice.gd"))
+	add_child(juice)
 
 
 func _process(delta: float) -> void:

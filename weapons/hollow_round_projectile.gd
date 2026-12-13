@@ -8,6 +8,7 @@ var lifetime: float = 6.0
 var elapsed: float = 0.0
 var direction: Vector3 = Vector3.ZERO
 var embedded: bool = false
+var _imploded: bool = false   # _implode() awaits, so _process would otherwise call it again every frame
 var embed_timer: float = 1.5
 var player_node = null
 
@@ -53,6 +54,9 @@ func _embed() -> void:
 	direction = Vector3.ZERO
 
 func _implode() -> void:
+	if _imploded:
+		return
+	_imploded = true
 	# Screen shake — enormous
 	if player_node and player_node.has_method("shake"):
 		player_node.shake(1.2)
@@ -75,6 +79,8 @@ func _implode() -> void:
 		if body.has_method("take_damage"):
 			body.take_damage(damage)
 			GameManager.report_hit(body, body.global_position, Vector3.UP, damage, false)
+	if GameManager.juice:
+		GameManager.juice.boom(global_position)
 	# Play explosion sound at implosion point
 	var explosion_audio = AudioStreamPlayer3D.new()
 	get_tree().current_scene.add_child(explosion_audio)
