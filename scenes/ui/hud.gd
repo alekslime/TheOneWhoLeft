@@ -99,16 +99,12 @@ func _build_dash_icons(parent: Control) -> void:
 
 # Ammo block (bottom right) and the blood along the screen edges.
 func _build_occult_frame(parent: Control) -> void:
-	var edge_w := 82.0 * UI.S
-	var right := UI.art(parent, "blood_border_right", Vector2.ZERO, Vector2(edge_w, 0))
+	# Thin blood along the right edge only, so it never covers the action.
+	var edge_w := 54.0
+	var right := UI.art(parent, "blood_border_right", Vector2.ZERO, Vector2(edge_w, 0), false, Color(1, 1, 1, 0.8))
 	right.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	right.offset_left = -edge_w
 	right.offset_right = 0.0
-	var left := UI.art(parent, "blood_border_right", Vector2.ZERO, Vector2(edge_w, 0), true, Color(1, 1, 1, 0.45))
-	left.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	left.offset_left = 0.0
-	left.offset_right = edge_w * 0.75
-	parent.move_child(left, 0)
 	parent.move_child(right, 0)
 
 	ammo_label.visible = false
