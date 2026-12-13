@@ -1376,13 +1376,13 @@ func _kind_breach(c: Dictionary) -> void:
 	var l := OmniLight3D.new()
 	l.name = "RiftLight"
 	l.light_color = Color(1.0, 0.2, 0.05)
-	l.omni_range = 34.0
+	l.omni_range = 26.0
 	l.omni_attenuation = 1.2
 	l.shadow_enabled = false
 	arena_root.add_child(l)
 	l.position = Vector3(0, 1.6, vm)
-	l.light_energy = 5.0
-	l.set_meta("base", 5.0)
+	l.light_energy = 3.5
+	l.set_meta("base", 3.5)
 	l.set_meta("ph", 0.0)
 	_lights.append(l)
 	(c["lights"] as Array).append(l)
@@ -1487,12 +1487,12 @@ func _build_corridor(k: int) -> void:
 		var l := OmniLight3D.new()
 		l.name = "CorridorLight"
 		l.light_color = (sa["light"] as Color).lerp(sb["light"], 0.5)
-		l.omni_range = 14.0
+		l.omni_range = 16.0
 		l.omni_attenuation = 1.4
 		l.shadow_enabled = false
 		arena_root.add_child(l)
 		l.position = Vector3(0, 3.3, lerpf(va, vb, q))
-		var base: float = 2.2
+		var base: float = 3.4
 		l.light_energy = base
 		l.set_meta("base", base)
 		l.set_meta("ph", _rng.randf_range(0.0, TAU))
