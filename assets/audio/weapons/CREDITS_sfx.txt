@@ -1,0 +1,8 @@
+Gun sounds taken from github.com/Deases/GunLib (sounds/), converted to mp3 and loudness-normalised.
+That repo's README lists its sounds as Freesound CC0 recordings:
+  revolver_shot.mp3   <- deagle_shot.ogg    (Desert Eagle gunshot, CC0)
+  smg_fire.mp3        <- ak47_shot.ogg      (AK47 shot, LeMudCrab, CC0)
+  gun_empty_click.mp3 <- ak47_click.ogg     (CLICK_47, Jaszunio15, CC0)
+  reload.mp3          <- deagle_reload.ogg  (Desert Eagle reload, TheRichardGamer, CC0)
+  explosion.mp3       <- explosion.ogg      (explosion2, IdkMrGarcia, CC0)
+The file-to-author mapping is inferred from the README's list, not stated per file.
