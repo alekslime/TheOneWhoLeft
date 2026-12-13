@@ -61,6 +61,17 @@ func _ready() -> void:
 	parent.add_child(desat_overlay)
 
 	_build_dash_icons(parent)
+	_build_reactive_hud(parent)
+
+# The butterfly wing (health) and the eye (rage) replace the old bars.
+func _build_reactive_hud(parent: Control) -> void:
+	health_bar.visible = false
+	health_label.visible = false
+	rage_bar_root.visible = false
+	for path in ["res://ui/hud/wing_health.gd", "res://ui/hud/rage_eye.gd"]:
+		var widget: Control = load(path).new()
+		parent.add_child(widget)
+		parent.move_child(widget, death_screen.get_index())   # stays under the death screen
 
 func _build_dash_icons(parent: Control) -> void:
 	var total_width = 3 * DASH_ICON_SIZE + 2 * DASH_ICON_GAP
