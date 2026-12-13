@@ -23,6 +23,7 @@ var style_bar_bg: ColorRect
 var style_bar_fill: ColorRect
 var bonus_label: Label
 var timer_label: Label
+var debug_label: Label
 var progress_clip: Control
 var progress_fill: ColorRect
 var bonus_plate: Panel
@@ -123,21 +124,28 @@ func _build_ui() -> void:
 	style_bar_fill.size = Vector2(0, 8)
 	style_bar_bg.add_child(style_bar_fill)
 
+	# Spawner debug numbers (only when debug_log is on) live in the corner, not in the plate.
+	debug_label = _make_label(root, 16, Control.PRESET_TOP_LEFT, HORIZONTAL_ALIGNMENT_LEFT)
+	debug_label.offset_left = 16.0
+	debug_label.offset_top = 12.0
+	debug_label.offset_right = 600.0
+	debug_label.offset_bottom = 40.0
+
 	# ---------- centre text (screen pixels, below the top plates) ----------
 	countdown_label = _make_label(root, 28, Control.PRESET_TOP_WIDE, HORIZONTAL_ALIGNMENT_CENTER)
-	countdown_label.offset_top = 322.0
-	countdown_label.offset_bottom = 366.0
+	countdown_label.offset_top = 235.0
+	countdown_label.offset_bottom = 275.0
 
 	banner_label = _make_label(root, 72, Control.PRESET_TOP_WIDE, HORIZONTAL_ALIGNMENT_CENTER)
-	banner_label.offset_top = 380.0
-	banner_label.offset_bottom = 480.0
+	banner_label.offset_top = 300.0
+	banner_label.offset_bottom = 400.0
 	banner_label.add_theme_color_override("font_color", ACCENT_COLOR)
 	banner_label.modulate.a = 0.0
 
 	# One line under the banner (hall subtitles).
 	subtitle_label = _make_label(root, 30, Control.PRESET_TOP_WIDE, HORIZONTAL_ALIGNMENT_CENTER)
-	subtitle_label.offset_top = 490.0
-	subtitle_label.offset_bottom = 540.0
+	subtitle_label.offset_top = 405.0
+	subtitle_label.offset_bottom = 455.0
 	subtitle_label.modulate.a = 0.0
 
 
@@ -186,7 +194,7 @@ func _process(delta: float) -> void:
 		var done: int = total - remaining
 		enemies_label.text = "%d / %d" % [done, total]
 		if spawner.debug_log:
-			enemies_label.text += "   (spawned %d, alive %d, failed %d)" % [spawner.spawned_this_wave, spawner.alive_count, spawner.spawn_failures]
+			debug_label.text = "spawned %d, alive %d, failed %d" % [spawner.spawned_this_wave, spawner.alive_count, spawner.spawn_failures]
 		target = float(done) / float(maxi(total, 1))
 		countdown_label.text = ""
 	else:
