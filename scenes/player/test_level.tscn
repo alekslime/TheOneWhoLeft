@@ -18,13 +18,13 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kdquw"]
 shader = ExtResource("15_e14y5")
-shader_parameter/grain_strength = 0.01600000076
-shader_parameter/grain_scale = 1.2800000133
+shader_parameter/grain_strength = 0.0
+shader_parameter/grain_scale = 1.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4v5r2"]
 shader = ExtResource("15_aapoj")
-shader_parameter/resolution_x = 480
-shader_parameter/resolution_y = 360
+shader_parameter/resolution_x = 793
+shader_parameter/resolution_y = 484
 shader_parameter/color_bit_depth = 5
 shader_parameter/dither_strength = 0.0
 shader_parameter/jitter_amount = 0.002
@@ -33,19 +33,6 @@ shader_parameter/jitter_frequency = 13.41
 shader_parameter/chromatic_aberration_strength = 0.0
 shader_parameter/vignette_strength = 0.88
 shader_parameter/vignette_radius = 0.800000038
-shader_parameter/saturation = 0.2
-shader_parameter/red_keep = 1.2
-shader_parameter/exposure = 1.4
-shader_parameter/black_crush = 0.05
-shader_parameter/gamma = 1.2
-shader_parameter/shadow_tint = Color(0.8, 0.87, 1, 1)
-shader_parameter/shadow_tint_hell = Color(1, 0.65, 0.65, 1)
-shader_parameter/highlight_tint = Color(1, 0.97, 0.92, 1)
-shader_parameter/hell = 0.0
-shader_parameter/grain_amount = 0.035
-shader_parameter/sharpen = 1.2
-shader_parameter/scratch_amount = 0.0015
-shader_parameter/speck_amount = 0.0005
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_nweu1"]
 vertices = PackedVector3Array(186.34612, 3.102178, -251.27675, -133.15388, 3.102178, -251.27675, -133.40388, 3.102178, -245.77675, -142.90388, 2.852178, 240.97325, 186.34612, 3.102178, 240.97325, -142.90388, 2.852178, -245.77675)
@@ -70,7 +57,7 @@ fog_height_density = 0.4485
 script = ExtResource("4_acnbp")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=764981364]
-layer = 10
+layer = 0
 
 [node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=825763280]
 material = SubResource("ShaderMaterial_kdquw")
