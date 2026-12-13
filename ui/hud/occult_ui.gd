@@ -4,7 +4,7 @@ extends RefCounted
 # (the 1672x941 mock-up) inside a group that is scaled to the real screen, so
 # positions can be copied straight from the art sheet.
 
-const S := 1.148                                  # 1920 / 1672: sheet units -> screen pixels
+const S := 0.82                                   # sheet units -> screen pixels (1.148 would match the 1672px mock-up 1:1)
 const BONE := Color(0.93, 0.86, 0.79, 1.0)
 const BONE_DIM := Color(0.93, 0.86, 0.79, 0.55)
 const INK := Color(0.035, 0.025, 0.025, 0.93)
