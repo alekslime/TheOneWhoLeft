@@ -83,6 +83,24 @@ const MOTES: Array = [
 const TEX_DIR := "res://assets/arena/"
 
 # Shared noise used by all three shaders.
+# Faint additive beam of coloured light from a window to the floor. Soft at the edges, fades out.
+const SHAFT_SHADER := """
+shader_type spatial;
+render_mode blend_add, unshaded, cull_disabled, depth_draw_never;
+uniform vec3 tint : source_color = vec3(1.0);
+uniform float strength = 0.22;
+uniform float len = 10.0;
+varying float t;
+void vertex() {
+	t = VERTEX.y / len + 0.5;
+}
+void fragment() {
+	float f = abs(dot(normalize(NORMAL), normalize(VIEW)));
+	ALBEDO = tint * strength * pow(f, 1.5) * (1.0 - t * 0.75);
+	ALPHA = 1.0;
+}
+"""
+
 const NOISE_GLSL := """
 float hash21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -589,6 +607,18 @@ func _make_shared() -> void:
 	quad.material = mote
 	_shared["mote_mesh"] = quad
 
+	# Stained glass: teal and amber mostly, a little red and blue.
+	var glass: Array = []
+	for col in [Color(0.15, 0.75, 0.8), Color(1.0, 0.6, 0.15), Color(0.9, 0.15, 0.1), Color(0.2, 0.3, 0.9)]:
+		var gm := StandardMaterial3D.new()
+		gm.albedo_color = col * 0.25
+		gm.emission_enabled = true
+		gm.emission = col
+		gm.emission_energy_multiplier = 1.6
+		glass.append(gm)
+	_shared["glass"] = glass
+	_shared["glass_colors"] = [Color(0.15, 0.75, 0.8), Color(1.0, 0.6, 0.15), Color(0.9, 0.15, 0.1), Color(0.2, 0.3, 0.9)]
+
 
 # ── Materials ────────────────────────────────────────────────────────────────
 
@@ -953,6 +983,78 @@ func _kind_nave(c: Dictionary) -> void:
 		{"name": "Rubble", "w": Vector2(2.4, 3.6), "h": Vector2(1.0, 1.6), "d": Vector2(2.4, 3.6), "weight": 3, "mat": "concrete"},
 		{"name": "Block", "w": Vector2(3, 4), "h": Vector2(2.2, 2.6), "d": Vector2(3, 4), "weight": 1, "mat": "rust"},
 	], 7.0)
+	_nave_windows(c)
+
+
+# Broken stained-glass windows between the pilasters, each throwing a coloured light shaft
+# and a spot of light across the nave. Panes are missing at random.
+func _nave_windows(c: Dictionary) -> void:
+	var st: Dictionary = c["st"]
+	var w: float = c["w"]
+	var v0: float = c["v0"]
+	var v1: float = c["v1"]
+	var pitch: float = float(st["pitch"])
+	var glass: Array = _shared["glass"]
+	var cols: Array = _shared["glass_colors"]
+	var pick: Array = [0, 0, 1, 1, 1, 2, 3]      # weights: teal, amber, then a little red and blue
+	var shaft_shader := Shader.new()
+	shaft_shader.code = SHAFT_SHADER
+	var pane_w: float = 1.2
+	var pane_h: float = 1.3
+	var gap: float = 0.1
+	var cy: float = 7.2
+	var n: int = 0
+	var v: float = v0 + pitch * 0.6 + pitch * 0.5
+	while v <= v1 - pitch * 0.4:
+		for side in [-1.0, 1.0]:
+			var x: float = side * (w / 2.0 - 0.08)
+			var main: int = pick[_rng.randi() % pick.size()]
+			var alive: int = 0
+			for col in 2:
+				for row in 4:
+					if _rng.randf() < 0.3:
+						continue
+					var gi: int = main if _rng.randf() < 0.75 else pick[_rng.randi() % pick.size()]
+					var pz: float = v + (float(col) - 0.5) * (pane_w + gap)
+					var py: float = cy + (float(row) - 1.5) * (pane_h + gap)
+					_add_visual_box(Vector3(0.05, pane_h, pane_w), Vector3(x, py, pz), glass[gi], "GlassPane")
+					alive += 1
+			# Lead frame: one upright, three crossbars.
+			_add_visual_box(Vector3(0.12, pane_h * 4.0 + gap * 5.0, 0.12), Vector3(x + side * 0.02, cy, v), _shared["steel"], "WindowUpright")
+			for row in 3:
+				_add_visual_box(Vector3(0.12, 0.1, pane_w * 2.0 + gap * 3.0), Vector3(x + side * 0.02, cy + (float(row) - 1.0) * (pane_h + gap), v), _shared["steel"], "WindowBar")
+			if alive >= 3:
+				var tint: Color = cols[main]
+				var p0 := Vector3(side * (w / 2.0 - 0.5), cy, v)
+				var p1 := Vector3(-side * w * 0.18, 0.0, v + 1.5)
+				var dir: Vector3 = (p1 - p0).normalized()
+				var sl := SpotLight3D.new()
+				sl.name = "WindowLight%d" % n
+				sl.light_color = tint
+				sl.light_energy = 2.5
+				sl.spot_range = 24.0
+				sl.spot_angle = 32.0
+				sl.shadow_enabled = false
+				arena_root.add_child(sl)
+				sl.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), p0)
+				(c["lights"] as Array).append(sl)
+				var length: float = p0.distance_to(p1)
+				var cone := CylinderMesh.new()
+				cone.top_radius = 2.0          # +Y points at the floor, so the wide end is down there
+				cone.bottom_radius = 0.6
+				cone.height = length
+				cone.radial_segments = 12
+				cone.rings = 1
+				cone.cap_top = false
+				cone.cap_bottom = false
+				var sm := ShaderMaterial.new()
+				sm.shader = shaft_shader
+				sm.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
+				sm.set_shader_parameter("len", length)
+				var shaft := _add_mesh(cone, (p0 + p1) / 2.0, sm, "LightShaft%d" % n)
+				shaft.basis = Basis(Quaternion(Vector3.UP, dir))
+			n += 1
+		v += pitch
 
 
 # ── Hall 2: the hall of hooks ────────────────────────────────────────────────
