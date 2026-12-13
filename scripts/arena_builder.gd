@@ -471,6 +471,11 @@ func _build() -> void:
 	if backdrop:
 		_build_backdrop()
 
+	# The player starts in the air above the terrain. With a roofed first hall they would land
+	# on the roof (and the enemies would spawn up there too), so stand them on the hall floor.
+	_player.global_position = Vector3(start.x, ground_y + 1.0, start.z)
+	_player.set("velocity", Vector3.ZERO)
+
 	_start_progression()
 	built = true
 
