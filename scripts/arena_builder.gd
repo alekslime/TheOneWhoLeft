@@ -28,6 +28,7 @@ var layout_dir: Vector2 = Vector2.ZERO   # world x/z direction the halls run in.
 var atmosphere: bool = true      # hell sky, fog, per-hall light, wet floor. false = old look
 var backdrop: bool = true        # burning ruined skyline, hell spires, rifts in the sky
 var gore_props: bool = true      # carcasses, chains, gibs, flesh growths
+var sound: bool = true           # door sounds, ambience per hall, random creaks and drips (scripts/arena_audio.gd)
 var ambient_energy: float = 0.8          # raise this if it gets too dark to play (scales every hall's ambient)
 var ground_fog_density: float = 0.08     # extra mist that sits low, around knee height
 var ground_fog_height: float = 5.0       # metres above the floor
@@ -339,6 +340,7 @@ var _sun_base: float = 1.0
 var _hell: float = 0.0
 var _backdrop_mats: Array = []
 var _look_tween: Tween
+var _audio: Node
 
 
 func _ready() -> void:
@@ -1143,7 +1145,7 @@ func _set_door(door: Node3D, open: bool) -> void:
 	shape.set_deferred("disabled", open)
 	var strip: StandardMaterial3D = door.get_meta("strip")
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(door, "position:y", -(DOOR_H + 0.6) if open else 0.0, 1.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(door, "position:y", -(DOOR_H + 0.6) if open else 0.0, 2.2 if open else 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT if open else Tween.EASE_IN)
 	tw.tween_property(strip, "emission_energy_multiplier", 0.0 if open else 3.0, 0.8)
 	if door.has_meta("beacon"):
 		var beacon: OmniLight3D = door.get_meta("beacon")
@@ -1487,6 +1489,12 @@ func _start_progression() -> void:
 	var c: Dictionary = _chambers[0]
 	_spawner.set("arena_rect", c["rect"])
 	_spawner.set("full_clear_wave", int(c["st"]["last_wave"]))
+	if sound:
+		_audio = preload("res://scripts/arena_audio.gd").new()
+		_audio.name = "ArenaAudio"
+		add_child(_audio)
+		_audio.setup(arena_root)
+		_audio.set_state(0)
 	_refresh_lights()
 	_announce(String(c["st"]["name"]))
 
@@ -1501,6 +1509,8 @@ func _on_wave_cleared(wave: int) -> void:
 	_spawner.set("hold_waves", true)
 	_spawner.set("hold_message", "THE WAY FORWARD IS OPEN")
 	_set_door(_chambers[_stage]["exit_door"], true)
+	if _audio != null:
+		_audio.door_open(_chambers[_stage]["exit_door"])
 	_refresh_lights()
 	_announce("THE DOOR OPENS")
 
@@ -1511,6 +1521,8 @@ func _enter_stage(k: int) -> void:
 	_gate_open = false
 	var c: Dictionary = _chambers[k]
 	_set_door(c["entry_door"], false)
+	if _audio != null:
+		_audio.door_seal(c["entry_door"])
 	_spawner.set("arena_rect", c["rect"])
 	_spawner.set("hold_waves", false)
 	_spawner.set("hold_message", "")
@@ -1536,10 +1548,21 @@ func _track_player(delta: float) -> void:
 		if lp.z > float(nxt["v0"]) + 3.0 and absf(lp.x) < float(nxt["w"]) / 2.0:
 			_enter_stage(_stage + 1)
 
+	if _audio != null:
+		_audio.set_state(_hall_at(lp.z))
+
 	# The sun has no shadows, so it would shine straight through roofs: fade it out indoors.
 	if _sun != null:
 		var target: float = 0.0 if _is_enclosed(lp.z) else _sun_base
 		_sun.light_energy = move_toward(_sun.light_energy, target, delta * 1.5)
+
+
+# Index of the hall at this distance along the chain, or -1 (the audio's CORRIDOR) between halls.
+func _hall_at(v: float) -> int:
+	for c in _chambers:
+		if v >= float(c["v0"]) and v <= float(c["v1"]):
+			return int(c["i"])
+	return -1
 
 
 func _is_enclosed(v: float) -> bool:
