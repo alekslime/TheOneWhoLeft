@@ -1,32 +1,74 @@
 extends Node
 
-# Builds a compact walled arena around the player's start position at runtime:
-# four tall walls, scattered cover (low walls, blocks, pillars, platforms) and one
-# raised platform with ramps. Everything is placed relative to the real ground the
-# player stands on, so it works whatever the level geometry underneath looks like.
+# Builds a chain of walled halls around the player's start, running in one direction, and
+# gates progression through them. Waves 1-3 happen in the first hall; clearing the last wave
+# of a hall opens its exit door, you walk the corridor to the next hall, the door seals behind
+# you and the next wave starts. Each hall is further gone than the last: ruined nave ->
+# colonnade hall of hooks -> slaughterhouse -> the breach into hell.
 #
-# Look: slaughterhouse / flesh bunker meets hell. Retro low-res CC0 textures for the base
-# surfaces, with blood, flesh, veins and glowing floor cracks generated in the shaders.
-# Plus procedural props: meat rails with chains and carcasses, gibs, pulsing flesh growths,
-# flickering ember lights.
+# Why rectangles and straight corridors: most enemies chase in a straight line (no navmesh),
+# so every hall is a simple rectangle and enemies only ever spawn in the hall you are standing
+# in. Cover and pillars are fine, enemies slide around them like before.
 #
-# Created by the WaveSpawner. When finished it tells the spawner where the arena is
-# (spawner.arena_rect) so enemies never spawn outside the walls.
+# Everything is built in the local space of the "Arena" node (x = across, z = forward, y = up,
+# floor at y = 0), so the whole chain can run north, south, east or west. The halls have their
+# own collision floor, so they don't depend on the terrain under them.
+#
+# Retro low-res CC0 textures for the base surfaces, with blood, flesh, veins and glowing floor
+# cracks generated in the shaders. Plus procedural props. Created by the WaveSpawner, which
+# is told which hall is active (spawner.arena_rect) so enemies never spawn outside it.
 
-var size: float = 100.0          # arena width and depth in metres
-var cover_count: int = 12
-var chamfer: float = 24.0        # corner cut: the arena is an octagon (convex, so enemies can't get stuck on the perimeter)
-var wall_height: float = 30.0   # 18m above the floor (12m sunk below). Low enough to see the skyline over it
+var size: float = 100.0          # reference size: every hall is a fraction of this (the spawner sets it from arena_size)
+var cover_count: int = 12        # scales the random cover in each hall (12 = default amount)
+var wall_height: float = 30.0    # 18m above the floor (12m sunk below). Low enough to see the skyline over it
 var wall_thickness: float = 4.0
 var seed_value: int = 7          # same seed = same layout every run
+var layout_dir: Vector2 = Vector2.ZERO   # world x/z direction the halls run in. Zero = pick the clearest one
 
-var atmosphere: bool = true      # dark sky, fog, dim light, wet floor. false = old look
+var atmosphere: bool = true      # hell sky, fog, per-hall light, wet floor. false = old look
 var backdrop: bool = true        # burning ruined skyline, hell spires, rifts in the sky
-var gore_props: bool = true      # carcasses, chains, gibs, flesh growths, ember lights
-var fog_density: float = 0.008           # distance fog (walls fade out at the far end)
+var gore_props: bool = true      # carcasses, chains, gibs, flesh growths
+var ambient_energy: float = 0.8          # raise this if it gets too dark to play (scales every hall's ambient)
 var ground_fog_density: float = 0.08     # extra mist that sits low, around knee height
-var ground_fog_height: float = 5.0       # metres above the arena floor
-var ambient_energy: float = 0.8          # raise this if it gets too dark to play
+var ground_fog_height: float = 5.0       # metres above the floor
+
+# ── Layout ───────────────────────────────────────────────────────────────────
+const DOOR_W := 10.0             # doorway and corridor width
+const DOOR_H := 7.0              # doorway height = corridor ceiling height
+const CORRIDOR_LEN := 26.0
+
+# One entry per hall. w / l are fractions of `size`. last_wave = clearing it opens the way on
+# (-1 = the last hall, endless). The rest is the look: decay climbs from hall to hall.
+const STAGES: Array = [
+	{
+		"name": "THE NAVE", "kind": "nave", "w": 0.58, "l": 0.66, "last_wave": 3, "cover": 5, "ceiling": 0.0,
+		"flesh": 0.0, "blood": 0.12, "crack": 0.0, "hell": 0.1, "ritual": 1.0,
+		"ambient": Color(0.34, 0.31, 0.33), "ambient_e": 1.25, "fog": Color(0.08, 0.065, 0.07), "fog_d": 0.006, "sun_e": 1.0,
+		"light": Color(1.0, 0.62, 0.3), "light_e": 4.5, "lights": 8, "light_y": 3.5, "light_range": 28.0,
+		"rails": false, "growths": 0, "gibs": 2,
+	},
+	{
+		"name": "THE HALL OF HOOKS", "kind": "hall", "w": 0.36, "l": 1.1, "last_wave": 6, "cover": 2, "ceiling": 12.0,
+		"flesh": 0.12, "blood": 0.55, "crack": 0.35, "hell": 0.35, "ritual": 0.0,
+		"ambient": Color(0.36, 0.22, 0.19), "ambient_e": 1.5, "fog": Color(0.07, 0.03, 0.025), "fog_d": 0.007, "sun_e": 0.0,
+		"light": Color(1.0, 0.45, 0.16), "light_e": 8.0, "lights": 12, "light_y": 5.0, "light_range": 26.0,
+		"rails": true, "growths": 3, "gibs": 6,
+	},
+	{
+		"name": "THE ABATTOIR", "kind": "abattoir", "w": 0.84, "l": 0.84, "last_wave": 9, "cover": 9, "ceiling": 0.0,
+		"flesh": 0.7, "blood": 1.0, "crack": 1.2, "hell": 0.65, "ritual": 0.0,
+		"ambient": Color(0.32, 0.22, 0.20), "ambient_e": 0.8, "fog": Color(0.07, 0.035, 0.03), "fog_d": 0.008, "sun_e": 0.8,
+		"light": Color(1.0, 0.4, 0.12), "light_e": 3.2, "lights": 8, "light_y": 3.0, "light_range": 30.0,
+		"rails": true, "growths": 14, "gibs": 16,
+	},
+	{
+		"name": "THE BREACH", "kind": "breach", "w": 1.0, "l": 1.0, "last_wave": -1, "cover": 8, "ceiling": 0.0,
+		"flesh": 1.0, "blood": 1.0, "crack": 2.4, "hell": 1.0, "ritual": 1.0,
+		"ambient": Color(0.40, 0.13, 0.09), "ambient_e": 0.9, "fog": Color(0.16, 0.035, 0.02), "fog_d": 0.010, "sun_e": 0.6,
+		"light": Color(1.0, 0.25, 0.06), "light_e": 4.0, "lights": 10, "light_y": 3.0, "light_range": 34.0,
+		"rails": true, "growths": 26, "gibs": 30,
+	},
+]
 
 const TEX_DIR := "res://assets/arena/"
 
@@ -123,6 +165,9 @@ shader_type spatial;
 uniform sampler2D tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform float tile = 8.0;
 uniform float crack_energy = 1.2;
+uniform float blood_amount = 1.0;
+uniform float ritual_on = 1.0;
+uniform vec3 floor_tint = vec3(0.62, 0.56, 0.52);
 uniform vec2 ritual_center = vec2(0.0);
 varying vec3 wp;
 //NOISE//
@@ -131,7 +176,7 @@ void vertex() {
 }
 void fragment() {
 	vec2 p = wp.xz;
-	vec3 col = texture(tex, p / tile).rgb * vec3(0.62, 0.56, 0.52);
+	vec3 col = texture(tex, p / tile).rgb * floor_tint;
 	float grime = fbm(p * 0.5);
 	col *= 0.6 + 0.7 * grime;
 
@@ -139,8 +184,8 @@ void fragment() {
 	float pool = smoothstep(0.57, 0.63, pool_n);
 	float rim = smoothstep(0.52, 0.57, pool_n) * (1.0 - pool);
 	float spots = smoothstep(0.72, 0.78, fbm(p * 0.4 + 4.0));
-	float wet = max(pool, spots);
-	col = mix(col, vec3(0.2, 0.025, 0.015), rim * 0.8);
+	float wet = max(pool, spots) * blood_amount;
+	col = mix(col, vec3(0.2, 0.025, 0.015), rim * 0.8 * blood_amount);
 	col = mix(col, vec3(0.14, 0.006, 0.005), wet * 0.95);
 
 	float c = fbm(p * 0.09 + 2.0);
@@ -156,8 +201,8 @@ void fragment() {
 	float ring1 = 1.0 - smoothstep(0.0, 0.2, abs(d - 10.0));
 	float ring2 = 1.0 - smoothstep(0.0, 0.13, abs(d - 7.5));
 	float spokes = (1.0 - smoothstep(0.0, 0.07, abs(sin(ang * 4.0)))) * step(7.5, d) * step(d, 10.0);
-	float ritual = max(max(ring1, ring2), spokes);
-	col = mix(col, vec3(0.04, 0.012, 0.01), step(d, 10.4) * 0.6);
+	float ritual = max(max(ring1, ring2), spokes) * ritual_on;
+	col = mix(col, vec3(0.04, 0.012, 0.01), step(d, 10.4) * 0.6 * ritual_on);
 
 	ALBEDO = col;
 	ROUGHNESS = clamp(mix(0.7 - grime * 0.2, 0.05, wet), 0.05, 0.8);
@@ -197,22 +242,24 @@ void fragment() {
 const SKY_SHADER := """
 shader_type sky;
 uniform vec3 sun_dir = vec3(0.3, 0.45, 0.84);
+uniform float hell = 0.3;
 //NOISE//
 void sky() {
 	vec3 d = EYEDIR;
 	float up = clamp(d.y, 0.0, 1.0);
-	vec3 col = mix(vec3(0.22, 0.05, 0.02), vec3(0.012, 0.004, 0.004), pow(up, 0.45));
+	vec3 hz = mix(vec3(0.11, 0.045, 0.04), vec3(0.28, 0.05, 0.02), hell);
+	vec3 col = mix(hz, vec3(0.012, 0.004, 0.004), pow(up, 0.45));
 	if (d.y < 0.0) {
 		col = vec3(0.03, 0.01, 0.006);
 	}
 	vec2 uv = d.xz / (abs(d.y) * 0.8 + 0.35);
 	float t = TIME * 0.012;
 	float clouds = fbm(uv * 1.3 + vec2(t, t * 0.5));
-	col += vec3(0.28, 0.035, 0.015) * smoothstep(0.42, 0.78, clouds) * (0.25 + up);
+	col += vec3(0.28, 0.035, 0.015) * smoothstep(0.42, 0.78, clouds) * (0.25 + up) * mix(0.45, 1.3, hell);
 	float rn = fbm(uv * 0.9 + 3.0 + vec2(0.0, t * 3.0));
 	float rift = 1.0 - smoothstep(0.0, 0.03, abs(rn - 0.5));
 	rift *= smoothstep(0.05, 0.4, d.y);
-	col += vec3(1.0, 0.3, 0.05) * rift * (0.9 + 0.3 * sin(TIME * 0.7 + uv.x * 3.0));
+	col += vec3(1.0, 0.3, 0.05) * rift * (0.9 + 0.3 * sin(TIME * 0.7 + uv.x * 3.0)) * mix(0.2, 1.4, hell);
 	float a = dot(d, normalize(sun_dir));
 	float disc = smoothstep(0.9945, 0.9950, a);
 	col += vec3(1.0, 0.25, 0.05) * pow(max(a, 0.0), 80.0) * 1.5;
@@ -227,6 +274,7 @@ const BACKDROP_SHADER := """
 shader_type spatial;
 render_mode unshaded, fog_disabled;
 uniform float lava = 0.0;
+uniform float hell = 0.0;
 uniform vec3 arena_center = vec3(0.0);
 varying vec3 wp;
 varying vec3 wn;
@@ -249,32 +297,48 @@ void fragment() {
 	float lit = step(0.93, hash21(id + 3.7));
 	float win = step(0.25, f.x) * step(f.x, 0.75) * step(0.3, f.y) * step(f.y, 0.7) * lit;
 	win *= is_top ? 0.0 : 1.0;
-	col += vec3(1.0, 0.35, 0.08) * win * (0.7 + 0.3 * sin(TIME * 3.0 + hash21(id) * 20.0)) * (1.0 - lava);
-	if (lava > 0.5) {
+	col += vec3(1.0, 0.35, 0.08) * win * (0.7 + 0.3 * sin(TIME * 3.0 + hash21(id) * 20.0)) * (1.0 - lava) * (1.0 - hell * 0.6);
+	if (lava > 0.5 || hell > 0.05) {
 		float rn = fbm(vec2(u * 0.05, h * 0.04) + TIME * 0.02);
 		float vein = 1.0 - smoothstep(0.0, 0.035, abs(rn - 0.5));
-		col += vec3(1.0, 0.3, 0.04) * vein * 1.6;
+		col += vec3(1.0, 0.3, 0.04) * vein * max(lava * 1.6, hell * 1.1);
 	}
 	col = mix(col, horizon * 0.55, (1.0 - exp(-dist * 0.004)) * 0.5);
 	ALBEDO = col;
 }
 """
 
+# ── State ────────────────────────────────────────────────────────────────────
+
 var arena_root: Node3D
-var ground_y: float = 0.0
-var center: Vector3 = Vector3.ZERO
-var half: float = 50.0
-var cover_positions: Array = []
+var ground_y: float = 0.0        # world height of the floor
 var built: bool = false
 
 var _player: Node3D
+var _spawner: Node
 var _rng := RandomNumberGenerator.new()
-var _mats: Dictionary = {}
+var _chambers: Array = []        # one Dictionary per hall, see _plan_layout()
+var _corridors: Array = []
+var _shared: Dictionary = {}     # materials every hall uses
+var _m: Dictionary = {}          # materials of the hall (or corridor) being built right now
 var _gore_shader: Shader
 var _flesh_shader: Shader
+var _floor_shader: Shader
+var _cover_pos: Array = []       # Vector2 (local) of cover already placed in the hall being built
+var _chain_xf: Array = []
 var _carcasses: Array = []
 var _lights: Array = []
 var _time: float = 0.0
+
+var _stage: int = 0
+var _gate_open: bool = false
+var _env: Environment
+var _sky_mat: ShaderMaterial
+var _sun: DirectionalLight3D
+var _sun_base: float = 1.0
+var _hell: float = 0.0
+var _backdrop_mats: Array = []
+var _look_tween: Tween
 
 
 func _ready() -> void:
@@ -291,11 +355,14 @@ func _process(delta: float) -> void:
 			c.rotation.z = sin(_time * 0.5 + ph) * 0.05
 			c.rotation.x = cos(_time * 0.37 + ph) * 0.04
 	for l in _lights:
-		if is_instance_valid(l):
+		if is_instance_valid(l) and l.visible:
 			var ph: float = l.get_meta("ph")
 			var base: float = l.get_meta("base")
 			l.light_energy = base * (0.72 + 0.28 * sin(_time * 13.0 + ph) * sin(_time * 7.3 + ph * 1.7))
+	_track_player(delta)
 
+
+# ── Build ────────────────────────────────────────────────────────────────────
 
 func _build() -> void:
 	# Wait for the level's physics bodies to be registered before casting rays.
@@ -306,81 +373,178 @@ func _build() -> void:
 	if _player == null:
 		push_warning("ArenaBuilder: no player found, arena not built")
 		return
+	_spawner = get_parent()
 
 	var level: Node = get_parent().get_parent()
 	if level == null:
 		level = get_tree().current_scene
-	arena_root = Node3D.new()
-	arena_root.name = "Arena"
-	level.add_child(arena_root)
 
-	half = size / 2.0
 	_rng.seed = seed_value
 
-	# Ground under the player = the ground the whole arena is built on.
+	# Ground under the player = the floor height of every hall.
 	var start: Vector3 = _player.global_position
 	var hit: Dictionary = _ray_down(start + Vector3(0, 2, 0), 300.0)
 	ground_y = hit["position"].y if not hit.is_empty() else start.y - 1.0
-	center = Vector3(start.x, ground_y, start.z)
 
-	_make_materials()
-	_build_walls()
-	_build_centerpiece()
-	_build_nests()
-	_build_cover()
+	_plan_layout()
+	var dir: Vector2 = _pick_direction(Vector2(start.x, start.z))
+	_clear_scenery(Vector2(start.x, start.z), dir)
+
+	# The Arena node: origin at the player's start on the floor, local +z pointing down the halls.
+	arena_root = Node3D.new()
+	arena_root.name = "Arena"
+	level.add_child(arena_root)
+	arena_root.global_position = Vector3(start.x, ground_y, start.z)
+	arena_root.rotation.y = atan2(dir.x, dir.y)
+
+	_floor_shader = Shader.new()
+	_floor_shader.code = FLOOR_SHADER.replace("//NOISE//", NOISE_GLSL)
+	_make_shared()
+
+	for c in _chambers:
+		_build_chamber(c)
+	for k in _chambers.size() - 1:
+		_build_corridor(k)
+
 	if atmosphere:
-		_build_floor()
 		_apply_atmosphere()
 	if backdrop:
 		_build_backdrop()
-	if gore_props:
-		_build_rails_and_carcasses()
-		_build_growths()
-		_build_gibs()
-		_build_ember_lights()
 
-	# The spawner only knows rectangles: give it the biggest square that fits inside the octagon.
-	var inner: float = half - chamfer / 2.0
-	var rect := Rect2(Vector2(center.x - inner, center.z - inner), Vector2(inner * 2.0, inner * 2.0))
-	var spawner: Node = get_parent()
-	if "arena_rect" in spawner:
-		spawner.arena_rect = rect
+	_start_progression()
 	built = true
 
 
-# ── Materials ────────────────────────────────────────────────────────────────
+# Positions of every hall along the local z axis. Hall 0 is centred on the player's start.
+func _plan_layout() -> void:
+	for i in STAGES.size():
+		var st: Dictionary = STAGES[i]
+		var w: float = float(st["w"]) * size
+		var l: float = float(st["l"]) * size
+		var v0: float = -l / 2.0
+		if i > 0:
+			v0 = float(_chambers[i - 1]["v1"]) + wall_thickness * 2.0 + CORRIDOR_LEN
+		_chambers.append({"i": i, "st": st, "w": w, "l": l, "v0": v0, "v1": v0 + l, "lights": []})
 
-func _make_materials() -> void:
+
+# Everything solid the level has inside the footprint of the whole chain when it runs along d.
+# Volume queries (not rays), so thin things like tree trunks are found too.
+func _scenery_in_the_way(start: Vector2, d: Vector2) -> Array:
+	var space := _player.get_world_3d().direct_space_state
+	var v_start: float = float(_chambers[0]["v0"]) - wall_thickness
+	var v_end: float = float(_chambers[_chambers.size() - 1]["v1"]) + wall_thickness
+	var yaw: float = atan2(d.x, d.y)
+	var found: Array = []
+	var seg: float = 12.0
+	var s: float = v_start
+	while s < v_end:
+		var vm: float = s + seg / 2.0
+		var width: float = DOOR_W + wall_thickness * 2.0
+		for c in _chambers:
+			if vm >= float(c["v0"]) - wall_thickness and vm <= float(c["v1"]) + wall_thickness:
+				width = float(c["w"]) + wall_thickness * 2.0
+		var box := BoxShape3D.new()
+		box.size = Vector3(width, 40.0, seg)
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = box
+		# Starts 1.2m above the floor, so bumps in the ground don't count, trees and ruins do.
+		q.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(start.x + d.x * vm, ground_y + 1.2 + 20.0, start.y + d.y * vm))
+		if _player is CollisionObject3D:
+			q.exclude = [(_player as CollisionObject3D).get_rid()]
+		found.append_array(space.intersect_shape(q, 64))
+		s += seg
+	return found
+
+
+# Picks which of the four directions has the least scenery in the way.
+func _pick_direction(start: Vector2) -> Vector2:
+	if layout_dir != Vector2.ZERO:
+		var d: Vector2 = layout_dir.normalized()
+		return Vector2(1, 0) * signf(d.x) if absf(d.x) > absf(d.y) else Vector2(0, 1) * signf(d.y)
+	var dirs: Array = [Vector2(0, -1), Vector2(0, 1), Vector2(1, 0), Vector2(-1, 0)]
+	var best: Vector2 = dirs[0]
+	var best_score: int = 1 << 30
+	for d in dirs:
+		var score: int = 0
+		for r in _scenery_in_the_way(start, d):
+			var body := r["collider"] as CollisionObject3D
+			var big: bool = true       # solid mesh collision can't be switched off, so it counts a lot
+			if body != null:
+				var owner_id: int = body.shape_find_owner(int(r["shape"]))
+				if owner_id >= 0:
+					big = body.shape_owner_get_shape(owner_id, 0) is ConcavePolygonShape3D
+			score += 10 if big else 1
+		if score < best_score:
+			best_score = score
+			best = d
+	print("[ArenaBuilder] halls run toward %s (scenery score %d)" % [best, best_score])
+	return best
+
+
+# Tree trunks and other simple colliders left inside the halls would block enemies and you
+# for no visible reason, so switch those off. (Their meshes stay: ghost trees. Trimesh
+# collision can't be split up, which is why the direction picker avoids it.)
+func _clear_scenery(start: Vector2, d: Vector2) -> void:
+	var cleared: int = 0
+	for r in _scenery_in_the_way(start, d):
+		var body := r["collider"] as StaticBody3D
+		if body == null:
+			continue
+		var owner_id: int = body.shape_find_owner(int(r["shape"]))
+		if owner_id < 0 or body.shape_owner_get_shape(owner_id, 0) is ConcavePolygonShape3D:
+			continue
+		if not body.is_shape_owner_disabled(owner_id):
+			body.shape_owner_set_disabled(owner_id, true)
+			cleared += 1
+	if cleared > 0:
+		print("[ArenaBuilder] switched off %d scenery colliders inside the halls" % cleared)
+
+
+func _make_shared() -> void:
 	_gore_shader = Shader.new()
 	_gore_shader.code = GORE_SHADER.replace("//NOISE//", NOISE_GLSL)
 	_flesh_shader = Shader.new()
 	_flesh_shader.code = FLESH_SHADER.replace("//NOISE//", NOISE_GLSL)
 
-	var top: float = wall_height - 12.0
-	_mats["wall_ns"] = _gore_mat("wall_concrete", Color(0.85, 0.78, 0.74), 8.0, 1.0, 1.0, top)
-	_mats["wall_ew"] = _gore_mat("wall_brick", Color(0.9, 0.8, 0.76), 6.0, 1.0, 1.0, top)
-	_mats["rust"] = _gore_mat("cover_rust", Color(0.9, 0.8, 0.72), 5.0, 0.2, 0.8, top)
-	_mats["brick"] = _gore_mat("wall_brick", Color(0.85, 0.75, 0.7), 4.0, 0.2, 1.0, top)
-	_mats["concrete"] = _gore_mat("wall_concrete", Color(0.8, 0.72, 0.68), 5.0, 0.15, 1.0, top)
-	_mats["corrugated"] = _gore_mat("cover_corrugated", Color(0.8, 0.72, 0.68), 4.0, 0.2, 0.9, top)
-	_mats["plate"] = _gore_mat("cover_plate", Color(0.75, 0.68, 0.65), 4.0, 0.0, 0.8, top)
-	_mats["rail"] = _gore_mat("cover_rust", Color(0.4, 0.3, 0.28), 3.0, 0.0, 0.3, top)
-
 	var steel := StandardMaterial3D.new()
 	steel.albedo_color = Color(0.12, 0.1, 0.1)
 	steel.metallic = 0.8
 	steel.roughness = 0.45
-	_mats["steel"] = steel
+	_shared["steel"] = steel
 
 	var meat := StandardMaterial3D.new()
 	meat.albedo_color = Color(0.3, 0.025, 0.03)
 	meat.roughness = 0.25
-	_mats["gib_meat"] = meat
+	_shared["gib_meat"] = meat
 
 	var bone := StandardMaterial3D.new()
 	bone.albedo_color = Color(0.62, 0.57, 0.46)
 	bone.roughness = 0.85
-	_mats["gib_bone"] = bone
+	_shared["gib_bone"] = bone
+
+	var wood := StandardMaterial3D.new()    # burnt beams and pews
+	wood.albedo_color = Color(0.1, 0.065, 0.05)
+	wood.roughness = 0.95
+	_shared["wood"] = wood
+
+
+# ── Materials ────────────────────────────────────────────────────────────────
+
+# The set of surface materials for a given level of decay (flesh / blood amounts).
+func _make_mats(flesh: float, blood: float) -> Dictionary:
+	var top: float = wall_height - 12.0
+	var m: Dictionary = {}
+	m["wall_ns"] = _gore_mat("wall_concrete", Color(0.85, 0.78, 0.74), 8.0, flesh, blood, top)
+	m["wall_ew"] = _gore_mat("wall_brick", Color(0.9, 0.8, 0.76), 6.0, flesh, blood, top)
+	m["rust"] = _gore_mat("cover_rust", Color(0.9, 0.8, 0.72), 5.0, flesh * 0.2, blood * 0.8, top)
+	m["brick"] = _gore_mat("wall_brick", Color(0.85, 0.75, 0.7), 4.0, flesh * 0.2, blood, top)
+	m["concrete"] = _gore_mat("wall_concrete", Color(0.8, 0.72, 0.68), 5.0, flesh * 0.15, blood, top)
+	m["corrugated"] = _gore_mat("cover_corrugated", Color(0.8, 0.72, 0.68), 4.0, flesh * 0.2, blood * 0.9, top)
+	m["plate"] = _gore_mat("cover_plate", Color(0.75, 0.68, 0.65), 4.0, 0.0, blood * 0.8, top)
+	m["rail"] = _gore_mat("cover_rust", Color(0.4, 0.3, 0.28), 3.0, 0.0, blood * 0.3, top)
+	m["ceiling"] = _gore_mat("wall_concrete", Color(0.5, 0.45, 0.43), 8.0, flesh * 0.6, blood * 0.3, top)
+	m["hellstone"] = _gore_mat("wall_brick", Color(0.65, 0.5, 0.46), 5.0, 1.0, 1.0, top)
+	return m
 
 
 func _gore_mat(tex_name: String, tint: Color, tile: float, flesh: float, blood: float, top: float) -> ShaderMaterial:
@@ -406,12 +570,27 @@ func _flesh_mat(pulse: float, phase: float) -> ShaderMaterial:
 	return mat
 
 
-# ── Geometry helpers ─────────────────────────────────────────────────────────
+func _floor_mat(blood: float, crack: float, ritual: float, centre_local: Vector3) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = _floor_shader
+	var path: String = TEX_DIR + "floor.png"
+	if ResourceLoader.exists(path):
+		mat.set_shader_parameter("tex", load(path))
+	var wc: Vector3 = arena_root.to_global(centre_local)
+	mat.set_shader_parameter("ritual_center", Vector2(wc.x, wc.z))
+	mat.set_shader_parameter("ritual_on", ritual)
+	mat.set_shader_parameter("blood_amount", blood)
+	mat.set_shader_parameter("crack_energy", crack)
+	return mat
+
+
+# ── Geometry helpers (all positions are local to the Arena node, floor at y = 0) ──
 
 func _add_box(box_size: Vector3, pos: Vector3, yaw: float, material: Material, node_name: String) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = node_name
 	var shape := CollisionShape3D.new()
+	shape.name = "Col"
 	var box := BoxShape3D.new()
 	box.size = box_size
 	shape.shape = box
@@ -423,9 +602,22 @@ func _add_box(box_size: Vector3, pos: Vector3, yaw: float, material: Material, n
 	mesh.material_override = material
 	body.add_child(mesh)
 	arena_root.add_child(body)
-	body.global_position = pos
+	body.position = pos
 	body.rotation.y = yaw
 	return body
+
+
+# Collision only.
+func _add_collider(box_size: Vector3, pos: Vector3, node_name: String) -> void:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = box_size
+	shape.shape = box
+	body.add_child(shape)
+	arena_root.add_child(body)
+	body.position = pos
 
 
 # Visual only, no collision.
@@ -436,8 +628,14 @@ func _add_mesh(mesh: Mesh, pos: Vector3, material: Material, node_name: String) 
 	mi.material_override = material
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	arena_root.add_child(mi)
-	mi.global_position = pos
+	mi.position = pos
 	return mi
+
+
+func _add_visual_box(box_size: Vector3, pos: Vector3, material: Material, node_name: String) -> MeshInstance3D:
+	var bm := BoxMesh.new()
+	bm.size = box_size
+	return _add_mesh(bm, pos, material, node_name)
 
 
 func _add_multimesh(mesh: Mesh, transforms: Array, material: Material, node_name: String) -> void:
@@ -454,8 +652,7 @@ func _add_multimesh(mesh: Mesh, transforms: Array, material: Material, node_name
 	mmi.multimesh = mm
 	mmi.material_override = material
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	arena_root.add_child(mmi)
-	mmi.global_position = Vector3.ZERO   # transforms above are world space
+	arena_root.add_child(mmi)     # transforms are local to the Arena node
 
 
 func _ray_down(from: Vector3, length: float, exclude_player: bool = true) -> Dictionary:
@@ -466,219 +663,340 @@ func _ray_down(from: Vector3, length: float, exclude_player: bool = true) -> Dic
 	return space.intersect_ray(query)
 
 
-# Flat, walkable ground close to the arena floor level at this x/z? Returns its y or null.
-func _flat_ground_at(x: float, z: float) -> Variant:
-	var hit: Dictionary = _ray_down(Vector3(x, ground_y + 25.0, z), 60.0)
-	if hit.is_empty():
-		return null
-	var normal: Vector3 = hit["normal"]
-	var y: float = hit["position"].y
-	if normal.y < 0.9 or absf(y - ground_y) > 2.0:
-		return null
-	return y
+# Axis-aligned world rectangle of a hall, which is what the spawner wants.
+func _world_rect(u0: float, u1: float, v0: float, v1: float) -> Rect2:
+	var a: Vector3 = arena_root.to_global(Vector3(u0, 0, v0))
+	var b: Vector3 = arena_root.to_global(Vector3(u1, 0, v1))
+	var mn := Vector2(minf(a.x, b.x), minf(a.z, b.z))
+	var mx := Vector2(maxf(a.x, b.x), maxf(a.z, b.z))
+	return Rect2(mn, mx - mn)
 
 
-func _in_arena(p: Vector2, margin: float) -> bool:
-	var dx: float = absf(p.x - center.x)
-	var dz: float = absf(p.y - center.z)
-	return dx <= half - margin and dz <= half - margin and dx + dz <= (half * 2.0 - chamfer) - margin * 1.414
+# Random spot in a hall, never in the doorway lanes.
+func _rand_in(c: Dictionary, margin: float) -> Vector2:
+	var w: float = c["w"]
+	var v0: float = c["v0"]
+	var v1: float = c["v1"]
+	for attempt in 30:
+		var p := Vector2(_rng.randf_range(-w / 2.0 + margin, w / 2.0 - margin), _rng.randf_range(v0 + margin, v1 - margin))
+		if absf(p.x) < DOOR_W / 2.0 + 3.0 and (p.y < v0 + 14.0 or p.y > v1 - 14.0):
+			continue
+		return p
+	return Vector2(0.0, (v0 + v1) / 2.0)
 
 
-func _rand_in_arena(margin: float) -> Vector2:
-	var p := Vector2.ZERO
-	for i in 20:
-		p = Vector2(
-			center.x + _rng.randf_range(-half + margin, half - margin),
-			center.z + _rng.randf_range(-half + margin, half - margin))
-		if _in_arena(p, margin):
-			return p
-	return Vector2(center.x, center.z)
+# ── One hall ─────────────────────────────────────────────────────────────────
+
+func _build_chamber(c: Dictionary) -> void:
+	var st: Dictionary = c["st"]
+	var i: int = c["i"]
+	_m = _make_mats(float(st["flesh"]), float(st["blood"]))
+	_cover_pos.clear()
+	_chain_xf.clear()
+
+	_build_floor(c)
+	_build_chamber_walls(c)
+	if float(st["ceiling"]) > 0.0:
+		var w: float = c["w"]
+		var t: float = wall_thickness
+		var span: float = float(c["l"]) + t * 2.0
+		_add_box(Vector3(w + t * 2.0, 1.5, span), Vector3(0, float(st["ceiling"]) + 0.75, (float(c["v0"]) + float(c["v1"])) / 2.0), 0.0, _m["ceiling"], "Ceiling")
+
+	match String(st["kind"]):
+		"nave":
+			_kind_nave(c)
+		"hall":
+			_kind_hall(c)
+		"abattoir":
+			_kind_abattoir(c)
+		_:
+			_kind_breach(c)
+
+	if gore_props:
+		if bool(st["rails"]):
+			_build_rails(c)
+		_build_growths(c, int(st["growths"]))
+		_build_gibs(c, int(st["gibs"]))
+	_build_chamber_lights(c)
+	c["rect"] = _world_rect(-float(c["w"]) / 2.0, float(c["w"]) / 2.0, float(c["v0"]), float(c["v1"]))
+	c["name_idx"] = i
 
 
-# ── Atmosphere ───────────────────────────────────────────────────────────────
-
-func _build_floor() -> void:
-	var mat := ShaderMaterial.new()
-	var shader := Shader.new()
-	shader.code = FLOOR_SHADER.replace("//NOISE//", NOISE_GLSL)
-	mat.shader = shader
-	var path: String = TEX_DIR + "floor.png"
-	if ResourceLoader.exists(path):
-		mat.set_shader_parameter("tex", load(path))
-	mat.set_shader_parameter("ritual_center", Vector2(center.x, center.z))
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(size + wall_thickness * 2.0, size + wall_thickness * 2.0)
-	var floor_mesh := MeshInstance3D.new()
-	floor_mesh.name = "BloodFloor"
-	floor_mesh.mesh = plane
-	floor_mesh.material_override = mat
-	floor_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	arena_root.add_child(floor_mesh)
-	# Just above the real ground so it doesn't z-fight with it.
-	floor_mesh.global_position = Vector3(center.x, ground_y + 0.05, center.z)
-
-
-func _apply_atmosphere() -> void:
-	var level: Node = arena_root.get_parent()
-
-	# The old orange sun becomes a dim dead one. The sky draws a black eclipse in its direction.
-	var sun_dir := Vector3(0.4, 0.47, 0.78).normalized()
-	var sun := level.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
-	if sun != null:
-		sun.light_color = Color(0.85, 0.5, 0.35)
-		sun.light_energy = 1.0
-		sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
-		sun.rotation_degrees = Vector3(-28.0, 35.0, 0.0)
-		sun_dir = sun.global_transform.basis.z
-
-	var we := level.get_node_or_null("WorldEnvironment") as WorldEnvironment
-	if we != null and we.environment != null:
-		var env: Environment = we.environment
-
-		# Sky: custom hell sky (see SKY_SHADER). Cheap radiance settings, it animates.
-		var sky_shader := Shader.new()
-		sky_shader.code = SKY_SHADER.replace("//NOISE//", NOISE_GLSL)
-		var sky_mat := ShaderMaterial.new()
-		sky_mat.shader = sky_shader
-		sky_mat.set_shader_parameter("sun_dir", sun_dir)
-		var sky := Sky.new()
-		sky.sky_material = sky_mat
-		sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
-		sky.radiance_size = Sky.RADIANCE_SIZE_32
-		env.background_mode = Environment.BG_SKY
-		env.sky = sky
-
-		# Dim rust ambient so the ember lights and glowing cracks do the real work.
-		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		env.ambient_light_color = Color(0.32, 0.22, 0.2)
-		env.ambient_light_energy = ambient_energy
-
-		# Fog: swallows the tops of the walls, mist crawls along the ground.
-		env.fog_enabled = true
-		env.fog_light_color = Color(0.07, 0.035, 0.03)
-		env.fog_density = fog_density
-		env.fog_sky_affect = 0.2         # keep the sky dramatic, fog mostly stays in the arena
-		env.fog_height = ground_y + ground_fog_height
-		env.fog_height_density = ground_fog_density
-
-		# Wet floor reflects the embers.
-		env.ssr_enabled = true
-		env.ssr_max_steps = 48
-		env.glow_enabled = true
-
-
-# ── Walls ────────────────────────────────────────────────────────────────────
-
-func _build_walls() -> void:
+func _build_floor(c: Dictionary) -> void:
+	var st: Dictionary = c["st"]
 	var t: float = wall_thickness
-	var c: float = chamfer
-	var bottom: float = ground_y - 12.0
-	var height: float = wall_height
-	var cy: float = bottom + height / 2.0
-	var s := Vector3(size - c * 2.0 + t * 2.0, height, t)
-	_add_box(s, Vector3(center.x, cy, center.z - half - t / 2.0), 0.0, _mats["wall_ns"], "WallNorth")
-	_add_box(s, Vector3(center.x, cy, center.z + half + t / 2.0), 0.0, _mats["wall_ns"], "WallSouth")
-	_add_box(s, Vector3(center.x - half - t / 2.0, cy, center.z), PI / 2.0, _mats["wall_ew"], "WallWest")
-	_add_box(s, Vector3(center.x + half + t / 2.0, cy, center.z), PI / 2.0, _mats["wall_ew"], "WallEast")
-	# The four cut corners.
-	var diag := Vector3(c * sqrt(2.0) + t * 2.0, height, t)
-	for sx in [-1.0, 1.0]:
-		for sz in [-1.0, 1.0]:
-			var n := Vector2(sx, sz).normalized()
-			var mid := Vector2(center.x + sx * (half - c / 2.0), center.z + sz * (half - c / 2.0))
-			var pos: Vector2 = mid + n * (t / 2.0)
-			_add_box(diag, Vector3(pos.x, cy, pos.y), atan2(-n.x, -n.y), _mats["wall_ew"], "WallCorner")
-
-
-# ── Raised platform with a ramp on each side ─────────────────────────────────
-
-func _build_centerpiece() -> void:
-	var px: float = center.x + half * 0.45
-	var pz: float = center.z + half * 0.3
-	var gy = _flat_ground_at(px, pz)
-	if gy == null:
+	var w: float = c["w"]
+	var l: float = c["l"]
+	var vm: float = (float(c["v0"]) + float(c["v1"])) / 2.0
+	# Solid floor, so the halls don't care what the level has underneath.
+	_add_collider(Vector3(w + t * 2.0, 12.0, l + t * 2.0), Vector3(0, -6.0, vm), "Floor%d" % int(c["i"]))
+	if not atmosphere:
 		return
-	var base_y: float = gy
-	var plat := Vector3(14.0, 3.0, 14.0)
-	_add_box(plat, Vector3(px, base_y + plat.y / 2.0 - 0.3, pz), 0.0, _mats["plate"], "Platform")
-	cover_positions.append(Vector2(px, pz))
-	# Keep other cover away from the platform and its ramps.
-	for dx in [-20.0, -13.0, 13.0, 20.0]:
-		cover_positions.append(Vector2(px + dx, pz))
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(w + 0.5, l + 0.5)
+	var mi := MeshInstance3D.new()
+	mi.name = "BloodFloor%d" % int(c["i"])
+	mi.mesh = plane
+	mi.material_override = _floor_mat(float(st["blood"]), float(st["crack"]), float(st["ritual"]), Vector3(0, 0, vm))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	arena_root.add_child(mi)
+	mi.position = Vector3(0, 0.05, vm)    # just above the collision floor so it doesn't z-fight
 
-	var rise: float = plat.y - 0.3
+
+func _build_chamber_walls(c: Dictionary) -> void:
+	var t: float = wall_thickness
+	var w: float = c["w"]
+	var v0: float = c["v0"]
+	var v1: float = c["v1"]
+	var bottom: float = -12.0
+	var cy: float = bottom + wall_height / 2.0
+	var side_len: float = (v1 - v0) + t * 2.0
+	var vm: float = (v0 + v1) / 2.0
+	_add_box(Vector3(t, wall_height, side_len), Vector3(-(w / 2.0 + t / 2.0), cy, vm), 0.0, _m["wall_ew"], "WallLeft")
+	_add_box(Vector3(t, wall_height, side_len), Vector3(w / 2.0 + t / 2.0, cy, vm), 0.0, _m["wall_ew"], "WallRight")
+	_end_wall(c, v0 - t / 2.0, int(c["i"]) > 0, "WallBack")
+	_end_wall(c, v1 + t / 2.0, int(c["i"]) < STAGES.size() - 1, "WallFront")
+
+
+# An end wall, with a doorway in the middle when it leads to a corridor.
+func _end_wall(c: Dictionary, vc: float, has_door: bool, node_name: String) -> void:
+	var t: float = wall_thickness
+	var w: float = c["w"]
+	var bottom: float = -12.0
+	var top: float = bottom + wall_height
+	if not has_door:
+		_add_box(Vector3(w, wall_height, t), Vector3(0, bottom + wall_height / 2.0, vc), 0.0, _m["wall_ns"], node_name)
+		return
+	var seg: float = (w - DOOR_W) / 2.0
+	for side in [-1.0, 1.0]:
+		_add_box(Vector3(seg, wall_height, t), Vector3(side * (DOOR_W / 2.0 + seg / 2.0), bottom + wall_height / 2.0, vc), 0.0, _m["wall_ns"], node_name)
+	var lintel_h: float = top - DOOR_H
+	_add_box(Vector3(DOOR_W, lintel_h, t), Vector3(0, DOOR_H + lintel_h / 2.0, vc), 0.0, _m["wall_ns"], node_name + "Lintel")
+
+
+# ── Hall 1: the ruined nave ──────────────────────────────────────────────────
+# Two rows of columns (some snapped off), broken pews, rafters hanging open to the sky.
+
+func _kind_nave(c: Dictionary) -> void:
+	var st: Dictionary = c["st"]
+	var w: float = c["w"]
+	var v0: float = c["v0"]
+	var v1: float = c["v1"]
+
+	var n: int = 0
+	var v: float = v0 + 9.0
+	while v <= v1 - 9.0:
+		for side in [-1.0, 1.0]:
+			var u: float = side * w * 0.22
+			var broken: bool = _rng.randf() < 0.35
+			var h: float = _rng.randf_range(3.5, 8.0) if broken else 15.0
+			_add_box(Vector3(2.6, h, 2.6), Vector3(u, h / 2.0 - 0.1, v), 0.0, _m["concrete"], "Column%d" % n)
+			_cover_pos.append(Vector2(u, v))
+			if broken:
+				_add_box(Vector3(2.0, 1.3, 5.0), Vector3(u + side * 2.8, 0.55, v + _rng.randf_range(-3.0, 3.0)), _rng.randf_range(-0.5, 0.5), _m["concrete"], "FallenColumn%d" % n)
+			n += 1
+		v += 12.0
+
+	# Pews, knocked about.
+	var placed: int = 0
+	var attempts: int = 0
+	while placed < 8 and attempts < 100:
+		attempts += 1
+		var p: Vector2 = _rand_in(c, 6.0)
+		if p.length() < 11.0:
+			continue
+		var close: bool = false
+		for q in _cover_pos:
+			if p.distance_to(q) < 5.0:
+				close = true
+				break
+		if close:
+			continue
+		var yaw: float = _rng.randf_range(-0.35, 0.35) + (PI / 2.0 if _rng.randf() < 0.25 else 0.0)
+		_add_box(Vector3(7.5, 1.0, 1.1), Vector3(p.x, 0.4, p.y), yaw, _shared["wood"], "Pew%d" % placed)
+		_cover_pos.append(p)
+		placed += 1
+
+	# Rafters, most of the roof is gone.
+	var rv: float = v0 + 4.0
+	var rn: int = 0
+	while rv < v1 - 2.0:
+		if _rng.randf() < 0.7:
+			var side2: float = 1.0 if _rng.randf() < 0.5 else -1.0
+			var blen: float = w * _rng.randf_range(0.35, 1.0)
+			var beam := _add_visual_box(Vector3(blen, 0.7, 0.8), Vector3(side2 * (w / 2.0 - blen / 2.0), 15.5 + _rng.randf_range(-0.6, 0.8), rv), _shared["wood"], "Rafter%d" % rn)
+			beam.rotation.z = _rng.randf_range(-0.08, 0.08)
+			rn += 1
+		rv += 7.0
+
+	_scatter(c, _scaled(int(st["cover"])), [
+		{"name": "LowWall", "w": Vector2(5, 8), "h": Vector2(1.1, 1.4), "d": Vector2(1.0, 1.5), "weight": 4, "mat": "brick"},
+		{"name": "Rubble", "w": Vector2(3, 5), "h": Vector2(1.4, 2.2), "d": Vector2(3, 5), "weight": 3, "mat": "concrete"},
+		{"name": "Block", "w": Vector2(4, 6), "h": Vector2(3.0, 3.4), "d": Vector2(4, 6), "weight": 1, "mat": "rust"},
+	], 9.0)
+
+
+# ── Hall 2: the hall of hooks ────────────────────────────────────────────────
+# Long and roofed. A colonnade holds up the ceiling, meat rails run overhead, and low
+# barricades stagger down the middle so you can't just back up in a straight line.
+
+func _kind_hall(c: Dictionary) -> void:
+	var st: Dictionary = c["st"]
+	var w: float = c["w"]
+	var v0: float = c["v0"]
+	var v1: float = c["v1"]
+	var ch: float = float(st["ceiling"])
+
+	var n: int = 0
+	var v: float = v0 + 10.0
+	while v <= v1 - 10.0:
+		for side in [-1.0, 1.0]:
+			var u: float = side * 8.5
+			_add_box(Vector3(2.6, ch, 2.6), Vector3(u, ch / 2.0, v), 0.0, _m["concrete"], "Colonnade%d" % n)
+			_cover_pos.append(Vector2(u, v))
+			n += 1
+		_add_visual_box(Vector3(w, 1.0, 1.2), Vector3(0, ch - 0.5, v), _m["concrete"], "Rib%d" % n)
+		v += 14.0
+	for side in [-1.0, 1.0]:
+		_add_visual_box(Vector3(1.0, 1.0, v1 - v0), Vector3(side * 8.5, ch - 0.5, (v0 + v1) / 2.0), _m["concrete"], "Beam")
+
+	var vb: float = v0 + 17.0
+	var k: int = 0
+	while vb < v1 - 14.0:
+		var u2: float = 3.0 if k % 2 == 0 else -3.0
+		_add_box(Vector3(6.5, 1.2, 1.2), Vector3(u2, 0.5, vb), 0.0, _m["brick"], "Barricade%d" % k)
+		_cover_pos.append(Vector2(u2, vb))
+		vb += 14.0
+		k += 1
+
+	_scatter(c, _scaled(int(st["cover"])), [
+		{"name": "LowWall", "w": Vector2(5, 7), "h": Vector2(1.1, 1.4), "d": Vector2(1.0, 1.4), "weight": 1, "mat": "brick"},
+	], 8.0)
+
+
+# ── Hall 3: the abattoir ─────────────────────────────────────────────────────
+# The original arena: raised platform with ramps, sandbag nests in the corners, scattered cover.
+
+func _kind_abattoir(c: Dictionary) -> void:
+	var st: Dictionary = c["st"]
+	var w: float = c["w"]
+	var l: float = c["l"]
+	var v0: float = c["v0"]
+	var vm: float = (v0 + float(c["v1"])) / 2.0
+
+	# Platform with a ramp on each side.
+	var pu: float = w * 0.225
+	var pv: float = vm + l * 0.15
+	var plat := Vector3(14.0, 3.0, 14.0)
+	_add_box(plat, Vector3(pu, plat.y / 2.0 - 0.1, pv), 0.0, _m["plate"], "Platform")
+	_cover_pos.append(Vector2(pu, pv))
+	for dx in [-20.0, -13.0, 13.0, 20.0]:
+		_cover_pos.append(Vector2(pu + dx, pv))
+	var rise: float = plat.y - 0.1
 	var run: float = 12.0
 	var angle: float = atan2(rise, run)
 	var length: float = sqrt(run * run + rise * rise)
 	var thick: float = 0.6
 	for side in [1.0, -1.0]:
-		# Slope line goes from the platform edge (top) down to the ground.
-		var edge_x: float = px + side * (plat.x / 2.0)
-		var mid := Vector2(edge_x + side * run / 2.0, base_y + rise / 2.0)
-		var normal := Vector2(side * sin(angle), cos(angle))   # points up and away from the platform
+		var edge_u: float = pu + side * (plat.x / 2.0)
+		var mid := Vector2(edge_u + side * run / 2.0, rise / 2.0)
+		var normal := Vector2(side * sin(angle), cos(angle))
 		var pos2: Vector2 = mid - normal * (thick / 2.0)
-		var ramp := _add_box(Vector3(length, thick, 10.0), Vector3(pos2.x, pos2.y, pz), 0.0, _mats["plate"], "Ramp")
+		var ramp := _add_box(Vector3(length, thick, 10.0), Vector3(pos2.x, pos2.y, pv), 0.0, _m["plate"], "Ramp")
 		ramp.rotation.z = -side * angle
 
-
-# ── Sandbag nests: a crescent of low wall in each cut corner ─────────────────
-
-func _build_nests() -> void:
+	# Sandbag crescents in the four corners, facing the middle.
 	var seg_w: float = 3.8
 	var h: float = 1.5
 	for k in 4:
-		var a: float = PI / 4.0 + k * PI / 2.0
-		var c2 := Vector2(center.x, center.z) + Vector2(cos(a), sin(a)) * 31.0
-		cover_positions.append(c2)
-		var face: float = a + PI        # the crescent faces the middle of the arena
+		var sx: float = 1.0 if k % 2 == 0 else -1.0
+		var sz: float = 1.0 if k < 2 else -1.0
+		var c2 := Vector2(sx * (w / 2.0 - 16.0), vm + sz * (l / 2.0 - 16.0))
+		_cover_pos.append(c2)
+		var face: float = atan2(sz, sx) + PI
 		for i in 5:
 			var phi: float = face + deg_to_rad(-50.0 + i * 25.0)
 			var px: float = c2.x + cos(phi) * 7.0
 			var pz: float = c2.y + sin(phi) * 7.0
-			var gy = _flat_ground_at(px, pz)
-			if gy == null:
-				continue
-			_add_box(Vector3(seg_w, h, 1.3), Vector3(px, gy + h / 2.0 - 0.3, pz), atan2(-cos(phi), -sin(phi)), _mats["brick"], "Nest%d_%d" % [k, i])
+			_add_box(Vector3(seg_w, h, 1.3), Vector3(px, h / 2.0 - 0.1, pz), atan2(-cos(phi), -sin(phi)), _m["brick"], "Nest%d_%d" % [k, i])
+
+	_scatter(c, _scaled(int(st["cover"])), [
+		{"name": "LowWall", "w": Vector2(6, 10), "h": Vector2(1.1, 1.4), "d": Vector2(1.0, 1.6), "weight": 4, "mat": "brick"},
+		{"name": "Block", "w": Vector2(5, 7), "h": Vector2(3.0, 3.6), "d": Vector2(5, 7), "weight": 3, "mat": "rust"},
+		{"name": "Pillar", "w": Vector2(2.5, 3.5), "h": Vector2(8, 11), "d": Vector2(2.5, 3.5), "weight": 3, "mat": "concrete"},
+		{"name": "HighBlock", "w": Vector2(8, 10), "h": Vector2(4.0, 4.6), "d": Vector2(8, 10), "weight": 2, "mat": "corrugated"},
+	], 11.0)
 
 
-# ── Scattered cover ──────────────────────────────────────────────────────────
+# ── Hall 4: the breach ───────────────────────────────────────────────────────
+# Flesh everywhere, hellstone pillars, a glowing rift in the floor.
 
-func _build_cover() -> void:
-	# kind: [width range, height range, depth range, weight, material]
-	var kinds: Array = [
-		{"name": "LowWall",  "w": Vector2(6, 10), "h": Vector2(1.1, 1.4), "d": Vector2(1.0, 1.6), "weight": 4, "mat": "brick"},
-		{"name": "Block",    "w": Vector2(5, 7),  "h": Vector2(3.0, 3.6), "d": Vector2(5, 7),     "weight": 3, "mat": "rust"},
-		{"name": "Pillar",   "w": Vector2(2.5, 3.5), "h": Vector2(8, 11), "d": Vector2(2.5, 3.5), "weight": 3, "mat": "concrete"},
-		{"name": "HighBlock", "w": Vector2(8, 10), "h": Vector2(4.0, 4.6), "d": Vector2(8, 10),   "weight": 2, "mat": "corrugated"},
-	]
+func _kind_breach(c: Dictionary) -> void:
+	var st: Dictionary = c["st"]
+	var vm: float = (float(c["v0"]) + float(c["v1"])) / 2.0
+
+	var rift_mat := StandardMaterial3D.new()
+	rift_mat.albedo_color = Color(0.05, 0.01, 0.0)
+	rift_mat.emission_enabled = true
+	rift_mat.emission = Color(1.0, 0.25, 0.04)
+	rift_mat.emission_energy_multiplier = 2.2
+	var disc := CylinderMesh.new()
+	disc.top_radius = 8.0
+	disc.bottom_radius = 8.0
+	disc.height = 0.06
+	disc.radial_segments = 32
+	_add_mesh(disc, Vector3(0, 0.09, vm), rift_mat, "Rift")
+	_cover_pos.append(Vector2(0, vm))
+
+	var l := OmniLight3D.new()
+	l.name = "RiftLight"
+	l.light_color = Color(1.0, 0.2, 0.05)
+	l.omni_range = 40.0
+	l.omni_attenuation = 1.2
+	l.shadow_enabled = false
+	arena_root.add_child(l)
+	l.position = Vector3(0, 2.0, vm)
+	l.light_energy = 5.0
+	l.set_meta("base", 5.0)
+	l.set_meta("ph", 0.0)
+	_lights.append(l)
+	(c["lights"] as Array).append(l)
+
+	_scatter(c, _scaled(int(st["cover"])), [
+		{"name": "Hellstone", "w": Vector2(3, 5), "h": Vector2(10, 16), "d": Vector2(3, 5), "weight": 4, "mat": "hellstone"},
+		{"name": "HighBlock", "w": Vector2(8, 10), "h": Vector2(4.0, 4.6), "d": Vector2(8, 10), "weight": 2, "mat": "corrugated"},
+		{"name": "LowWall", "w": Vector2(6, 10), "h": Vector2(1.1, 1.4), "d": Vector2(1.0, 1.6), "weight": 2, "mat": "brick"},
+	], 11.0)
+
+
+# ── Cover ────────────────────────────────────────────────────────────────────
+
+func _scaled(n: int) -> int:
+	return int(round(float(n) * float(cover_count) / 12.0))
+
+
+func _scatter(c: Dictionary, count: int, kinds: Array, sep: float) -> void:
 	var placed: int = 0
 	var attempts: int = 0
-	while placed < cover_count and attempts < 300:
+	while placed < count and attempts < 300:
 		attempts += 1
-		var x: float = center.x + _rng.randf_range(-half + 8.0, half - 8.0)
-		var z: float = center.z + _rng.randf_range(-half + 8.0, half - 8.0)
-		var p := Vector2(x, z)
-		if not _in_arena(p, 8.0):
-			continue
-		if p.distance_to(Vector2(center.x, center.z)) < 12.0:
+		var p: Vector2 = _rand_in(c, 7.0)
+		if int(c["i"]) == 0 and p.length() < 12.0:
 			continue    # keep the player's start clear
-		var too_close := false
-		for q in cover_positions:
-			if p.distance_to(q) < 11.0:
+		var too_close: bool = false
+		for q in _cover_pos:
+			if p.distance_to(q) < sep:
 				too_close = true
 				break
 		if too_close:
-			continue
-		var gy = _flat_ground_at(x, z)
-		if gy == null:
 			continue
 		var k: Dictionary = _pick_kind(kinds)
 		var w: float = _rng.randf_range(k["w"].x, k["w"].y)
 		var h: float = _rng.randf_range(k["h"].x, k["h"].y)
 		var d: float = _rng.randf_range(k["d"].x, k["d"].y)
 		var yaw: float = deg_to_rad(_rng.randi_range(0, 11) * 15.0)
-		_add_box(Vector3(w, h, d), Vector3(x, gy + h / 2.0 - 0.3, z), yaw, _mats[k["mat"]], "%s%d" % [k["name"], placed])
-		cover_positions.append(p)
+		_add_box(Vector3(w, h, d), Vector3(p.x, h / 2.0 - 0.1, p.y), yaw, _m[k["mat"]], "%s%d" % [k["name"], placed])
+		_cover_pos.append(p)
 		placed += 1
 
 
@@ -694,64 +1012,195 @@ func _pick_kind(kinds: Array) -> Dictionary:
 	return kinds[0]
 
 
-# ── Backdrop ─────────────────────────────────────────────────────────────────
+# ── Corridors and doors ──────────────────────────────────────────────────────
 
-func _build_backdrop() -> void:
-	var shader := Shader.new()
-	shader.code = BACKDROP_SHADER.replace("//NOISE//", NOISE_GLSL)
-	var ruin_mat := ShaderMaterial.new()
-	ruin_mat.shader = shader
-	ruin_mat.set_shader_parameter("arena_center", center)
-	var spire_mat := ShaderMaterial.new()
-	spire_mat.shader = shader
-	spire_mat.set_shader_parameter("arena_center", center)
-	spire_mat.set_shader_parameter("lava", 1.0)
+func _build_corridor(k: int) -> void:
+	var a: Dictionary = _chambers[k]
+	var b: Dictionary = _chambers[k + 1]
+	var t: float = wall_thickness
+	var sa: Dictionary = a["st"]
+	var sb: Dictionary = b["st"]
+	_m = _make_mats((float(sa["flesh"]) + float(sb["flesh"])) / 2.0, (float(sa["blood"]) + float(sb["blood"])) / 2.0)
 
-	var box := BoxMesh.new()
-	var spire := CylinderMesh.new()
-	spire.top_radius = 0.0
-	spire.bottom_radius = 1.0
-	spire.height = 1.0
-	spire.radial_segments = 5
+	var va: float = float(a["v1"]) + t          # corridor proper, between the two end walls
+	var vb: float = float(b["v0"]) - t
+	var vmid: float = (va + vb) / 2.0
+	var vfull_mid: float = (float(a["v1"]) + float(b["v0"])) / 2.0
+	var vfull: float = float(b["v0"]) - float(a["v1"])
+	var cy: float = -12.0 + wall_height / 2.0
 
-	var rng := RandomNumberGenerator.new()    # own seed so the skyline never shifts the arena layout
-	rng.seed = seed_value + 99
-	var ruin_xf: Array = []
-	var spire_xf: Array = []
+	for side in [-1.0, 1.0]:
+		_add_box(Vector3(t, wall_height, vb - va), Vector3(side * (DOOR_W / 2.0 + t / 2.0), cy, vmid), 0.0, _m["wall_ew"], "CorridorWall")
+	_add_box(Vector3(DOOR_W + t * 2.0, 1.5, vfull), Vector3(0, DOOR_H + 0.75, vfull_mid), 0.0, _m["ceiling"], "CorridorCeiling")
+	_add_collider(Vector3(DOOR_W + 2.0, 12.0, vfull), Vector3(0, -6.0, vfull_mid), "CorridorFloor%d" % k)
+	if atmosphere:
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(DOOR_W, vfull)
+		var mi := MeshInstance3D.new()
+		mi.name = "CorridorFloorMesh%d" % k
+		mi.mesh = plane
+		mi.material_override = _floor_mat((float(sa["blood"]) + float(sb["blood"])) / 2.0, (float(sa["crack"]) + float(sb["crack"])) / 2.0, 0.0, Vector3.ZERO)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		arena_root.add_child(mi)
+		mi.position = Vector3(0, 0.05, vfull_mid)
 
-	# Ring of burnt-out towers, each with a broken, leaning top.
-	for i in 44:
-		var ang: float = (i + rng.randf_range(-0.4, 0.4)) / 44.0 * TAU
-		var dist: float = rng.randf_range(115.0, 165.0)
-		var w: float = rng.randf_range(10.0, 26.0)
-		var d: float = rng.randf_range(10.0, 24.0)
-		var h: float = rng.randf_range(60.0, 140.0)   # tall enough to clear the arena walls
-		var base := Vector3(center.x + cos(ang) * dist, ground_y - 25.0, center.z + sin(ang) * dist)
-		var tilt := Basis.from_euler(Vector3(rng.randf_range(-0.08, 0.08), rng.randf() * TAU, rng.randf_range(-0.08, 0.08)))
-		ruin_xf.append(Transform3D(tilt * Basis.from_scale(Vector3(w, h, d)), base + Vector3(0, h / 2.0, 0)))
-		var chunk_h: float = h * rng.randf_range(0.15, 0.3)
-		var chunk := Basis.from_euler(Vector3(rng.randf_range(-0.35, 0.35), rng.randf() * TAU, rng.randf_range(-0.35, 0.35)))
-		ruin_xf.append(Transform3D(chunk * Basis.from_scale(Vector3(w * 0.55, chunk_h, d * 0.55)), base + Vector3(rng.randf_range(-3.0, 3.0), h + chunk_h * 0.3, rng.randf_range(-3.0, 3.0))))
+	# Stone ribs and pilasters every few metres, so it reads as a passage and not a box.
+	var rv: float = va + 3.0
+	var n: int = 0
+	while rv < vb - 2.0:
+		_add_visual_box(Vector3(DOOR_W, 0.5, 0.6), Vector3(0, DOOR_H - 0.25, rv), _m["concrete"], "CorridorRib%d" % n)
+		for side in [-1.0, 1.0]:
+			_add_visual_box(Vector3(0.6, DOOR_H, 0.7), Vector3(side * (DOOR_W / 2.0 - 0.3), DOOR_H / 2.0, rv), _m["concrete"], "Pilaster")
+		rv += 6.5
+		n += 1
 
-	# Far ring of lava-veined spires. Hell breaking through behind the ruins.
-	for i in 16:
-		var ang: float = (i + rng.randf_range(-0.4, 0.4)) / 16.0 * TAU
-		var dist: float = rng.randf_range(230.0, 320.0)
-		var rad: float = rng.randf_range(30.0, 60.0)
-		var hgt: float = rng.randf_range(100.0, 230.0)
-		var base := Vector3(center.x + cos(ang) * dist, ground_y - 30.0, center.z + sin(ang) * dist)
-		var tilt := Basis.from_euler(Vector3(rng.randf_range(-0.12, 0.12), rng.randf() * TAU, rng.randf_range(-0.12, 0.12)))
-		spire_xf.append(Transform3D(tilt * Basis.from_scale(Vector3(rad, hgt, rad)), base + Vector3(0, hgt / 2.0, 0)))
+	# Dim light, warmer and redder the deeper you go.
+	var corridor: Dictionary = {"lights": []}
+	for q in [0.3, 0.7]:
+		var l := OmniLight3D.new()
+		l.name = "CorridorLight"
+		l.light_color = (sa["light"] as Color).lerp(sb["light"], 0.5)
+		l.omni_range = 16.0
+		l.omni_attenuation = 1.4
+		l.shadow_enabled = false
+		arena_root.add_child(l)
+		l.position = Vector3(0, 4.5, lerpf(va, vb, q))
+		var base: float = 2.2
+		l.light_energy = base
+		l.set_meta("base", base)
+		l.set_meta("ph", _rng.randf_range(0.0, TAU))
+		_lights.append(l)
+		(corridor["lights"] as Array).append(l)
+	_corridors.append(corridor)
 
-	_add_multimesh(box, ruin_xf, ruin_mat, "BackdropRuins")
-	_add_multimesh(spire, spire_xf, spire_mat, "BackdropSpires")
+	# The exit door of this hall (starts shut) and the seal at the next hall's entrance (starts open).
+	a["exit_door"] = _make_door(float(a["v1"]) + t / 2.0, "ExitDoor%d" % k, false)
+	b["entry_door"] = _make_door(float(b["v0"]) - t / 2.0, "EntryDoor%d" % (k + 1), true)
+
+	# Amber beacon that only lights once the way is open.
+	var beacon := OmniLight3D.new()
+	beacon.name = "Beacon%d" % k
+	beacon.light_color = Color(1.0, 0.65, 0.25)
+	beacon.omni_range = 18.0
+	beacon.shadow_enabled = false
+	beacon.light_energy = 0.0
+	arena_root.add_child(beacon)
+	beacon.position = Vector3(0, 4.0, va + 2.0)
+	(a["exit_door"] as Node3D).set_meta("beacon", beacon)
+
+
+func _make_door(v: float, node_name: String, start_open: bool) -> Node3D:
+	var door := Node3D.new()
+	door.name = node_name
+	arena_root.add_child(door)
+	door.position = Vector3(0, 0, v)
+
+	var slab := Vector3(DOOR_W + 0.4, DOOR_H, 1.4)
+	var body := StaticBody3D.new()
+	body.name = "Slab"
+	var shape := CollisionShape3D.new()
+	shape.name = "Col"
+	var box := BoxShape3D.new()
+	box.size = slab
+	shape.shape = box
+	body.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = slab
+	mesh.mesh = bm
+	mesh.material_override = _m["plate"]
+	body.add_child(mesh)
+	door.add_child(body)
+	body.position = Vector3(0, DOOR_H / 2.0, 0)
+
+	# A glowing lock bar across it: red while shut.
+	var strip := StandardMaterial3D.new()
+	strip.albedo_color = Color(0.1, 0.0, 0.0)
+	strip.emission_enabled = true
+	strip.emission = Color(1.0, 0.1, 0.04)
+	strip.emission_energy_multiplier = 3.0
+	var bar := MeshInstance3D.new()
+	var barm := BoxMesh.new()
+	barm.size = Vector3(DOOR_W * 0.75, 0.35, slab.z + 0.1)
+	bar.mesh = barm
+	bar.material_override = strip
+	bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	door.add_child(bar)
+	bar.position = Vector3(0, DOOR_H * 0.62, 0)
+	door.set_meta("strip", strip)
+
+	if start_open:
+		door.position.y = -(DOOR_H + 0.6)
+		(shape as CollisionShape3D).disabled = true
+		strip.emission_energy_multiplier = 0.0
+	return door
+
+
+func _set_door(door: Node3D, open: bool) -> void:
+	if door == null:
+		return
+	var shape := door.get_node("Slab/Col") as CollisionShape3D
+	shape.set_deferred("disabled", open)
+	var strip: StandardMaterial3D = door.get_meta("strip")
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(door, "position:y", -(DOOR_H + 0.6) if open else 0.0, 1.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(strip, "emission_energy_multiplier", 0.0 if open else 3.0, 0.8)
+	if door.has_meta("beacon"):
+		var beacon: OmniLight3D = door.get_meta("beacon")
+		beacon.visible = true
+		tw.tween_property(beacon, "light_energy", 4.0 if open else 0.0, 1.2)
+
+
+# ── Lights ───────────────────────────────────────────────────────────────────
+
+func _build_chamber_lights(c: Dictionary) -> void:
+	var st: Dictionary = c["st"]
+	var n: int = int(st["lights"])
+	var w: float = c["w"]
+	var v0: float = c["v0"]
+	var l: float = c["l"]
+	for i in n:
+		var side: float = -1.0 if i % 2 == 0 else 1.0
+		var v: float = v0 + (float(i) + 0.5) / float(n) * l
+		var li := OmniLight3D.new()
+		li.name = "Ember%d" % i
+		li.light_color = st["light"]
+		li.omni_range = float(st["light_range"])
+		li.omni_attenuation = 1.5
+		li.shadow_enabled = false
+		arena_root.add_child(li)
+		li.position = Vector3(side * (w / 2.0 - 3.0), float(st["light_y"]), v)
+		var base: float = float(st["light_e"]) * _rng.randf_range(0.8, 1.25)
+		li.light_energy = base
+		li.set_meta("base", base)
+		li.set_meta("ph", _rng.randf_range(0.0, TAU))
+		_lights.append(li)
+		(c["lights"] as Array).append(li)
+
+
+# Only the hall you are in (and the next one once its door is open) and the corridor out of
+# it are lit. Cheaper, and light doesn't bleed through the walls from the other halls.
+func _refresh_lights() -> void:
+	for c in _chambers:
+		var on: bool = int(c["i"]) == _stage or (_gate_open and int(c["i"]) == _stage + 1)
+		for l in c["lights"]:
+			(l as Light3D).visible = on
+	for k in _corridors.size():
+		for l in _corridors[k]["lights"]:
+			(l as Light3D).visible = (k == _stage)
 
 
 # ── Gore props ───────────────────────────────────────────────────────────────
 
-# A meat rail along each wall, with chains and hanging carcasses.
-func _build_rails_and_carcasses() -> void:
-	var rail_y: float = ground_y + 7.0
+# Meat rails along the walls (and over the pillar rows in the hall), with chains and carcasses.
+func _build_rails(c: Dictionary) -> void:
+	var st: Dictionary = c["st"]
+	var w: float = c["w"]
+	var v0: float = c["v0"]
+	var v1: float = c["v1"]
+	var ch: float = float(st["ceiling"])
+	var rail_y: float = (ch - 3.0) if ch > 0.0 else 7.0
+
 	var link_mesh := TorusMesh.new()
 	link_mesh.inner_radius = 0.045
 	link_mesh.outer_radius = 0.095
@@ -763,80 +1212,90 @@ func _build_rails_and_carcasses() -> void:
 	carcass_mesh.radial_segments = 8
 	carcass_mesh.rings = 3
 
-	var link_xf: Array = []
-	# [inward normal, along-wall axis]
-	var sides: Array = [
-		[Vector3(0, 0, 1), Vector3(1, 0, 0)],    # north wall
-		[Vector3(0, 0, -1), Vector3(1, 0, 0)],   # south wall
-		[Vector3(1, 0, 0), Vector3(0, 0, 1)],    # west wall
-		[Vector3(-1, 0, 0), Vector3(0, 0, 1)],   # east wall
-	]
+	var lines: Array = []
+	for side in [-1.0, 1.0]:
+		lines.append([Vector2(side * (w / 2.0 - 1.8), v0 + 2.0), Vector2(side * (w / 2.0 - 1.8), v1 - 2.0)])
+	if ch > 0.0:
+		for side in [-1.0, 1.0]:
+			lines.append([Vector2(side * 8.5, v0 + 2.0), Vector2(side * 8.5, v1 - 2.0)])
+	else:
+		lines.append([Vector2(-(w / 2.0 - 8.0), v0 + 1.8), Vector2(-(DOOR_W / 2.0 + 3.0), v0 + 1.8)])
+		lines.append([Vector2(w / 2.0 - 8.0, v0 + 1.8), Vector2(DOOR_W / 2.0 + 3.0, v0 + 1.8)])
+
 	var idx: int = 0
-	for s in sides:
-		var n: Vector3 = s[0]
-		var a: Vector3 = s[1]
-		var wall_face: Vector3 = center - n * half
-		var rail_center := Vector3(wall_face.x, rail_y, wall_face.z) + n * 1.8
-
+	for line in lines:
+		var a: Vector2 = line[0]
+		var b: Vector2 = line[1]
+		var span: float = a.distance_to(b)
+		if span < 4.0:
+			continue
+		var along: Vector2 = (b - a).normalized()
 		var rail := BoxMesh.new()
-		var rail_len: float = size - chamfer * 2.0 - 4.0
-		rail.size = Vector3(rail_len, 0.22, 0.22) if absf(a.x) > 0.5 else Vector3(0.22, 0.22, rail_len)
-		_add_mesh(rail, rail_center, _mats["rail"], "MeatRail%d" % idx)
-
-		for i in 3:
-			var off: float = _rng.randf_range(-(half - chamfer - 3.0), half - chamfer - 3.0)
+		rail.size = Vector3(span, 0.22, 0.22) if absf(along.x) > 0.5 else Vector3(0.22, 0.22, span)
+		var mid: Vector2 = (a + b) / 2.0
+		_add_mesh(rail, Vector3(mid.x, rail_y, mid.y), _m["rail"], "MeatRail%d" % idx)
+		var hangs: int = clampi(int(span / 14.0) + 2, 2, 7)
+		for i in hangs:
+			var p: Vector2 = a + along * _rng.randf_range(2.0, span - 2.0)
 			var chain_len: float = _rng.randf_range(2.8, 5.0)
-			var anchor: Vector3 = rail_center + a * off
+			var anchor := Vector3(p.x, rail_y, p.y)
 			var links: int = int(chain_len / 0.13)
 			for j in links:
 				var pos := anchor - Vector3(0, 0.12 + j * 0.13, 0)
-				var b := Basis(Vector3.UP, (j % 2) * PI / 2.0) * Basis(Vector3.RIGHT, PI / 2.0)
-				link_xf.append(Transform3D(b, pos))
+				var bs := Basis(Vector3.UP, (j % 2) * PI / 2.0) * Basis(Vector3.RIGHT, PI / 2.0)
+				_chain_xf.append(Transform3D(bs, pos))
 			var ph: float = _rng.randf_range(0.0, TAU)
 			var carcass := _add_mesh(carcass_mesh, anchor - Vector3(0, chain_len + 1.1, 0), _flesh_mat(0.3, ph), "Carcass%d_%d" % [idx, i])
 			carcass.scale = Vector3(1.0, _rng.randf_range(0.9, 1.15), 0.8)
 			carcass.set_meta("ph", ph)
 			_carcasses.append(carcass)
 		idx += 1
-	_add_multimesh(link_mesh, link_xf, _mats["steel"], "Chains")
+	_add_multimesh(link_mesh, _chain_xf, _shared["steel"], "Chains%d" % int(c["i"]))
 
 
 # Pulsing flesh tumours growing out of the base of the walls and a few in the open.
-func _build_growths() -> void:
+func _build_growths(c: Dictionary, count: int) -> void:
+	if count <= 0:
+		return
+	var w: float = c["w"]
+	var v0: float = c["v0"]
+	var v1: float = c["v1"]
 	var blob := SphereMesh.new()
 	blob.radius = 1.0
 	blob.height = 2.0
 	blob.radial_segments = 12
 	blob.rings = 8
-	var start := Vector2(center.x, center.z)
-	for g in 14:
+	var wall_count: int = int(count * 0.7)
+	for g in count:
 		var pos2: Vector2
-		if g < 10:
-			# Against a wall.
-			var side: int = g % 4
-			var along: float = _rng.randf_range(-(half - chamfer - 3.0), half - chamfer - 3.0)
+		if g < wall_count:
 			var inset: float = _rng.randf_range(1.0, 2.5)
-			match side:
-				0: pos2 = Vector2(center.x + along, center.z - half + inset)
-				1: pos2 = Vector2(center.x + along, center.z + half - inset)
-				2: pos2 = Vector2(center.x - half + inset, center.z + along)
-				_: pos2 = Vector2(center.x + half - inset, center.z + along)
+			match g % 4:
+				0:
+					pos2 = Vector2(-w / 2.0 + inset, _rng.randf_range(v0 + 4.0, v1 - 4.0))
+				1:
+					pos2 = Vector2(w / 2.0 - inset, _rng.randf_range(v0 + 4.0, v1 - 4.0))
+				2:
+					pos2 = Vector2(_rng.randf_range(DOOR_W / 2.0 + 3.0, w / 2.0 - 3.0) * (1.0 if _rng.randf() < 0.5 else -1.0), v0 + inset)
+				_:
+					pos2 = Vector2(_rng.randf_range(DOOR_W / 2.0 + 3.0, w / 2.0 - 3.0) * (1.0 if _rng.randf() < 0.5 else -1.0), v1 - inset)
 		else:
-			pos2 = _rand_in_arena(10.0)
-			if pos2.distance_to(start) < 15.0:
+			pos2 = _rand_in(c, 10.0)
+			if int(c["i"]) == 0 and pos2.length() < 15.0:
 				continue
 		var ph: float = _rng.randf_range(0.0, TAU)
 		var mat := _flesh_mat(1.0, ph)
-		var parts: int = _rng.randi_range(3, 5)
-		for k in parts:
+		for k in _rng.randi_range(3, 5):
 			var r: float = _rng.randf_range(0.5, 1.4)
 			var off := Vector3(_rng.randf_range(-1.0, 1.0), 0.0, _rng.randf_range(-1.0, 1.0))
-			var mi := _add_mesh(blob, Vector3(pos2.x, ground_y + r * 0.5, pos2.y) + off, mat, "Growth%d_%d" % [g, k])
+			var mi := _add_mesh(blob, Vector3(pos2.x, r * 0.5, pos2.y) + off, mat, "Growth%d_%d" % [g, k])
 			mi.scale = Vector3(r, r * _rng.randf_range(0.7, 1.2), r)
 
 
 # Chunks of meat and bone scattered in clusters around the floor.
-func _build_gibs() -> void:
+func _build_gibs(c: Dictionary, clusters: int) -> void:
+	if clusters <= 0:
+		return
 	var meat_mesh := SphereMesh.new()
 	meat_mesh.radius = 0.25
 	meat_mesh.height = 0.35
@@ -849,46 +1308,248 @@ func _build_gibs() -> void:
 	bone_mesh.radial_segments = 5
 	var meat_xf: Array = []
 	var bone_xf: Array = []
-	var start := Vector2(center.x, center.z)
-	for c in 16:
-		var cp: Vector2 = _rand_in_arena(6.0)
-		if cp.distance_to(start) < 6.0:
+	for n in clusters:
+		var cp: Vector2 = _rand_in(c, 6.0)
+		if int(c["i"]) == 0 and cp.length() < 6.0:
 			continue
 		for i in _rng.randi_range(6, 12):
 			var p := cp + Vector2(_rng.randf_range(-2.5, 2.5), _rng.randf_range(-2.5, 2.5))
 			var b := Basis.from_euler(Vector3(_rng.randf() * TAU, _rng.randf() * TAU, _rng.randf() * TAU))
 			b = b.scaled(Vector3(_rng.randf_range(0.4, 1.6), _rng.randf_range(0.4, 1.2), _rng.randf_range(0.4, 1.6)))
-			meat_xf.append(Transform3D(b, Vector3(p.x, ground_y + 0.12, p.y)))
+			meat_xf.append(Transform3D(b, Vector3(p.x, 0.12, p.y)))
 		for i in _rng.randi_range(2, 4):
 			var p := cp + Vector2(_rng.randf_range(-2.5, 2.5), _rng.randf_range(-2.5, 2.5))
 			var b := Basis(Vector3.UP, _rng.randf() * TAU) * Basis(Vector3.RIGHT, PI / 2.0)
-			bone_xf.append(Transform3D(b, Vector3(p.x, ground_y + 0.1, p.y)))
-	_add_multimesh(meat_mesh, meat_xf, _mats["gib_meat"], "GibsMeat")
-	_add_multimesh(bone_mesh, bone_xf, _mats["gib_bone"], "GibsBone")
+			bone_xf.append(Transform3D(b, Vector3(p.x, 0.1, p.y)))
+	_add_multimesh(meat_mesh, meat_xf, _shared["gib_meat"], "GibsMeat%d" % int(c["i"]))
+	_add_multimesh(bone_mesh, bone_xf, _shared["gib_bone"], "GibsBone%d" % int(c["i"]))
 
 
-# Dim flickering red-orange lights along the walls. They light the cover and glint on the wet floor.
-func _build_ember_lights() -> void:
-	for i in 8:
-		var side: int = i % 4
-		var along: float = _rng.randf_range(-(half - chamfer - 3.0), half - chamfer - 3.0)
-		var inset: float = 3.0
-		var pos := Vector3.ZERO
-		match side:
-			0: pos = Vector3(center.x + along, ground_y + 3.0, center.z - half + inset)
-			1: pos = Vector3(center.x + along, ground_y + 3.0, center.z + half - inset)
-			2: pos = Vector3(center.x - half + inset, ground_y + 3.0, center.z + along)
-			_: pos = Vector3(center.x + half - inset, ground_y + 3.0, center.z + along)
-		var l := OmniLight3D.new()
-		l.name = "Ember%d" % i
-		l.light_color = Color(1.0, 0.4, 0.12)
-		l.omni_range = 36.0
-		l.omni_attenuation = 1.5
-		l.shadow_enabled = false
-		arena_root.add_child(l)
-		l.global_position = pos
-		var base: float = _rng.randf_range(2.5, 4.0)
-		l.light_energy = base
-		l.set_meta("base", base)
-		l.set_meta("ph", _rng.randf_range(0.0, TAU))
-		_lights.append(l)
+# ── Atmosphere ───────────────────────────────────────────────────────────────
+
+func _apply_atmosphere() -> void:
+	var level: Node = arena_root.get_parent()
+
+	# The old orange sun becomes a dim dead one. The sky draws a black eclipse in its direction.
+	var sun_dir := Vector3(0.4, 0.47, 0.78).normalized()
+	_sun = level.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	if _sun != null:
+		_sun.light_color = Color(0.85, 0.5, 0.35)
+		_sun.light_energy = 1.0
+		_sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+		_sun.rotation_degrees = Vector3(-28.0, 35.0, 0.0)
+		sun_dir = _sun.global_transform.basis.z
+
+	var we := level.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we != null and we.environment != null:
+		_env = we.environment
+
+		# Sky: custom hell sky (see SKY_SHADER). Cheap radiance settings, it animates.
+		var sky_shader := Shader.new()
+		sky_shader.code = SKY_SHADER.replace("//NOISE//", NOISE_GLSL)
+		_sky_mat = ShaderMaterial.new()
+		_sky_mat.shader = sky_shader
+		_sky_mat.set_shader_parameter("sun_dir", sun_dir)
+		var sky := Sky.new()
+		sky.sky_material = _sky_mat
+		sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+		sky.radiance_size = Sky.RADIANCE_SIZE_32
+		_env.background_mode = Environment.BG_SKY
+		_env.sky = sky
+
+		_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		_env.fog_enabled = true
+		_env.fog_sky_affect = 0.2         # keep the sky dramatic, fog mostly stays in the halls
+		_env.fog_height = ground_y + ground_fog_height
+		_env.fog_height_density = ground_fog_density
+
+		# Wet floor reflects the embers.
+		_env.ssr_enabled = true
+		_env.ssr_max_steps = 48
+		_env.glow_enabled = true
+
+	_apply_look(0, true)
+
+
+# Ambient, fog, sky and sun for a hall. Fades over a few seconds when you arrive.
+func _apply_look(k: int, instant: bool) -> void:
+	var st: Dictionary = STAGES[k]
+	_sun_base = float(st["sun_e"])
+	var amb: Color = st["ambient"]
+	var amb_e: float = float(st["ambient_e"]) * ambient_energy / 0.8
+	var fog: Color = st["fog"]
+	var fog_d: float = float(st["fog_d"])
+	var hell: float = float(st["hell"])
+	if _look_tween != null:
+		_look_tween.kill()
+	if instant or _env == null:
+		if _env != null:
+			_env.ambient_light_color = amb
+			_env.ambient_light_energy = amb_e
+			_env.fog_light_color = fog
+			_env.fog_density = fog_d
+		_set_hell(hell)
+		return
+	_look_tween = create_tween().set_parallel(true)
+	_look_tween.tween_property(_env, "ambient_light_color", amb, 3.0)
+	_look_tween.tween_property(_env, "ambient_light_energy", amb_e, 3.0)
+	_look_tween.tween_property(_env, "fog_light_color", fog, 3.0)
+	_look_tween.tween_property(_env, "fog_density", fog_d, 3.0)
+	_look_tween.tween_method(_set_hell, _hell, hell, 4.0)
+
+
+func _set_hell(x: float) -> void:
+	_hell = x
+	if _sky_mat != null:
+		_sky_mat.set_shader_parameter("hell", x)
+	for m in _backdrop_mats:
+		(m as ShaderMaterial).set_shader_parameter("hell", x)
+
+
+# ── Backdrop ─────────────────────────────────────────────────────────────────
+# Skyline outside the halls, in the Arena's local space, along the whole chain. Burnt towers
+# near the start, lava-veined spires further off that get taller toward the end, and a wall
+# of them beyond the last hall, so the way forward always looks worse.
+
+func _build_backdrop() -> void:
+	var shader := Shader.new()
+	shader.code = BACKDROP_SHADER.replace("//NOISE//", NOISE_GLSL)
+	var ruin_mat := ShaderMaterial.new()
+	ruin_mat.shader = shader
+	var spire_mat := ShaderMaterial.new()
+	spire_mat.shader = shader
+	spire_mat.set_shader_parameter("lava", 1.0)
+	_backdrop_mats = [ruin_mat, spire_mat]
+
+	var box := BoxMesh.new()
+	var spire := CylinderMesh.new()
+	spire.top_radius = 0.0
+	spire.bottom_radius = 1.0
+	spire.height = 1.0
+	spire.radial_segments = 5
+
+	var rng := RandomNumberGenerator.new()    # own seed so the skyline never shifts the layout
+	rng.seed = seed_value + 99
+	var ruin_xf: Array = []
+	var spire_xf: Array = []
+
+	var v_start: float = float(_chambers[0]["v0"])
+	var v_end: float = float(_chambers[_chambers.size() - 1]["v1"])
+	var max_half: float = 0.0
+	for c in _chambers:
+		max_half = maxf(max_half, float(c["w"]) / 2.0 + wall_thickness)
+	var near_u: float = max_half + 70.0
+
+	# Burnt-out towers on both sides, each with a broken, leaning top. A few behind the start,
+	# and a cluster beyond the last hall.
+	for i in 66:
+		var side: float = 1.0 if i % 2 == 0 else -1.0
+		var u: float = side * rng.randf_range(near_u, near_u + 110.0)
+		var v: float = rng.randf_range(v_start - 130.0, v_end + 130.0)
+		if i >= 54:
+			u = rng.randf_range(-150.0, 150.0)
+			v = (v_end + rng.randf_range(80.0, 190.0)) if i < 60 else (v_start - rng.randf_range(80.0, 190.0))
+		var w: float = rng.randf_range(10.0, 26.0)
+		var d: float = rng.randf_range(10.0, 24.0)
+		var h: float = rng.randf_range(60.0, 140.0)    # tall enough to clear the walls
+		var base := Vector3(u, -25.0, v)
+		var tilt := Basis.from_euler(Vector3(rng.randf_range(-0.08, 0.08), rng.randf() * TAU, rng.randf_range(-0.08, 0.08)))
+		ruin_xf.append(Transform3D(tilt * Basis.from_scale(Vector3(w, h, d)), base + Vector3(0, h / 2.0, 0)))
+		var chunk_h: float = h * rng.randf_range(0.15, 0.3)
+		var chunk := Basis.from_euler(Vector3(rng.randf_range(-0.35, 0.35), rng.randf() * TAU, rng.randf_range(-0.35, 0.35)))
+		ruin_xf.append(Transform3D(chunk * Basis.from_scale(Vector3(w * 0.55, chunk_h, d * 0.55)), base + Vector3(rng.randf_range(-3.0, 3.0), h + chunk_h * 0.3, rng.randf_range(-3.0, 3.0))))
+
+	# Far spires: more and taller the further along you are.
+	for i in 30:
+		var side: float = 1.0 if i % 2 == 0 else -1.0
+		var u: float = side * rng.randf_range(max_half + 190.0, max_half + 300.0)
+		var v: float = rng.randf_range(v_start - 200.0, v_end + 250.0)
+		if i >= 22:
+			u = rng.randf_range(-170.0, 170.0)
+			v = v_end + rng.randf_range(170.0, 330.0)
+		var prog: float = clampf((v - v_start) / maxf(v_end - v_start, 1.0), 0.0, 1.0)
+		var rad: float = rng.randf_range(30.0, 55.0)
+		var hgt: float = rng.randf_range(100.0, 200.0) * (0.6 + 0.8 * prog)
+		var base := Vector3(u, -30.0, v)
+		var tilt := Basis.from_euler(Vector3(rng.randf_range(-0.12, 0.12), rng.randf() * TAU, rng.randf_range(-0.12, 0.12)))
+		spire_xf.append(Transform3D(tilt * Basis.from_scale(Vector3(rad, hgt, rad)), base + Vector3(0, hgt / 2.0, 0)))
+
+	_add_multimesh(box, ruin_xf, ruin_mat, "BackdropRuins")
+	_add_multimesh(spire, spire_xf, spire_mat, "BackdropSpires")
+	_set_hell(_hell)
+
+
+# ── Progression ──────────────────────────────────────────────────────────────
+
+func _start_progression() -> void:
+	if _spawner.has_signal("wave_cleared"):
+		_spawner.wave_cleared.connect(_on_wave_cleared)
+	var c: Dictionary = _chambers[0]
+	_spawner.set("arena_rect", c["rect"])
+	_spawner.set("full_clear_wave", int(c["st"]["last_wave"]))
+	_refresh_lights()
+	_announce(String(c["st"]["name"]))
+
+
+# The last wave of a hall was cleared: open the way on and hold the next wave until you get there.
+func _on_wave_cleared(wave: int) -> void:
+	if _stage >= _chambers.size() - 1 or _gate_open:
+		return
+	if wave < int(_chambers[_stage]["st"]["last_wave"]):
+		return
+	_gate_open = true
+	_spawner.set("hold_waves", true)
+	_spawner.set("hold_message", "THE WAY FORWARD IS OPEN")
+	_set_door(_chambers[_stage]["exit_door"], true)
+	_refresh_lights()
+	_announce("THE DOOR OPENS")
+
+
+# You walked into the next hall: seal the way back, start its waves.
+func _enter_stage(k: int) -> void:
+	_stage = k
+	_gate_open = false
+	var c: Dictionary = _chambers[k]
+	_set_door(c["entry_door"], false)
+	_spawner.set("arena_rect", c["rect"])
+	_spawner.set("hold_waves", false)
+	_spawner.set("hold_message", "")
+	_spawner.set("time_left", 3.5)
+	_spawner.set("full_clear_wave", int(c["st"]["last_wave"]))
+	_apply_look(k, false)
+	_refresh_lights()
+	_announce(String(c["st"]["name"]))
+
+
+func _track_player(delta: float) -> void:
+	if _player == null or not is_instance_valid(_player):
+		return
+	var lp: Vector3 = arena_root.to_local(_player.global_position)
+
+	# Haze on the skyline is measured from the player.
+	var ctr := Vector3(_player.global_position.x, ground_y, _player.global_position.z)
+	for m in _backdrop_mats:
+		(m as ShaderMaterial).set_shader_parameter("arena_center", ctr)
+
+	if _gate_open and _stage + 1 < _chambers.size():
+		var nxt: Dictionary = _chambers[_stage + 1]
+		if lp.z > float(nxt["v0"]) + 3.0 and absf(lp.x) < float(nxt["w"]) / 2.0:
+			_enter_stage(_stage + 1)
+
+	# The sun has no shadows, so it would shine straight through roofs: fade it out indoors.
+	if _sun != null:
+		var target: float = 0.0 if _is_enclosed(lp.z) else _sun_base
+		_sun.light_energy = move_toward(_sun.light_energy, target, delta * 1.5)
+
+
+func _is_enclosed(v: float) -> bool:
+	for c in _chambers:
+		if v >= float(c["v0"]) and v <= float(c["v1"]):
+			return float(c["st"]["ceiling"]) > 0.0
+	return true     # in a corridor (or a doorway)
+
+
+func _announce(text: String) -> void:
+	var hud: Node = _spawner.get_node_or_null("WaveHUD")
+	if hud != null and hud.has_method("announce"):
+		hud.announce(text)

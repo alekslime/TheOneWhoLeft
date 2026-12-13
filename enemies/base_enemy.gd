@@ -32,6 +32,13 @@ var _active: bool = true
 var _range_check_timer: float = 0.0
 const GRAVITY: float = 25.0
 
+# Straight-line chasers get pinned against cover. If we barely moved for a moment, slide
+# along the obstacle for a bit instead of pushing into it.
+var _last_pos: Vector3 = Vector3.ZERO
+var _stuck_time: float = 0.0
+var _sidestep_time: float = 0.0
+var _sidestep_dir: Vector3 = Vector3.ZERO
+
 
 func _ready() -> void:
 	current_health = max_health
@@ -62,14 +69,45 @@ func _physics_process(delta: float) -> void:
 	_update_navigation()
 	_try_attack()
 	move_and_slide()
+	_check_stuck(delta)
 
 
 func _update_navigation() -> void:
 	if not player:
 		return
 	var dir = (player.global_position - global_position).normalized()
+	if _sidestep_time > 0.0:
+		dir = (dir * 0.25 + _sidestep_dir).normalized()
 	velocity.x = dir.x * move_speed
 	velocity.z = dir.z * move_speed
+
+
+func _check_stuck(delta: float) -> void:
+	_sidestep_time = maxf(_sidestep_time - delta, 0.0)
+	var moved: float = Vector2(global_position.x - _last_pos.x, global_position.z - _last_pos.z).length()
+	_last_pos = global_position
+	var to_player: Vector3 = player.global_position - global_position
+	to_player.y = 0.0
+	if moved < move_speed * delta * 0.25 and to_player.length() > attack_range * 1.6:
+		_stuck_time += delta
+	else:
+		_stuck_time = 0.0
+	if _stuck_time > 0.35 and _sidestep_time <= 0.0:
+		_stuck_time = 0.0
+		_sidestep_time = randf_range(0.7, 1.2)
+		var side: float = 1.0 if randf() < 0.5 else -1.0
+		var wall_normal := Vector3.ZERO
+		for i in get_slide_collision_count():
+			var col := get_slide_collision(i)
+			if not (col.get_collider() is CharacterBody3D):    # steer around walls and cover, not other enemies
+				wall_normal = col.get_normal()
+				break
+		if wall_normal != Vector3.ZERO:
+			var tangent := Vector3(-wall_normal.z, 0.0, wall_normal.x).normalized()
+			side = 1.0 if tangent.dot(to_player) >= 0.0 else -1.0
+			_sidestep_dir = tangent * side
+		else:
+			_sidestep_dir = Vector3(-to_player.z, 0.0, to_player.x).normalized() * side
 
 
 func _try_attack() -> void:

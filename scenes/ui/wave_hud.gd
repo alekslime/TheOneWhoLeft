@@ -132,7 +132,10 @@ func _process(delta: float) -> void:
 		shown_wave += 1
 		wave_label.text = "WAVE %d" % shown_wave
 		enemies_label.text = ""
-		countdown_label.text = "NEXT WAVE IN %d" % int(ceil(maxf(spawner.time_left, 0.0)))
+		if spawner.hold_waves:
+			countdown_label.text = spawner.hold_message
+		else:
+			countdown_label.text = "NEXT WAVE IN %d" % int(ceil(maxf(spawner.time_left, 0.0)))
 	elif spawner.state == SpawnerScript.State.ACTIVE:
 		wave_label.text = "WAVE %d" % shown_wave
 		enemies_label.text = "ENEMIES: %d" % (spawner.alive_count + spawner.to_spawn_count)
@@ -153,6 +156,11 @@ func _on_wave_started(wave: int, _count: int) -> void:
 
 func _on_wave_cleared(_wave: int) -> void:
 	_show_banner("WAVE CLEARED", TEXT_COLOR)
+
+
+# Big centre text, used by the arena for hall names and doors.
+func announce(text: String) -> void:
+	_show_banner(text, ACCENT_COLOR)
 
 
 func _show_banner(text: String, color: Color) -> void:

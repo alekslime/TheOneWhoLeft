@@ -89,7 +89,12 @@ var _fail_streak: int = 0
 const PLAYER_FEET_OFFSET: float = 0.9   # player origin is the centre of the capsule
 var _stand_y: float = 0.0               # player's height the last time they stood on the ground
 var _warned_no_spot: bool = false
-var arena_rect: Rect2 = Rect2()    # set by the ArenaBuilder; enemies only spawn inside it
+var arena_rect: Rect2 = Rect2()    # set by the ArenaBuilder; enemies only spawn inside it (the hall you are in)
+# Set by the ArenaBuilder to gate progression between halls:
+var hold_waves: bool = false       # true while you walk to the next hall: no new wave starts
+var hold_message: String = ""      # shown by the HUD instead of the countdown
+var full_clear_wave: int = -1      # this wave must be completely cleared (the door opens after it)
+var _straggler_time: float = 0.0
 var _health_pickup_scene: PackedScene = null
 var _cost_by_scene: Dictionary = {}
 var _kills_since_drop: int = 0
@@ -151,9 +156,11 @@ func _process(delta: float) -> void:
 
 	match state:
 		State.WAITING:
-			time_left -= delta
 			_prune_tick(delta)
 			alive_count = _alive.size()
+			if hold_waves:
+				return      # walking to the next hall
+			time_left -= delta
 			if time_left <= 0.0:
 				_start_wave()
 		State.ACTIVE:
@@ -173,8 +180,20 @@ func _process_active(delta: float) -> void:
 	alive_count = _alive.size()
 	to_spawn_count = _queue.size()
 
-	# Wave is done once everything has spawned and only a few stragglers remain.
-	if _queue.is_empty() and _alive.size() <= overlap_remaining:
+	# Wave is done once everything has spawned and only a few stragglers remain. The last wave
+	# of a hall has to be fully cleared, since the next wave happens somewhere else.
+	var allowed: int = 0 if wave == full_clear_wave else overlap_remaining
+	if wave == full_clear_wave and _queue.is_empty() and not _alive.is_empty() and _alive.size() <= overlap_remaining:
+		# An enemy stuck behind something must not lock the door forever.
+		_straggler_time += delta
+		if _straggler_time > 25.0:
+			for e in _alive:
+				if is_instance_valid(e):
+					e.queue_free()
+			_alive.clear()
+	else:
+		_straggler_time = 0.0
+	if _queue.is_empty() and _alive.size() <= allowed:
 		_finish_wave()
 
 
