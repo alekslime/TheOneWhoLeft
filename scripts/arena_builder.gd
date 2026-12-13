@@ -350,10 +350,10 @@ void fragment() {
 
 # How much industrial and gory dressing each hall gets (same order as STAGES, see _build_dressing).
 const DRESS: Array = [
-	{"pipes": false, "beams": false, "drums": 3, "grates": 2, "pools": 5, "streaks": 8, "bodies": 2, "skulls": 1, "spikes": 0},
-	{"pipes": true, "beams": true, "drums": 6, "grates": 4, "pools": 10, "streaks": 16, "bodies": 4, "skulls": 3, "spikes": 0},
-	{"pipes": true, "beams": true, "drums": 8, "grates": 6, "pools": 16, "streaks": 22, "bodies": 6, "skulls": 4, "spikes": 5},
-	{"pipes": false, "beams": true, "drums": 3, "grates": 3, "pools": 14, "streaks": 26, "bodies": 9, "skulls": 6, "spikes": 9},
+	{"pipes": false, "beams": false, "drums": 4, "grates": 3, "pools": 12, "streaks": 18, "bodies": 6, "skulls": 3, "spikes": 2},
+	{"pipes": true, "beams": true, "drums": 7, "grates": 5, "pools": 18, "streaks": 28, "bodies": 8, "skulls": 5, "spikes": 2},
+	{"pipes": true, "beams": true, "drums": 9, "grates": 7, "pools": 26, "streaks": 36, "bodies": 12, "skulls": 7, "spikes": 8},
+	{"pipes": false, "beams": true, "drums": 4, "grates": 4, "pools": 22, "streaks": 40, "bodies": 16, "skulls": 10, "spikes": 14},
 ]
 
 # ── State ────────────────────────────────────────────────────────────────────
@@ -622,12 +622,12 @@ func _make_shared() -> void:
 
 	# Wet blood on the floor, dried blood on walls, black drain plates.
 	var pool := StandardMaterial3D.new()
-	pool.albedo_color = Color(0.2, 0.0, 0.01)
-	pool.roughness = 0.06
+	pool.albedo_color = Color(0.55, 0.02, 0.04)
+	pool.roughness = 0.1
 	pool.metallic_specular = 0.9
 	_shared["blood_pool"] = pool
 	var wall_blood := StandardMaterial3D.new()
-	wall_blood.albedo_color = Color(0.17, 0.0, 0.01)
+	wall_blood.albedo_color = Color(0.42, 0.02, 0.035)
 	wall_blood.roughness = 0.35
 	_shared["blood_wall"] = wall_blood
 	var drain := StandardMaterial3D.new()
@@ -1881,6 +1881,11 @@ func _build_dressing(c: Dictionary) -> void:
 	# Bodies dumped in heaps: two or three lying capsules, a pool, a few loose chunks.
 	for i in int(d["bodies"]):
 		var bp: Vector2 = _drand(c, 4.0)
+		if int(c["i"]) == 0 and i < 4:
+			# the first four heaps ring the spawn, so the first thing you see is a massacre
+			var ang: float = float(i) * TAU / 4.0 + _drng.randf_range(-0.4, 0.4)
+			var rad: float = _drng.randf_range(11.0, 15.0)
+			bp = Vector2(clampf(cos(ang) * rad, -w / 2.0 + 3.0, w / 2.0 - 3.0), clampf(sin(ang) * rad, v0 + 3.0, v1 - 3.0))
 		_add_blood_pool(Vector3(bp.x, 0.07, bp.y), _drng.randf_range(1.4, 2.2))
 		for k in _drng.randi_range(2, 3):
 			var body := CapsuleMesh.new()
