@@ -28,6 +28,7 @@ var layout_dir: Vector2 = Vector2.ZERO   # world x/z direction the halls run in.
 
 var atmosphere: bool = true      # hell sky, fog, per-hall light, wet floor. false = old look
 var backdrop: bool = true        # burning ruined skyline, hell spires, rifts in the sky
+var _patch_lo: float = 0.70       # flesh patch threshold for the materials being built
 var gore_props: bool = true      # carcasses, chains, gibs, flesh growths
 var sound: bool = true           # door sounds, ambience per hall, random creaks and drips (scripts/arena_audio.gd)
 var ambient_energy: float = 0.6          # raise this if it gets too dark to play (scales every hall's ambient)
@@ -44,10 +45,10 @@ const CORRIDOR_LEN := 24.0
 const STAGES: Array = [
 	{
 		"name": "THE CELLAR", "sub": "Home. It was never empty.", "kind": "cellar", "w": 0.26, "l": 0.40, "last_wave": 3, "cover": 3, "ceiling": 4.4,
-		"flesh": 0.0, "blood": 0.12, "crack": 0.0, "hell": 0.0, "ritual": 0.0,
-		"ambient": Color(0.6, 0.5, 0.4), "ambient_e": 2.3, "fog": Color(0.09, 0.07, 0.05), "fog_d": 0.006, "sun_e": 0.0,
-		"light": Color(1.0, 0.6, 0.28), "light_e": 9.0, "lights": 14, "light_y": 2.9, "light_range": 24.0,
-		"rails": false, "growths": 0, "gibs": 2, "fixture": "torch", "slab": 0.0, "pitch": 10.0,
+		"flesh": 0.9, "blood": 0.5, "top": 4.4, "patch": 0.5, "crack": 0.0, "hell": 0.0, "ritual": 0.0,
+		"ambient": Color(0.6, 0.45, 0.38), "ambient_e": 2.2, "fog": Color(0.09, 0.04, 0.03), "fog_d": 0.007, "sun_e": 0.0,
+		"light": Color(1.0, 0.52, 0.25), "light_e": 8.0, "lights": 14, "light_y": 2.9, "light_range": 24.0,
+		"rails": false, "growths": 10, "gibs": 6, "fixture": "torch", "slab": 0.0, "pitch": 10.0,
 	},
 	{
 		"name": "THE HALL OF HOOKS", "sub": "They hung their offerings here.", "kind": "hall", "w": 0.32, "l": 1.1, "last_wave": 6, "cover": 3, "ceiling": 8.0,
@@ -138,6 +139,7 @@ uniform float ground_y = 0.0;
 uniform float flesh_amount = 1.0;
 uniform float blood_amount = 1.0;
 uniform float top_height = 30.0;     // visible wall height, flesh grows toward this
+uniform float patch_lo = 0.70;       // lower = flesh patches cover more of the wall
 varying vec3 wp;
 varying vec3 wn;
 //NOISE//
@@ -171,7 +173,7 @@ void fragment() {
 
 	// Flesh: creeps down from the top and grows in patches. Veins throb.
 	float beat = heartbeat(TIME * 2.4);
-	float patch = smoothstep(0.70, 0.76, fbm(p * 0.1 + 3.0));
+	float patch = smoothstep(patch_lo, patch_lo + 0.06, fbm(p * 0.1 + 3.0));
 	float up = smoothstep(top_height * 0.6, top_height * 0.9, h + (fbm(p * 0.12) - 0.5) * 14.0);
 	float fm = clamp(max(patch * 0.9, up), 0.0, 1.0) * flesh_amount;
 	vec2 w = p * 0.5 + vec2(fbm(p * 0.4), fbm(p * 0.4 + 5.0)) * 2.0;
@@ -674,11 +676,13 @@ func _make_shared() -> void:
 
 # ── Materials ────────────────────────────────────────────────────────────────
 
-func _make_mats(flesh: float, blood: float) -> Dictionary:
+func _make_mats(flesh: float, blood: float, top_override: float = -1.0) -> Dictionary:
 	# Tile sizes are metres per texture repeat, picked so the photo textures come out at real
 	# scale: a brick ~0.25m, a diamond-plate group ~0.5m. They used to be 4-8m, which made every
 	# brick over a metre long and everything in the arena look tiny next to the player.
 	var top: float = wall_height - 12.0
+	if top_override > 0.0:
+		top = top_override
 	var m: Dictionary = {}
 	m["wall_ns"] = _gore_mat("wall_concrete", Color(0.85, 0.78, 0.74), 2.4, flesh, blood, top)
 	m["wall_ew"] = _gore_mat("wall_brick", Color(0.9, 0.8, 0.76), 1.15, flesh, blood, top)
@@ -705,6 +709,7 @@ func _gore_mat(tex_name: String, tint: Color, tile: float, flesh: float, blood: 
 	mat.set_shader_parameter("flesh_amount", flesh)
 	mat.set_shader_parameter("blood_amount", blood)
 	mat.set_shader_parameter("top_height", top)
+	mat.set_shader_parameter("patch_lo", _patch_lo)
 	return mat
 
 
@@ -837,7 +842,9 @@ func _rand_in(c: Dictionary, margin: float) -> Vector2:
 func _build_chamber(c: Dictionary) -> void:
 	var st: Dictionary = c["st"]
 	var i: int = c["i"]
-	_m = _make_mats(float(st["flesh"]), float(st["blood"]))
+	_patch_lo = float(st.get("patch", 0.70))
+	_m = _make_mats(float(st["flesh"]), float(st["blood"]), float(st.get("top", -1.0)))
+	_patch_lo = 0.70
 	_cover_pos.clear()
 	_chain_xf.clear()
 
@@ -848,7 +855,7 @@ func _build_chamber(c: Dictionary) -> void:
 		var w: float = c["w"]
 		var t: float = wall_thickness
 		var span: float = float(c["l"]) + t * 2.0
-		_add_box(Vector3(w + t * 2.0, 1.5, span), Vector3(0, float(st["ceiling"]) + 0.75, (float(c["v0"]) + float(c["v1"])) / 2.0), 0.0, (_m["brick"] if String(st["kind"]) == "cellar" else _m["ceiling"]), "Ceiling")
+		_add_box(Vector3(w + t * 2.0, 1.5, span), Vector3(0, float(st["ceiling"]) + 0.75, (float(c["v0"]) + float(c["v1"])) / 2.0), 0.0, (_m["hellstone"] if String(st["kind"]) == "cellar" else _m["ceiling"]), "Ceiling")
 
 	match String(st["kind"]):
 		"cellar":
@@ -995,12 +1002,12 @@ func _kind_cellar(c: Dictionary) -> void:
 	while v <= v1 - 6.0:
 		for side in [-1.0, 1.0]:
 			var u: float = side * w * 0.22
-			_add_box(Vector3(1.7, ch, 1.7), Vector3(u, ch / 2.0 - 0.1, v), 0.0, _m["brick"], "Pier%d" % n)
-			_add_visual_box(Vector3(2.2, 0.5, 2.2), Vector3(u, 0.25, v), _m["brick"], "PierBase%d" % n)
-			_add_visual_box(Vector3(2.2, 0.5, 2.2), Vector3(u, ch - 0.25, v), _m["brick"], "PierCap%d" % n)
+			_add_box(Vector3(1.7, ch, 1.7), Vector3(u, ch / 2.0 - 0.1, v), 0.0, _m["wall_ew"], "Pier%d" % n)
+			_add_visual_box(Vector3(2.2, 0.5, 2.2), Vector3(u, 0.25, v), _m["wall_ew"], "PierBase%d" % n)
+			_add_visual_box(Vector3(2.2, 0.5, 2.2), Vector3(u, ch - 0.25, v), _m["wall_ew"], "PierCap%d" % n)
 			_cover_pos.append(Vector2(u, v))
 			n += 1
-		_add_visual_box(Vector3(w, 0.6, 0.9), Vector3(0, ch - 0.3, v), _m["brick"], "Rib%d" % n)
+		_add_visual_box(Vector3(w, 0.6, 0.9), Vector3(0, ch - 0.3, v), _m["hellstone"], "Rib%d" % n)
 		v += 8.0
 
 	# Wine racks against both side walls, bottles on the shelves.
