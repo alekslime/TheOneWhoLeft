@@ -24,6 +24,8 @@ var crit_flash_rect: ColorRect = null
 const DASH_ICON_SIZE = 14
 const DASH_ICON_GAP = 6
 const DASH_ICON_MARGIN = 16
+const UI := preload("res://ui/hud/occult_ui.gd")
+var ammo_number: Label = null
 var dash_icons: Array = []
 var dash_fill_bars: Array = []
 
@@ -62,6 +64,7 @@ func _ready() -> void:
 
 	_build_dash_icons(parent)
 	_build_reactive_hud(parent)
+	_build_occult_frame(parent)
 
 # The butterfly wing (health) and the eye (rage) replace the old bars.
 func _build_reactive_hud(parent: Control) -> void:
@@ -73,28 +76,49 @@ func _build_reactive_hud(parent: Control) -> void:
 		parent.add_child(widget)
 		parent.move_child(widget, death_screen.get_index())   # stays under the death screen
 
+# Engraved divider at the bottom centre. Its three baked-in squares are the dash charges:
+# a charged dash shows the bright square, a spent one is covered and refills from the bottom.
 func _build_dash_icons(parent: Control) -> void:
-	var total_width = 3 * DASH_ICON_SIZE + 2 * DASH_ICON_GAP
-	var start_x = get_viewport().get_visible_rect().size.x / 2.0 - total_width / 2.0
-	var y = get_viewport().get_visible_rect().size.y - DASH_ICON_MARGIN - DASH_ICON_SIZE - 40
-
+	var bottom := UI.group(parent, 0.5, 1.0)
+	UI.art(bottom, "plate_divider", Vector2(-335, -131), Vector2(665, 125))
 	for i in range(3):
-		var frame = ColorRect.new()
-		frame.size = Vector2(DASH_ICON_SIZE, DASH_ICON_SIZE)
-		frame.position = Vector2(start_x + i * (DASH_ICON_SIZE + DASH_ICON_GAP), y)
-		frame.color = Color(0.3, 0.3, 0.3, 0.9)
-		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		parent.add_child(frame)
-
-		var fill = ColorRect.new()
-		fill.size = Vector2(DASH_ICON_SIZE, DASH_ICON_SIZE)
-		fill.position = Vector2(0, 0)
-		fill.color = Color(0.9, 0.85, 0.2, 1.0)
+		var cover := ColorRect.new()
+		cover.color = Color(0.04, 0.03, 0.03, 0.96)
+		cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cover.position = Vector2(-335 + 290 + i * 34, -131 + 53)
+		cover.size = Vector2(23, 22)
+		cover.visible = false
+		bottom.add_child(cover)
+		var fill := ColorRect.new()
+		fill.color = Color(0.6, 0.55, 0.5, 0.75)
 		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		frame.add_child(fill)
-
-		dash_icons.append(frame)
+		fill.size = Vector2(23, 0)
+		cover.add_child(fill)
+		dash_icons.append(cover)
 		dash_fill_bars.append(fill)
+
+# Ammo block (bottom right) and the blood along the screen edges.
+func _build_occult_frame(parent: Control) -> void:
+	var edge_w := 82.0 * UI.S
+	var right := UI.art(parent, "blood_border_right", Vector2.ZERO, Vector2(edge_w, 0))
+	right.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	right.offset_left = -edge_w
+	right.offset_right = 0.0
+	var left := UI.art(parent, "blood_border_right", Vector2.ZERO, Vector2(edge_w, 0), true, Color(1, 1, 1, 0.45))
+	left.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	left.offset_left = 0.0
+	left.offset_right = edge_w * 0.75
+	parent.move_child(left, 0)
+	parent.move_child(right, 0)
+
+	ammo_label.visible = false
+	var br := UI.group(parent, 1.0, 1.0)
+	UI.plate(br, Rect2(-290, -175, 205, 120))
+	UI.art(br, "thorn_star_small", Vector2(-310, -196), Vector2(40, 46))
+	UI.art(br, "bullet_icon", Vector2(-278, -150), Vector2(52, 65))
+	UI.label(br, Rect2(-220, -172, 130, 36), 28).text = "AMMO"
+	ammo_number = UI.label(br, Rect2(-225, -138, 135, 80), 72)
+	ammo_number.text = "∞"
 
 func _process(delta: float) -> void:
 	# Low health desaturation
@@ -136,17 +160,16 @@ func update_dash_charges(charges: int, recharge_timers: Array, recharge_time: fl
 	for i in range(3):
 		if i >= dash_fill_bars.size():
 			break
+		var cover: ColorRect = dash_icons[i]
 		var fill: ColorRect = dash_fill_bars[i]
 		if i < charges:
-			fill.color = Color(0.9, 0.85, 0.2, 1.0)
-			fill.size = Vector2(DASH_ICON_SIZE, DASH_ICON_SIZE)
-			fill.position = Vector2(0, 0)
+			cover.visible = false
 		else:
+			cover.visible = true
 			var t = 1.0 - clamp(recharge_timers[i] / recharge_time, 0.0, 1.0)
-			var fill_height = DASH_ICON_SIZE * t
-			fill.color = Color(0.5, 0.5, 0.5, 0.6)
-			fill.size = Vector2(DASH_ICON_SIZE, fill_height)
-			fill.position = Vector2(0, DASH_ICON_SIZE - fill_height)
+			var h = cover.size.y * t
+			fill.size = Vector2(cover.size.x, h)
+			fill.position = Vector2(0, cover.size.y - h)
 
 func flash_damage() -> void:
 	vignette_alpha = 0.7
@@ -179,6 +202,8 @@ func update_ammo(current: int, maximum: int, infinite: bool) -> void:
 		ammo_label.text = "∞"
 	else:
 		ammo_label.text = str(current) + " / " + str(maximum)
+	if ammo_number:
+		ammo_number.text = "∞" if infinite else "%02d" % current
 
 func show_death_screen() -> void:
 	death_screen.visible = false
