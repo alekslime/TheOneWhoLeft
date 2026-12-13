@@ -5,6 +5,18 @@ extends BaseEnemy
 @export var health_drop_chance: float = 0.25   # 25% chance
 @export var health_drop_amount: float = 20.0   # how much HP it restores
 
+# Loaded by path, so it works even before Godot has registered the class name.
+const ModelScript = preload("res://enemies/enemy_model.gd")
+
+# --- Animation tuning ---
+const RUN_CLIP_SPEED := 2.8      # m/s the run clip covers at normal speed (stops foot sliding)
+const ATTACK_START := 0.25       # skip the wind-up so the swipe lands with the damage
+const ATTACK_ANIM_SPEED := 1.3
+const DEATH_ANIM_SPEED := 1.5
+
+@onready var model: ModelScript = $Model
+var _swing_time: float = 0.0
+
 func _ready() -> void:
 	super()
 	max_health = 75.0
@@ -14,8 +26,31 @@ func _ready() -> void:
 	attack_range = 1.4
 	attack_cooldown = 0.65      # attacks frequently
 	rage_on_kill = 25.0
+	corpse_time = 2.6           # long enough to see the death animation
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if is_dead or not player:
+		return
+	_swing_time -= delta
+	model.face(player.global_position)
+	if _swing_time > 0.0:
+		return
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if _active and speed > 0.5:
+		model.play("run", clampf(speed / RUN_CLIP_SPEED, 0.8, 2.2))
+	else:
+		model.play("idle")
+
+func _do_attack() -> void:
+	super()
+	_swing_time = attack_cooldown
+	model.play("attack", ATTACK_ANIM_SPEED, ATTACK_START)
 
 func die() -> void:
+	if is_dead:
+		return
+	model.play("death", DEATH_ANIM_SPEED)
 	super()  # handles rage, sound, cleanup
 	_try_drop_health()
 

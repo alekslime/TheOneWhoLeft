@@ -9,6 +9,7 @@ extends CharacterBody3D
 @export var attack_cooldown: float = 1.0
 @export var gives_rage: bool = true
 @export var rage_on_kill: float = 25.0
+@export var corpse_time: float = 0.6    # how long the body stays after dying
 
 # --- Activation LOD: skip navigation + move_and_slide entirely when the
 # player is far away, instead of every enemy doing full physics every tick
@@ -155,5 +156,5 @@ func die() -> void:
 		Engine.time_scale = 1.0
 		GameManager.is_freeze_active = false
 
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(corpse_time).timeout
 	queue_free()

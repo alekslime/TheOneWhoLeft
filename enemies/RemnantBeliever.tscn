@@ -1,18 +1,9 @@
 [gd_scene format=3 uid="uid://djetk5lq8x13l"]
 
 [ext_resource type="Script" uid="uid://dg7syyaje87ql" path="res://enemies/remnant_believer.gd" id="1_gr23p"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hdf3n"]
-emission_enabled = true
-emission = Color(0.86343604, 5.318448e-06, 7.70092e-07, 1)
-emission_energy_multiplier = 16.0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h04s0"]
-emission = Color(0.56757206, 1, 0.12315822, 1)
-emission_energy_multiplier = 16.0
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_h04s0"]
-material = SubResource("StandardMaterial3D_h04s0")
+[ext_resource type="Script" path="res://enemies/enemy_model.gd" id="2_model"]
+[ext_resource type="PackedScene" uid="uid://cponediha627e" path="res://assets/enemy_meshes/believer/believer.fbx" id="3_body"]
+[ext_resource type="AnimationLibrary" path="res://assets/enemy_meshes/believer/believer_anims.res" id="4_anims"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_r1xb2"]
 
@@ -22,9 +13,12 @@ size = Vector3(18.57, 10.685, 17.77)
 [node name="RemnantBeliever" type="CharacterBody3D" unique_id=598788183]
 script = ExtResource("1_gr23p")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1654287988]
-material_override = SubResource("StandardMaterial3D_hdf3n")
-mesh = SubResource("CapsuleMesh_h04s0")
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+script = ExtResource("2_model")
+animations = ExtResource("4_anims")
+
+[node name="Body" parent="Model" instance=ExtResource("3_body")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=566304089]
 shape = SubResource("CapsuleShape3D_r1xb2")
