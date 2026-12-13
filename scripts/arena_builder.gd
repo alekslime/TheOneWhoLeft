@@ -348,6 +348,14 @@ void fragment() {
 }
 """
 
+# How much industrial and gory dressing each hall gets (same order as STAGES, see _build_dressing).
+const DRESS: Array = [
+	{"pipes": false, "beams": false, "drums": 3, "grates": 2, "pools": 5, "streaks": 8, "bodies": 2, "skulls": 1, "spikes": 0},
+	{"pipes": true, "beams": true, "drums": 6, "grates": 4, "pools": 10, "streaks": 16, "bodies": 4, "skulls": 3, "spikes": 0},
+	{"pipes": true, "beams": true, "drums": 8, "grates": 6, "pools": 16, "streaks": 22, "bodies": 6, "skulls": 4, "spikes": 5},
+	{"pipes": false, "beams": true, "drums": 3, "grates": 3, "pools": 14, "streaks": 26, "bodies": 9, "skulls": 6, "spikes": 9},
+]
+
 # ── State ────────────────────────────────────────────────────────────────────
 
 var arena_root: Node3D
@@ -368,6 +376,7 @@ var _cover_pos: Array = []       # Vector2 (local) of cover already placed in th
 var _chain_xf: Array = []
 var _carcasses: Array = []
 var _lights: Array = []
+var _drng := RandomNumberGenerator.new()   # its own dice for the dressing, so it never changes the hall layouts
 var _motes: Array = []           # one particle emitter of drifting air per hall, same order as STAGES
 var _time: float = 0.0
 
@@ -429,6 +438,7 @@ func _build() -> void:
 		level = get_tree().current_scene
 
 	_rng.seed = seed_value
+	_drng.seed = seed_value + 99
 
 	# Ground under the player = the floor height of every hall.
 	var start: Vector3 = _player.global_position
@@ -609,6 +619,28 @@ func _make_shared() -> void:
 	quad.size = Vector2(1, 1)
 	quad.material = mote
 	_shared["mote_mesh"] = quad
+
+	# Wet blood on the floor, dried blood on walls, black drain plates.
+	var pool := StandardMaterial3D.new()
+	pool.albedo_color = Color(0.2, 0.0, 0.01)
+	pool.roughness = 0.06
+	pool.metallic_specular = 0.9
+	_shared["blood_pool"] = pool
+	var wall_blood := StandardMaterial3D.new()
+	wall_blood.albedo_color = Color(0.17, 0.0, 0.01)
+	wall_blood.roughness = 0.35
+	_shared["blood_wall"] = wall_blood
+	var drain := StandardMaterial3D.new()
+	drain.albedo_color = Color(0.02, 0.02, 0.025)
+	drain.roughness = 0.9
+	_shared["drain"] = drain
+	var disc := CylinderMesh.new()
+	disc.top_radius = 1.0
+	disc.bottom_radius = 1.0
+	disc.height = 0.02
+	disc.radial_segments = 14
+	disc.rings = 1
+	_shared["pool_mesh"] = disc
 
 	# Stained glass: bone white and blood red mostly, a little silver and dried blood.
 	var glass: Array = []
@@ -816,6 +848,7 @@ func _build_chamber(c: Dictionary) -> void:
 			_build_rails(c)
 		_build_growths(c, int(st["growths"]))
 		_build_gibs(c, int(st["gibs"]))
+	_build_dressing(c)
 	_build_chamber_lights(c)
 	_build_motes(c)
 	c["rect"] = _world_rect(-float(c["w"]) / 2.0, float(c["w"]) / 2.0, float(c["v0"]), float(c["v1"]))
@@ -1653,6 +1686,7 @@ func _build_rails(c: Dictionary) -> void:
 			carcass.scale = Vector3(1.0, _rng.randf_range(0.9, 1.15), 0.8)
 			carcass.set_meta("ph", ph)
 			_carcasses.append(carcass)
+			_add_blood_pool(Vector3(p.x, 0.07, p.y), _drng.randf_range(0.6, 1.2))
 		idx += 1
 	_add_multimesh(link_mesh, _chain_xf, _shared["steel"], "Chains%d" % int(c["i"]))
 
@@ -1727,6 +1761,170 @@ func _build_gibs(c: Dictionary, clusters: int) -> void:
 			bone_xf.append(Transform3D(b, Vector3(p.x, 0.1, p.y)))
 	_add_multimesh(meat_mesh, meat_xf, _shared["gib_meat"], "GibsMeat%d" % int(c["i"]))
 	_add_multimesh(bone_mesh, bone_xf, _shared["gib_bone"], "GibsBone%d" % int(c["i"]))
+
+
+# ── Dressing: industrial fittings and gore ──────────────────────────────────
+
+# Random floor spot for dressing. Same door keep-out as _rand_in, but with its own dice.
+func _drand(c: Dictionary, margin: float) -> Vector2:
+	var w: float = c["w"]
+	var v0: float = c["v0"]
+	var v1: float = c["v1"]
+	for attempt in 30:
+		var p := Vector2(_drng.randf_range(-w / 2.0 + margin, w / 2.0 - margin), _drng.randf_range(v0 + margin, v1 - margin))
+		if absf(p.x) < DOOR_W / 2.0 + 3.0 and (p.y < v0 + 14.0 or p.y > v1 - 14.0):
+			continue
+		if int(c["i"]) == 0 and p.length() < 9.0:
+			continue         # keep the spot you start on clear
+		return p
+	return Vector2(w / 2.0 - margin, (v0 + v1) / 2.0)
+
+
+# A pool of blood on the floor: two overlapping glossy discs so the edge isn't a perfect circle.
+func _add_blood_pool(pos: Vector3, r: float) -> void:
+	for k in 2:
+		var mi := _add_mesh(_shared["pool_mesh"], pos + Vector3(_drng.randf_range(-0.4, 0.4) * r * float(k), 0.004 * float(k), _drng.randf_range(-0.4, 0.4) * r * float(k)), _shared["blood_pool"], "BloodPool")
+		var rr: float = r * (1.0 if k == 0 else 0.65)
+		mi.scale = Vector3(rr * _drng.randf_range(0.8, 1.3), 1.0, rr * _drng.randf_range(0.8, 1.3))
+		mi.rotation.y = _drng.randf() * TAU
+
+
+func _build_dressing(c: Dictionary) -> void:
+	var st: Dictionary = c["st"]
+	var d: Dictionary = DRESS[int(c["i"])]
+	var w: float = c["w"]
+	var v0: float = c["v0"]
+	var v1: float = c["v1"]
+	var vm: float = (v0 + v1) / 2.0
+	var ch: float = float(st["ceiling"])
+	var top: float = ch if ch > 0.0 else 10.5
+	var steel: Material = _shared["steel"]
+
+	# ─ Industrial ─
+	# Two pipes along each wall, in front of the pilasters, with a collar every few metres.
+	if bool(d["pipes"]):
+		for side in [-1.0, 1.0]:
+			for py in [3.3, 3.85]:
+				var pipe := CylinderMesh.new()
+				pipe.top_radius = 0.12
+				pipe.bottom_radius = 0.12
+				pipe.height = (v1 - v0) - 6.0
+				pipe.radial_segments = 8
+				var pm := _add_mesh(pipe, Vector3(side * (w / 2.0 - 0.9), py, vm), _m["rail"], "WallPipe")
+				pm.rotation.x = PI / 2.0
+			var cv: float = v0 + 5.0
+			while cv < v1 - 4.0:
+				_add_visual_box(Vector3(0.34, 0.9, 0.34), Vector3(side * (w / 2.0 - 0.9), 3.58, cv), steel, "PipeCollar")
+				cv += 6.0
+	# Roofed halls: I-beams across the ceiling. Open halls: snapped girders sticking out of the walls.
+	if bool(d["beams"]):
+		if ch > 0.0:
+			var bv: float = v0 + 4.0
+			while bv < v1 - 3.0:
+				_add_visual_box(Vector3(w - 0.6, 0.5, 0.15), Vector3(0, ch - 0.55, bv), _m["rail"], "BeamWeb")
+				_add_visual_box(Vector3(w - 0.6, 0.08, 0.6), Vector3(0, ch - 0.3, bv), _m["rail"], "BeamFlange")
+				_add_visual_box(Vector3(w - 0.6, 0.08, 0.6), Vector3(0, ch - 0.8, bv), _m["rail"], "BeamFlange")
+				bv += 8.0
+		else:
+			for g in 7:
+				var gs: float = 1.0 if _drng.randf() < 0.5 else -1.0
+				var glen: float = _drng.randf_range(3.0, 7.0)
+				var girder := _add_visual_box(Vector3(glen, 0.45, 0.45), Vector3(gs * (w / 2.0 - glen / 2.0 - 0.1), _drng.randf_range(8.5, 11.0), _drng.randf_range(v0 + 6.0, v1 - 6.0)), _m["rust"], "Girder")
+				girder.rotation.z = -gs * _drng.randf_range(0.0, 0.35)
+	# Oil drums in clusters along the walls, some knocked over.
+	for i in int(d["drums"]):
+		var side2: float = 1.0 if _drng.randf() < 0.5 else -1.0
+		var base := Vector2(side2 * (w / 2.0 - _drng.randf_range(1.3, 2.8)), _drng.randf_range(v0 + 6.0, v1 - 6.0))
+		if int(c["i"]) == 0 and base.length() < 9.0:
+			continue
+		for k in _drng.randi_range(1, 3):
+			var dp := base + Vector2(_drng.randf_range(-0.8, 0.8), _drng.randf_range(-0.8, 0.8))
+			var drum := CylinderMesh.new()
+			drum.top_radius = 0.3
+			drum.bottom_radius = 0.3
+			drum.height = 0.9
+			drum.radial_segments = 10
+			if _drng.randf() < 0.3:
+				var dm := _add_mesh(drum, Vector3(dp.x, 0.3, dp.y), _m["rust"], "DrumTipped")
+				dm.rotation = Vector3(0.0, _drng.randf() * TAU, PI / 2.0)
+				_add_blood_pool(Vector3(dp.x, 0.07, dp.y), 0.7)
+			else:
+				_add_mesh(drum, Vector3(dp.x, 0.45, dp.y), _m["rust"], "Drum")
+				_add_collider(Vector3(0.65, 0.9, 0.65), Vector3(dp.x, 0.45, dp.y), "DrumCol")
+	# Floor drains with blood backed up around them.
+	for i in int(d["grates"]):
+		var gp: Vector2 = _drand(c, 5.0)
+		_add_blood_pool(Vector3(gp.x, 0.07, gp.y), 1.5)
+		_add_visual_box(Vector3(1.2, 0.04, 1.2), Vector3(gp.x, 0.09, gp.y), _shared["drain"], "DrainBase")
+		for k in 5:
+			_add_visual_box(Vector3(0.06, 0.07, 1.2), Vector3(gp.x - 0.5 + 0.25 * float(k), 0.12, gp.y), steel, "DrainBar")
+
+	if not gore_props:
+		return
+
+	# ─ Gore ─
+	# Blood running down the walls, with a pool where it lands. Half of them get a splash too.
+	for i in int(d["streaks"]):
+		var ws: float = 1.0 if _drng.randf() < 0.5 else -1.0
+		var wz: float = _drng.randf_range(v0 + 3.0, v1 - 3.0)
+		var topy: float = _drng.randf_range(4.0, maxf(top - 0.4, 4.5))
+		var h: float = minf(_drng.randf_range(1.2, 4.5), topy - 0.1)
+		_add_visual_box(Vector3(0.02, h, _drng.randf_range(0.1, 0.45)), Vector3(ws * (w / 2.0 - 0.015), topy - h / 2.0, wz), _shared["blood_wall"], "WallStreak")
+		if _drng.randf() < 0.5:
+			var sh: float = _drng.randf_range(0.6, 1.4)
+			_add_visual_box(Vector3(0.02, sh, _drng.randf_range(1.2, 2.6)), Vector3(ws * (w / 2.0 - 0.015), _drng.randf_range(1.0, 3.5), wz + _drng.randf_range(-1.0, 1.0)), _shared["blood_wall"], "WallSplash")
+		_add_blood_pool(Vector3(ws * (w / 2.0 - 0.7), 0.07, wz), _drng.randf_range(0.5, 1.1))
+	# Loose pools in the open.
+	for i in int(d["pools"]):
+		var pp: Vector2 = _drand(c, 4.0)
+		_add_blood_pool(Vector3(pp.x, 0.07, pp.y), _drng.randf_range(0.9, 2.6))
+	# Bodies dumped in heaps: two or three lying capsules, a pool, a few loose chunks.
+	for i in int(d["bodies"]):
+		var bp: Vector2 = _drand(c, 4.0)
+		_add_blood_pool(Vector3(bp.x, 0.07, bp.y), _drng.randf_range(1.4, 2.2))
+		for k in _drng.randi_range(2, 3):
+			var body := CapsuleMesh.new()
+			body.radius = 0.28
+			body.height = 1.7
+			body.radial_segments = 8
+			body.rings = 3
+			var bm := _add_mesh(body, Vector3(bp.x + _drng.randf_range(-0.6, 0.6), 0.28 + 0.3 * float(k - 1), bp.y + _drng.randf_range(-0.6, 0.6)), _flesh_mat(0.15, _drng.randf() * TAU), "Body")
+			bm.rotation = Vector3(_drng.randf_range(-0.2, 0.2), _drng.randf() * TAU, PI / 2.0 + _drng.randf_range(-0.25, 0.25))
+	# Skull heaps.
+	var skull := SphereMesh.new()
+	skull.radius = 0.12
+	skull.height = 0.22
+	skull.radial_segments = 8
+	skull.rings = 4
+	var skull_xf: Array = []
+	for i in int(d["skulls"]):
+		var sp: Vector2 = _drand(c, 3.0)
+		for j in 14:
+			var off := Vector2(_drng.randf_range(-0.5, 0.5), _drng.randf_range(-0.5, 0.5))
+			var hy: float = 0.1 + (1.0 - minf(off.length() / 0.5, 1.0)) * 0.35 + _drng.randf_range(0.0, 0.08)
+			var sb := Basis.from_euler(Vector3(_drng.randf() * TAU, _drng.randf() * TAU, _drng.randf() * TAU)).scaled(Vector3.ONE * _drng.randf_range(0.9, 1.2))
+			skull_xf.append(Transform3D(sb, Vector3(sp.x + off.x, hy, sp.y + off.y)))
+	_add_multimesh(skull, skull_xf, _shared["gib_bone"], "Skulls%d" % int(c["i"]))
+	# Impaled bodies on spikes.
+	for i in int(d["spikes"]):
+		var kp: Vector2 = _drand(c, 4.0)
+		var tilt: float = _drng.randf_range(-0.12, 0.12)
+		var pole := CylinderMesh.new()
+		pole.top_radius = 0.04
+		pole.bottom_radius = 0.07
+		pole.height = 3.4
+		pole.radial_segments = 6
+		var pm2 := _add_mesh(pole, Vector3(kp.x, 1.7, kp.y), steel, "Spike")
+		pm2.rotation.z = tilt
+		var impaled := CapsuleMesh.new()
+		impaled.radius = 0.28
+		impaled.height = 1.6
+		impaled.radial_segments = 8
+		impaled.rings = 3
+		var im := _add_mesh(impaled, Vector3(kp.x - tilt * 0.8, 2.2, kp.y), _flesh_mat(0.2, _drng.randf() * TAU), "Impaled")
+		im.rotation = Vector3(_drng.randf_range(-0.15, 0.15), _drng.randf() * TAU, _drng.randf_range(-0.3, 0.3))
+		_add_collider(Vector3(0.5, 3.4, 0.5), Vector3(kp.x, 1.7, kp.y), "SpikeCol")
+		_add_blood_pool(Vector3(kp.x, 0.07, kp.y), _drng.randf_range(0.9, 1.5))
 
 
 # ── Atmosphere ───────────────────────────────────────────────────────────────
