@@ -20,7 +20,7 @@ extends Node
 
 var size: float = 100.0          # reference size: every hall is a fraction of this (the spawner sets it from arena_size)
 var cover_count: int = 12        # scales the random cover in each hall (12 = default amount)
-var wall_height: float = 30.0    # 18m above the floor (12m sunk below). Low enough to see the skyline over it
+var wall_height: float = 24.0    # 12m above the floor (12m sunk below): tall ruined walls, with the skyline visible over them
 var wall_thickness: float = 4.0
 var seed_value: int = 7          # same seed = same layout every run
 var layout_dir: Vector2 = Vector2.ZERO   # world x/z direction the halls run in. Zero = pick the clearest one
@@ -34,40 +34,40 @@ var ground_fog_density: float = 0.08     # extra mist that sits low, around knee
 var ground_fog_height: float = 5.0       # metres above the floor
 
 # ── Layout ───────────────────────────────────────────────────────────────────
-const DOOR_W := 10.0             # doorway and corridor width
-const DOOR_H := 7.0              # doorway height = corridor ceiling height
-const CORRIDOR_LEN := 26.0
+const DOOR_W := 6.0              # doorway and corridor width (a double gate, three people abreast)
+const DOOR_H := 4.6              # doorway height = corridor ceiling height
+const CORRIDOR_LEN := 24.0
 
 # One entry per hall. w / l are fractions of `size`. last_wave = clearing it opens the way on
 # (-1 = the last hall, endless). The rest is the look: decay climbs from hall to hall.
 const STAGES: Array = [
 	{
-		"name": "THE NAVE", "kind": "nave", "w": 0.58, "l": 0.66, "last_wave": 3, "cover": 5, "ceiling": 0.0,
+		"name": "THE NAVE", "kind": "nave", "w": 0.58, "l": 0.66, "last_wave": 3, "cover": 7, "ceiling": 0.0,
 		"flesh": 0.0, "blood": 0.12, "crack": 0.0, "hell": 0.1, "ritual": 1.0,
 		"ambient": Color(0.34, 0.31, 0.33), "ambient_e": 1.25, "fog": Color(0.08, 0.065, 0.07), "fog_d": 0.006, "sun_e": 1.0,
-		"light": Color(1.0, 0.62, 0.3), "light_e": 4.5, "lights": 8, "light_y": 3.5, "light_range": 28.0,
-		"rails": false, "growths": 0, "gibs": 2,
+		"light": Color(1.0, 0.62, 0.3), "light_e": 4.0, "lights": 8, "light_y": 1.9, "light_range": 26.0,
+		"rails": false, "growths": 0, "gibs": 2, "fixture": "brazier", "slab": 2.0, "pitch": 10.0,
 	},
 	{
-		"name": "THE HALL OF HOOKS", "kind": "hall", "w": 0.36, "l": 1.1, "last_wave": 6, "cover": 2, "ceiling": 12.0,
+		"name": "THE HALL OF HOOKS", "kind": "hall", "w": 0.32, "l": 1.1, "last_wave": 6, "cover": 3, "ceiling": 8.0,
 		"flesh": 0.12, "blood": 0.55, "crack": 0.35, "hell": 0.35, "ritual": 0.0,
 		"ambient": Color(0.36, 0.22, 0.19), "ambient_e": 1.5, "fog": Color(0.07, 0.03, 0.025), "fog_d": 0.007, "sun_e": 0.0,
-		"light": Color(1.0, 0.45, 0.16), "light_e": 8.0, "lights": 12, "light_y": 5.0, "light_range": 26.0,
-		"rails": true, "growths": 3, "gibs": 6,
+		"light": Color(1.0, 0.45, 0.16), "light_e": 8.0, "lights": 12, "light_y": 3.0, "light_range": 22.0,
+		"rails": true, "growths": 3, "gibs": 6, "fixture": "sconce", "slab": 1.5, "pitch": 10.0,
 	},
 	{
-		"name": "THE ABATTOIR", "kind": "abattoir", "w": 0.84, "l": 0.84, "last_wave": 9, "cover": 9, "ceiling": 0.0,
+		"name": "THE ABATTOIR", "kind": "abattoir", "w": 0.84, "l": 0.84, "last_wave": 9, "cover": 11, "ceiling": 0.0,
 		"flesh": 0.7, "blood": 1.0, "crack": 1.2, "hell": 0.65, "ritual": 0.0,
 		"ambient": Color(0.32, 0.22, 0.20), "ambient_e": 0.8, "fog": Color(0.07, 0.035, 0.03), "fog_d": 0.008, "sun_e": 0.8,
-		"light": Color(1.0, 0.4, 0.12), "light_e": 3.2, "lights": 8, "light_y": 3.0, "light_range": 30.0,
-		"rails": true, "growths": 14, "gibs": 16,
+		"light": Color(1.0, 0.4, 0.12), "light_e": 3.6, "lights": 8, "light_y": 4.6, "light_range": 28.0,
+		"rails": true, "growths": 14, "gibs": 16, "fixture": "lamp", "slab": 1.0, "pitch": 12.0,
 	},
 	{
-		"name": "THE BREACH", "kind": "breach", "w": 1.0, "l": 1.0, "last_wave": -1, "cover": 8, "ceiling": 0.0,
+		"name": "THE BREACH", "kind": "breach", "w": 1.0, "l": 1.0, "last_wave": -1, "cover": 10, "ceiling": 0.0,
 		"flesh": 1.0, "blood": 1.0, "crack": 2.4, "hell": 1.0, "ritual": 1.0,
 		"ambient": Color(0.40, 0.13, 0.09), "ambient_e": 0.9, "fog": Color(0.16, 0.035, 0.02), "fog_d": 0.010, "sun_e": 0.6,
-		"light": Color(1.0, 0.25, 0.06), "light_e": 4.0, "lights": 10, "light_y": 3.0, "light_range": 34.0,
-		"rails": true, "growths": 26, "gibs": 30,
+		"light": Color(1.0, 0.25, 0.06), "light_e": 4.0, "lights": 10, "light_y": 1.6, "light_range": 30.0,
+		"rails": true, "growths": 26, "gibs": 30, "fixture": "vent", "slab": 0.0, "pitch": 12.0,
 	},
 ]
 
@@ -142,7 +142,7 @@ void fragment() {
 
 	// Flesh: creeps down from the top and grows in patches. Veins throb.
 	float beat = heartbeat(TIME * 2.4);
-	float patch = smoothstep(0.70, 0.76, fbm(p * 0.06 + 3.0));
+	float patch = smoothstep(0.70, 0.76, fbm(p * 0.1 + 3.0));
 	float up = smoothstep(top_height * 0.6, top_height * 0.9, h + (fbm(p * 0.12) - 0.5) * 14.0);
 	float fm = clamp(max(patch * 0.9, up), 0.0, 1.0) * flesh_amount;
 	vec2 w = p * 0.5 + vec2(fbm(p * 0.4), fbm(p * 0.4 + 5.0)) * 2.0;
@@ -170,6 +170,7 @@ uniform float blood_amount = 1.0;
 uniform float ritual_on = 1.0;
 uniform vec3 floor_tint = vec3(0.62, 0.56, 0.52);
 uniform vec2 ritual_center = vec2(0.0);
+uniform float slab = 0.0;           // metres per floor slab, 0 = none
 varying vec3 wp;
 //NOISE//
 void vertex() {
@@ -178,20 +179,29 @@ void vertex() {
 void fragment() {
 	vec2 p = wp.xz;
 	vec3 col = texture(tex, p / tile).rgb * floor_tint;
-	float grime = fbm(p * 0.5);
+	float grime = fbm(p * 1.1);
 	col *= 0.6 + 0.7 * grime;
 
-	float pool_n = fbm(p * 0.045 + 11.0);
+	// Slabs: the repeating human-sized unit on the floor that makes everything else readable.
+	if (slab > 0.0) {
+		vec2 sp = p / slab;
+		vec2 sf = fract(sp);
+		float seam = min(min(sf.x, 1.0 - sf.x), min(sf.y, 1.0 - sf.y)) * slab;
+		col *= 0.82 + 0.3 * hash21(floor(sp));
+		col = mix(col, col * 0.3, 1.0 - smoothstep(0.015, 0.06, seam));
+	}
+
+	float pool_n = fbm(p * 0.11 + 11.0);
 	float pool = smoothstep(0.57, 0.63, pool_n);
 	float rim = smoothstep(0.52, 0.57, pool_n) * (1.0 - pool);
-	float spots = smoothstep(0.72, 0.78, fbm(p * 0.4 + 4.0));
+	float spots = smoothstep(0.72, 0.78, fbm(p * 0.9 + 4.0));
 	float wet = max(pool, spots) * blood_amount;
 	col = mix(col, vec3(0.2, 0.025, 0.015), rim * 0.8 * blood_amount);
 	col = mix(col, vec3(0.14, 0.006, 0.005), wet * 0.95);
 
-	float c = fbm(p * 0.09 + 2.0);
-	float crack = 1.0 - smoothstep(0.0, 0.018, abs(c - 0.5));
-	crack *= smoothstep(0.4, 0.6, fbm(p * 0.05 + 9.0));
+	float c = fbm(p * 0.2 + 2.0);
+	float crack = 1.0 - smoothstep(0.0, 0.03, abs(c - 0.5));
+	crack *= smoothstep(0.4, 0.6, fbm(p * 0.1 + 9.0));
 	crack *= 1.0 - wet;
 	float heat = 0.5 + 0.5 * sin(TIME * 1.3 + p.x * 0.05);
 
@@ -199,11 +209,11 @@ void fragment() {
 	vec2 rc = p - ritual_center;
 	float d = length(rc);
 	float ang = atan(rc.y, rc.x);
-	float ring1 = 1.0 - smoothstep(0.0, 0.2, abs(d - 10.0));
-	float ring2 = 1.0 - smoothstep(0.0, 0.13, abs(d - 7.5));
-	float spokes = (1.0 - smoothstep(0.0, 0.07, abs(sin(ang * 4.0)))) * step(7.5, d) * step(d, 10.0);
+	float ring1 = 1.0 - smoothstep(0.0, 0.12, abs(d - 7.0));
+	float ring2 = 1.0 - smoothstep(0.0, 0.08, abs(d - 5.2));
+	float spokes = (1.0 - smoothstep(0.0, 0.05, abs(sin(ang * 4.0)))) * step(5.2, d) * step(d, 7.0);
 	float ritual = max(max(ring1, ring2), spokes) * ritual_on;
-	col = mix(col, vec3(0.04, 0.012, 0.01), step(d, 10.4) * 0.6 * ritual_on);
+	col = mix(col, vec3(0.04, 0.012, 0.01), step(d, 7.4) * 0.6 * ritual_on);
 
 	ALBEDO = col;
 	ROUGHNESS = clamp(mix(0.7 - grime * 0.2, 0.05, wet), 0.05, 0.8);
@@ -360,7 +370,12 @@ func _process(delta: float) -> void:
 		if is_instance_valid(l) and l.visible:
 			var ph: float = l.get_meta("ph")
 			var base: float = l.get_meta("base")
-			l.light_energy = base * (0.72 + 0.28 * sin(_time * 13.0 + ph) * sin(_time * 7.3 + ph * 1.7))
+			var k: float = 0.72 + 0.28 * sin(_time * 13.0 + ph) * sin(_time * 7.3 + ph * 1.7)
+			l.light_energy = base * k
+			if l.has_meta("flame"):
+				var fl: MeshInstance3D = l.get_meta("flame")
+				if is_instance_valid(fl):
+					fl.scale = Vector3(0.9 + 0.2 * k, 0.55 + 0.7 * k, 0.9 + 0.2 * k)
 	_track_player(delta)
 
 
@@ -529,23 +544,46 @@ func _make_shared() -> void:
 	wood.roughness = 0.95
 	_shared["wood"] = wood
 
+	var flame := StandardMaterial3D.new()    # fire on braziers and sconces
+	flame.albedo_color = Color(0.2, 0.06, 0.0)
+	flame.emission_enabled = true
+	flame.emission = Color(1.0, 0.5, 0.12)
+	flame.emission_energy_multiplier = 4.0
+	_shared["flame"] = flame
+
+	var flame_red := StandardMaterial3D.new()    # hell fire
+	flame_red.albedo_color = Color(0.2, 0.0, 0.0)
+	flame_red.emission_enabled = true
+	flame_red.emission = Color(1.0, 0.16, 0.04)
+	flame_red.emission_energy_multiplier = 4.5
+	_shared["flame_red"] = flame_red
+
+	var bulb := StandardMaterial3D.new()
+	bulb.albedo_color = Color(0.3, 0.2, 0.05)
+	bulb.emission_enabled = true
+	bulb.emission = Color(1.0, 0.72, 0.3)
+	bulb.emission_energy_multiplier = 5.0
+	_shared["bulb"] = bulb
+
 
 # ── Materials ────────────────────────────────────────────────────────────────
 
-# The set of surface materials for a given level of decay (flesh / blood amounts).
 func _make_mats(flesh: float, blood: float) -> Dictionary:
+	# Tile sizes are metres per texture repeat, picked so the photo textures come out at real
+	# scale: a brick ~0.25m, a diamond-plate group ~0.5m. They used to be 4-8m, which made every
+	# brick over a metre long and everything in the arena look tiny next to the player.
 	var top: float = wall_height - 12.0
 	var m: Dictionary = {}
-	m["wall_ns"] = _gore_mat("wall_concrete", Color(0.85, 0.78, 0.74), 8.0, flesh, blood, top)
-	m["wall_ew"] = _gore_mat("wall_brick", Color(0.9, 0.8, 0.76), 6.0, flesh, blood, top)
-	m["rust"] = _gore_mat("cover_rust", Color(0.9, 0.8, 0.72), 5.0, flesh * 0.2, blood * 0.8, top)
-	m["brick"] = _gore_mat("wall_brick", Color(0.85, 0.75, 0.7), 4.0, flesh * 0.2, blood, top)
-	m["concrete"] = _gore_mat("wall_concrete", Color(0.8, 0.72, 0.68), 5.0, flesh * 0.15, blood, top)
-	m["corrugated"] = _gore_mat("cover_corrugated", Color(0.8, 0.72, 0.68), 4.0, flesh * 0.2, blood * 0.9, top)
-	m["plate"] = _gore_mat("cover_plate", Color(0.75, 0.68, 0.65), 4.0, 0.0, blood * 0.8, top)
-	m["rail"] = _gore_mat("cover_rust", Color(0.4, 0.3, 0.28), 3.0, 0.0, blood * 0.3, top)
-	m["ceiling"] = _gore_mat("wall_concrete", Color(0.5, 0.45, 0.43), 8.0, flesh * 0.6, blood * 0.3, top)
-	m["hellstone"] = _gore_mat("wall_brick", Color(0.65, 0.5, 0.46), 5.0, 1.0, 1.0, top)
+	m["wall_ns"] = _gore_mat("wall_concrete", Color(0.85, 0.78, 0.74), 2.4, flesh, blood, top)
+	m["wall_ew"] = _gore_mat("wall_brick", Color(0.9, 0.8, 0.76), 1.15, flesh, blood, top)
+	m["rust"] = _gore_mat("cover_rust", Color(0.9, 0.8, 0.72), 2.0, flesh * 0.2, blood * 0.8, top)
+	m["brick"] = _gore_mat("wall_brick", Color(0.85, 0.75, 0.7), 1.0, flesh * 0.2, blood, top)
+	m["concrete"] = _gore_mat("wall_concrete", Color(0.8, 0.72, 0.68), 2.0, flesh * 0.15, blood, top)
+	m["corrugated"] = _gore_mat("cover_corrugated", Color(0.8, 0.72, 0.68), 0.9, flesh * 0.2, blood * 0.9, top)
+	m["plate"] = _gore_mat("cover_plate", Color(0.75, 0.68, 0.65), 0.9, 0.0, blood * 0.8, top)
+	m["rail"] = _gore_mat("cover_rust", Color(0.4, 0.3, 0.28), 1.0, 0.0, blood * 0.3, top)
+	m["ceiling"] = _gore_mat("wall_concrete", Color(0.5, 0.45, 0.43), 2.4, flesh * 0.6, blood * 0.3, top)
+	m["hellstone"] = _gore_mat("wall_brick", Color(0.65, 0.5, 0.46), 1.4, 1.0, 1.0, top)
 	return m
 
 
@@ -572,7 +610,7 @@ func _flesh_mat(pulse: float, phase: float) -> ShaderMaterial:
 	return mat
 
 
-func _floor_mat(blood: float, crack: float, ritual: float, centre_local: Vector3) -> ShaderMaterial:
+func _floor_mat(blood: float, crack: float, ritual: float, centre_local: Vector3, slab: float = 0.0) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = _floor_shader
 	var path: String = TEX_DIR + "floor.png"
@@ -583,6 +621,7 @@ func _floor_mat(blood: float, crack: float, ritual: float, centre_local: Vector3
 	mat.set_shader_parameter("ritual_on", ritual)
 	mat.set_shader_parameter("blood_amount", blood)
 	mat.set_shader_parameter("crack_energy", crack)
+	mat.set_shader_parameter("slab", slab)
 	return mat
 
 
@@ -698,6 +737,7 @@ func _build_chamber(c: Dictionary) -> void:
 
 	_build_floor(c)
 	_build_chamber_walls(c)
+	_wall_dressing(c)
 	if float(st["ceiling"]) > 0.0:
 		var w: float = c["w"]
 		var t: float = wall_thickness
@@ -739,7 +779,7 @@ func _build_floor(c: Dictionary) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "BloodFloor%d" % int(c["i"])
 	mi.mesh = plane
-	mi.material_override = _floor_mat(float(st["blood"]), float(st["crack"]), float(st["ritual"]), Vector3(0, 0, vm))
+	mi.material_override = _floor_mat(float(st["blood"]), float(st["crack"]), float(st["ritual"]), Vector3(0, 0, vm), float(st["slab"]))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	arena_root.add_child(mi)
 	mi.position = Vector3(0, 0.05, vm)    # just above the collision floor so it doesn't z-fight
@@ -776,6 +816,53 @@ func _end_wall(c: Dictionary, vc: float, has_door: bool, node_name: String) -> v
 	_add_box(Vector3(DOOR_W, lintel_h, t), Vector3(0, DOOR_H + lintel_h / 2.0, vc), 0.0, _m["wall_ns"], node_name + "Lintel")
 
 
+# ── Wall dressing ────────────────────────────────────────────────────────────
+# What makes a wall read as a wall at human scale: a base, a cap, regular pilasters, and
+# stone frames round the doorways.
+
+func _wall_dressing(c: Dictionary) -> void:
+	var st: Dictionary = c["st"]
+	var w: float = c["w"]
+	var v0: float = c["v0"]
+	var v1: float = c["v1"]
+	var vm: float = (v0 + v1) / 2.0
+	var ch: float = float(st["ceiling"])
+	var top: float = ch if ch > 0.0 else wall_height - 12.0
+	var pitch: float = float(st["pitch"])
+
+	for side in [-1.0, 1.0]:
+		_add_visual_box(Vector3(0.3, 0.5, v1 - v0), Vector3(side * (w / 2.0 - 0.15), 0.25, vm), _m["concrete"], "Plinth")
+		_add_visual_box(Vector3(0.7, 0.5, v1 - v0), Vector3(side * (w / 2.0 - 0.35), top - 0.25, vm), _m["concrete"], "Cornice")
+	# End walls: a plinth either side of the doorway (or all the way across where there is none).
+	for end in [[v0 + 0.15, int(c["i"]) > 0], [v1 - 0.15, int(c["i"]) < STAGES.size() - 1]]:
+		var ev: float = end[0]
+		if bool(end[1]):
+			var seg: float = (w - DOOR_W) / 2.0 - 0.5
+			for side in [-1.0, 1.0]:
+				_add_visual_box(Vector3(seg, 0.5, 0.3), Vector3(side * (DOOR_W / 2.0 + 0.5 + seg / 2.0), 0.25, ev), _m["concrete"], "PlinthEnd")
+		else:
+			_add_visual_box(Vector3(w, 0.5, 0.3), Vector3(0, 0.25, ev), _m["concrete"], "PlinthEnd")
+
+	var n: int = 0
+	var v: float = v0 + pitch * 0.6
+	while v <= v1 - pitch * 0.4:
+		for side in [-1.0, 1.0]:
+			_add_box(Vector3(0.7, top, 1.1), Vector3(side * (w / 2.0 - 0.35), top / 2.0 - 0.1, v), 0.0, _m["concrete"], "Pilaster%d" % n)
+			n += 1
+		v += pitch
+
+	# Portal frames round the doorways (stone jambs and a heavy lintel beam).
+	var ends: Array = []
+	if int(c["i"]) > 0:
+		ends.append(v0 + 0.4)
+	if int(c["i"]) < STAGES.size() - 1:
+		ends.append(v1 - 0.4)
+	for ev in ends:
+		for side in [-1.0, 1.0]:
+			_add_box(Vector3(0.9, DOOR_H, 0.8), Vector3(side * (DOOR_W / 2.0 + 0.45), DOOR_H / 2.0, ev), 0.0, _m["concrete"], "DoorJamb")
+		_add_visual_box(Vector3(DOOR_W + 2.4, 0.8, 0.9), Vector3(0, DOOR_H + 0.4, ev), _m["concrete"], "DoorLintel")
+
+
 # ── Hall 1: the ruined nave ──────────────────────────────────────────────────
 # Two rows of columns (some snapped off), broken pews, rafters hanging open to the sky.
 
@@ -784,6 +871,7 @@ func _kind_nave(c: Dictionary) -> void:
 	var w: float = c["w"]
 	var v0: float = c["v0"]
 	var v1: float = c["v1"]
+	var col_h: float = 10.5            # the walls are 12m, the columns just under
 
 	var n: int = 0
 	var v: float = v0 + 9.0
@@ -791,31 +879,34 @@ func _kind_nave(c: Dictionary) -> void:
 		for side in [-1.0, 1.0]:
 			var u: float = side * w * 0.22
 			var broken: bool = _rng.randf() < 0.35
-			var h: float = _rng.randf_range(3.5, 8.0) if broken else 15.0
-			_add_box(Vector3(2.6, h, 2.6), Vector3(u, h / 2.0 - 0.1, v), 0.0, _m["concrete"], "Column%d" % n)
+			var h: float = _rng.randf_range(3.0, 6.0) if broken else col_h
+			_add_box(Vector3(1.8, h, 1.8), Vector3(u, h / 2.0 - 0.1, v), 0.0, _m["concrete"], "Column%d" % n)
+			_add_visual_box(Vector3(2.3, 0.6, 2.3), Vector3(u, 0.3, v), _m["concrete"], "ColumnBase%d" % n)
+			if not broken:
+				_add_visual_box(Vector3(2.4, 0.6, 2.4), Vector3(u, h - 0.3, v), _m["concrete"], "ColumnCap%d" % n)
 			_cover_pos.append(Vector2(u, v))
 			if broken:
-				_add_box(Vector3(2.0, 1.3, 5.0), Vector3(u + side * 2.8, 0.55, v + _rng.randf_range(-3.0, 3.0)), _rng.randf_range(-0.5, 0.5), _m["concrete"], "FallenColumn%d" % n)
+				_add_box(Vector3(1.3, 0.9, 3.6), Vector3(u + side * 2.0, 0.4, v + _rng.randf_range(-2.5, 2.5)), _rng.randf_range(-0.5, 0.5), _m["concrete"], "FallenColumn%d" % n)
 			n += 1
 		v += 12.0
 
-	# Pews, knocked about.
+	# Pews, knocked about. Real size: ~3m long, chest-high at the back.
 	var placed: int = 0
 	var attempts: int = 0
-	while placed < 8 and attempts < 100:
+	while placed < 14 and attempts < 200:
 		attempts += 1
 		var p: Vector2 = _rand_in(c, 6.0)
 		if p.length() < 11.0:
 			continue
 		var close: bool = false
 		for q in _cover_pos:
-			if p.distance_to(q) < 5.0:
+			if p.distance_to(q) < 4.0:
 				close = true
 				break
 		if close:
 			continue
 		var yaw: float = _rng.randf_range(-0.35, 0.35) + (PI / 2.0 if _rng.randf() < 0.25 else 0.0)
-		_add_box(Vector3(7.5, 1.0, 1.1), Vector3(p.x, 0.4, p.y), yaw, _shared["wood"], "Pew%d" % placed)
+		_add_box(Vector3(3.0, 0.95, 0.8), Vector3(p.x, 0.4, p.y), yaw, _shared["wood"], "Pew%d" % placed)
 		_cover_pos.append(p)
 		placed += 1
 
@@ -823,19 +914,20 @@ func _kind_nave(c: Dictionary) -> void:
 	var rv: float = v0 + 4.0
 	var rn: int = 0
 	while rv < v1 - 2.0:
-		if _rng.randf() < 0.7:
+		if _rng.randf() < 0.6:
+			# Broken stubs growing out of the wall, snapped off and drooping. Never a full span.
 			var side2: float = 1.0 if _rng.randf() < 0.5 else -1.0
-			var blen: float = w * _rng.randf_range(0.35, 1.0)
-			var beam := _add_visual_box(Vector3(blen, 0.7, 0.8), Vector3(side2 * (w / 2.0 - blen / 2.0), 15.5 + _rng.randf_range(-0.6, 0.8), rv), _shared["wood"], "Rafter%d" % rn)
-			beam.rotation.z = _rng.randf_range(-0.08, 0.08)
+			var blen: float = w * _rng.randf_range(0.1, 0.32)
+			var beam := _add_visual_box(Vector3(blen, 0.32, 0.4), Vector3(side2 * (w / 2.0 - blen / 2.0), 10.8 + _rng.randf_range(-0.3, 0.4), rv), _shared["wood"], "Rafter%d" % rn)
+			beam.rotation.z = -side2 * _rng.randf_range(0.0, 0.25)
 			rn += 1
-		rv += 7.0
+		rv += 6.0
 
 	_scatter(c, _scaled(int(st["cover"])), [
-		{"name": "LowWall", "w": Vector2(5, 8), "h": Vector2(1.1, 1.4), "d": Vector2(1.0, 1.5), "weight": 4, "mat": "brick"},
-		{"name": "Rubble", "w": Vector2(3, 5), "h": Vector2(1.4, 2.2), "d": Vector2(3, 5), "weight": 3, "mat": "concrete"},
-		{"name": "Block", "w": Vector2(4, 6), "h": Vector2(3.0, 3.4), "d": Vector2(4, 6), "weight": 1, "mat": "rust"},
-	], 9.0)
+		{"name": "LowWall", "w": Vector2(4, 6), "h": Vector2(1.1, 1.4), "d": Vector2(0.8, 1.2), "weight": 4, "mat": "brick"},
+		{"name": "Rubble", "w": Vector2(2.4, 3.6), "h": Vector2(1.0, 1.6), "d": Vector2(2.4, 3.6), "weight": 3, "mat": "concrete"},
+		{"name": "Block", "w": Vector2(3, 4), "h": Vector2(2.2, 2.6), "d": Vector2(3, 4), "weight": 1, "mat": "rust"},
+	], 7.0)
 
 
 # ── Hall 2: the hall of hooks ────────────────────────────────────────────────
@@ -848,32 +940,37 @@ func _kind_hall(c: Dictionary) -> void:
 	var v0: float = c["v0"]
 	var v1: float = c["v1"]
 	var ch: float = float(st["ceiling"])
+	var row_u: float = w * 0.25
+	c["row_u"] = row_u
 
 	var n: int = 0
-	var v: float = v0 + 10.0
-	while v <= v1 - 10.0:
+	var v: float = v0 + 8.0
+	while v <= v1 - 8.0:
 		for side in [-1.0, 1.0]:
-			var u: float = side * 8.5
-			_add_box(Vector3(2.6, ch, 2.6), Vector3(u, ch / 2.0, v), 0.0, _m["concrete"], "Colonnade%d" % n)
+			var u: float = side * row_u
+			_add_box(Vector3(1.6, ch, 1.6), Vector3(u, ch / 2.0, v), 0.0, _m["concrete"], "Colonnade%d" % n)
+			_add_visual_box(Vector3(2.1, 0.5, 2.1), Vector3(u, 0.25, v), _m["concrete"], "ColonnadeBase%d" % n)
+			_add_visual_box(Vector3(2.1, 0.5, 2.1), Vector3(u, ch - 0.25, v), _m["concrete"], "ColonnadeCap%d" % n)
 			_cover_pos.append(Vector2(u, v))
 			n += 1
-		_add_visual_box(Vector3(w, 1.0, 1.2), Vector3(0, ch - 0.5, v), _m["concrete"], "Rib%d" % n)
-		v += 14.0
+		_add_visual_box(Vector3(w, 0.6, 0.8), Vector3(0, ch - 0.3, v), _m["concrete"], "Rib%d" % n)
+		v += 10.0
 	for side in [-1.0, 1.0]:
-		_add_visual_box(Vector3(1.0, 1.0, v1 - v0), Vector3(side * 8.5, ch - 0.5, (v0 + v1) / 2.0), _m["concrete"], "Beam")
+		_add_visual_box(Vector3(0.7, 0.7, v1 - v0), Vector3(side * row_u, ch - 0.35, (v0 + v1) / 2.0), _m["concrete"], "Beam")
 
-	var vb: float = v0 + 17.0
+	# Barricades staggered down the middle (between the pillars), chest high.
+	var vb: float = v0 + 13.0
 	var k: int = 0
-	while vb < v1 - 14.0:
-		var u2: float = 3.0 if k % 2 == 0 else -3.0
-		_add_box(Vector3(6.5, 1.2, 1.2), Vector3(u2, 0.5, vb), 0.0, _m["brick"], "Barricade%d" % k)
+	while vb < v1 - 10.0:
+		var u2: float = 2.5 if k % 2 == 0 else -2.5
+		_add_box(Vector3(4.5, 1.1, 0.9), Vector3(u2, 0.45, vb), 0.0, _m["brick"], "Barricade%d" % k)
 		_cover_pos.append(Vector2(u2, vb))
-		vb += 14.0
+		vb += 10.0
 		k += 1
 
 	_scatter(c, _scaled(int(st["cover"])), [
-		{"name": "LowWall", "w": Vector2(5, 7), "h": Vector2(1.1, 1.4), "d": Vector2(1.0, 1.4), "weight": 1, "mat": "brick"},
-	], 8.0)
+		{"name": "LowWall", "w": Vector2(3.5, 5), "h": Vector2(1.1, 1.4), "d": Vector2(0.8, 1.2), "weight": 1, "mat": "brick"},
+	], 6.0)
 
 
 # ── Hall 3: the abattoir ─────────────────────────────────────────────────────
@@ -886,48 +983,50 @@ func _kind_abattoir(c: Dictionary) -> void:
 	var v0: float = c["v0"]
 	var vm: float = (v0 + float(c["v1"])) / 2.0
 
-	# Platform with a ramp on each side.
+	# Platform with a ramp on each side. 2.4m up: you can't jump it (jump is ~1.2m), you take the ramps.
 	var pu: float = w * 0.225
 	var pv: float = vm + l * 0.15
-	var plat := Vector3(14.0, 3.0, 14.0)
+	var plat := Vector3(12.0, 2.4, 12.0)
 	_add_box(plat, Vector3(pu, plat.y / 2.0 - 0.1, pv), 0.0, _m["plate"], "Platform")
 	_cover_pos.append(Vector2(pu, pv))
-	for dx in [-20.0, -13.0, 13.0, 20.0]:
+	for dx in [-17.0, -11.0, 11.0, 17.0]:
 		_cover_pos.append(Vector2(pu + dx, pv))
 	var rise: float = plat.y - 0.1
-	var run: float = 12.0
+	var run: float = 9.0
 	var angle: float = atan2(rise, run)
 	var length: float = sqrt(run * run + rise * rise)
-	var thick: float = 0.6
+	var thick: float = 0.5
 	for side in [1.0, -1.0]:
 		var edge_u: float = pu + side * (plat.x / 2.0)
 		var mid := Vector2(edge_u + side * run / 2.0, rise / 2.0)
 		var normal := Vector2(side * sin(angle), cos(angle))
 		var pos2: Vector2 = mid - normal * (thick / 2.0)
-		var ramp := _add_box(Vector3(length, thick, 10.0), Vector3(pos2.x, pos2.y, pv), 0.0, _m["plate"], "Ramp")
+		var ramp := _add_box(Vector3(length, thick, 7.0), Vector3(pos2.x, pos2.y, pv), 0.0, _m["plate"], "Ramp")
 		ramp.rotation.z = -side * angle
+	# A low rim around the platform edge so it reads as a stage, not a block.
+	_add_visual_box(Vector3(plat.x + 0.6, 0.3, plat.z + 0.6), Vector3(pu, plat.y - 0.05, pv), _m["concrete"], "PlatformRim")
 
-	# Sandbag crescents in the four corners, facing the middle.
-	var seg_w: float = 3.8
-	var h: float = 1.5
+	# Sandbag crescents in the four corners, facing the middle. Real height ~1.2m.
+	var seg_w: float = 2.8
+	var h: float = 1.2
 	for k in 4:
 		var sx: float = 1.0 if k % 2 == 0 else -1.0
 		var sz: float = 1.0 if k < 2 else -1.0
-		var c2 := Vector2(sx * (w / 2.0 - 16.0), vm + sz * (l / 2.0 - 16.0))
+		var c2 := Vector2(sx * (w / 2.0 - 14.0), vm + sz * (l / 2.0 - 14.0))
 		_cover_pos.append(c2)
 		var face: float = atan2(sz, sx) + PI
 		for i in 5:
 			var phi: float = face + deg_to_rad(-50.0 + i * 25.0)
-			var px: float = c2.x + cos(phi) * 7.0
-			var pz: float = c2.y + sin(phi) * 7.0
-			_add_box(Vector3(seg_w, h, 1.3), Vector3(px, h / 2.0 - 0.1, pz), atan2(-cos(phi), -sin(phi)), _m["brick"], "Nest%d_%d" % [k, i])
+			var px: float = c2.x + cos(phi) * 6.0
+			var pz: float = c2.y + sin(phi) * 6.0
+			_add_box(Vector3(seg_w, h, 1.0), Vector3(px, h / 2.0 - 0.1, pz), atan2(-cos(phi), -sin(phi)), _m["brick"], "Nest%d_%d" % [k, i])
 
 	_scatter(c, _scaled(int(st["cover"])), [
-		{"name": "LowWall", "w": Vector2(6, 10), "h": Vector2(1.1, 1.4), "d": Vector2(1.0, 1.6), "weight": 4, "mat": "brick"},
-		{"name": "Block", "w": Vector2(5, 7), "h": Vector2(3.0, 3.6), "d": Vector2(5, 7), "weight": 3, "mat": "rust"},
-		{"name": "Pillar", "w": Vector2(2.5, 3.5), "h": Vector2(8, 11), "d": Vector2(2.5, 3.5), "weight": 3, "mat": "concrete"},
-		{"name": "HighBlock", "w": Vector2(8, 10), "h": Vector2(4.0, 4.6), "d": Vector2(8, 10), "weight": 2, "mat": "corrugated"},
-	], 11.0)
+		{"name": "LowWall", "w": Vector2(4, 7), "h": Vector2(1.1, 1.4), "d": Vector2(0.8, 1.3), "weight": 4, "mat": "brick"},
+		{"name": "Block", "w": Vector2(3.5, 5), "h": Vector2(2.2, 2.6), "d": Vector2(3.5, 5), "weight": 3, "mat": "rust"},
+		{"name": "Pillar", "w": Vector2(1.4, 2.0), "h": Vector2(6, 8), "d": Vector2(1.4, 2.0), "weight": 3, "mat": "concrete"},
+		{"name": "HighBlock", "w": Vector2(5, 7), "h": Vector2(3.0, 3.6), "d": Vector2(5, 7), "weight": 2, "mat": "corrugated"},
+	], 8.0)
 
 
 # ── Hall 4: the breach ───────────────────────────────────────────────────────
@@ -943,8 +1042,8 @@ func _kind_breach(c: Dictionary) -> void:
 	rift_mat.emission = Color(1.0, 0.25, 0.04)
 	rift_mat.emission_energy_multiplier = 2.2
 	var disc := CylinderMesh.new()
-	disc.top_radius = 8.0
-	disc.bottom_radius = 8.0
+	disc.top_radius = 5.0
+	disc.bottom_radius = 5.0
 	disc.height = 0.06
 	disc.radial_segments = 32
 	_add_mesh(disc, Vector3(0, 0.09, vm), rift_mat, "Rift")
@@ -953,11 +1052,11 @@ func _kind_breach(c: Dictionary) -> void:
 	var l := OmniLight3D.new()
 	l.name = "RiftLight"
 	l.light_color = Color(1.0, 0.2, 0.05)
-	l.omni_range = 40.0
+	l.omni_range = 34.0
 	l.omni_attenuation = 1.2
 	l.shadow_enabled = false
 	arena_root.add_child(l)
-	l.position = Vector3(0, 2.0, vm)
+	l.position = Vector3(0, 1.6, vm)
 	l.light_energy = 5.0
 	l.set_meta("base", 5.0)
 	l.set_meta("ph", 0.0)
@@ -965,10 +1064,10 @@ func _kind_breach(c: Dictionary) -> void:
 	(c["lights"] as Array).append(l)
 
 	_scatter(c, _scaled(int(st["cover"])), [
-		{"name": "Hellstone", "w": Vector2(3, 5), "h": Vector2(10, 16), "d": Vector2(3, 5), "weight": 4, "mat": "hellstone"},
-		{"name": "HighBlock", "w": Vector2(8, 10), "h": Vector2(4.0, 4.6), "d": Vector2(8, 10), "weight": 2, "mat": "corrugated"},
-		{"name": "LowWall", "w": Vector2(6, 10), "h": Vector2(1.1, 1.4), "d": Vector2(1.0, 1.6), "weight": 2, "mat": "brick"},
-	], 11.0)
+		{"name": "Hellstone", "w": Vector2(2.0, 3.5), "h": Vector2(7, 12), "d": Vector2(2.0, 3.5), "weight": 4, "mat": "hellstone"},
+		{"name": "HighBlock", "w": Vector2(5, 7), "h": Vector2(3.0, 3.6), "d": Vector2(5, 7), "weight": 2, "mat": "corrugated"},
+		{"name": "LowWall", "w": Vector2(4, 7), "h": Vector2(1.1, 1.4), "d": Vector2(0.8, 1.3), "weight": 2, "mat": "brick"},
+	], 9.0)
 
 
 # ── Cover ────────────────────────────────────────────────────────────────────
@@ -1041,7 +1140,7 @@ func _build_corridor(k: int) -> void:
 		var mi := MeshInstance3D.new()
 		mi.name = "CorridorFloorMesh%d" % k
 		mi.mesh = plane
-		mi.material_override = _floor_mat((float(sa["blood"]) + float(sb["blood"])) / 2.0, (float(sa["crack"]) + float(sb["crack"])) / 2.0, 0.0, Vector3.ZERO)
+		mi.material_override = _floor_mat((float(sa["blood"]) + float(sb["blood"])) / 2.0, (float(sa["crack"]) + float(sb["crack"])) / 2.0, 0.0, Vector3.ZERO, 1.5)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		arena_root.add_child(mi)
 		mi.position = Vector3(0, 0.05, vfull_mid)
@@ -1050,10 +1149,10 @@ func _build_corridor(k: int) -> void:
 	var rv: float = va + 3.0
 	var n: int = 0
 	while rv < vb - 2.0:
-		_add_visual_box(Vector3(DOOR_W, 0.5, 0.6), Vector3(0, DOOR_H - 0.25, rv), _m["concrete"], "CorridorRib%d" % n)
+		_add_visual_box(Vector3(DOOR_W, 0.4, 0.5), Vector3(0, DOOR_H - 0.2, rv), _m["concrete"], "CorridorRib%d" % n)
 		for side in [-1.0, 1.0]:
-			_add_visual_box(Vector3(0.6, DOOR_H, 0.7), Vector3(side * (DOOR_W / 2.0 - 0.3), DOOR_H / 2.0, rv), _m["concrete"], "Pilaster")
-		rv += 6.5
+			_add_visual_box(Vector3(0.5, DOOR_H, 0.6), Vector3(side * (DOOR_W / 2.0 - 0.25), DOOR_H / 2.0, rv), _m["concrete"], "Pilaster")
+		rv += 4.5
 		n += 1
 
 	# Dim light, warmer and redder the deeper you go.
@@ -1062,11 +1161,11 @@ func _build_corridor(k: int) -> void:
 		var l := OmniLight3D.new()
 		l.name = "CorridorLight"
 		l.light_color = (sa["light"] as Color).lerp(sb["light"], 0.5)
-		l.omni_range = 16.0
+		l.omni_range = 14.0
 		l.omni_attenuation = 1.4
 		l.shadow_enabled = false
 		arena_root.add_child(l)
-		l.position = Vector3(0, 4.5, lerpf(va, vb, q))
+		l.position = Vector3(0, 3.3, lerpf(va, vb, q))
 		var base: float = 2.2
 		l.light_energy = base
 		l.set_meta("base", base)
@@ -1087,7 +1186,7 @@ func _build_corridor(k: int) -> void:
 	beacon.shadow_enabled = false
 	beacon.light_energy = 0.0
 	arena_root.add_child(beacon)
-	beacon.position = Vector3(0, 4.0, va + 2.0)
+	beacon.position = Vector3(0, 3.0, va + 2.0)
 	(a["exit_door"] as Node3D).set_meta("beacon", beacon)
 
 
@@ -1161,9 +1260,11 @@ func _build_chamber_lights(c: Dictionary) -> void:
 	var w: float = c["w"]
 	var v0: float = c["v0"]
 	var l: float = c["l"]
+	var kind: String = String(st["fixture"])
 	for i in n:
 		var side: float = -1.0 if i % 2 == 0 else 1.0
 		var v: float = v0 + (float(i) + 0.5) / float(n) * l
+		var inset: float = 1.0 if kind == "sconce" else 3.0
 		var li := OmniLight3D.new()
 		li.name = "Ember%d" % i
 		li.light_color = st["light"]
@@ -1171,13 +1272,98 @@ func _build_chamber_lights(c: Dictionary) -> void:
 		li.omni_attenuation = 1.5
 		li.shadow_enabled = false
 		arena_root.add_child(li)
-		li.position = Vector3(side * (w / 2.0 - 3.0), float(st["light_y"]), v)
+		li.position = Vector3(side * (w / 2.0 - inset), float(st["light_y"]), v)
 		var base: float = float(st["light_e"]) * _rng.randf_range(0.8, 1.25)
 		li.light_energy = base
 		li.set_meta("base", base)
 		li.set_meta("ph", _rng.randf_range(0.0, TAU))
+		var flame: MeshInstance3D = _fixture(kind, side, Vector2(li.position.x, v), w)
+		if flame != null:
+			li.set_meta("flame", flame)
 		_lights.append(li)
 		(c["lights"] as Array).append(li)
+
+
+# The thing the light comes from, so it is not floating in thin air. Returns the flame mesh,
+# which flickers with the light.
+func _fixture(kind: String, side: float, pos: Vector2, w: float) -> MeshInstance3D:
+	var steel: Material = _shared["steel"]
+	match kind:
+		"brazier":
+			var stem := CylinderMesh.new()
+			stem.top_radius = 0.07
+			stem.bottom_radius = 0.1
+			stem.height = 0.85
+			_add_mesh(stem, Vector3(pos.x, 0.42, pos.y), steel, "BrazierStem")
+			var base := CylinderMesh.new()
+			base.top_radius = 0.36
+			base.bottom_radius = 0.4
+			base.height = 0.1
+			_add_mesh(base, Vector3(pos.x, 0.05, pos.y), steel, "BrazierBase")
+			var bowl := CylinderMesh.new()
+			bowl.top_radius = 0.5
+			bowl.bottom_radius = 0.28
+			bowl.height = 0.38
+			_add_mesh(bowl, Vector3(pos.x, 1.02, pos.y), steel, "BrazierBowl")
+			_add_collider(Vector3(0.8, 1.2, 0.8), Vector3(pos.x, 0.6, pos.y), "BrazierCol")
+			var fl := CylinderMesh.new()
+			fl.top_radius = 0.0
+			fl.bottom_radius = 0.3
+			fl.height = 0.75
+			fl.radial_segments = 8
+			return _add_mesh(fl, Vector3(pos.x, 1.55, pos.y), _shared["flame"], "BrazierFlame")
+		"sconce":
+			var wall_u: float = side * (w / 2.0)
+			var handle := CylinderMesh.new()
+			handle.top_radius = 0.045
+			handle.bottom_radius = 0.045
+			handle.height = 0.7
+			var hm := _add_mesh(handle, Vector3(wall_u - side * 0.32, 2.6, pos.y), steel, "SconceTorch")
+			hm.rotation.z = side * 0.4
+			var cup := CylinderMesh.new()
+			cup.top_radius = 0.14
+			cup.bottom_radius = 0.07
+			cup.height = 0.16
+			_add_mesh(cup, Vector3(wall_u - side * 0.5, 2.98, pos.y), steel, "SconceCup")
+			_add_visual_box(Vector3(0.2, 0.2, 0.3), Vector3(wall_u - side * 0.1, 2.4, pos.y), steel, "SconceBracket")
+			var fl2 := CylinderMesh.new()
+			fl2.top_radius = 0.0
+			fl2.bottom_radius = 0.17
+			fl2.height = 0.45
+			fl2.radial_segments = 8
+			return _add_mesh(fl2, Vector3(wall_u - side * 0.5, 3.3, pos.y), _shared["flame"], "SconceFlame")
+		"lamp":
+			var chain := CylinderMesh.new()
+			chain.top_radius = 0.02
+			chain.bottom_radius = 0.02
+			chain.height = 2.6
+			_add_mesh(chain, Vector3(pos.x, 6.2, pos.y), steel, "LampChain")
+			var shade := CylinderMesh.new()
+			shade.top_radius = 0.06
+			shade.bottom_radius = 0.38
+			shade.height = 0.3
+			_add_mesh(shade, Vector3(pos.x, 4.95, pos.y), steel, "LampShade")
+			var bulb := SphereMesh.new()
+			bulb.radius = 0.15
+			bulb.height = 0.3
+			bulb.radial_segments = 10
+			bulb.rings = 5
+			return _add_mesh(bulb, Vector3(pos.x, 4.78, pos.y), _shared["bulb"], "LampBulb")
+		"vent":
+			var rock := CylinderMesh.new()
+			rock.top_radius = 0.2
+			rock.bottom_radius = 0.85
+			rock.height = 1.1
+			rock.radial_segments = 7
+			_add_mesh(rock, Vector3(pos.x, 0.55, pos.y), _m["hellstone"], "VentRock")
+			_add_collider(Vector3(1.3, 1.0, 1.3), Vector3(pos.x, 0.5, pos.y), "VentCol")
+			var fl3 := CylinderMesh.new()
+			fl3.top_radius = 0.0
+			fl3.bottom_radius = 0.45
+			fl3.height = 1.4
+			fl3.radial_segments = 8
+			return _add_mesh(fl3, Vector3(pos.x, 1.7, pos.y), _shared["flame_red"], "VentFlame")
+	return null
 
 
 # Only the hall you are in (and the next one once its door is open) and the corridor out of
@@ -1194,32 +1380,33 @@ func _refresh_lights() -> void:
 
 # ── Gore props ───────────────────────────────────────────────────────────────
 
-# Meat rails along the walls (and over the pillar rows in the hall), with chains and carcasses.
 func _build_rails(c: Dictionary) -> void:
 	var st: Dictionary = c["st"]
 	var w: float = c["w"]
 	var v0: float = c["v0"]
 	var v1: float = c["v1"]
 	var ch: float = float(st["ceiling"])
-	var rail_y: float = (ch - 3.0) if ch > 0.0 else 7.0
+	# The carcasses must hang clear above your head (you are 1.8m): rail high, chain short.
+	var rail_y: float = (ch - 1.4) if ch > 0.0 else 7.5
 
 	var link_mesh := TorusMesh.new()
-	link_mesh.inner_radius = 0.045
-	link_mesh.outer_radius = 0.095
+	link_mesh.inner_radius = 0.03
+	link_mesh.outer_radius = 0.065
 	link_mesh.rings = 8
 	link_mesh.ring_segments = 6
 	var carcass_mesh := CapsuleMesh.new()
-	carcass_mesh.radius = 0.42
-	carcass_mesh.height = 2.3
+	carcass_mesh.radius = 0.36
+	carcass_mesh.height = 2.0
 	carcass_mesh.radial_segments = 8
 	carcass_mesh.rings = 3
 
 	var lines: Array = []
 	for side in [-1.0, 1.0]:
-		lines.append([Vector2(side * (w / 2.0 - 1.8), v0 + 2.0), Vector2(side * (w / 2.0 - 1.8), v1 - 2.0)])
+		lines.append([Vector2(side * (w / 2.0 - 1.6), v0 + 2.0), Vector2(side * (w / 2.0 - 1.6), v1 - 2.0)])
 	if ch > 0.0:
+		var ru: float = float(c.get("row_u", 8.0))
 		for side in [-1.0, 1.0]:
-			lines.append([Vector2(side * 8.5, v0 + 2.0), Vector2(side * 8.5, v1 - 2.0)])
+			lines.append([Vector2(side * ru, v0 + 2.0), Vector2(side * ru, v1 - 2.0)])
 	else:
 		lines.append([Vector2(-(w / 2.0 - 8.0), v0 + 1.8), Vector2(-(DOOR_W / 2.0 + 3.0), v0 + 1.8)])
 		lines.append([Vector2(w / 2.0 - 8.0, v0 + 1.8), Vector2(DOOR_W / 2.0 + 3.0, v0 + 1.8)])
@@ -1233,21 +1420,21 @@ func _build_rails(c: Dictionary) -> void:
 			continue
 		var along: Vector2 = (b - a).normalized()
 		var rail := BoxMesh.new()
-		rail.size = Vector3(span, 0.22, 0.22) if absf(along.x) > 0.5 else Vector3(0.22, 0.22, span)
+		rail.size = Vector3(span, 0.16, 0.16) if absf(along.x) > 0.5 else Vector3(0.16, 0.16, span)
 		var mid: Vector2 = (a + b) / 2.0
 		_add_mesh(rail, Vector3(mid.x, rail_y, mid.y), _m["rail"], "MeatRail%d" % idx)
-		var hangs: int = clampi(int(span / 14.0) + 2, 2, 7)
+		var hangs: int = clampi(int(span / 9.0) + 2, 2, 10)
 		for i in hangs:
 			var p: Vector2 = a + along * _rng.randf_range(2.0, span - 2.0)
-			var chain_len: float = _rng.randf_range(2.8, 5.0)
+			var chain_len: float = _rng.randf_range(1.0, 2.0) if ch > 0.0 else _rng.randf_range(1.2, 2.4)
 			var anchor := Vector3(p.x, rail_y, p.y)
-			var links: int = int(chain_len / 0.13)
+			var links: int = int(chain_len / 0.1)
 			for j in links:
-				var pos := anchor - Vector3(0, 0.12 + j * 0.13, 0)
+				var pos := anchor - Vector3(0, 0.1 + j * 0.1, 0)
 				var bs := Basis(Vector3.UP, (j % 2) * PI / 2.0) * Basis(Vector3.RIGHT, PI / 2.0)
 				_chain_xf.append(Transform3D(bs, pos))
 			var ph: float = _rng.randf_range(0.0, TAU)
-			var carcass := _add_mesh(carcass_mesh, anchor - Vector3(0, chain_len + 1.1, 0), _flesh_mat(0.3, ph), "Carcass%d_%d" % [idx, i])
+			var carcass := _add_mesh(carcass_mesh, anchor - Vector3(0, chain_len + 1.0, 0), _flesh_mat(0.3, ph), "Carcass%d_%d" % [idx, i])
 			carcass.scale = Vector3(1.0, _rng.randf_range(0.9, 1.15), 0.8)
 			carcass.set_meta("ph", ph)
 			_carcasses.append(carcass)
@@ -1288,7 +1475,7 @@ func _build_growths(c: Dictionary, count: int) -> void:
 		var ph: float = _rng.randf_range(0.0, TAU)
 		var mat := _flesh_mat(1.0, ph)
 		for k in _rng.randi_range(3, 5):
-			var r: float = _rng.randf_range(0.5, 1.4)
+			var r: float = _rng.randf_range(0.4, 1.1)
 			var off := Vector3(_rng.randf_range(-1.0, 1.0), 0.0, _rng.randf_range(-1.0, 1.0))
 			var mi := _add_mesh(blob, Vector3(pos2.x, r * 0.5, pos2.y) + off, mat, "Growth%d_%d" % [g, k])
 			mi.scale = Vector3(r, r * _rng.randf_range(0.7, 1.2), r)
