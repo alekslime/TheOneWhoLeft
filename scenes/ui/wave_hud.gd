@@ -30,7 +30,7 @@ var bonus_plate: Panel
 var dagger: TextureRect
 var _wave_total := 0
 var _progress := 0.0
-var _dagger_y := 118.0
+var _dagger_y := 186.0
 var style_meter = null
 var _bonus_feed: Array = []     # [text, seconds_left]
 
@@ -98,31 +98,32 @@ func _build_ui() -> void:
 	UI.art(top, "thorn_star_small", Vector2(104, 221), Vector2(32, 38))
 	timer_label = UI.label(top, Rect2(-100, 214, 200, 52), 38)
 
-	# ---------- top right: kills, newest bonus, style meter ----------
+	# ---------- top right: kills, one style plate (rank / score / meter), newest bonus ----------
 	var tr := UI.group(root, 1.0, 0.0)
 	UI.art(tr, "thorn_star_flourish", Vector2(-399, 53), Vector2(107, 73))
 	UI.plate(tr, Rect2(-297, 62, 185, 56))
 	UI.art(tr, "thorn_star_small", Vector2(-120, 66), Vector2(28, 32))
-	kills_label = UI.label(tr, Rect2(-297, 62, 185, 56), 36)
+	kills_label = UI.label(tr, Rect2(-297, 62, 185, 56), 32)
 	kills_label.pivot_offset = Vector2(92, 28)
 
-	dagger = UI.art(tr, "dagger_cross", Vector2(-234, 118), Vector2(60, 71))
-	bonus_plate = UI.plate(tr, Rect2(-277, 124, 165, 44))
-	bonus_plate.modulate.a = 0.0
-	bonus_label = UI.label(bonus_plate, Rect2(0, 0, 165, 44), 26)
-
-	score_label = UI.label(tr, Rect2(-330, 244, 218, 28), 22, HORIZONTAL_ALIGNMENT_RIGHT)
-	rank_label = UI.label(tr, Rect2(-330, 272, 218, 70), 54, HORIZONTAL_ALIGNMENT_RIGHT)
+	UI.plate(tr, Rect2(-297, 126, 185, 62))
+	rank_label = UI.label(tr, Rect2(-293, 128, 78, 58), 44)
+	score_label = UI.label(tr, Rect2(-212, 130, 96, 28), 22, HORIZONTAL_ALIGNMENT_RIGHT)
 	style_bar_bg = ColorRect.new()
-	style_bar_bg.color = Color(0, 0, 0, 0.6)
+	style_bar_bg.color = Color(1, 1, 1, 0.12)
 	style_bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	style_bar_bg.position = Vector2(-312, 346)
-	style_bar_bg.size = Vector2(200, 8)
+	style_bar_bg.position = Vector2(-212, 166)
+	style_bar_bg.size = Vector2(96, 8)
 	tr.add_child(style_bar_bg)
 	style_bar_fill = ColorRect.new()
 	style_bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	style_bar_fill.size = Vector2(0, 8)
 	style_bar_bg.add_child(style_bar_fill)
+
+	dagger = UI.art(tr, "dagger_cross", Vector2(-234, 186), Vector2(60, 71))
+	bonus_plate = UI.plate(tr, Rect2(-297, 194, 185, 40))
+	bonus_plate.modulate.a = 0.0
+	bonus_label = UI.label(bonus_plate, Rect2(0, 0, 185, 40), 24)
 
 	# Spawner debug numbers (only when debug_log is on) live in the corner, not in the plate.
 	debug_label = _make_label(root, 16, Control.PRESET_TOP_LEFT, HORIZONTAL_ALIGNMENT_LEFT)
@@ -136,7 +137,7 @@ func _build_ui() -> void:
 	countdown_label.offset_top = 235.0
 	countdown_label.offset_bottom = 275.0
 
-	banner_label = _make_label(root, 72, Control.PRESET_TOP_WIDE, HORIZONTAL_ALIGNMENT_CENTER)
+	banner_label = _make_label(root, 64, Control.PRESET_TOP_WIDE, HORIZONTAL_ALIGNMENT_CENTER)
 	banner_label.offset_top = 300.0
 	banner_label.offset_bottom = 400.0
 	banner_label.add_theme_color_override("font_color", ACCENT_COLOR)
@@ -156,11 +157,9 @@ func _make_label(parent: Control, size: int, preset: int, align: int) -> Label:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", TEXT_COLOR)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	l.add_theme_constant_override("outline_size", 6)
-	var font = load(FONT_PATH)
-	if font:
-		l.add_theme_font_override("font", font)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+	l.add_theme_constant_override("outline_size", 5)
+	l.add_theme_font_override("font", UI.font())
 	parent.add_child(l)
 	return l
 
@@ -182,16 +181,22 @@ func _process(delta: float) -> void:
 	if spawner.state == SpawnerScript.State.WAITING:
 		shown_wave += 1
 		wave_label.text = "WAVE %02d" % shown_wave
-		enemies_label.text = "- / -"
+		enemies_label.add_theme_font_size_override("font_size", 21)
+		progress_fill.color = UI.BLOOD_DARK
 		if spawner.hold_waves:
+			enemies_label.text = "-"
 			countdown_label.text = spawner.hold_message
 		else:
-			countdown_label.text = "NEXT WAVE IN %d" % int(ceil(maxf(spawner.time_left, 0.0)))
+			enemies_label.text = "NEXT WAVE  %d" % int(ceil(maxf(spawner.time_left, 0.0)))
+			countdown_label.text = ""
+			target = 1.0 - clampf(spawner.time_left / maxf(spawner.intermission_time, 0.5), 0.0, 1.0)
 	elif spawner.state == SpawnerScript.State.ACTIVE:
 		wave_label.text = "WAVE %02d" % shown_wave
 		var remaining: int = spawner.alive_count + spawner.to_spawn_count
 		var total: int = maxi(_wave_total, remaining)
 		var done: int = total - remaining
+		enemies_label.add_theme_font_size_override("font_size", 28)
+		progress_fill.color = UI.BLOOD
 		enemies_label.text = "%d / %d" % [done, total]
 		if spawner.debug_log:
 			debug_label.text = "spawned %d, alive %d, failed %d" % [spawner.spawned_this_wave, spawner.alive_count, spawner.spawn_failures]
@@ -206,7 +211,7 @@ func _process(delta: float) -> void:
 	# The dagger hangs from the bonus plate while there is one, from the kills plate otherwise.
 	var has_bonus := not _bonus_feed.is_empty()
 	bonus_plate.modulate.a = move_toward(bonus_plate.modulate.a, 1.0 if has_bonus else 0.0, delta * 6.0)
-	_dagger_y = lerpf(_dagger_y, 168.0 if has_bonus else 118.0, minf(delta * 10.0, 1.0))
+	_dagger_y = lerpf(_dagger_y, 232.0 if has_bonus else 186.0, minf(delta * 10.0, 1.0))
 	dagger.position.y = _dagger_y
 
 
@@ -251,7 +256,7 @@ func _update_style(delta: float) -> void:
 		style_meter = spawner.get_node_or_null("StyleMeter")
 		if style_meter:
 			style_meter.bonus.connect(_on_bonus)
-	score_label.text = "SCORE: %d" % GameManager.score
+	score_label.text = "%d" % GameManager.score
 	if style_meter == null:
 		return
 

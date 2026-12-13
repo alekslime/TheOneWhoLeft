@@ -10,7 +10,7 @@ const BONE_DIM := Color(0.93, 0.86, 0.79, 0.55)
 const INK := Color(0.035, 0.025, 0.025, 0.93)
 const BLOOD := Color(0.72, 0.04, 0.04, 1.0)
 const BLOOD_DARK := Color(0.38, 0.02, 0.02, 1.0)
-const FONT_PATH := "res://assets/font/DeadSecretary.ttf"
+const FONT_PATH := "res://assets/font/OldStandard-Bold.ttf"   # clean engraved serif (OFL)
 const DIR := "res://ui/hud/occult/"
 
 static var _font: Font = null

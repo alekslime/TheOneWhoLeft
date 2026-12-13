@@ -3,8 +3,8 @@ extends Control
 # The one-winged butterfly. It reads the player's health every frame and reacts:
 # flaps when you move, tears when you're hit, knits back when you heal, trembles when dying.
 
-const SCALE := 1.15                      # overall size
-const ART_POS := Vector2(-40, -626)      # from the bottom-left corner of the screen
+const SCALE := 0.82                      # overall size
+const ART_POS := Vector2(14, -490)      # from the bottom-left corner of the screen
 const HINGE := Vector2(360, 280)         # the point (in art pixels) the wing flaps around
 const CELL := 46                         # size of a torn-off piece
 

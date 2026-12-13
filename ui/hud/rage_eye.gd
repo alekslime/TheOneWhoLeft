@@ -3,8 +3,8 @@ extends Control
 # The rage meter. Opens as rage builds, blinks, watches the nearest enemy,
 # flinches when you're hit and stares red when rage is ready.
 
-const SCALE := 0.6
-const CENTRE := Vector2(122, 366)        # from the top-left corner of the screen
+const SCALE := 0.5
+const CENTRE := Vector2(112, 330)        # from the top-left corner of the screen
 const PUPILS := [Vector2(170, 160), Vector2(171, 166), Vector2(169, 153), Vector2(171, 159), Vector2(170, 154)]
 
 var player: Node
@@ -44,12 +44,12 @@ func _ready() -> void:
 
 	prompt = Label.new()
 	prompt.text = "PRESS G"
-	prompt.add_theme_font_override("font", load("res://assets/font/DeadSecretary.ttf"))
+	prompt.add_theme_font_override("font", load("res://assets/font/OldStandard-Bold.ttf"))
 	prompt.add_theme_font_size_override("font_size", 34)
 	prompt.add_theme_color_override("font_outline_color", Color.BLACK)
 	prompt.add_theme_constant_override("outline_size", 8)
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	prompt.position = CENTRE + Vector2(-120, 86)
+	prompt.position = CENTRE + Vector2(-120, 78)
 	prompt.size = Vector2(240, 40)
 	prompt.visible = false
 	add_child(prompt)
