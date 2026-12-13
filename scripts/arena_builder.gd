@@ -51,25 +51,25 @@ const STAGES: Array = [
 		"rails": false, "growths": 10, "gibs": 6, "fixture": "torch", "slab": 0.0, "pitch": 10.0,
 	},
 	{
-		"name": "THE HALL OF HOOKS", "sub": "They hung their offerings here.", "kind": "hall", "w": 0.32, "l": 1.1, "last_wave": 6, "cover": 3, "ceiling": 8.0,
-		"flesh": 0.12, "blood": 0.55, "crack": 0.35, "hell": 0.35, "ritual": 0.0,
-		"ambient": Color(0.26, 0.18, 0.2), "ambient_e": 1.5, "fog": Color(0.05, 0.03, 0.04), "fog_d": 0.007, "sun_e": 0.0,
-		"light": Color(0.95, 0.2, 0.15), "light_e": 8.0, "lights": 12, "light_y": 3.0, "light_range": 22.0,
-		"rails": true, "growths": 3, "gibs": 6, "fixture": "sconce", "slab": 1.5, "pitch": 10.0,
+		"name": "THE HALL OF HOOKS", "sub": "They hung their offerings here.", "kind": "hall", "w": 0.28, "l": 0.46, "last_wave": 6, "cover": 2, "ceiling": 5.2,
+		"flesh": 0.9, "blood": 0.7, "top": 5.2, "patch": 0.45, "crack": 0.35, "hell": 0.35, "ritual": 0.0,
+		"ambient": Color(0.58, 0.4, 0.34), "ambient_e": 2.4, "fog": Color(0.1, 0.04, 0.03), "fog_d": 0.008, "sun_e": 0.0,
+		"light": Color(1.0, 0.45, 0.22), "light_e": 9.0, "lights": 10, "light_y": 3.0, "light_range": 22.0,
+		"rails": true, "growths": 8, "gibs": 8, "fixture": "sconce", "slab": 0.0, "pitch": 10.0,
 	},
 	{
-		"name": "THE ABATTOIR", "sub": "Salvation through suffering.", "kind": "abattoir", "w": 0.84, "l": 0.84, "last_wave": 9, "cover": 11, "ceiling": 9.0,
-		"flesh": 0.7, "blood": 1.0, "crack": 1.2, "hell": 0.65, "ritual": 0.0,
-		"ambient": Color(0.25, 0.14, 0.15), "ambient_e": 0.8, "fog": Color(0.06, 0.025, 0.03), "fog_d": 0.008, "sun_e": 0.8,
-		"light": Color(0.95, 0.12, 0.08), "light_e": 3.6, "lights": 8, "light_y": 4.6, "light_range": 28.0,
-		"rails": true, "growths": 14, "gibs": 16, "fixture": "lamp", "slab": 1.0, "pitch": 12.0,
+		"name": "THE ABATTOIR", "sub": "Salvation through suffering.", "kind": "abattoir", "w": 0.36, "l": 0.48, "last_wave": 9, "cover": 7, "ceiling": 6.5,
+		"flesh": 1.0, "blood": 1.0, "top": 6.5, "patch": 0.38, "crack": 1.2, "hell": 0.65, "ritual": 0.0,
+		"ambient": Color(0.54, 0.33, 0.28), "ambient_e": 2.3, "fog": Color(0.12, 0.03, 0.025), "fog_d": 0.009, "sun_e": 0.0,
+		"light": Color(1.0, 0.34, 0.17), "light_e": 8.5, "lights": 10, "light_y": 4.2, "light_range": 24.0,
+		"rails": true, "growths": 14, "gibs": 14, "fixture": "lamp", "slab": 0.0, "pitch": 12.0,
 	},
 	{
-		"name": "THE BREACH", "sub": "It was watching the whole time.", "kind": "breach", "w": 1.0, "l": 1.0, "last_wave": -1, "cover": 10, "ceiling": 0.0,
-		"flesh": 1.0, "blood": 1.0, "crack": 2.4, "hell": 1.0, "ritual": 1.0,
+		"name": "THE BREACH", "sub": "It was watching the whole time.", "kind": "breach", "w": 0.42, "l": 0.5, "last_wave": -1, "cover": 6, "ceiling": 0.0,
+		"flesh": 1.0, "blood": 1.0, "top": 9.0, "patch": 0.35, "crack": 2.4, "hell": 1.0, "ritual": 1.0,
 		"ambient": Color(0.34, 0.08, 0.09), "ambient_e": 0.9, "fog": Color(0.14, 0.02, 0.02), "fog_d": 0.010, "sun_e": 0.6,
 		"light": Color(0.9, 0.05, 0.03), "light_e": 4.0, "lights": 10, "light_y": 1.6, "light_range": 30.0,
-		"rails": true, "growths": 26, "gibs": 30, "fixture": "vent", "slab": 0.0, "pitch": 12.0,
+		"rails": true, "growths": 16, "gibs": 20, "fixture": "vent", "slab": 0.0, "pitch": 12.0,
 	},
 ]
 
@@ -354,9 +354,9 @@ void fragment() {
 # How much industrial and gory dressing each hall gets (same order as STAGES, see _build_dressing).
 const DRESS: Array = [
 	{"pipes": false, "beams": false, "drums": 0, "grates": 3, "pools": 6, "streaks": 8, "bodies": 4, "skulls": 3, "spikes": 0},
-	{"pipes": true, "beams": true, "drums": 7, "grates": 5, "pools": 18, "streaks": 28, "bodies": 8, "skulls": 5, "spikes": 2},
-	{"pipes": true, "beams": true, "drums": 9, "grates": 7, "pools": 26, "streaks": 36, "bodies": 12, "skulls": 7, "spikes": 8},
-	{"pipes": false, "beams": true, "drums": 4, "grates": 4, "pools": 22, "streaks": 40, "bodies": 16, "skulls": 10, "spikes": 14},
+	{"pipes": true, "beams": true, "drums": 3, "grates": 3, "pools": 10, "streaks": 16, "bodies": 6, "skulls": 4, "spikes": 1},
+	{"pipes": true, "beams": true, "drums": 4, "grates": 4, "pools": 14, "streaks": 22, "bodies": 8, "skulls": 5, "spikes": 4},
+	{"pipes": false, "beams": true, "drums": 2, "grates": 3, "pools": 14, "streaks": 28, "bodies": 10, "skulls": 8, "spikes": 8},
 ]
 
 # ── State ────────────────────────────────────────────────────────────────────
@@ -855,7 +855,7 @@ func _build_chamber(c: Dictionary) -> void:
 		var w: float = c["w"]
 		var t: float = wall_thickness
 		var span: float = float(c["l"]) + t * 2.0
-		_add_box(Vector3(w + t * 2.0, 1.5, span), Vector3(0, float(st["ceiling"]) + 0.75, (float(c["v0"]) + float(c["v1"])) / 2.0), 0.0, (_m["hellstone"] if String(st["kind"]) == "cellar" else _m["ceiling"]), "Ceiling")
+		_add_box(Vector3(w + t * 2.0, 1.5, span), Vector3(0, float(st["ceiling"]) + 0.75, (float(c["v0"]) + float(c["v1"])) / 2.0), 0.0, _m["hellstone"], "Ceiling")
 
 	match String(st["kind"]):
 		"cellar":
@@ -1265,15 +1265,15 @@ func _kind_hall(c: Dictionary) -> void:
 	while v <= v1 - 8.0:
 		for side in [-1.0, 1.0]:
 			var u: float = side * row_u
-			_add_box(Vector3(1.6, ch, 1.6), Vector3(u, ch / 2.0, v), 0.0, _m["concrete"], "Colonnade%d" % n)
-			_add_visual_box(Vector3(2.1, 0.5, 2.1), Vector3(u, 0.25, v), _m["concrete"], "ColonnadeBase%d" % n)
-			_add_visual_box(Vector3(2.1, 0.5, 2.1), Vector3(u, ch - 0.25, v), _m["concrete"], "ColonnadeCap%d" % n)
+			_add_box(Vector3(1.6, ch, 1.6), Vector3(u, ch / 2.0, v), 0.0, _m["wall_ew"], "Colonnade%d" % n)
+			_add_visual_box(Vector3(2.1, 0.5, 2.1), Vector3(u, 0.25, v), _m["wall_ew"], "ColonnadeBase%d" % n)
+			_add_visual_box(Vector3(2.1, 0.5, 2.1), Vector3(u, ch - 0.25, v), _m["wall_ew"], "ColonnadeCap%d" % n)
 			_cover_pos.append(Vector2(u, v))
 			n += 1
-		_add_visual_box(Vector3(w, 0.6, 0.8), Vector3(0, ch - 0.3, v), _m["concrete"], "Rib%d" % n)
+		_add_visual_box(Vector3(w, 0.6, 0.8), Vector3(0, ch - 0.3, v), _m["hellstone"], "Rib%d" % n)
 		v += 10.0
 	for side in [-1.0, 1.0]:
-		_add_visual_box(Vector3(0.7, 0.7, v1 - v0), Vector3(side * row_u, ch - 0.35, (v0 + v1) / 2.0), _m["concrete"], "Beam")
+		_add_visual_box(Vector3(0.7, 0.7, v1 - v0), Vector3(side * row_u, ch - 0.35, (v0 + v1) / 2.0), _m["hellstone"], "Beam")
 
 	# Barricades staggered down the middle (between the pillars), chest high.
 	var vb: float = v0 + 13.0
@@ -1301,15 +1301,15 @@ func _kind_abattoir(c: Dictionary) -> void:
 	var vm: float = (v0 + float(c["v1"])) / 2.0
 
 	# Platform with a ramp on each side. 2.4m up: you can't jump it (jump is ~1.2m), you take the ramps.
-	var pu: float = w * 0.225
-	var pv: float = vm + l * 0.15
-	var plat := Vector3(12.0, 2.4, 12.0)
+	var pu: float = w * 0.2
+	var pv: float = vm + l * 0.1
+	var plat := Vector3(8.0, 2.4, 8.0)
 	_add_box(plat, Vector3(pu, plat.y / 2.0 - 0.1, pv), 0.0, _m["plate"], "Platform")
 	_cover_pos.append(Vector2(pu, pv))
-	for dx in [-17.0, -11.0, 11.0, 17.0]:
+	for dx in [-9.0, -5.0, 5.0, 9.0]:
 		_cover_pos.append(Vector2(pu + dx, pv))
 	var rise: float = plat.y - 0.1
-	var run: float = 9.0
+	var run: float = 6.0
 	var angle: float = atan2(rise, run)
 	var length: float = sqrt(run * run + rise * rise)
 	var thick: float = 0.5
@@ -1318,32 +1318,32 @@ func _kind_abattoir(c: Dictionary) -> void:
 		var mid := Vector2(edge_u + side * run / 2.0, rise / 2.0)
 		var normal := Vector2(side * sin(angle), cos(angle))
 		var pos2: Vector2 = mid - normal * (thick / 2.0)
-		var ramp := _add_box(Vector3(length, thick, 7.0), Vector3(pos2.x, pos2.y, pv), 0.0, _m["plate"], "Ramp")
+		var ramp := _add_box(Vector3(length, thick, 5.0), Vector3(pos2.x, pos2.y, pv), 0.0, _m["plate"], "Ramp")
 		ramp.rotation.z = -side * angle
 	# A low rim around the platform edge so it reads as a stage, not a block.
-	_add_visual_box(Vector3(plat.x + 0.6, 0.3, plat.z + 0.6), Vector3(pu, plat.y - 0.05, pv), _m["concrete"], "PlatformRim")
+	_add_visual_box(Vector3(plat.x + 0.6, 0.3, plat.z + 0.6), Vector3(pu, plat.y - 0.05, pv), _m["wall_ew"], "PlatformRim")
 
 	# Sandbag crescents in the four corners, facing the middle. Real height ~1.2m.
-	var seg_w: float = 2.8
+	var seg_w: float = 2.0
 	var h: float = 1.2
 	for k in 4:
 		var sx: float = 1.0 if k % 2 == 0 else -1.0
 		var sz: float = 1.0 if k < 2 else -1.0
-		var c2 := Vector2(sx * (w / 2.0 - 14.0), vm + sz * (l / 2.0 - 14.0))
+		var c2 := Vector2(sx * (w / 2.0 - 8.0), vm + sz * (l / 2.0 - 8.0))
 		_cover_pos.append(c2)
 		var face: float = atan2(sz, sx) + PI
 		for i in 5:
 			var phi: float = face + deg_to_rad(-50.0 + i * 25.0)
-			var px: float = c2.x + cos(phi) * 6.0
-			var pz: float = c2.y + sin(phi) * 6.0
+			var px: float = c2.x + cos(phi) * 4.5
+			var pz: float = c2.y + sin(phi) * 4.5
 			_add_box(Vector3(seg_w, h, 1.0), Vector3(px, h / 2.0 - 0.1, pz), atan2(-cos(phi), -sin(phi)), _m["brick"], "Nest%d_%d" % [k, i])
 
 	_scatter(c, _scaled(int(st["cover"])), [
 		{"name": "LowWall", "w": Vector2(4, 7), "h": Vector2(1.1, 1.4), "d": Vector2(0.8, 1.3), "weight": 4, "mat": "brick"},
 		{"name": "Block", "w": Vector2(3.5, 5), "h": Vector2(2.2, 2.6), "d": Vector2(3.5, 5), "weight": 3, "mat": "rust"},
-		{"name": "Pillar", "w": Vector2(1.4, 2.0), "h": Vector2(6, 8), "d": Vector2(1.4, 2.0), "weight": 3, "mat": "concrete"},
+		{"name": "Pillar", "w": Vector2(1.4, 2.0), "h": Vector2(5.5, 6.3), "d": Vector2(1.4, 2.0), "weight": 3, "mat": "wall_ew"},
 		{"name": "HighBlock", "w": Vector2(5, 7), "h": Vector2(3.0, 3.6), "d": Vector2(5, 7), "weight": 2, "mat": "corrugated"},
-	], 8.0)
+	], 5.5)
 
 
 # ── Hall 4: the breach ───────────────────────────────────────────────────────
@@ -1384,7 +1384,7 @@ func _kind_breach(c: Dictionary) -> void:
 		{"name": "Hellstone", "w": Vector2(2.0, 3.5), "h": Vector2(7, 12), "d": Vector2(2.0, 3.5), "weight": 4, "mat": "hellstone"},
 		{"name": "HighBlock", "w": Vector2(5, 7), "h": Vector2(3.0, 3.6), "d": Vector2(5, 7), "weight": 2, "mat": "corrugated"},
 		{"name": "LowWall", "w": Vector2(4, 7), "h": Vector2(1.1, 1.4), "d": Vector2(0.8, 1.3), "weight": 2, "mat": "brick"},
-	], 9.0)
+	], 6.0)
 
 
 # ── Cover ────────────────────────────────────────────────────────────────────
@@ -1438,7 +1438,9 @@ func _build_corridor(k: int) -> void:
 	var t: float = wall_thickness
 	var sa: Dictionary = a["st"]
 	var sb: Dictionary = b["st"]
-	_m = _make_mats((float(sa["flesh"]) + float(sb["flesh"])) / 2.0, (float(sa["blood"]) + float(sb["blood"])) / 2.0)
+	_patch_lo = 0.5
+	_m = _make_mats((float(sa["flesh"]) + float(sb["flesh"])) / 2.0, (float(sa["blood"]) + float(sb["blood"])) / 2.0, DOOR_H)
+	_patch_lo = 0.70
 
 	var va: float = float(a["v1"]) + t          # corridor proper, between the two end walls
 	var vb: float = float(b["v0"]) - t

@@ -1,4 +1,3 @@
-
 extends Node3D
 
 var speed: float = 25.0
@@ -12,146 +11,91 @@ var embedded: bool = false
 var embed_timer: float = 1.5
 var player_node = null
 
-var imploding: bool = false
-
 @onready var mesh: MeshInstance3D = $MeshInstance3D
-
-const EXPLOSION_SOUND: String = "res://assets/audio/weapons/explosion.mp3"
-
 
 func setup(dir: Vector3, dmg: float, p_node) -> void:
 	direction = dir.normalized()
 	damage = dmg
 	player_node = p_node
 
-
 func _process(delta: float) -> void:
-	if imploding:
-		return
-
 	if embedded:
 		embed_timer -= delta
 		elapsed += delta
-
 		if mesh:
 			var pulse = (sin(elapsed * 20.0) + 1.0) / 2.0
 			mesh.scale = Vector3.ONE * lerp(0.8, 1.4, pulse)
-
 		if embed_timer <= 0.0:
 			_implode()
-
 		return
 
 	elapsed += delta
-
 	if elapsed >= lifetime:
 		queue_free()
 		return
 
 	global_position += direction * speed * delta
 
-
 func _physics_process(_delta: float) -> void:
-	if embedded or imploding:
+	if embedded:
 		return
-
 	var space = get_world_3d().direct_space_state
 	var query = PhysicsPointQueryParameters3D.new()
 	query.position = global_position
 	query.exclude = [player_node] if player_node else []
 	query.collision_mask = 0xFFFFFFFF
-
 	var results = space.intersect_point(query, 1)
-
 	if results.size() > 0:
 		_embed()
 
-
 func _embed() -> void:
-	if embedded or imploding:
-		return
-
 	embedded = true
 	direction = Vector3.ZERO
 
-
 func _implode() -> void:
-	# Prevent multiple implosions.
-	if imploding:
-		return
-
-	imploding = true
-	embedded = false
-
-	# Screen shake.
+	# Screen shake — enormous
 	if player_node and player_node.has_method("shake"):
 		player_node.shake(1.2)
 
-	# Pull and damage everything in radius.
+	# Pull and damage everything in radius
 	var space = get_world_3d().direct_space_state
 	var query = PhysicsShapeQueryParameters3D.new()
 	var shape = SphereShape3D.new()
 	shape.radius = implosion_radius
 	query.shape = shape
 	query.transform = global_transform
-
 	var results = space.intersect_shape(query)
-
 	for r in results:
 		var body = r["collider"]
-
 		if body == player_node:
 			continue
-
 		if body is CharacterBody3D:
 			var pull_dir = (global_position - body.global_position).normalized()
 			body.velocity += pull_dir * pull_force
-
 		if body.has_method("take_damage"):
 			body.take_damage(damage)
-			GameManager.report_hit(
-				body,
-				body.global_position,
-				Vector3.UP,
-				damage,
-				false
-			)
-
-	# Play explosion sound safely.
+			GameManager.report_hit(body, body.global_position, Vector3.UP, damage, false)
+	# Play explosion sound at implosion point
 	var explosion_audio = AudioStreamPlayer3D.new()
 	get_tree().current_scene.add_child(explosion_audio)
 	explosion_audio.global_position = global_position
+	explosion_audio.stream = load("res://assets/audio/weapons/explosion.mp3")
 	explosion_audio.pitch_scale = randf_range(1.4, 1.6)
 	explosion_audio.volume_db = -18.0
+	explosion_audio.play()
+	await get_tree().create_timer(1.0).timeout
+	explosion_audio.queue_free()
 
-	if ResourceLoader.exists(EXPLOSION_SOUND):
-		var explosion_stream = load(EXPLOSION_SOUND)
-
-		if explosion_stream is AudioStream:
-			explosion_audio.stream = explosion_stream
-			explosion_audio.play()
-
-			await get_tree().create_timer(1.0).timeout
-
-	if is_instance_valid(explosion_audio):
-		explosion_audio.queue_free()
-
-	# Spawn implosion effects.
-	await _spawn_implosion_effect()
-
-	# Destroy projectile.
-	if is_instance_valid(self):
-		queue_free()
-
+	_spawn_implosion_effect()	
+	queue_free()
 
 func _spawn_implosion_effect() -> void:
 	var pos = global_position
 
-	# Wave 1 — inward suck.
+	# ── Wave 1 — massive inward suck (dark void particles) ───────────────────
 	var suck = GPUParticles3D.new()
 	get_tree().current_scene.add_child(suck)
 	suck.global_position = pos
-
 	var mat1 = ParticleProcessMaterial.new()
 	mat1.spread = 180.0
 	mat1.initial_velocity_min = 30.0
@@ -162,11 +106,9 @@ func _spawn_implosion_effect() -> void:
 	mat1.scale_min = 0.1
 	mat1.scale_max = 0.5
 	mat1.color = Color(0.05, 0.0, 0.15)
-
 	var m1 = SphereMesh.new()
 	m1.radius = 0.1
 	m1.height = 0.2
-
 	suck.process_material = mat1
 	suck.draw_pass_1 = m1
 	suck.amount = 120
@@ -175,13 +117,11 @@ func _spawn_implosion_effect() -> void:
 	suck.explosiveness = 0.99
 	suck.emitting = true
 
-	# Wave 2 — outward explosion.
+	# ── Wave 2 — enormous outward explosion (red/black) ──────────────────────
 	await get_tree().create_timer(0.15).timeout
-
 	var blast = GPUParticles3D.new()
 	get_tree().current_scene.add_child(blast)
 	blast.global_position = pos
-
 	var mat2 = ParticleProcessMaterial.new()
 	mat2.spread = 180.0
 	mat2.initial_velocity_min = 20.0
@@ -192,11 +132,9 @@ func _spawn_implosion_effect() -> void:
 	mat2.scale_min = 0.2
 	mat2.scale_max = 1.2
 	mat2.color = Color(0.8, 0.0, 0.0)
-
 	var m2 = SphereMesh.new()
 	m2.radius = 0.15
 	m2.height = 0.3
-
 	blast.process_material = mat2
 	blast.draw_pass_1 = m2
 	blast.amount = 180
@@ -205,11 +143,10 @@ func _spawn_implosion_effect() -> void:
 	blast.explosiveness = 0.99
 	blast.emitting = true
 
-	# Wave 3 — dark debris.
+	# ── Wave 3 — dark debris chunks ──────────────────────────────────────────
 	var debris = GPUParticles3D.new()
 	get_tree().current_scene.add_child(debris)
 	debris.global_position = pos
-
 	var mat3 = ParticleProcessMaterial.new()
 	mat3.spread = 180.0
 	mat3.initial_velocity_min = 8.0
@@ -220,10 +157,8 @@ func _spawn_implosion_effect() -> void:
 	mat3.scale_min = 0.15
 	mat3.scale_max = 0.6
 	mat3.color = Color(0.1, 0.0, 0.0)
-
 	var m3 = BoxMesh.new()
 	m3.size = Vector3(0.2, 0.2, 0.2)
-
 	debris.process_material = mat3
 	debris.draw_pass_1 = m3
 	debris.amount = 60
@@ -232,14 +167,8 @@ func _spawn_implosion_effect() -> void:
 	debris.explosiveness = 0.95
 	debris.emitting = true
 
-	# Cleanup particle systems after they finish.
+	# ── Cleanup ───────────────────────────────────────────────────────────────
 	await get_tree().create_timer(2.5).timeout
-
-	if is_instance_valid(suck):
-		suck.queue_free()
-
-	if is_instance_valid(blast):
-		blast.queue_free()
-
-	if is_instance_valid(debris):
-		debris.queue_free()
+	suck.queue_free()
+	blast.queue_free()
+	debris.queue_free()
