@@ -88,7 +88,7 @@ const SHAFT_SHADER := """
 shader_type spatial;
 render_mode blend_add, unshaded, cull_disabled, depth_draw_never;
 uniform vec3 tint : source_color = vec3(1.0);
-uniform float strength = 0.22;
+uniform float strength = 0.05;
 uniform float len = 10.0;
 varying float t;
 void vertex() {
@@ -96,7 +96,8 @@ void vertex() {
 }
 void fragment() {
 	float f = abs(dot(normalize(NORMAL), normalize(VIEW)));
-	ALBEDO = tint * strength * pow(f, 1.5) * (1.0 - t * 0.75);
+	float near = smoothstep(2.0, 9.0, length(VERTEX));     // vanish when the camera is close, so it never fills the screen
+	ALBEDO = tint * strength * pow(f, 2.0) * (1.0 - t * 0.8) * near;
 	ALPHA = 1.0;
 }
 """
@@ -1040,8 +1041,8 @@ func _nave_windows(c: Dictionary) -> void:
 				(c["lights"] as Array).append(sl)
 				var length: float = p0.distance_to(p1)
 				var cone := CylinderMesh.new()
-				cone.top_radius = 2.0          # +Y points at the floor, so the wide end is down there
-				cone.bottom_radius = 0.6
+				cone.top_radius = 1.1          # +Y points at the floor, so the wide end is down there
+				cone.bottom_radius = 0.35
 				cone.height = length
 				cone.radial_segments = 12
 				cone.rings = 1
