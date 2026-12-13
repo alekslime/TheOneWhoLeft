@@ -71,6 +71,15 @@ const STAGES: Array = [
 	},
 ]
 
+# What drifts through the air of each hall (same order as STAGES).
+# drift = constant push, speed = random wander (m/s), size in metres, life in seconds.
+const MOTES: Array = [
+	{"color": Color(0.8, 0.74, 0.66, 0.55), "amount": 160, "size": 0.05, "drift": Vector3(0.05, -0.06, 0.03), "speed": 0.25, "life": 10.0},   # nave: pale dust
+	{"color": Color(0.75, 0.5, 0.35, 0.5), "amount": 140, "size": 0.05, "drift": Vector3(0.0, -0.04, 0.0), "speed": 0.2, "life": 10.0},       # hooks: warm dust
+	{"color": Color(0.5, 0.48, 0.46, 0.7), "amount": 260, "size": 0.08, "drift": Vector3(0.12, -0.5, 0.05), "speed": 0.3, "life": 8.0},       # abattoir: falling ash
+	{"color": Color(1.0, 0.4, 0.1, 0.9), "amount": 260, "size": 0.06, "drift": Vector3(0.25, 0.9, 0.1), "speed": 0.5, "life": 6.0},          # breach: rising embers
+]
+
 const TEX_DIR := "res://assets/arena/"
 
 # Shared noise used by all three shaders.
@@ -339,6 +348,7 @@ var _cover_pos: Array = []       # Vector2 (local) of cover already placed in th
 var _chain_xf: Array = []
 var _carcasses: Array = []
 var _lights: Array = []
+var _motes: Array = []           # one particle emitter of drifting air per hall, same order as STAGES
 var _time: float = 0.0
 
 var _stage: int = 0
@@ -376,6 +386,7 @@ func _process(delta: float) -> void:
 				var fl: MeshInstance3D = l.get_meta("flame")
 				if is_instance_valid(fl):
 					fl.scale = Vector3(0.9 + 0.2 * k, 0.55 + 0.7 * k, 0.9 + 0.2 * k)
+					fl.rotation = Vector3(sin(_time * 3.1 + ph) * 0.09, 0.0, cos(_time * 2.3 + ph * 1.3) * 0.09)
 	_track_player(delta)
 
 
@@ -564,6 +575,19 @@ func _make_shared() -> void:
 	bulb.emission = Color(1.0, 0.72, 0.3)
 	bulb.emission_energy_multiplier = 5.0
 	_shared["bulb"] = bulb
+
+	# One soft unlit quad for every particle (dust, ash, embers, sparks). Size comes from the emitter.
+	var mote := StandardMaterial3D.new()
+	mote.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mote.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mote.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mote.billboard_keep_scale = true
+	mote.vertex_color_use_as_albedo = true
+	mote.disable_receive_shadows = true
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1, 1)
+	quad.material = mote
+	_shared["mote_mesh"] = quad
 
 
 # ── Materials ────────────────────────────────────────────────────────────────
@@ -760,6 +784,7 @@ func _build_chamber(c: Dictionary) -> void:
 		_build_growths(c, int(st["growths"]))
 		_build_gibs(c, int(st["gibs"]))
 	_build_chamber_lights(c)
+	_build_motes(c)
 	c["rect"] = _world_rect(-float(c["w"]) / 2.0, float(c["w"]) / 2.0, float(c["v0"]), float(c["v1"]))
 	c["name_idx"] = i
 
@@ -1246,10 +1271,81 @@ func _set_door(door: Node3D, open: bool) -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(door, "position:y", -(DOOR_H + 0.6) if open else 0.0, 2.2 if open else 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT if open else Tween.EASE_IN)
 	tw.tween_property(strip, "emission_energy_multiplier", 0.0 if open else 3.0, 0.8)
+	var z: float = door.position.z
+	if open:
+		_dust_burst(Vector3(0, DOOR_H, z), 30, true)
+	else:
+		get_tree().create_timer(0.55).timeout.connect(_dust_burst.bind(Vector3(0, 0.2, z), 60, false))
 	if door.has_meta("beacon"):
 		var beacon: OmniLight3D = door.get_meta("beacon")
 		beacon.visible = true
 		tw.tween_property(beacon, "light_energy", 4.0 if open else 0.0, 1.2)
+
+
+# ── Particles ────────────────────────────────────────────────────────────────
+
+# A particle emitter that fades in and out, using the shared quad. Added to the Arena at 0,0,0.
+func _make_particles(amount: int, life: float, size: float, color: Color) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = amount
+	p.lifetime = life
+	p.lifetime_randomness = 0.4
+	p.mesh = _shared["mote_mesh"]
+	p.color = color
+	p.scale_amount_min = size * 0.6
+	p.scale_amount_max = size
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.15, 0.75, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0), Color.WHITE, Color.WHITE, Color(1, 1, 1, 0)])
+	p.color_ramp = g
+	arena_root.add_child(p)
+	return p
+
+
+# Dust or ash filling a hall. Only the hall you are in (and the next once its door is open) emits.
+func _build_motes(c: Dictionary) -> void:
+	var st: Dictionary = c["st"]
+	var m: Dictionary = MOTES[int(c["i"])]
+	var h: float = float(st["ceiling"]) if float(st["ceiling"]) > 0.0 else 10.0
+	var air := _make_particles(int(m["amount"]), float(m["life"]), float(m["size"]), m["color"])
+	air.position = Vector3(0, h / 2.0, (float(c["v0"]) + float(c["v1"])) / 2.0)
+	air.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	air.emission_box_extents = Vector3(float(c["w"]) / 2.0 - 1.0, h / 2.0, float(c["l"]) / 2.0 - 1.0)
+	air.direction = Vector3.UP
+	air.spread = 180.0
+	air.initial_velocity_min = 0.0
+	air.initial_velocity_max = float(m["speed"])
+	air.gravity = m["drift"]
+	air.preprocess = float(m["life"]) * 0.9
+	air.emitting = false
+	_motes.append(air)
+
+
+# A puff of dust at a door. falling = shaken loose from the lintel, else thrown out along the floor.
+func _dust_burst(at: Vector3, amount: int, falling: bool) -> void:
+	var p := _make_particles(amount, 2.5, 0.35, Color(0.55, 0.5, 0.45, 0.5))
+	p.position = at
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(DOOR_W / 2.0, 0.1, 0.6)
+	if falling:
+		p.direction = Vector3.DOWN
+		p.spread = 30.0
+		p.initial_velocity_min = 0.2
+		p.initial_velocity_max = 0.7
+		p.gravity = Vector3(0, -0.6, 0)
+	else:
+		p.direction = Vector3.UP
+		p.spread = 85.0
+		p.initial_velocity_min = 0.8
+		p.initial_velocity_max = 3.0
+		p.gravity = Vector3(0, -0.3, 0)
+		p.damping_min = 1.0
+		p.damping_max = 2.0
+	p.emitting = true
+	get_tree().create_timer(4.0).timeout.connect(p.queue_free)
 
 
 # ── Lights ───────────────────────────────────────────────────────────────────
@@ -1280,6 +1376,15 @@ func _build_chamber_lights(c: Dictionary) -> void:
 		var flame: MeshInstance3D = _fixture(kind, side, Vector2(li.position.x, v), w)
 		if flame != null:
 			li.set_meta("flame", flame)
+			var sp: CPUParticles3D = _make_particles(6, 1.6, 0.05, Color(1.0, 0.65, 0.2, 1.0))
+			sp.position = flame.position + Vector3(0, 0.3, 0)
+			sp.direction = Vector3.UP
+			sp.spread = 25.0
+			sp.initial_velocity_min = 0.6
+			sp.initial_velocity_max = 1.5
+			sp.gravity = Vector3(0, 0.4, 0)
+			sp.emitting = false
+			li.set_meta("sparks", sp)
 		_lights.append(li)
 		(c["lights"] as Array).append(li)
 
@@ -1373,6 +1478,11 @@ func _refresh_lights() -> void:
 		var on: bool = int(c["i"]) == _stage or (_gate_open and int(c["i"]) == _stage + 1)
 		for l in c["lights"]:
 			(l as Light3D).visible = on
+			if l.has_meta("sparks"):
+				(l.get_meta("sparks") as CPUParticles3D).emitting = on
+		var air: CPUParticles3D = _motes[int(c["i"])]
+		if air.emitting != on:
+			air.emitting = on
 	for k in _corridors.size():
 		for l in _corridors[k]["lights"]:
 			(l as Light3D).visible = (k == _stage)
