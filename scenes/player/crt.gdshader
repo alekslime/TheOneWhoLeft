@@ -19,6 +19,17 @@ uniform float chromatic_aberration_strength : hint_range(0.0, 0.1) = 0.015;
 uniform float vignette_strength : hint_range(0.0, 1.0) = 0.8;
 uniform float vignette_radius : hint_range(0.0, 2.0) = 0.9;
 
+// colour grade: near-black, cold shadows, bone highlights, blood kept saturated
+uniform float saturation : hint_range(0.0, 1.0) = 0.2;        // everything that isn't red
+uniform float red_keep : hint_range(0.0, 2.0) = 1.2;          // how much red survives the desaturation
+uniform float black_crush : hint_range(0.0, 0.3) = 0.05;
+uniform float gamma : hint_range(0.5, 2.0) = 1.2;             // above 1 = darker mid-tones, more contrast
+uniform vec3 shadow_tint : source_color = vec3(0.8, 0.87, 1.0);
+uniform vec3 shadow_tint_hell : source_color = vec3(1.0, 0.65, 0.65);
+uniform vec3 highlight_tint : source_color = vec3(1.0, 0.97, 0.92);
+uniform float hell : hint_range(0.0, 1.0) = 0.0;              // set by the ArenaBuilder, 0 in the nave to 1 in the breach
+uniform float grain_amount : hint_range(0.0, 0.2) = 0.035;    // signed grain, leaves pure black alone
+
 float hash(vec2 p){
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
 }
@@ -58,9 +69,21 @@ void fragment(){
         col = texture(SCREEN_TEXTURE, uv).rgb;
     }
     
+    // grade
+    float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    float red = clamp((col.r - max(col.g, col.b)) * 3.0 * red_keep, 0.0, 1.0);
+    col = mix(vec3(luma), col, mix(saturation, 1.15, red));
+    col *= mix(mix(shadow_tint, shadow_tint_hell, hell), highlight_tint, smoothstep(0.05, 0.6, luma));
+    col = max(col - black_crush, 0.0) / (1.0 - black_crush);
+    col = pow(col, vec3(gamma));
+    
     // crush colors
     float levels = pow(2.0, float(color_bit_depth));
     col = floor(col * levels) / levels;
+    
+    // grain: signed, on the pixel grid, fades out in the deepest blacks
+    float gl = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    col += (hash(uv * vec2(float(resolution_x), float(resolution_y)) + floor(TIME * 20.0)) - 0.5) * grain_amount * smoothstep(0.02, 0.25, gl);
     
     // vignette
     if(vignette_strength > 0.0){

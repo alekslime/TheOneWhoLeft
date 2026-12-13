@@ -374,6 +374,7 @@ var _stage: int = 0
 var _gate_open: bool = false
 var _env: Environment
 var _sky_mat: ShaderMaterial
+var _grade_mat: ShaderMaterial   # the screen shader (crt.gdshader) from the level, gets `hell` each hall
 var _sun: DirectionalLight3D
 var _sun_base: float = 1.0
 var _hell: float = 0.0
@@ -1770,6 +1771,10 @@ func _apply_atmosphere() -> void:
 		_env.ssr_max_steps = 48
 		_env.glow_enabled = true
 
+	var crt := level.get_node_or_null("CanvasLayer/ColorRect2") as ColorRect
+	if crt != null:
+		_grade_mat = crt.material as ShaderMaterial
+
 	_apply_look(0, true)
 
 
@@ -1806,6 +1811,8 @@ func _set_hell(x: float) -> void:
 		_sky_mat.set_shader_parameter("hell", x)
 	for m in _backdrop_mats:
 		(m as ShaderMaterial).set_shader_parameter("hell", x)
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter("hell", x)
 
 
 # ── Backdrop ─────────────────────────────────────────────────────────────────
