@@ -31,7 +31,7 @@ shader_parameter/jitter_amount = 0.002
 shader_parameter/jitter_speed = 0.11
 shader_parameter/jitter_frequency = 13.41
 shader_parameter/chromatic_aberration_strength = 0.0
-shader_parameter/vignette_strength = 0.7
+shader_parameter/vignette_strength = 0.88
 shader_parameter/vignette_radius = 0.800000038
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_nweu1"]

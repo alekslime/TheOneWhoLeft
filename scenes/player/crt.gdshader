@@ -22,12 +22,12 @@ uniform float vignette_radius : hint_range(0.0, 2.0) = 0.9;
 // colour grade: near-black, cold shadows, bone highlights, blood kept saturated
 uniform float saturation : hint_range(0.0, 1.0) = 0.2;        // everything that isn't red
 uniform float red_keep : hint_range(0.0, 2.0) = 1.2;          // how much red survives the desaturation
-uniform float exposure : hint_range(0.5, 3.0) = 1.4;           // overall brightness before the grade
-uniform float black_crush : hint_range(0.0, 0.3) = 0.02;
-uniform float gamma : hint_range(0.5, 2.0) = 1.05;            // above 1 = darker mid-tones, more contrast
-uniform vec3 shadow_tint : source_color = vec3(0.8, 0.87, 1.0);
+uniform float exposure : hint_range(0.5, 3.0) = 1.1;           // overall brightness before the grade
+uniform float black_crush : hint_range(0.0, 0.3) = 0.03;
+uniform float gamma : hint_range(0.5, 2.0) = 1.25;            // above 1 = darker mid-tones, more contrast
+uniform vec3 shadow_tint : source_color = vec3(0.7, 0.76, 1.0);
 uniform vec3 shadow_tint_hell : source_color = vec3(1.0, 0.65, 0.65);
-uniform vec3 highlight_tint : source_color = vec3(1.0, 0.97, 0.92);
+uniform vec3 highlight_tint : source_color = vec3(1.0, 0.88, 0.78);
 uniform float hell : hint_range(0.0, 1.0) = 0.0;              // set by the ArenaBuilder, 0 in the nave to 1 in the breach
 uniform float grain_amount : hint_range(0.0, 0.3) = 0.09;     // signed grain (fine + coarse), leaves pure black alone
 uniform float sharpen : hint_range(0.0, 3.0) = 1.2;           // crunches texture detail

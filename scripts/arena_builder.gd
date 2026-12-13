@@ -29,8 +29,8 @@ var atmosphere: bool = true      # hell sky, fog, per-hall light, wet floor. fal
 var backdrop: bool = true        # burning ruined skyline, hell spires, rifts in the sky
 var gore_props: bool = true      # carcasses, chains, gibs, flesh growths
 var sound: bool = true           # door sounds, ambience per hall, random creaks and drips (scripts/arena_audio.gd)
-var ambient_energy: float = 0.8          # raise this if it gets too dark to play (scales every hall's ambient)
-var ground_fog_density: float = 0.08     # extra mist that sits low, around knee height
+var ambient_energy: float = 0.6          # raise this if it gets too dark to play (scales every hall's ambient)
+var ground_fog_density: float = 0.12     # extra mist that sits low, around knee height
 var ground_fog_height: float = 5.0       # metres above the floor
 
 # ── Layout ───────────────────────────────────────────────────────────────────
@@ -286,22 +286,23 @@ uniform float hell = 0.3;
 void sky() {
 	vec3 d = EYEDIR;
 	float up = clamp(d.y, 0.0, 1.0);
-	vec3 hz = mix(vec3(0.07, 0.075, 0.095), vec3(0.24, 0.025, 0.025), hell);
-	vec3 col = mix(hz, vec3(0.004, 0.005, 0.01), pow(up, 0.45));
+	vec3 hz = mix(vec3(0.16, 0.1, 0.12), vec3(0.2, 0.025, 0.03), hell);
+	vec3 col = mix(hz, vec3(0.006, 0.007, 0.022), pow(up, 0.3));
+	col += mix(vec3(0.3, 0.13, 0.1), vec3(0.45, 0.03, 0.03), hell) * exp(-abs(d.y) * 7.0) * 0.55;   // dusk glow along the horizon
 	if (d.y < 0.0) {
 		col = vec3(0.01, 0.01, 0.014);
 	}
 	vec2 uv = d.xz / (abs(d.y) * 0.8 + 0.35);
 	float t = TIME * 0.012;
 	float clouds = fbm(uv * 1.3 + vec2(t, t * 0.5));
-	col += mix(vec3(0.14, 0.15, 0.19), vec3(0.28, 0.02, 0.02), hell) * smoothstep(0.42, 0.78, clouds) * (0.25 + up) * mix(0.45, 1.3, hell);
+	col += mix(vec3(0.14, 0.15, 0.19), vec3(0.16, 0.015, 0.02), hell) * smoothstep(0.42, 0.78, clouds) * (0.25 + up) * mix(0.3, 0.55, hell);
 	float rn = fbm(uv * 0.9 + 3.0 + vec2(0.0, t * 3.0));
 	float rift = 1.0 - smoothstep(0.0, 0.03, abs(rn - 0.5));
 	rift *= smoothstep(0.05, 0.4, d.y);
-	col += vec3(0.9, 0.05, 0.03) * rift * (0.9 + 0.3 * sin(TIME * 0.7 + uv.x * 3.0)) * mix(0.2, 1.4, hell);
+	col += vec3(0.9, 0.05, 0.03) * rift * (0.9 + 0.3 * sin(TIME * 0.7 + uv.x * 3.0)) * mix(0.1, 0.5, hell);
 	float a = dot(d, normalize(sun_dir));
 	float disc = smoothstep(0.9945, 0.9950, a);
-	col += mix(vec3(0.7, 0.75, 0.9), vec3(1.0, 0.08, 0.03), hell) * pow(max(a, 0.0), 80.0) * 1.5;
+	col += mix(vec3(0.7, 0.75, 0.9), vec3(1.0, 0.08, 0.03), hell) * pow(max(a, 0.0), 80.0) * 0.9;
 	col = mix(col, vec3(0.0), disc);
 	COLOR = col;
 }
@@ -340,7 +341,7 @@ void fragment() {
 	if (lava > 0.5 || hell > 0.05) {
 		float rn = fbm(vec2(u * 0.05, h * 0.04) + TIME * 0.02);
 		float vein = 1.0 - smoothstep(0.0, 0.035, abs(rn - 0.5));
-		col += vec3(0.9, 0.05, 0.03) * vein * max(lava * 1.6, hell * 1.1);
+		col += vec3(0.9, 0.05, 0.03) * vein * max(lava * 1.0, hell * 0.55);
 	}
 	col = mix(col, horizon * 0.55, (1.0 - exp(-dist * 0.004)) * 0.5);
 	ALBEDO = col;
@@ -1762,7 +1763,7 @@ func _apply_atmosphere() -> void:
 
 		_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		_env.fog_enabled = true
-		_env.fog_sky_affect = 0.2         # keep the sky dramatic, fog mostly stays in the halls
+		_env.fog_sky_affect = 0.4         # keep the sky dramatic, fog mostly stays in the halls
 		_env.fog_height = ground_y + ground_fog_height
 		_env.fog_height_density = ground_fog_density
 
@@ -1785,7 +1786,7 @@ func _apply_look(k: int, instant: bool) -> void:
 	var amb: Color = st["ambient"]
 	var amb_e: float = float(st["ambient_e"]) * ambient_energy / 0.8
 	var fog: Color = st["fog"]
-	var fog_d: float = float(st["fog_d"])
+	var fog_d: float = float(st["fog_d"]) * 1.6      # haze
 	var hell: float = float(st["hell"])
 	if _look_tween != null:
 		_look_tween.kill()
