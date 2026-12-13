@@ -43,7 +43,7 @@ const CORRIDOR_LEN := 24.0
 # (-1 = the last hall, endless). The rest is the look: decay climbs from hall to hall.
 const STAGES: Array = [
 	{
-		"name": "THE CELLAR", "sub": "Home. It was never empty.", "kind": "cellar", "w": 0.42, "l": 0.66, "last_wave": 3, "cover": 6, "ceiling": 5.0,
+		"name": "THE CELLAR", "sub": "Home. It was never empty.", "kind": "cellar", "w": 0.26, "l": 0.40, "last_wave": 3, "cover": 3, "ceiling": 4.4,
 		"flesh": 0.0, "blood": 0.12, "crack": 0.0, "hell": 0.0, "ritual": 0.0,
 		"ambient": Color(0.6, 0.5, 0.4), "ambient_e": 2.3, "fog": Color(0.09, 0.07, 0.05), "fog_d": 0.006, "sun_e": 0.0,
 		"light": Color(1.0, 0.6, 0.28), "light_e": 9.0, "lights": 14, "light_y": 2.9, "light_range": 24.0,
@@ -991,8 +991,8 @@ func _kind_cellar(c: Dictionary) -> void:
 
 	# Piers in two rows, with a stone rib across the roof at every pair.
 	var n: int = 0
-	var v: float = v0 + 9.0
-	while v <= v1 - 9.0:
+	var v: float = v0 + 8.0
+	while v <= v1 - 6.0:
 		for side in [-1.0, 1.0]:
 			var u: float = side * w * 0.22
 			_add_box(Vector3(1.7, ch, 1.7), Vector3(u, ch / 2.0 - 0.1, v), 0.0, _m["brick"], "Pier%d" % n)
@@ -1001,13 +1001,13 @@ func _kind_cellar(c: Dictionary) -> void:
 			_cover_pos.append(Vector2(u, v))
 			n += 1
 		_add_visual_box(Vector3(w, 0.6, 0.9), Vector3(0, ch - 0.3, v), _m["brick"], "Rib%d" % n)
-		v += 12.0
+		v += 8.0
 
 	# Wine racks against both side walls, bottles on the shelves.
 	var glass: Array = _shared["glass"]
-	var rv: float = v0 + 6.0
+	var rv: float = v0 + 7.0
 	var rn: int = 0
-	while rv <= v1 - 6.0:
+	while rv <= v1 - 4.0:
 		for side in [-1.0, 1.0]:
 			if _rng.randf() < 0.3:
 				continue
@@ -1016,14 +1016,14 @@ func _kind_cellar(c: Dictionary) -> void:
 			for row in 3:
 				_add_visual_box(Vector3(0.35, 0.18, 2.8), Vector3(rx - side * 0.12, 0.55 + float(row) * 0.65, rv), _shared["steel"], "Bottles%d" % rn)
 			rn += 1
-		rv += 9.0
+		rv += 7.0
 
 	# The way you came down: stairs against the back wall, caved in near the top.
 	var sx: float = -w * 0.3
 	for k in 5:
 		var sh: float = float(k + 1) * ch / 5.0
-		_add_box(Vector3(5.0, sh, 1.0), Vector3(sx, sh / 2.0 - 0.05, v0 + 0.5 + float(4 - k)), 0.0, wood, "CellarStair%d" % k)
-	_add_visual_box(Vector3(5.0, 0.6, 1.0), Vector3(sx, ch - 0.3, v0 + 0.5), _m["concrete"], "StairLintel")
+		_add_box(Vector3(4.0, sh, 1.0), Vector3(sx, sh / 2.0 - 0.05, v0 + 0.5 + float(4 - k)), 0.0, wood, "CellarStair%d" % k)
+	_add_visual_box(Vector3(4.0, 0.6, 1.0), Vector3(sx, ch - 0.3, v0 + 0.5), _m["concrete"], "StairLintel")
 	_add_box(Vector3(3.4, 1.4, 1.8), Vector3(sx + 0.8, 0.65, v0 + 6.2), 0.2, _m["concrete"], "StairRubble")
 	_cover_pos.append(Vector2(sx, v0 + 6.0))
 
@@ -1065,14 +1065,14 @@ func _kind_cellar(c: Dictionary) -> void:
 	# Barrels in clusters, and crates, as cover.
 	var placed: int = 0
 	var attempts: int = 0
-	while placed < 16 and attempts < 300:
+	while placed < 9 and attempts < 300:
 		attempts += 1
-		var p: Vector2 = _rand_in(c, 5.0)
-		if p.length() < 11.0:
+		var p: Vector2 = _rand_in(c, 3.0)
+		if p.length() < 6.0:
 			continue
 		var close: bool = false
 		for q in _cover_pos:
-			if p.distance_to(q) < 4.0:
+			if p.distance_to(q) < 3.2:
 				close = true
 				break
 		if close:
@@ -1098,7 +1098,7 @@ func _kind_cellar(c: Dictionary) -> void:
 	_scatter(c, _scaled(int(st["cover"])), [
 		{"name": "LowWall", "w": Vector2(3.5, 5), "h": Vector2(1.1, 1.4), "d": Vector2(0.8, 1.2), "weight": 3, "mat": "brick"},
 		{"name": "Rubble", "w": Vector2(2.4, 3.6), "h": Vector2(1.0, 1.6), "d": Vector2(2.4, 3.6), "weight": 2, "mat": "concrete"},
-	], 7.0)
+	], 4.0)
 
 
 # ── Hall 1: the ruined nave ──────────────────────────────────────────────────
