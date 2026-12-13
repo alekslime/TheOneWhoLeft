@@ -14,6 +14,7 @@ var wave_label: Label
 var enemies_label: Label
 var kills_label: Label
 var banner_label: Label
+var subtitle_label: Label
 var countdown_label: Label
 var score_label: Label
 var rank_label: Label
@@ -71,6 +72,12 @@ func _build_ui() -> void:
 	countdown_label = _make_label(root, 28, Control.PRESET_TOP_WIDE, HORIZONTAL_ALIGNMENT_CENTER)
 	countdown_label.offset_top = 280.0
 	countdown_label.offset_bottom = 330.0
+
+	# One line under the banner (hall subtitles). Sits below the countdown.
+	subtitle_label = _make_label(root, 30, Control.PRESET_TOP_WIDE, HORIZONTAL_ALIGNMENT_CENTER)
+	subtitle_label.offset_top = 340.0
+	subtitle_label.offset_bottom = 390.0
+	subtitle_label.modulate.a = 0.0
 
 	# --- Style meter (top right, under the kill counter) ---
 	score_label = _make_label(root, 20, Control.PRESET_TOP_RIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -159,19 +166,22 @@ func _on_wave_cleared(_wave: int) -> void:
 
 
 # Big centre text, used by the arena for hall names and doors.
-func announce(text: String) -> void:
-	_show_banner(text, ACCENT_COLOR)
+func announce(text: String, sub: String = "") -> void:
+	_show_banner(text, ACCENT_COLOR, sub)
 
 
-func _show_banner(text: String, color: Color) -> void:
+func _show_banner(text: String, color: Color, sub: String = "") -> void:
 	banner_label.text = text
 	banner_label.add_theme_color_override("font_color", color)
+	subtitle_label.text = sub
 	if _banner_tween:
 		_banner_tween.kill()
 	banner_label.modulate.a = 1.0
+	subtitle_label.modulate.a = 1.0 if sub != "" else 0.0
 	_banner_tween = create_tween()
-	_banner_tween.tween_interval(1.2)
+	_banner_tween.tween_interval(3.0 if sub != "" else 1.2)
 	_banner_tween.tween_property(banner_label, "modulate:a", 0.0, 0.8)
+	_banner_tween.parallel().tween_property(subtitle_label, "modulate:a", 0.0, 0.8)
 
 
 func _update_style(delta: float) -> void:

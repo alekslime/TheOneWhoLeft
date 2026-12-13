@@ -3,8 +3,9 @@ extends Node
 # Builds a chain of walled halls around the player's start, running in one direction, and
 # gates progression through them. Waves 1-3 happen in the first hall; clearing the last wave
 # of a hall opens its exit door, you walk the corridor to the next hall, the door seals behind
-# you and the next wave starts. Each hall is further gone than the last: ruined nave ->
-# colonnade hall of hooks -> slaughterhouse -> the breach into hell.
+# you and the next wave starts. Each hall is further gone than the last: the cellar under the
+# house -> the hall of hooks -> the abattoir -> the breach into hell. The first three halls are
+# roofed (you are underground); the open eclipse sky is only revealed in the Breach.
 #
 # Why rectangles and straight corridors: most enemies chase in a straight line (no navmesh),
 # so every hall is a simple rectangle and enemies only ever spawn in the hall you are standing
@@ -42,28 +43,28 @@ const CORRIDOR_LEN := 24.0
 # (-1 = the last hall, endless). The rest is the look: decay climbs from hall to hall.
 const STAGES: Array = [
 	{
-		"name": "THE NAVE", "kind": "nave", "w": 0.58, "l": 0.66, "last_wave": 3, "cover": 7, "ceiling": 0.0,
-		"flesh": 0.0, "blood": 0.12, "crack": 0.0, "hell": 0.1, "ritual": 1.0,
-		"ambient": Color(0.26, 0.27, 0.31), "ambient_e": 1.25, "fog": Color(0.05, 0.055, 0.07), "fog_d": 0.006, "sun_e": 1.0,
-		"light": Color(0.92, 0.9, 0.85), "light_e": 4.0, "lights": 8, "light_y": 1.9, "light_range": 26.0,
-		"rails": false, "growths": 0, "gibs": 2, "fixture": "brazier", "slab": 2.0, "pitch": 10.0,
+		"name": "THE CELLAR", "sub": "Home. It was never empty.", "kind": "cellar", "w": 0.58, "l": 0.66, "last_wave": 3, "cover": 7, "ceiling": 6.5,
+		"flesh": 0.0, "blood": 0.12, "crack": 0.0, "hell": 0.0, "ritual": 0.6,
+		"ambient": Color(0.24, 0.2, 0.17), "ambient_e": 1.3, "fog": Color(0.055, 0.045, 0.035), "fog_d": 0.008, "sun_e": 0.0,
+		"light": Color(1.0, 0.62, 0.3), "light_e": 3.4, "lights": 10, "light_y": 2.9, "light_range": 19.0,
+		"rails": false, "growths": 0, "gibs": 2, "fixture": "torch", "slab": 2.0, "pitch": 10.0,
 	},
 	{
-		"name": "THE HALL OF HOOKS", "kind": "hall", "w": 0.32, "l": 1.1, "last_wave": 6, "cover": 3, "ceiling": 8.0,
+		"name": "THE HALL OF HOOKS", "sub": "They hung their offerings here.", "kind": "hall", "w": 0.32, "l": 1.1, "last_wave": 6, "cover": 3, "ceiling": 8.0,
 		"flesh": 0.12, "blood": 0.55, "crack": 0.35, "hell": 0.35, "ritual": 0.0,
 		"ambient": Color(0.26, 0.18, 0.2), "ambient_e": 1.5, "fog": Color(0.05, 0.03, 0.04), "fog_d": 0.007, "sun_e": 0.0,
 		"light": Color(0.95, 0.2, 0.15), "light_e": 8.0, "lights": 12, "light_y": 3.0, "light_range": 22.0,
 		"rails": true, "growths": 3, "gibs": 6, "fixture": "sconce", "slab": 1.5, "pitch": 10.0,
 	},
 	{
-		"name": "THE ABATTOIR", "kind": "abattoir", "w": 0.84, "l": 0.84, "last_wave": 9, "cover": 11, "ceiling": 0.0,
+		"name": "THE ABATTOIR", "sub": "Salvation through suffering.", "kind": "abattoir", "w": 0.84, "l": 0.84, "last_wave": 9, "cover": 11, "ceiling": 9.0,
 		"flesh": 0.7, "blood": 1.0, "crack": 1.2, "hell": 0.65, "ritual": 0.0,
 		"ambient": Color(0.25, 0.14, 0.15), "ambient_e": 0.8, "fog": Color(0.06, 0.025, 0.03), "fog_d": 0.008, "sun_e": 0.8,
 		"light": Color(0.95, 0.12, 0.08), "light_e": 3.6, "lights": 8, "light_y": 4.6, "light_range": 28.0,
 		"rails": true, "growths": 14, "gibs": 16, "fixture": "lamp", "slab": 1.0, "pitch": 12.0,
 	},
 	{
-		"name": "THE BREACH", "kind": "breach", "w": 1.0, "l": 1.0, "last_wave": -1, "cover": 10, "ceiling": 0.0,
+		"name": "THE BREACH", "sub": "It was watching the whole time.", "kind": "breach", "w": 1.0, "l": 1.0, "last_wave": -1, "cover": 10, "ceiling": 0.0,
 		"flesh": 1.0, "blood": 1.0, "crack": 2.4, "hell": 1.0, "ritual": 1.0,
 		"ambient": Color(0.34, 0.08, 0.09), "ambient_e": 0.9, "fog": Color(0.14, 0.02, 0.02), "fog_d": 0.010, "sun_e": 0.6,
 		"light": Color(0.9, 0.05, 0.03), "light_e": 4.0, "lights": 10, "light_y": 1.6, "light_range": 30.0,
@@ -350,7 +351,7 @@ void fragment() {
 
 # How much industrial and gory dressing each hall gets (same order as STAGES, see _build_dressing).
 const DRESS: Array = [
-	{"pipes": false, "beams": false, "drums": 4, "grates": 3, "pools": 12, "streaks": 18, "bodies": 6, "skulls": 3, "spikes": 2},
+	{"pipes": false, "beams": false, "drums": 0, "grates": 3, "pools": 6, "streaks": 8, "bodies": 4, "skulls": 3, "spikes": 0},
 	{"pipes": true, "beams": true, "drums": 7, "grates": 5, "pools": 18, "streaks": 28, "bodies": 8, "skulls": 5, "spikes": 2},
 	{"pipes": true, "beams": true, "drums": 9, "grates": 7, "pools": 26, "streaks": 36, "bodies": 12, "skulls": 7, "spikes": 8},
 	{"pipes": false, "beams": true, "drums": 4, "grates": 4, "pools": 22, "streaks": 40, "bodies": 16, "skulls": 10, "spikes": 14},
@@ -834,6 +835,8 @@ func _build_chamber(c: Dictionary) -> void:
 		_add_box(Vector3(w + t * 2.0, 1.5, span), Vector3(0, float(st["ceiling"]) + 0.75, (float(c["v0"]) + float(c["v1"])) / 2.0), 0.0, _m["ceiling"], "Ceiling")
 
 	match String(st["kind"]):
+		"cellar":
+			_kind_cellar(c)
 		"nave":
 			_kind_nave(c)
 		"hall":
@@ -952,6 +955,131 @@ func _wall_dressing(c: Dictionary) -> void:
 		for side in [-1.0, 1.0]:
 			_add_box(Vector3(0.9, DOOR_H, 0.8), Vector3(side * (DOOR_W / 2.0 + 0.45), DOOR_H / 2.0, ev), 0.0, _m["concrete"], "DoorJamb")
 		_add_visual_box(Vector3(DOOR_W + 2.4, 0.8, 0.9), Vector3(0, DOOR_H + 0.4, ev), _m["concrete"], "DoorLintel")
+
+
+# ── Hall 1: the cellar ───────────────────────────────────────────────────────
+# Home, underneath. Squat stone piers and ribs hold up a low roof, barrels and crates are the
+# cover, wine racks line the walls, a stair at the back is caved in, and one table is still
+# laid for dinner.
+
+func _kind_cellar(c: Dictionary) -> void:
+	var st: Dictionary = c["st"]
+	var w: float = c["w"]
+	var v0: float = c["v0"]
+	var v1: float = c["v1"]
+	var ch: float = float(st["ceiling"])
+	var wood: Material = _shared["wood"]
+
+	# Piers in two rows, with a stone rib across the roof at every pair.
+	var n: int = 0
+	var v: float = v0 + 9.0
+	while v <= v1 - 9.0:
+		for side in [-1.0, 1.0]:
+			var u: float = side * w * 0.22
+			_add_box(Vector3(1.7, ch, 1.7), Vector3(u, ch / 2.0 - 0.1, v), 0.0, _m["concrete"], "Pier%d" % n)
+			_add_visual_box(Vector3(2.2, 0.5, 2.2), Vector3(u, 0.25, v), _m["concrete"], "PierBase%d" % n)
+			_add_visual_box(Vector3(2.2, 0.5, 2.2), Vector3(u, ch - 0.25, v), _m["concrete"], "PierCap%d" % n)
+			_cover_pos.append(Vector2(u, v))
+			n += 1
+		_add_visual_box(Vector3(w, 0.6, 0.9), Vector3(0, ch - 0.3, v), _m["concrete"], "Rib%d" % n)
+		v += 12.0
+
+	# Wine racks against both side walls, bottles on the shelves.
+	var glass: Array = _shared["glass"]
+	var rv: float = v0 + 6.0
+	var rn: int = 0
+	while rv <= v1 - 6.0:
+		for side in [-1.0, 1.0]:
+			if _rng.randf() < 0.3:
+				continue
+			var rx: float = side * (w / 2.0 - 0.9)
+			_add_visual_box(Vector3(0.5, 2.3, 3.2), Vector3(rx, 1.15, rv), wood, "WineRack%d" % rn)
+			for row in 3:
+				_add_visual_box(Vector3(0.35, 0.18, 2.8), Vector3(rx - side * 0.12, 0.55 + float(row) * 0.65, rv), glass[0], "Bottles%d" % rn)
+			rn += 1
+		rv += 9.0
+
+	# The way you came down: stairs against the back wall, caved in near the top.
+	var sx: float = -w * 0.3
+	for k in 6:
+		var sh: float = float(k + 1)
+		_add_box(Vector3(5.0, sh, 1.0), Vector3(sx, sh / 2.0 - 0.05, v0 + 0.5 + float(5 - k)), 0.0, wood, "CellarStair%d" % k)
+	_add_visual_box(Vector3(5.0, 0.6, 1.0), Vector3(sx, ch - 0.3, v0 + 0.5), _m["concrete"], "StairLintel")
+	_add_box(Vector3(3.4, 1.4, 1.8), Vector3(sx + 0.8, 0.65, v0 + 7.2), 0.2, _m["concrete"], "StairRubble")
+	_cover_pos.append(Vector2(sx, v0 + 6.0))
+
+	# The table, still laid for dinner. Off to one side, clear of the doorway lanes.
+	var tx: float = w * 0.33
+	var tz: float = (v0 + v1) / 2.0 + 3.0
+	_add_box(Vector3(1.7, 0.9, 5.0), Vector3(tx, 0.45, tz), 0.0, wood, "DinnerTable")
+	_cover_pos.append(Vector2(tx, tz))
+	for k in 4:
+		var plate := CylinderMesh.new()
+		plate.top_radius = 0.2
+		plate.bottom_radius = 0.2
+		plate.height = 0.03
+		plate.radial_segments = 10
+		var px: float = tx + (-0.5 if k % 2 == 0 else 0.5)
+		var pz: float = tz - 1.5 + float(k / 2) * 3.0
+		_add_mesh(plate, Vector3(px, 0.93, pz), _shared["gib_bone"], "Plate%d" % k)
+	for k in 4:
+		var cside: float = -1.0 if k % 2 == 0 else 1.0
+		var chair := _add_visual_box(Vector3(0.55, 0.9, 0.55), Vector3(tx + cside * 1.5, 0.45, tz - 1.5 + float(k / 2) * 3.0), wood, "Chair%d" % k)
+		if k == 3:
+			chair.rotation = Vector3(0.0, 0.6, PI / 2.0)
+			chair.position.y = 0.28
+	var cl := OmniLight3D.new()
+	cl.name = "TableCandle"
+	cl.light_color = Color(1.0, 0.7, 0.35)
+	cl.omni_range = 9.0
+	cl.omni_attenuation = 1.5
+	cl.shadow_enabled = false
+	arena_root.add_child(cl)
+	cl.position = Vector3(tx, 1.4, tz)
+	var cbase: float = 1.6
+	cl.light_energy = cbase
+	cl.set_meta("base", cbase)
+	cl.set_meta("ph", _rng.randf_range(0.0, TAU))
+	_lights.append(cl)
+	(c["lights"] as Array).append(cl)
+
+	# Barrels in clusters, and crates, as cover.
+	var placed: int = 0
+	var attempts: int = 0
+	while placed < 16 and attempts < 300:
+		attempts += 1
+		var p: Vector2 = _rand_in(c, 5.0)
+		if p.length() < 11.0:
+			continue
+		var close: bool = false
+		for q in _cover_pos:
+			if p.distance_to(q) < 4.0:
+				close = true
+				break
+		if close:
+			continue
+		if placed % 3 == 2:
+			var yaw: float = _rng.randf_range(-0.5, 0.5)
+			_add_box(Vector3(1.5, 1.2, 1.5), Vector3(p.x, 0.5, p.y), yaw, wood, "Crate%d" % placed)
+			if _rng.randf() < 0.4:
+				_add_box(Vector3(1.1, 0.9, 1.1), Vector3(p.x + 0.2, 1.55, p.y), yaw + 0.3, wood, "CrateTop%d" % placed)
+		else:
+			for k in _rng.randi_range(2, 3):
+				var bp: Vector2 = p + Vector2(_rng.randf_range(-0.9, 0.9), _rng.randf_range(-0.9, 0.9))
+				var barrel := CylinderMesh.new()
+				barrel.top_radius = 0.5
+				barrel.bottom_radius = 0.5
+				barrel.height = 1.1
+				barrel.radial_segments = 10
+				_add_mesh(barrel, Vector3(bp.x, 0.55, bp.y), wood, "Barrel%d_%d" % [placed, k])
+				_add_collider(Vector3(1.0, 1.1, 1.0), Vector3(bp.x, 0.55, bp.y), "BarrelCol")
+		_cover_pos.append(p)
+		placed += 1
+
+	_scatter(c, _scaled(int(st["cover"])), [
+		{"name": "LowWall", "w": Vector2(3.5, 5), "h": Vector2(1.1, 1.4), "d": Vector2(0.8, 1.2), "weight": 3, "mat": "brick"},
+		{"name": "Rubble", "w": Vector2(2.4, 3.6), "h": Vector2(1.0, 1.6), "d": Vector2(2.4, 3.6), "weight": 2, "mat": "concrete"},
+	], 7.0)
 
 
 # ── Hall 1: the ruined nave ──────────────────────────────────────────────────
@@ -1498,7 +1626,7 @@ func _build_chamber_lights(c: Dictionary) -> void:
 	for i in n:
 		var side: float = -1.0 if i % 2 == 0 else 1.0
 		var v: float = v0 + (float(i) + 0.5) / float(n) * l
-		var inset: float = 1.0 if kind == "sconce" else 3.0
+		var inset: float = 1.0 if (kind == "sconce" or kind == "torch") else 3.0
 		var li := OmniLight3D.new()
 		li.name = "Ember%d" % i
 		li.light_color = st["light"]
@@ -1575,6 +1703,21 @@ func _fixture(kind: String, side: float, pos: Vector2, w: float) -> MeshInstance
 			fl2.height = 0.45
 			fl2.radial_segments = 8
 			return _add_mesh(fl2, Vector3(wall_u - side * 0.5, 3.3, pos.y), _shared["flame_red"], "SconceFlame")
+		"torch":
+			var twall: float = side * (w / 2.0)
+			var thandle := CylinderMesh.new()
+			thandle.top_radius = 0.045
+			thandle.bottom_radius = 0.045
+			thandle.height = 0.7
+			var thm := _add_mesh(thandle, Vector3(twall - side * 0.32, 2.6, pos.y), _shared["wood"], "TorchStick")
+			thm.rotation.z = side * 0.4
+			_add_visual_box(Vector3(0.2, 0.2, 0.3), Vector3(twall - side * 0.1, 2.4, pos.y), steel, "TorchBracket")
+			var tfl := CylinderMesh.new()
+			tfl.top_radius = 0.0
+			tfl.bottom_radius = 0.17
+			tfl.height = 0.45
+			tfl.radial_segments = 8
+			return _add_mesh(tfl, Vector3(twall - side * 0.5, 3.0, pos.y), _shared["flame"], "TorchFlame")
 		"lamp":
 			var chain := CylinderMesh.new()
 			chain.top_radius = 0.02
@@ -2107,7 +2250,7 @@ func _start_progression() -> void:
 		_audio.setup(arena_root)
 		_audio.set_state(0)
 	_refresh_lights()
-	_announce(String(c["st"]["name"]))
+	_announce(String(c["st"]["name"]), String(c["st"].get("sub", "")))
 
 
 # The last wave of a hall was cleared: open the way on and hold the next wave until you get there.
@@ -2141,7 +2284,7 @@ func _enter_stage(k: int) -> void:
 	_spawner.set("full_clear_wave", int(c["st"]["last_wave"]))
 	_apply_look(k, false)
 	_refresh_lights()
-	_announce(String(c["st"]["name"]))
+	_announce(String(c["st"]["name"]), String(c["st"].get("sub", "")))
 
 
 func _track_player(delta: float) -> void:
@@ -2183,7 +2326,7 @@ func _is_enclosed(v: float) -> bool:
 	return true     # in a corridor (or a doorway)
 
 
-func _announce(text: String) -> void:
+func _announce(text: String, sub: String = "") -> void:
 	var hud: Node = _spawner.get_node_or_null("WaveHUD")
 	if hud != null and hud.has_method("announce"):
-		hud.announce(text)
+		hud.announce(text, sub)
