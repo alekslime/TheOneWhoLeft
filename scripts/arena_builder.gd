@@ -44,29 +44,29 @@ const STAGES: Array = [
 	{
 		"name": "THE NAVE", "kind": "nave", "w": 0.58, "l": 0.66, "last_wave": 3, "cover": 7, "ceiling": 0.0,
 		"flesh": 0.0, "blood": 0.12, "crack": 0.0, "hell": 0.1, "ritual": 1.0,
-		"ambient": Color(0.34, 0.31, 0.33), "ambient_e": 1.25, "fog": Color(0.08, 0.065, 0.07), "fog_d": 0.006, "sun_e": 1.0,
-		"light": Color(1.0, 0.62, 0.3), "light_e": 4.0, "lights": 8, "light_y": 1.9, "light_range": 26.0,
+		"ambient": Color(0.26, 0.27, 0.31), "ambient_e": 1.25, "fog": Color(0.05, 0.055, 0.07), "fog_d": 0.006, "sun_e": 1.0,
+		"light": Color(0.92, 0.9, 0.85), "light_e": 4.0, "lights": 8, "light_y": 1.9, "light_range": 26.0,
 		"rails": false, "growths": 0, "gibs": 2, "fixture": "brazier", "slab": 2.0, "pitch": 10.0,
 	},
 	{
 		"name": "THE HALL OF HOOKS", "kind": "hall", "w": 0.32, "l": 1.1, "last_wave": 6, "cover": 3, "ceiling": 8.0,
 		"flesh": 0.12, "blood": 0.55, "crack": 0.35, "hell": 0.35, "ritual": 0.0,
-		"ambient": Color(0.36, 0.22, 0.19), "ambient_e": 1.5, "fog": Color(0.07, 0.03, 0.025), "fog_d": 0.007, "sun_e": 0.0,
-		"light": Color(1.0, 0.45, 0.16), "light_e": 8.0, "lights": 12, "light_y": 3.0, "light_range": 22.0,
+		"ambient": Color(0.26, 0.18, 0.2), "ambient_e": 1.5, "fog": Color(0.05, 0.03, 0.04), "fog_d": 0.007, "sun_e": 0.0,
+		"light": Color(0.95, 0.2, 0.15), "light_e": 8.0, "lights": 12, "light_y": 3.0, "light_range": 22.0,
 		"rails": true, "growths": 3, "gibs": 6, "fixture": "sconce", "slab": 1.5, "pitch": 10.0,
 	},
 	{
 		"name": "THE ABATTOIR", "kind": "abattoir", "w": 0.84, "l": 0.84, "last_wave": 9, "cover": 11, "ceiling": 0.0,
 		"flesh": 0.7, "blood": 1.0, "crack": 1.2, "hell": 0.65, "ritual": 0.0,
-		"ambient": Color(0.32, 0.22, 0.20), "ambient_e": 0.8, "fog": Color(0.07, 0.035, 0.03), "fog_d": 0.008, "sun_e": 0.8,
-		"light": Color(1.0, 0.4, 0.12), "light_e": 3.6, "lights": 8, "light_y": 4.6, "light_range": 28.0,
+		"ambient": Color(0.25, 0.14, 0.15), "ambient_e": 0.8, "fog": Color(0.06, 0.025, 0.03), "fog_d": 0.008, "sun_e": 0.8,
+		"light": Color(0.95, 0.12, 0.08), "light_e": 3.6, "lights": 8, "light_y": 4.6, "light_range": 28.0,
 		"rails": true, "growths": 14, "gibs": 16, "fixture": "lamp", "slab": 1.0, "pitch": 12.0,
 	},
 	{
 		"name": "THE BREACH", "kind": "breach", "w": 1.0, "l": 1.0, "last_wave": -1, "cover": 10, "ceiling": 0.0,
 		"flesh": 1.0, "blood": 1.0, "crack": 2.4, "hell": 1.0, "ritual": 1.0,
-		"ambient": Color(0.40, 0.13, 0.09), "ambient_e": 0.9, "fog": Color(0.16, 0.035, 0.02), "fog_d": 0.010, "sun_e": 0.6,
-		"light": Color(1.0, 0.25, 0.06), "light_e": 4.0, "lights": 10, "light_y": 1.6, "light_range": 30.0,
+		"ambient": Color(0.34, 0.08, 0.09), "ambient_e": 0.9, "fog": Color(0.14, 0.02, 0.02), "fog_d": 0.010, "sun_e": 0.6,
+		"light": Color(0.9, 0.05, 0.03), "light_e": 4.0, "lights": 10, "light_y": 1.6, "light_range": 30.0,
 		"rails": true, "growths": 26, "gibs": 30, "fixture": "vent", "slab": 0.0, "pitch": 12.0,
 	},
 ]
@@ -74,10 +74,10 @@ const STAGES: Array = [
 # What drifts through the air of each hall (same order as STAGES).
 # drift = constant push, speed = random wander (m/s), size in metres, life in seconds.
 const MOTES: Array = [
-	{"color": Color(0.8, 0.74, 0.66, 0.55), "amount": 160, "size": 0.05, "drift": Vector3(0.05, -0.06, 0.03), "speed": 0.25, "life": 10.0},   # nave: pale dust
-	{"color": Color(0.75, 0.5, 0.35, 0.5), "amount": 140, "size": 0.05, "drift": Vector3(0.0, -0.04, 0.0), "speed": 0.2, "life": 10.0},       # hooks: warm dust
+	{"color": Color(0.75, 0.78, 0.85, 0.5), "amount": 160, "size": 0.05, "drift": Vector3(0.05, -0.06, 0.03), "speed": 0.25, "life": 10.0},   # nave: pale dust
+	{"color": Color(0.7, 0.6, 0.6, 0.5), "amount": 140, "size": 0.05, "drift": Vector3(0.0, -0.04, 0.0), "speed": 0.2, "life": 10.0},       # hooks: warm dust
 	{"color": Color(0.5, 0.48, 0.46, 0.7), "amount": 260, "size": 0.08, "drift": Vector3(0.12, -0.5, 0.05), "speed": 0.3, "life": 8.0},       # abattoir: falling ash
-	{"color": Color(1.0, 0.4, 0.1, 0.9), "amount": 260, "size": 0.06, "drift": Vector3(0.25, 0.9, 0.1), "speed": 0.5, "life": 6.0},          # breach: rising embers
+	{"color": Color(0.9, 0.08, 0.04, 0.9), "amount": 260, "size": 0.06, "drift": Vector3(0.25, 0.9, 0.1), "speed": 0.5, "life": 6.0},          # breach: rising embers
 ]
 
 const TEX_DIR := "res://assets/arena/"
@@ -196,7 +196,7 @@ uniform float tile = 8.0;
 uniform float crack_energy = 1.2;
 uniform float blood_amount = 1.0;
 uniform float ritual_on = 1.0;
-uniform vec3 floor_tint = vec3(0.62, 0.56, 0.52);
+uniform vec3 floor_tint = vec3(0.55, 0.57, 0.62);
 uniform vec2 ritual_center = vec2(0.0);
 uniform float slab = 0.0;           // metres per floor slab, 0 = none
 varying vec3 wp;
@@ -246,8 +246,8 @@ void fragment() {
 	ALBEDO = col;
 	ROUGHNESS = clamp(mix(0.7 - grime * 0.2, 0.05, wet), 0.05, 0.8);
 	SPECULAR = 0.6;
-	EMISSION = vec3(1.0, 0.22, 0.04) * crack * (0.8 + 0.6 * heat) * crack_energy
-			+ vec3(1.0, 0.3, 0.05) * ritual * (1.2 + 0.6 * heat);
+	EMISSION = vec3(0.9, 0.04, 0.03) * crack * (0.8 + 0.6 * heat) * crack_energy
+			+ vec3(0.9, 0.05, 0.03) * ritual * (1.2 + 0.6 * heat);
 }
 """
 
@@ -286,22 +286,22 @@ uniform float hell = 0.3;
 void sky() {
 	vec3 d = EYEDIR;
 	float up = clamp(d.y, 0.0, 1.0);
-	vec3 hz = mix(vec3(0.11, 0.045, 0.04), vec3(0.28, 0.05, 0.02), hell);
-	vec3 col = mix(hz, vec3(0.012, 0.004, 0.004), pow(up, 0.45));
+	vec3 hz = mix(vec3(0.07, 0.075, 0.095), vec3(0.24, 0.025, 0.025), hell);
+	vec3 col = mix(hz, vec3(0.004, 0.005, 0.01), pow(up, 0.45));
 	if (d.y < 0.0) {
-		col = vec3(0.03, 0.01, 0.006);
+		col = vec3(0.01, 0.01, 0.014);
 	}
 	vec2 uv = d.xz / (abs(d.y) * 0.8 + 0.35);
 	float t = TIME * 0.012;
 	float clouds = fbm(uv * 1.3 + vec2(t, t * 0.5));
-	col += vec3(0.28, 0.035, 0.015) * smoothstep(0.42, 0.78, clouds) * (0.25 + up) * mix(0.45, 1.3, hell);
+	col += mix(vec3(0.14, 0.15, 0.19), vec3(0.28, 0.02, 0.02), hell) * smoothstep(0.42, 0.78, clouds) * (0.25 + up) * mix(0.45, 1.3, hell);
 	float rn = fbm(uv * 0.9 + 3.0 + vec2(0.0, t * 3.0));
 	float rift = 1.0 - smoothstep(0.0, 0.03, abs(rn - 0.5));
 	rift *= smoothstep(0.05, 0.4, d.y);
-	col += vec3(1.0, 0.3, 0.05) * rift * (0.9 + 0.3 * sin(TIME * 0.7 + uv.x * 3.0)) * mix(0.2, 1.4, hell);
+	col += vec3(0.9, 0.05, 0.03) * rift * (0.9 + 0.3 * sin(TIME * 0.7 + uv.x * 3.0)) * mix(0.2, 1.4, hell);
 	float a = dot(d, normalize(sun_dir));
 	float disc = smoothstep(0.9945, 0.9950, a);
-	col += vec3(1.0, 0.25, 0.05) * pow(max(a, 0.0), 80.0) * 1.5;
+	col += mix(vec3(0.7, 0.75, 0.9), vec3(1.0, 0.08, 0.03), hell) * pow(max(a, 0.0), 80.0) * 1.5;
 	col = mix(col, vec3(0.0), disc);
 	COLOR = col;
 }
@@ -323,12 +323,12 @@ void vertex() {
 	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 void fragment() {
-	vec3 horizon = vec3(0.22, 0.05, 0.02);
+	vec3 horizon = mix(vec3(0.1, 0.105, 0.13), vec3(0.2, 0.025, 0.02), hell);
 	float dist = length(wp.xz - arena_center.xz);
 	float h = wp.y - arena_center.y;
 	bool is_top = wn.y > 0.7;
 	float u = dot(wp.xz, vec2(-wn.z, wn.x));
-	vec3 col = vec3(0.014, 0.009, 0.009);
+	vec3 col = vec3(0.008, 0.009, 0.013);
 	col += horizon * 0.9 * (1.0 - smoothstep(0.0, 45.0, h));
 	vec2 cell = vec2(u / 4.0, h / 5.0);
 	vec2 id = floor(cell);
@@ -336,11 +336,11 @@ void fragment() {
 	float lit = step(0.93, hash21(id + 3.7));
 	float win = step(0.25, f.x) * step(f.x, 0.75) * step(0.3, f.y) * step(f.y, 0.7) * lit;
 	win *= is_top ? 0.0 : 1.0;
-	col += vec3(1.0, 0.35, 0.08) * win * (0.7 + 0.3 * sin(TIME * 3.0 + hash21(id) * 20.0)) * (1.0 - lava) * (1.0 - hell * 0.6);
+	col += mix(vec3(0.85, 0.85, 0.8), vec3(1.0, 0.08, 0.04), hell) * win * (0.7 + 0.3 * sin(TIME * 3.0 + hash21(id) * 20.0)) * (1.0 - lava) * (1.0 - hell * 0.6);
 	if (lava > 0.5 || hell > 0.05) {
 		float rn = fbm(vec2(u * 0.05, h * 0.04) + TIME * 0.02);
 		float vein = 1.0 - smoothstep(0.0, 0.035, abs(rn - 0.5));
-		col += vec3(1.0, 0.3, 0.04) * vein * max(lava * 1.6, hell * 1.1);
+		col += vec3(0.9, 0.05, 0.03) * vein * max(lava * 1.6, hell * 1.1);
 	}
 	col = mix(col, horizon * 0.55, (1.0 - exp(-dist * 0.004)) * 0.5);
 	ALBEDO = col;
@@ -575,23 +575,23 @@ func _make_shared() -> void:
 	_shared["wood"] = wood
 
 	var flame := StandardMaterial3D.new()    # fire on braziers and sconces
-	flame.albedo_color = Color(0.2, 0.06, 0.0)
+	flame.albedo_color = Color(0.2, 0.2, 0.2)
 	flame.emission_enabled = true
-	flame.emission = Color(1.0, 0.5, 0.12)
+	flame.emission = Color(0.95, 0.92, 0.85)
 	flame.emission_energy_multiplier = 4.0
 	_shared["flame"] = flame
 
 	var flame_red := StandardMaterial3D.new()    # hell fire
 	flame_red.albedo_color = Color(0.2, 0.0, 0.0)
 	flame_red.emission_enabled = true
-	flame_red.emission = Color(1.0, 0.16, 0.04)
+	flame_red.emission = Color(1.0, 0.05, 0.02)
 	flame_red.emission_energy_multiplier = 4.5
 	_shared["flame_red"] = flame_red
 
 	var bulb := StandardMaterial3D.new()
-	bulb.albedo_color = Color(0.3, 0.2, 0.05)
+	bulb.albedo_color = Color(0.3, 0.05, 0.04)
 	bulb.emission_enabled = true
-	bulb.emission = Color(1.0, 0.72, 0.3)
+	bulb.emission = Color(1.0, 0.1, 0.05)
 	bulb.emission_energy_multiplier = 5.0
 	_shared["bulb"] = bulb
 
@@ -608,9 +608,9 @@ func _make_shared() -> void:
 	quad.material = mote
 	_shared["mote_mesh"] = quad
 
-	# Stained glass: teal and amber mostly, a little red and blue.
+	# Stained glass: bone white and blood red mostly, a little silver and dried blood.
 	var glass: Array = []
-	for col in [Color(0.15, 0.75, 0.8), Color(1.0, 0.6, 0.15), Color(0.9, 0.15, 0.1), Color(0.2, 0.3, 0.9)]:
+	for col in [Color(0.85, 0.88, 0.95), Color(0.85, 0.05, 0.04), Color(0.5, 0.55, 0.65), Color(0.45, 0.02, 0.03)]:
 		var gm := StandardMaterial3D.new()
 		gm.albedo_color = col * 0.25
 		gm.emission_enabled = true
@@ -618,7 +618,7 @@ func _make_shared() -> void:
 		gm.emission_energy_multiplier = 1.6
 		glass.append(gm)
 	_shared["glass"] = glass
-	_shared["glass_colors"] = [Color(0.15, 0.75, 0.8), Color(1.0, 0.6, 0.15), Color(0.9, 0.15, 0.1), Color(0.2, 0.3, 0.9)]
+	_shared["glass_colors"] = [Color(0.85, 0.88, 0.95), Color(0.85, 0.05, 0.04), Color(0.5, 0.55, 0.65), Color(0.45, 0.02, 0.03)]
 
 
 # ── Materials ────────────────────────────────────────────────────────────────
@@ -997,7 +997,7 @@ func _nave_windows(c: Dictionary) -> void:
 	var pitch: float = float(st["pitch"])
 	var glass: Array = _shared["glass"]
 	var cols: Array = _shared["glass_colors"]
-	var pick: Array = [0, 0, 1, 1, 1, 2, 3]      # weights: teal, amber, then a little red and blue
+	var pick: Array = [0, 0, 1, 1, 1, 2, 3]      # weights: bone, blood, then a little silver and dried blood
 	var shaft_shader := Shader.new()
 	shaft_shader.code = SHAFT_SHADER
 	var pane_w: float = 1.2
@@ -1309,7 +1309,7 @@ func _build_corridor(k: int) -> void:
 	# Amber beacon that only lights once the way is open.
 	var beacon := OmniLight3D.new()
 	beacon.name = "Beacon%d" % k
-	beacon.light_color = Color(1.0, 0.65, 0.25)
+	beacon.light_color = Color(0.9, 0.9, 0.85)
 	beacon.omni_range = 18.0
 	beacon.shadow_enabled = false
 	beacon.light_energy = 0.0
@@ -1479,7 +1479,7 @@ func _build_chamber_lights(c: Dictionary) -> void:
 		var flame: MeshInstance3D = _fixture(kind, side, Vector2(li.position.x, v), w)
 		if flame != null:
 			li.set_meta("flame", flame)
-			var sp: CPUParticles3D = _make_particles(6, 1.6, 0.05, Color(1.0, 0.65, 0.2, 1.0))
+			var sp: CPUParticles3D = _make_particles(6, 1.6, 0.05, st["light"])
 			sp.position = flame.position + Vector3(0, 0.3, 0)
 			sp.direction = Vector3.UP
 			sp.spread = 25.0
@@ -1539,7 +1539,7 @@ func _fixture(kind: String, side: float, pos: Vector2, w: float) -> MeshInstance
 			fl2.bottom_radius = 0.17
 			fl2.height = 0.45
 			fl2.radial_segments = 8
-			return _add_mesh(fl2, Vector3(wall_u - side * 0.5, 3.3, pos.y), _shared["flame"], "SconceFlame")
+			return _add_mesh(fl2, Vector3(wall_u - side * 0.5, 3.3, pos.y), _shared["flame_red"], "SconceFlame")
 		"lamp":
 			var chain := CylinderMesh.new()
 			chain.top_radius = 0.02
@@ -1736,7 +1736,7 @@ func _apply_atmosphere() -> void:
 	var sun_dir := Vector3(0.4, 0.47, 0.78).normalized()
 	_sun = level.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
 	if _sun != null:
-		_sun.light_color = Color(0.85, 0.5, 0.35)
+		_sun.light_color = Color(0.75, 0.8, 0.95)
 		_sun.light_energy = 1.0
 		_sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 		_sun.rotation_degrees = Vector3(-28.0, 35.0, 0.0)
