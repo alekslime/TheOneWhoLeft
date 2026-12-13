@@ -22,13 +22,17 @@ uniform float vignette_radius : hint_range(0.0, 2.0) = 0.9;
 // colour grade: near-black, cold shadows, bone highlights, blood kept saturated
 uniform float saturation : hint_range(0.0, 1.0) = 0.2;        // everything that isn't red
 uniform float red_keep : hint_range(0.0, 2.0) = 1.2;          // how much red survives the desaturation
-uniform float black_crush : hint_range(0.0, 0.3) = 0.05;
-uniform float gamma : hint_range(0.5, 2.0) = 1.2;             // above 1 = darker mid-tones, more contrast
+uniform float exposure : hint_range(0.5, 3.0) = 1.4;           // overall brightness before the grade
+uniform float black_crush : hint_range(0.0, 0.3) = 0.02;
+uniform float gamma : hint_range(0.5, 2.0) = 1.05;            // above 1 = darker mid-tones, more contrast
 uniform vec3 shadow_tint : source_color = vec3(0.8, 0.87, 1.0);
 uniform vec3 shadow_tint_hell : source_color = vec3(1.0, 0.65, 0.65);
 uniform vec3 highlight_tint : source_color = vec3(1.0, 0.97, 0.92);
 uniform float hell : hint_range(0.0, 1.0) = 0.0;              // set by the ArenaBuilder, 0 in the nave to 1 in the breach
-uniform float grain_amount : hint_range(0.0, 0.2) = 0.035;    // signed grain, leaves pure black alone
+uniform float grain_amount : hint_range(0.0, 0.3) = 0.09;     // signed grain (fine + coarse), leaves pure black alone
+uniform float sharpen : hint_range(0.0, 3.0) = 1.2;           // crunches texture detail
+uniform float scratch_amount : hint_range(0.0, 0.01) = 0.0015; // vertical film scratches
+uniform float speck_amount : hint_range(0.0, 0.01) = 0.0005;   // dust flecks
 
 float hash(vec2 p){
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -69,7 +73,13 @@ void fragment(){
         col = texture(SCREEN_TEXTURE, uv).rgb;
     }
     
+    // sharpen: push each pixel away from its neighbours
+    vec3 blur = (texture(SCREEN_TEXTURE, uv + vec2(px.x, 0.0)).rgb + texture(SCREEN_TEXTURE, uv - vec2(px.x, 0.0)).rgb
+               + texture(SCREEN_TEXTURE, uv + vec2(0.0, px.y)).rgb + texture(SCREEN_TEXTURE, uv - vec2(0.0, px.y)).rgb) * 0.25;
+    col = max(col + (col - blur) * sharpen, 0.0);
+    
     // grade
+    col *= exposure;
     float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
     float red = clamp((col.r - max(col.g, col.b)) * 3.0 * red_keep, 0.0, 1.0);
     col = mix(vec3(luma), col, mix(saturation, 1.15, red));
@@ -83,7 +93,16 @@ void fragment(){
     
     // grain: signed, on the pixel grid, fades out in the deepest blacks
     float gl = dot(col, vec3(0.2126, 0.7152, 0.0722));
-    col += (hash(uv * vec2(float(resolution_x), float(resolution_y)) + floor(TIME * 20.0)) - 0.5) * grain_amount * smoothstep(0.02, 0.25, gl);
+    vec2 g = uv * vec2(float(resolution_x), float(resolution_y));
+    float fine = hash(g + floor(TIME * 20.0)) - 0.5;
+    float coarse = hash(floor(g * 0.5) + floor(TIME * 12.0) + 7.0) - 0.5;
+    col += (fine * 0.7 + coarse * 0.6) * grain_amount * smoothstep(0.02, 0.25, gl);
+    
+    // film scratches (thin vertical lines that break up) and dust flecks, both flicker
+    float tick = floor(TIME * 10.0);
+    float scratch = step(1.0 - scratch_amount, hash(vec2(floor(g.x * 0.5), tick))) * step(0.35, hash(vec2(floor(g.y * 0.05), tick + 3.0)));
+    float fleck = step(1.0 - speck_amount, hash(floor(g * 0.5) + floor(TIME * 14.0) * 13.0));
+    col += vec3(0.9, 0.88, 0.84) * (scratch * 0.3 + fleck * 0.6);
     
     // vignette
     if(vignette_strength > 0.0){
