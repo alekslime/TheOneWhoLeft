@@ -8,6 +8,8 @@ const MIN_IMPACT_VELOCITY := 0.8  # don't play sound on tiny bumps
 var has_clinked := false           # only play on first impact
 
 func _ready() -> void:
+	if clink_sound:
+		clink_sound.stream = null          # no casing clink, ever
 	life_timer.wait_time = LIFETIME
 	life_timer.one_shot = true
 	life_timer.timeout.connect(_on_expire)
