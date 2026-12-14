@@ -2,12 +2,14 @@ extends CanvasLayer
 
 # --- STATE ---
 var is_paused := false
+static var saved_sensitivity := -1.0   # survives a restart
 
 # --- NODES ---
 @onready var root: Control = $Control
 @onready var overlay: ColorRect = $Control/Overlay
 @onready var panel: Control = $Control/Panel
 @onready var title: Label = $Control/Panel/Title
+@onready var button_list: Control = $Control/Panel/VBoxContainer
 @onready var btn_resume: Button = $Control/Panel/VBoxContainer/Resume
 @onready var btn_restart: Button = $Control/Panel/VBoxContainer/Restart
 @onready var btn_settings: Button = $Control/Panel/VBoxContainer/Settings
@@ -24,21 +26,21 @@ var tween: Tween = null
 
 
 func _ready() -> void:
-	print("root: ", root)
-	print("overlay: ", overlay)
-	print("panel: ", panel)
-	print("settings_panel: ", settings_panel)
-	print("btn_resume: ", btn_resume)
-	print("btn_restart: ", btn_restart)
-	print("btn_settings: ", btn_settings)
-	print("btn_quit: ", btn_quit)
-	print("btn_settings_back: ", btn_settings_back)
-	print("sensitivity_slider: ", sensitivity_slider)
-	print("sensitivity_label: ", sensitivity_label)
+	visible = true          # the level has this node hidden; only $Control should be toggled
 	root.visible = false
 	_connect_buttons()
 	_apply_style()
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_load_sensitivity.call_deferred()
+
+
+func _load_sensitivity() -> void:
+	var player = get_tree().get_first_node_in_group("player")
+	if player:
+		if saved_sensitivity > 0.0:
+			player.set("MOUSE_SENSITIVITY", saved_sensitivity)
+		sensitivity_slider.set_value_no_signal(player.get("MOUSE_SENSITIVITY"))
+	sensitivity_label.text = "SENSITIVITY: %.4f" % sensitivity_slider.value
 
 
 func _apply_style() -> void:
@@ -147,7 +149,8 @@ func _connect_buttons() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
 		if settings_panel and settings_panel.visible:
 			_on_settings_back()
 		else:
@@ -167,6 +170,7 @@ func _open() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	root.visible = true
 	settings_panel.visible = false
+	button_list.visible = true
 
 	# Animate panel sliding in
 	panel.modulate.a = 0.0
@@ -200,18 +204,19 @@ func _on_resume() -> void:
 
 func _on_restart() -> void:
 	get_tree().paused = false
+	Engine.time_scale = 1.0
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	get_tree().reload_current_scene()
 
 
 func _on_settings() -> void:
-	panel.visible = false
+	button_list.visible = false
 	settings_panel.visible = true
 
 
 func _on_settings_back() -> void:
 	settings_panel.visible = false
-	panel.visible = true
+	button_list.visible = true
 
 
 func _on_quit() -> void:
@@ -219,7 +224,8 @@ func _on_quit() -> void:
 
 
 func _on_sensitivity_changed(value: float) -> void:
-	sensitivity_label.text = "SENSITIVITY: " + str(snappedf(value, 0.001))
+	sensitivity_label.text = "SENSITIVITY: %.4f" % value
+	saved_sensitivity = value
 	# Wire to player mouse sensitivity
 	var player = get_tree().get_first_node_in_group("player")
 	if player:
