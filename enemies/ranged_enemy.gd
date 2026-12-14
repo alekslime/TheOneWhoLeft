@@ -39,11 +39,9 @@ var is_dead: bool = false
 # --- HIT FLASH ---
 var flash_timer := 0.0
 const FLASH_DURATION := 0.1
-var original_material: Material = null
 var flash_material: StandardMaterial3D = null
 
 # --- WINDUP MATERIAL ---
-var windup_material: StandardMaterial3D = null
 var windup_glow := 0.0
 
 # --- STAGGER ---
@@ -61,9 +59,24 @@ const STRAFE_SWITCH_MAX := 2.8
 
 const GRAVITY = 24.0
 
+# --- ANIMATION ---
+# Loaded by path, so it works even before Godot has registered the class name.
+const ModelScript = preload("res://enemies/enemy_model.gd")
+const WALK_CLIP_SPEED := 4.5     # higher = slower legs
+const CAST_START := 0.3          # skip the clip's still opening
+const CAST_SPEED := 1.2
+const THROW_START := 1.25        # arm already drawn back
+const THROW_SPEED := 1.3
+const THROW_LEAD := 0.35         # seconds from THROW_START to the release
+const DEATH_SPEED := 1.4
+var meshes: Array = []
+var glow_materials: Array = []   # [mesh, surface, glowing copy of its own material]
+var _casting := ""               # "", "cast" or "throw"
+var _follow_through := 0.0
+
 # --- NODES ---
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
-@onready var mesh: MeshInstance3D = $MeshInstance3D
+@onready var model: ModelScript = $Model
 @onready var hit_sound: AudioStreamPlayer = $HitSound
 @onready var death_sound: AudioStreamPlayer = $DeathSound
 @onready var shoot_point: Marker3D = $ShootPoint
@@ -81,18 +94,20 @@ func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
 	burst_cooldown_timer = randf_range(0.3, burst_cooldown)
 	strafe_timer = randf_range(STRAFE_SWITCH_MIN, STRAFE_SWITCH_MAX)
-	original_material = mesh.get_active_material(0)
+	meshes = model.find_children("*", "MeshInstance3D", true, false)
+	for m in meshes:
+		for i in m.mesh.get_surface_count():
+			var source: Material = m.get_active_material(i)
+			if source is BaseMaterial3D:
+				var glowing: BaseMaterial3D = source.duplicate()
+				glowing.emission_enabled = true
+				glowing.emission = Color(0.94, 0.75, 0.03)
+				glow_materials.append([m, i, glowing])
 	flash_material = StandardMaterial3D.new()
 	flash_material.albedo_color = Color(1, 0.1, 0.1)
 	flash_material.emission_enabled = true
 	flash_material.emission = Color(1, 0, 0)
 	flash_material.emission_energy_multiplier = 2.0
-	windup_material = StandardMaterial3D.new()
-	windup_material.albedo_color = Color(0.9, 0.7, 0.1)
-	windup_material.emission_enabled = true
-	# Corrupt gold glow during chant — matches palette
-	windup_material.emission = Color(0.94, 0.75, 0.03)
-	windup_material.emission_energy_multiplier = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -104,10 +119,15 @@ func _physics_process(delta: float) -> void:
 	if not is_staggered and not is_dodging:
 		_update_state()
 		_handle_state(delta)
+		# Plant the feet while chanting and throwing (it can still dodge).
+		if is_winding_up or is_bursting:
+			velocity.x = 0.0
+			velocity.z = 0.0
 	_handle_burst(delta)
 	_handle_windup_glow(delta)
 	_handle_flash(delta)
 	move_and_slide()
+	_animate(delta)
 
 
 func _handle_gravity(delta: float) -> void:
@@ -242,7 +262,7 @@ func _handle_burst(delta: float) -> void:
 		is_winding_up = true
 		windup_timer = windup_duration
 		shots_fired_in_burst = 0
-		mesh.set_surface_override_material(0, windup_material)
+		_set_glow(true)
 	if is_winding_up:
 		windup_timer -= delta
 		windup_glow = 1.0 - (windup_timer / windup_duration)
@@ -259,7 +279,7 @@ func _handle_burst(delta: float) -> void:
 				is_bursting = false
 				windup_glow = 0.0
 				burst_cooldown_timer = burst_cooldown
-				mesh.set_surface_override_material(0, original_material)
+				_set_glow(false)
 			else:
 				burst_timer = burst_interval
 
@@ -270,19 +290,57 @@ func _cancel_windup() -> void:
 	is_winding_up = false
 	is_bursting = false
 	windup_glow = 0.0
-	mesh.set_surface_override_material(0, original_material)
+	_set_glow(false)
 	burst_cooldown_timer = burst_cooldown * 0.5
 
 
-func _handle_windup_glow(delta: float) -> void:
+func _handle_windup_glow(_delta: float) -> void:
 	if not is_winding_up and not is_bursting:
 		return
 	var pulse = sin(windup_glow * PI * 6.0) * 0.15 + windup_glow
 	pulse = clamp(pulse, 0.0, 1.0)
 	# Corrupt gold chant glow — matches palette
-	windup_material.emission = Color(0.94, lerp(0.3, 0.75, pulse), 0.03)
-	windup_material.emission_energy_multiplier = lerp(1.0, 8.0, pulse)
-	windup_material.albedo_color = Color(lerp(0.6, 0.94, pulse), lerp(0.4, 0.75, pulse), 0.03)
+	for g in glow_materials:
+		g[2].emission = Color(0.94, lerp(0.3, 0.75, pulse), 0.03)
+		g[2].emission_energy_multiplier = lerp(0.05, 0.55, pulse)
+
+
+func _set_glow(on: bool) -> void:
+	for g in glow_materials:
+		g[0].set_surface_override_material(g[1], g[2] if on else null)
+
+
+func _set_flash(on: bool) -> void:
+	for m in meshes:
+		m.material_override = flash_material if on else null
+
+
+func _animate(delta: float) -> void:
+	_follow_through -= delta
+	if player == null:
+		return
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if state == State.REPOSITION and speed > 1.0 and _casting == "" and not is_staggered and not is_dodging:
+		model.face(model.global_position + Vector3(velocity.x, 0.0, velocity.z))
+	else:
+		model.face(player.global_position)
+	if is_winding_up and windup_timer > THROW_LEAD:
+		if _casting != "cast":
+			_casting = "cast"
+			model.play("cast", CAST_SPEED, CAST_START)
+	elif is_winding_up or is_bursting:
+		if _casting != "throw":
+			_casting = "throw"
+			model.play("throw", THROW_SPEED, THROW_START)
+		_follow_through = 0.4
+	else:
+		if _casting == "throw" and _follow_through > 0.0:
+			return
+		_casting = ""
+		if speed > 0.5:
+			model.play("walk", clampf(speed / WALK_CLIP_SPEED, 0.8, 2.2))
+		else:
+			model.play("idle")
 
 
 func _fire_projectile() -> void:
@@ -319,22 +377,23 @@ func take_damage(amount: float) -> void:
 
 func _flash_hit() -> void:
 	flash_timer = FLASH_DURATION
-	mesh.set_surface_override_material(0, flash_material)
+	_set_flash(true)
 
 
 func _handle_flash(delta: float) -> void:
 	if flash_timer > 0:
 		flash_timer -= delta
 		if flash_timer <= 0:
-			if is_winding_up or is_bursting:
-				mesh.set_surface_override_material(0, windup_material)
-			else:
-				mesh.set_surface_override_material(0, original_material)
+			_set_flash(false)
 
 
 func die() -> void:
 	is_dead = true
 	state = State.DEAD
+	collision_layer = 0          # shots and the player pass through the body
+	_set_flash(false)
+	_set_glow(false)
+	model.play("death", DEATH_SPEED)
 	death_sound.play()
 	GameManager.register_kill()
 	if player:

@@ -4,8 +4,9 @@
 [ext_resource type="PackedScene" uid="uid://cw3uwcigopehd" path="res://enemies/EnemyProjectile.tscn" id="2_o20mk"]
 [ext_resource type="AudioStream" uid="uid://3wo65aecbkbu" path="res://assets/sounds/enemy_hit.mp3" id="3_smfiu"]
 [ext_resource type="AudioStream" uid="uid://i7ki6lnrffo3" path="res://assets/sounds/enemy_death.mp3" id="4_8ir81"]
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_o20mk"]
+[ext_resource type="Script" path="res://enemies/enemy_model.gd" id="5_model"]
+[ext_resource type="PackedScene" uid="uid://cvoogmd0muqqx" path="res://assets/enemy_meshes/clergy/clergy.fbx" id="6_body"]
+[ext_resource type="AnimationLibrary" path="res://assets/enemy_meshes/clergy/clergy_anims.res" id="7_anims"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_o20mk"]
 
@@ -17,10 +18,15 @@ projectile_scene = ExtResource("2_o20mk")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=383656293]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1286230039]
-mesh = SubResource("CapsuleMesh_o20mk")
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 0, -1, 0)
+script = ExtResource("5_model")
+animations = ExtResource("7_anims")
+
+[node name="Body" parent="Model" instance=ExtResource("6_body")]
 
 [node name="ShootPoint" type="Marker3D" parent="." unique_id=1760183278]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 
 [node name="HitSound" type="AudioStreamPlayer" parent="." unique_id=148160864]
 stream = ExtResource("3_smfiu")
