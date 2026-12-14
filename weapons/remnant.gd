@@ -25,7 +25,7 @@ func _ready() -> void:
 	if has_node("WeaponAnimator"): animator = $WeaponAnimator
 	if fire_sound:
 		fire_sound.stream = load("res://assets/audio/weapons/revolver_shot.mp3")
-		fire_sound.volume_db = -6.0
+		fire_sound.volume_db = 0.0
 	if reload_sound:
 		reload_sound.stream = load("res://assets/audio/weapons/reload.mp3")
 	if cock_sound:

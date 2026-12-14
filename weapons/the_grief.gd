@@ -34,7 +34,7 @@ func _ready() -> void:
 	if has_node("CockSound"): cock_sound = $CockSound
 	if fire_sound:
 		fire_sound.stream = load("res://assets/audio/weapons/shotgun_shot.mp3")
-		fire_sound.volume_db = -4.0
+		fire_sound.volume_db = 0.0
 	if reload_sound:
 		reload_sound.stream = load("res://assets/audio/weapons/reload.mp3")
 	if cock_sound:
