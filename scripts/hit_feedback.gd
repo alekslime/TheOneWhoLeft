@@ -59,7 +59,7 @@ func _on_hit(hit: Object, pos: Vector3, normal: Vector3, _damage: float, crit: b
 	if killed:
 		return    # the kill event handles the marker and sound
 	_show_marker(Kind.CRIT if crit else Kind.HIT)
-	_play(_crit_player if crit else _hit_player, 1.0)
+	# No hit/crit tick: the 1800/2600 Hz sine pings were the 'clinks' on every enemy hit.
 	if hit is Node3D and is_instance_valid(hit):
 		_flash_enemy(hit)
 
