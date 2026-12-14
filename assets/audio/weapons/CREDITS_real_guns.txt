@@ -1,7 +1,3 @@
-Real firearm recordings: The Free Firearm Sound Library (CC0 1.0)
-Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney - https://opengameart.org/content/the-free-firearm-sound-library
-Single takes cut by github.com/blkpanfa/sidekick-sounds (CC0). Here layered with a synthesized sub thump, a
-stone-room echo tail, softened highs and soft saturation, then loudness-normalised to mono mp3.
-  shotgun_shot.mp3  <- gun/shotgun/nova-near-shot1                    (Benelli Nova 12 gauge, near mic)
-  revolver_shot.mp3 <- gun/revolver/smith-wesson-642-near-shot1       (S&W 642 revolver, near mic)
-  smg_fire.mp3      <- gun/automatic/carl-gustav-m45-near-shot1       (Carl Gustav M/45 SMG, near mic)
+Unprocessed real recordings (only trimmed, faded at the cut, peak-normalised, mono mp3).
+The Free Firearm Sound Library, CC0 1.0 - Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney
+https://opengameart.org/content/the-free-firearm-sound-library  (single takes via github.com/blkpanfa/sidekick-sounds, CC0)
