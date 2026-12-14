@@ -40,7 +40,6 @@ var is_dead: bool = false
 # --- HIT FLASH ---
 var flash_timer := 0.0
 const FLASH_DURATION := 0.08
-var original_material: Material = null
 var windup_material: StandardMaterial3D = null
 var flash_material: StandardMaterial3D = null
 
@@ -54,9 +53,24 @@ var is_staggered := false
 
 const GRAVITY = 24.0
 
+# --- ANIMATION ---
+# Loaded by path, so it works even before Godot has registered the class name.
+const ModelScript = preload("res://enemies/enemy_model.gd")
+const RUN_CLIP_SPEED := 7.1      # m/s the run covers at normal speed (stops foot sliding)
+# Pieces of the one jump-attack clip: [start time, playback speed]
+const CLIP_CROUCH := [0.05, 1.0]     # wind-up
+const CLIP_AIR := [0.55, 2.6]        # flight
+const CLIP_LAND := [1.55, 2.0]       # slam and stand up
+const CLIP_SWIPE := [1.35, 1.2]      # close-range attack
+const DEATH_SPEED := 1.6
+const CORPSE_TIME := 2.4
+var _shown_state: State = State.IDLE
+var _swing_time := 0.0
+
 # --- NODES ---
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
-@onready var mesh: MeshInstance3D = $MeshInstance3D
+@onready var model: ModelScript = $Model
+var meshes: Array = []           # every mesh on the character, for the glow and the hit flash
 @onready var hit_sound: AudioStreamPlayer = $HitSound
 @onready var death_sound: AudioStreamPlayer = $DeathSound
 @onready var attack_timer: Timer = $AttackTimer
@@ -76,7 +90,7 @@ func _ready() -> void:
 	leap_cooldown_timer = randf_range(0.5, LEAP_COOLDOWN_MAX)
 	orbit_dir = 1.0 if randf() > 0.5 else -1.0
 	orbit_timer = randf_range(ORBIT_SWITCH_MIN, ORBIT_SWITCH_MAX)
-	original_material = mesh.get_active_material(0)
+	meshes = model.find_children("*", "MeshInstance3D", true, false)
 	flash_material = StandardMaterial3D.new()
 	windup_material = StandardMaterial3D.new()
 	windup_material.albedo_color = Color(1.0, 0.45, 0.1)
@@ -92,6 +106,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if is_dead:
+		_handle_gravity(delta)      # a kill mid-leap still falls to the floor
+		velocity.x = 0.0
+		velocity.z = 0.0
+		move_and_slide()
 		return
 	_handle_gravity(delta)
 	_handle_stagger(delta)
@@ -101,6 +119,44 @@ func _physics_process(delta: float) -> void:
 		_handle_state(delta)
 	_handle_flash(delta)
 	move_and_slide()
+	_animate(delta)
+
+
+func _set_look(material: Material) -> void:
+	for m in meshes:
+		m.material_override = material
+
+
+func _animate(delta: float) -> void:
+	_swing_time -= delta
+	var changed := state != _shown_state
+	_shown_state = state
+	if player == null:
+		return
+	var speed := Vector2(velocity.x, velocity.z).length()
+	# Run the way it's actually moving while circling; otherwise face the player.
+	if state == State.CHASE and speed > 1.0 and not is_staggered:
+		model.face(model.global_position + Vector3(velocity.x, 0.0, velocity.z))
+	elif state != State.LEAP:
+		model.face(player.global_position)
+	match state:
+		State.WINDUP:
+			if changed:
+				model.play("leap", CLIP_CROUCH[1], CLIP_CROUCH[0])
+		State.LEAP:
+			if changed:
+				model.face(model.global_position + lunge_dir)
+				model.play("leap", CLIP_AIR[1], CLIP_AIR[0])
+		State.RECOVER:
+			if changed:
+				model.play("leap", CLIP_LAND[1], CLIP_LAND[0])
+		_:
+			if _swing_time > 0.0:
+				return
+			if state == State.CHASE and speed > 0.5:
+				model.play("run", clampf(speed / RUN_CLIP_SPEED, 0.7, 1.8))
+			else:
+				model.play("idle")
 
 
 func _handle_gravity(delta: float) -> void:
@@ -127,7 +183,7 @@ func _start_windup() -> void:
 	state = State.WINDUP
 	action_timer = WINDUP_TIME
 	leap_cooldown_timer = randf_range(LEAP_COOLDOWN_MIN, LEAP_COOLDOWN_MAX)
-	mesh.set_surface_override_material(0, windup_material)
+	_set_look(windup_material)
 	if GameManager.juice and global_position.distance_to(player.global_position) < 20.0:
 		GameManager.juice.play("tell", -8.0, 1.0, 0.08)
 
@@ -145,7 +201,7 @@ func _commit_lunge() -> void:
 	leap_time = 0.0
 	leap_hit = false
 	state = State.LEAP
-	mesh.set_surface_override_material(0, original_material)
+	_set_look(null)
 
 
 func _land() -> void:
@@ -242,6 +298,8 @@ func _face_player() -> void:
 func _on_attack_timer_timeout() -> void:
 	if state == State.ATTACK and player != null:
 		player.take_damage(attack_damage)
+		_swing_time = attack_timer.wait_time
+		model.play("leap", CLIP_SWIPE[1], CLIP_SWIPE[0])
 
 
 func take_damage(amount: float) -> void:
@@ -256,7 +314,7 @@ func take_damage(amount: float) -> void:
 		is_leaping = false
 		if state == State.WINDUP or state == State.LEAP:
 			state = State.CHASE
-			mesh.set_surface_override_material(0, original_material)
+			_set_look(null)
 	_flash_hit()
 	hit_sound.play()
 	if current_health <= 0:
@@ -265,26 +323,29 @@ func take_damage(amount: float) -> void:
 
 func _flash_hit() -> void:
 	flash_timer = FLASH_DURATION
-	mesh.set_surface_override_material(0, flash_material)
+	_set_look(flash_material)
 
 
 func _handle_flash(delta: float) -> void:
 	if flash_timer > 0:
 		flash_timer -= delta
 		if flash_timer <= 0:
-			mesh.set_surface_override_material(0, windup_material if state == State.WINDUP else original_material)
+			_set_look(windup_material if state == State.WINDUP else null)
 
 
 func die() -> void:
 	is_dead = true
 	state = State.DEAD
+	collision_layer = 0          # shots and the player pass through the body
+	_set_look(null)
+	model.play("death", DEATH_SPEED)
 	death_sound.play()
 	GameManager.register_kill()
 	if player:
 		player.add_rage(18.0)
 	_spawn_death_particles()
 	_try_drop_health()
-	await get_tree().create_timer(0.3).timeout
+	await get_tree().create_timer(CORPSE_TIME).timeout
 	queue_free()
 
 
