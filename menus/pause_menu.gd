@@ -2,6 +2,10 @@ extends CanvasLayer
 
 # --- STATE ---
 var is_paused := false
+
+const FONT := preload("res://assets/font/DeadSecretary.ttf")
+const BONE := Color(0.92, 0.89, 0.82)
+const BLOOD := Color(0.9, 0.12, 0.08)
 static var saved_sensitivity := -1.0   # survives a restart
 
 # --- NODES ---
@@ -44,81 +48,80 @@ func _load_sensitivity() -> void:
 
 
 func _apply_style() -> void:
-	if overlay:
-		overlay.color = Color(0.0, 0.0, 0.0, 0.0)
+	overlay.color = Color(0.0, 0.0, 0.0, 0.0)
+	panel.custom_minimum_size = Vector2(420, 0)
+	panel.add_theme_constant_override("separation", 26)
 
-	if panel:
-		panel.custom_minimum_size = Vector2(420, 0)
+	_style_text(title, 92, BONE)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text = "PAUSED"
 
-	if title:
-		title.add_theme_font_size_override("font_size", 36)
-		title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2))
-		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		title.text = "PAUSED"
+	var labels := ["RESUME", "RESTART", "SETTINGS", "QUIT"]
+	var buttons := [btn_resume, btn_restart, btn_settings, btn_quit]
+	for i in buttons.size():
+		buttons[i].text = labels[i]
+		_style_button(buttons[i])
+	btn_settings_back.text = "BACK"
+	_style_button(btn_settings_back)
 
-	# Force button labels and style
-	var button_labels = ["RESUME", "RESTART", "SETTINGS", "QUIT"]
-	var buttons = [btn_resume, btn_restart, btn_settings, btn_quit]
-	for i in range(buttons.size()):
-		if buttons[i]:
-			buttons[i].text = button_labels[i]
-			_style_button(buttons[i])
-
-	if btn_quit:
-		btn_quit.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
-
-	if btn_settings_back:
-		btn_settings_back.text = "BACK"
-		_style_button(btn_settings_back)
+	_style_text(sensitivity_label, 30, BONE)
+	sensitivity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_style_slider()
 
 
+func _style_text(node: Control, size: int, color: Color) -> void:
+	node.add_theme_font_override("font", FONT)
+	node.add_theme_font_size_override("font_size", size)
+	node.add_theme_color_override("font_color", color)
+	node.add_theme_color_override("font_outline_color", Color.BLACK)
+	node.add_theme_constant_override("outline_size", 10)
+
+
+# Bare bone-white text; the option you're on turns red and gets a claw mark.
 func _style_button(btn: Button) -> void:
-	btn.custom_minimum_size = Vector2(320, 48)
-	btn.add_theme_font_size_override("font_size", 18)
-	btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-	btn.add_theme_color_override("font_hover_color", Color(1.0, 0.85, 0.2, 1))
-	btn.add_theme_color_override("font_pressed_color", Color(1.0, 0.85, 0.2, 1))
-	btn.add_theme_color_override("font_focus_color", Color(1, 1, 1, 1))
+	btn.custom_minimum_size = Vector2(320, 56)
+	_style_text(btn, 46, BONE)
+	for state in ["font_hover_color", "font_focus_color", "font_hover_pressed_color", "font_pressed_color"]:
+		btn.add_theme_color_override(state, BLOOD)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		btn.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	btn.mouse_entered.connect(btn.grab_focus)
+	btn.focus_entered.connect(btn.queue_redraw)
+	btn.focus_exited.connect(btn.queue_redraw)
+	btn.draw.connect(_draw_mark.bind(btn))
 
-	var normal = StyleBoxFlat.new()
-	normal.bg_color = Color(0.15, 0.15, 0.15, 0.95)
-	normal.corner_radius_top_left = 3
-	normal.corner_radius_top_right = 3
-	normal.corner_radius_bottom_left = 3
-	normal.corner_radius_bottom_right = 3
-	normal.content_margin_left = 12
-	normal.content_margin_right = 12
-	normal.content_margin_top = 8
-	normal.content_margin_bottom = 8
 
-	var hover = StyleBoxFlat.new()
-	hover.bg_color = Color(0.25, 0.20, 0.05, 0.95)
-	hover.border_width_bottom = 2
-	hover.border_color = Color(1.0, 0.85, 0.2, 1.0)
-	hover.corner_radius_top_left = 3
-	hover.corner_radius_top_right = 3
-	hover.corner_radius_bottom_left = 3
-	hover.corner_radius_bottom_right = 3
-	hover.content_margin_left = 12
-	hover.content_margin_right = 12
-	hover.content_margin_top = 8
-	hover.content_margin_bottom = 8
+func _draw_mark(btn: Button) -> void:
+	if not btn.has_focus():
+		return
+	var half: float = FONT.get_string_size(btn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x * 0.5
+	var mid := btn.size * 0.5
+	for side in [-1.0, 1.0]:
+		var x: float = mid.x + side * (half + 30.0)
+		for i in 3:     # three scratches
+			var at := Vector2(x + side * i * 9.0, mid.y)
+			btn.draw_line(at + Vector2(6, -16), at + Vector2(-6, 16), Color.BLACK, 7.0)
+			btn.draw_line(at + Vector2(6, -16), at + Vector2(-6, 16), BLOOD, 3.0)
 
-	var pressed = StyleBoxFlat.new()
-	pressed.bg_color = Color(0.08, 0.08, 0.08, 0.95)
-	pressed.corner_radius_top_left = 3
-	pressed.corner_radius_top_right = 3
-	pressed.corner_radius_bottom_left = 3
-	pressed.corner_radius_bottom_right = 3
-	pressed.content_margin_left = 12
-	pressed.content_margin_right = 12
-	pressed.content_margin_top = 8
-	pressed.content_margin_bottom = 8
 
-	btn.add_theme_stylebox_override("normal", normal)
-	btn.add_theme_stylebox_override("hover", hover)
-	btn.add_theme_stylebox_override("pressed", pressed)
-	btn.add_theme_stylebox_override("focus", normal)
+func _style_slider() -> void:
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(BONE, 0.35)
+	track.content_margin_top = 2
+	track.content_margin_bottom = 2
+	var filled: StyleBoxFlat = track.duplicate()
+	filled.bg_color = BLOOD
+	sensitivity_slider.add_theme_stylebox_override("slider", track)
+	sensitivity_slider.add_theme_stylebox_override("grabber_area", filled)
+	sensitivity_slider.add_theme_stylebox_override("grabber_area_highlight", filled)
+	var knob := Image.create(22, 22, false, Image.FORMAT_RGBA8)
+	for y in 22:
+		for x in 22:
+			var d := absf(x - 10.5) + absf(y - 10.5)
+			if d <= 11.0:
+				knob.set_pixel(x, y, BONE if d <= 8.0 else Color.BLACK)
+	for icon in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		sensitivity_slider.add_theme_icon_override(icon, ImageTexture.create_from_image(knob))
 
 
 func _connect_buttons() -> void:
@@ -171,6 +174,7 @@ func _open() -> void:
 	root.visible = true
 	settings_panel.visible = false
 	button_list.visible = true
+	btn_resume.grab_focus.call_deferred()
 
 	# Animate panel sliding in
 	panel.modulate.a = 0.0
@@ -181,7 +185,7 @@ func _open() -> void:
 	tween.set_parallel(true)
 	tween.tween_property(panel, "modulate:a", 1.0, 0.18)
 	tween.tween_property(panel, "position:y", panel.position.y - 20.0, 0.18).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	tween.tween_property(overlay, "color:a", 0.72, 0.2)
+	tween.tween_property(overlay, "color:a", 0.82, 0.2)
 
 
 func _close() -> void:
@@ -212,11 +216,13 @@ func _on_restart() -> void:
 func _on_settings() -> void:
 	button_list.visible = false
 	settings_panel.visible = true
+	btn_settings_back.grab_focus.call_deferred()
 
 
 func _on_settings_back() -> void:
 	settings_panel.visible = false
 	button_list.visible = true
+	btn_settings.grab_focus.call_deferred()
 
 
 func _on_quit() -> void:
