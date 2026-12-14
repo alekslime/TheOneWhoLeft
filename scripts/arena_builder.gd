@@ -236,7 +236,6 @@ void fragment() {
 	float crack = 1.0 - smoothstep(0.0, 0.03, abs(c - 0.5));
 	crack *= smoothstep(0.4, 0.6, fbm(p * 0.1 + 9.0));
 	crack *= 1.0 - wet;
-	float heat = 0.5 + 0.5 * sin(TIME * 1.3 + p.x * 0.05);
 
 	// Summoning circle etched into the floor around the player's start.
 	vec2 rc = p - ritual_center;
@@ -251,8 +250,15 @@ void fragment() {
 	ALBEDO = col;
 	ROUGHNESS = clamp(mix(0.7 - grime * 0.2, 0.05, wet), 0.05, 0.8);
 	SPECULAR = 0.6;
-	// No emission: cracks and ritual lines are darker stained marks instead of glowing ones.
-	ALBEDO = mix(ALBEDO, vec3(0.03, 0.004, 0.004), clamp(crack * 0.6 + ritual * 0.5, 0.0, 0.8));
+	// Cracks and ritual lines hold pooled blood: dark, glossy red in the grooves, no emission.
+	// crack_energy scales how many cracks a hall has (the Cellar has none).
+	float crack_amt = crack * clamp(crack_energy * 0.6, 0.0, 1.0);
+	float line = clamp(crack_amt + ritual, 0.0, 1.0);
+	float core = smoothstep(0.35, 1.0, line);                          // deeper in the middle, lighter at the meniscus
+	vec3 pooled = mix(vec3(0.24, 0.02, 0.014), vec3(0.075, 0.004, 0.004), core);
+	ALBEDO = mix(ALBEDO, pooled, line * 0.92);
+	ROUGHNESS = mix(ROUGHNESS, 0.08, line);
+	SPECULAR = mix(SPECULAR, 0.5, line);
 }
 """
 

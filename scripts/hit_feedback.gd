@@ -59,7 +59,7 @@ func _on_hit(hit: Object, pos: Vector3, normal: Vector3, _damage: float, crit: b
 	if killed:
 		return    # the kill event handles the marker and sound
 	_show_marker(Kind.CRIT if crit else Kind.HIT)
-	# No hit/crit tick: the 1800/2600 Hz sine pings were the 'clinks' on every enemy hit.
+	_play(_crit_player if crit else _hit_player, 1.0)
 	if hit is Node3D and is_instance_valid(hit):
 		_flash_enemy(hit)
 
@@ -120,9 +120,11 @@ func _draw_marker() -> void:
 # ── Sounds (generated, no audio files needed) ────────────────────────────────
 
 func _build_sounds() -> void:
-	_hit_player = _make_player(_make_tone(1800.0, 0.05, 40.0, 0.15), -8.0)
-	_crit_player = _make_player(_make_tone(2600.0, 0.09, 28.0, 0.1), -6.0)
-	_kill_player = _make_player(_make_tone(520.0, 0.16, 16.0, 0.45), -4.0)
+	# Wet impact thumps instead of pings: a low sine that drops in pitch plus a dull noise burst.
+	# Nothing above ~2 kHz, so there is nothing to ring or 'clink'.
+	_hit_player = _make_player(_make_thump(150.0, 60.0, 0.11, 34.0, 0.45, 1100.0), -5.0)
+	_crit_player = _make_player(_make_thump(210.0, 50.0, 0.17, 24.0, 0.55, 1700.0), -3.0)
+	_kill_player = _make_player(_make_thump(120.0, 36.0, 0.34, 11.0, 0.6, 2200.0), -1.0)
 
 
 func _make_player(stream: AudioStream, volume_db: float) -> AudioStreamPlayer:
@@ -131,6 +133,31 @@ func _make_player(stream: AudioStream, volume_db: float) -> AudioStreamPlayer:
 	p.volume_db = volume_db
 	add_child(p)
 	return p
+
+
+func _make_thump(f_start: float, f_end: float, duration: float, decay: float, noise: float, noise_cut: float) -> AudioStreamWAV:
+	var rate: int = 22050
+	var count: int = int(rate * duration)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var phase: float = 0.0
+	var lp: float = 0.0
+	var a: float = clampf(noise_cut * TAU / rate, 0.0, 1.0)    # one-pole low-pass: dull, wet noise
+	for i in count:
+		var t: float = float(i) / rate
+		var env: float = exp(-decay * t)
+		var f: float = f_end + (f_start - f_end) * exp(-t * 35.0)    # pitch drops fast: a thud, not a tone
+		phase += TAU * f / rate
+		lp += a * ((randf() * 2.0 - 1.0) - lp)
+		var attack: float = minf(t / 0.004, 1.0)                     # 4 ms ramp, no click at the start
+		var s: float = (sin(phase) * (1.0 - noise) + lp * noise * 3.0) * env * attack
+		data.encode_s16(i * 2, int(clampf(s, -1.0, 1.0) * 30000.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.stereo = false
+	wav.data = data
+	return wav
 
 
 func _make_tone(freq: float, duration: float, decay: float, noise: float) -> AudioStreamWAV:
@@ -156,7 +183,7 @@ func _play(p: AudioStreamPlayer, pitch: float) -> void:
 	if now - _last_sound_ms < SOUND_COOLDOWN_MS:
 		return    # shotgun pellets would otherwise stack into noise
 	_last_sound_ms = now
-	p.pitch_scale = pitch * randf_range(0.95, 1.05)
+	p.pitch_scale = pitch * randf_range(0.9, 1.1)
 	p.play()
 
 
