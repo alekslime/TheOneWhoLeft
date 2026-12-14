@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ijt8dg8xm0pj"
-path="res://.godot/imported/leaper_0.png-ff0feacc38e9a0b9f70b901d618786e3.ctex"
+path.s3tc="res://.godot/imported/leaper_0.png-ff0feacc38e9a0b9f70b901d618786e3.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "22a4766e97eaa61f99bfc0d0693f9a31"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/enemy_meshes/leaper/leaper_0.png"
-dest_files=["res://.godot/imported/leaper_0.png-ff0feacc38e9a0b9f70b901d618786e3.ctex"]
+dest_files=["res://.godot/imported/leaper_0.png-ff0feacc38e9a0b9f70b901d618786e3.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
