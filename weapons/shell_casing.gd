@@ -28,9 +28,7 @@ func _on_body_entered(body: Node) -> void:
 	if linear_velocity.length() < MIN_IMPACT_VELOCITY:
 		return
 	has_clinked = true
-	if clink_sound:
-		clink_sound.pitch_scale = randf_range(0.85, 1.15)
-		clink_sound.play()
+	# Shell casings are silent now: the clink sound was removed on purpose.
 
 
 func _on_expire() -> void:
