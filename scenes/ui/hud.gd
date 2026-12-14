@@ -21,11 +21,7 @@ var fire_vignette: ColorRect = null
 var crit_flash_rect: ColorRect = null
 
 # --- DASH CHARGE ICONS ---
-const DASH_ICON_SIZE = 14
-const DASH_ICON_GAP = 6
-const DASH_ICON_MARGIN = 16
-var dash_icons: Array = []
-var dash_fill_bars: Array = []
+var dash_shards: Control = null
 
 # --- RAGE BAR EFFECTS ---
 var rage_pulse_time := 0.0
@@ -78,27 +74,9 @@ func _build_reactive_hud(parent: Control) -> void:
 		parent.move_child(widget, death_screen.get_index())   # stays under the death screen
 
 func _build_dash_icons(parent: Control) -> void:
-	var total_width = 3 * DASH_ICON_SIZE + 2 * DASH_ICON_GAP
-	var start_x = get_viewport().get_visible_rect().size.x / 2.0 - total_width / 2.0
-	var y = get_viewport().get_visible_rect().size.y - DASH_ICON_MARGIN - DASH_ICON_SIZE - 40
-
-	for i in range(3):
-		var frame = ColorRect.new()
-		frame.size = Vector2(DASH_ICON_SIZE, DASH_ICON_SIZE)
-		frame.position = Vector2(start_x + i * (DASH_ICON_SIZE + DASH_ICON_GAP), y)
-		frame.color = Color(0.3, 0.3, 0.3, 0.9)
-		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		parent.add_child(frame)
-
-		var fill = ColorRect.new()
-		fill.size = Vector2(DASH_ICON_SIZE, DASH_ICON_SIZE)
-		fill.position = Vector2(0, 0)
-		fill.color = Color(0.9, 0.85, 0.2, 1.0)
-		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		frame.add_child(fill)
-
-		dash_icons.append(frame)
-		dash_fill_bars.append(fill)
+	dash_shards = load("res://ui/hud/dash_shards.gd").new()
+	parent.add_child(dash_shards)
+	parent.move_child(dash_shards, death_screen.get_index())
 
 func _process(delta: float) -> void:
 	# Low health desaturation
@@ -137,20 +115,8 @@ func _process(delta: float) -> void:
 			Vector2(31, 575), 0.25)
 
 func update_dash_charges(charges: int, recharge_timers: Array, recharge_time: float) -> void:
-	for i in range(3):
-		if i >= dash_fill_bars.size():
-			break
-		var fill: ColorRect = dash_fill_bars[i]
-		if i < charges:
-			fill.color = Color(0.9, 0.85, 0.2, 1.0)
-			fill.size = Vector2(DASH_ICON_SIZE, DASH_ICON_SIZE)
-			fill.position = Vector2(0, 0)
-		else:
-			var t = 1.0 - clamp(recharge_timers[i] / recharge_time, 0.0, 1.0)
-			var fill_height = DASH_ICON_SIZE * t
-			fill.color = Color(0.5, 0.5, 0.5, 0.6)
-			fill.size = Vector2(DASH_ICON_SIZE, fill_height)
-			fill.position = Vector2(0, DASH_ICON_SIZE - fill_height)
+	if dash_shards:
+		dash_shards.set_charges(charges, recharge_timers, recharge_time)
 
 func flash_damage() -> void:
 	vignette_alpha = 0.7
