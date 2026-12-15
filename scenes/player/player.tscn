@@ -41,16 +41,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -0.5)
 script = ExtResource("2_gmlin")
 
 [node name="Remnant" parent="Head/Camera3D/WeaponHolder" unique_id=79001301 instance=ExtResource("4_fm80t")]
-transform = Transform3D(-0.035, 0, -3.059797e-09, 0, 0.035, 0, 3.059797e-09, 0, -0.035, 0.525, -0.1, -0.655)
+transform = Transform3D(0.992546, 0.00637815, 0.121702, 0, 0.99863, -0.052336, -0.121869, 0.0519459, 0.991186, 0.27, 0.06, 0)
 
 [node name="AshenRepeater" parent="Head/Camera3D/WeaponHolder" unique_id=1769328427 instance=ExtResource("5_gx1jg")]
-transform = Transform3D(-2.4466424, 0, 0.12822331, 0, 2.45, 0, -0.12822331, 0, -2.4466424, 0.24, 0.095, -0.005)
+transform = Transform3D(0.994522, 0.00364799, 0.104465, 0, 0.999391, -0.0348995, -0.104528, 0.0347083, 0.993916, 0.32, -0.02, -0.14)
 
 [node name="TheGrief" parent="Head/Camera3D/WeaponHolder" unique_id=173919637 instance=ExtResource("6_ugbui")]
-transform = Transform3D(-0.34934717, 0, 0.021366982, 0, 0.35, 0, -0.021366982, 0, -0.34934717, 0.19, -0.09, 0.16)
+transform = Transform3D(0.994522, 0.00364799, 0.104465, 0, 0.999391, -0.0348995, -0.104528, 0.0347083, 0.993916, 0.33, -0.03, 0)
 
 [node name="HollowRound" parent="Head/Camera3D/WeaponHolder" unique_id=1481437668 instance=ExtResource("7_fcs02")]
-transform = Transform3D(-0.05455401, -1.0783223, 1.4151485, 0.41834447, 1.3683431, 1.0587847, -1.7292807, 0.3650452, 0.21149527, -0.035, 0.16, -0.08)
+transform = Transform3D(0.994522, 0.00364799, 0.104465, 0, 0.999391, -0.0348995, -0.104528, 0.0347083, 0.993916, 0.32, -0.04, -0.1)
 projectile_scene = ExtResource("8_myrg7")
 
 [node name="MeleeSystem" type="Node3D" parent="Head/Camera3D" unique_id=733479838]
