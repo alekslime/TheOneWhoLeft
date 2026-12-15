@@ -27,6 +27,7 @@ const CROUCH_SPEED := 5.5       # was 8
 const JUMP_VELOCITY := 10.0    # was 11
 const GRAVITY := 42.0           # was 34 (heavier, shorter hang time)
 const MAX_FALL_SPEED := 70.0
+const DEATH_CAM_HEIGHT := 0.2
 
 # --- ACCELERATION ---
 const ACCEL_GROUND := 90.0     # was 150
@@ -162,6 +163,10 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	if is_dead:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		velocity.y = maxf(velocity.y - GRAVITY * delta, -MAX_FALL_SPEED)
+		move_and_slide()
 		return
 	_tick_timers(delta)
 
@@ -477,21 +482,49 @@ func die() -> void:
 		return
 	is_dead = true
 	current_health = 0
-	shake(0.45)
-	Engine.time_scale = 0.12
-	await get_tree().create_timer(0.4).timeout
+	time_scale_target = 1.0
 	Engine.time_scale = 1.0
+	velocity.x = 0.0
+	velocity.z = 0.0
 	if death_sound:
 		death_sound.play()
 	if hud:
 		hud.update_health(0, max_health)
 		hud.show_death_screen()
-	velocity = Vector3.ZERO
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	if weapon_manager and weapon_manager.current_weapon:
 		weapon_manager.current_weapon.can_fire = false
 	footstep_sound.stop()
 	rage_breathing_sound.stop()
+	_drop_camera()
+
+
+func _drop_camera() -> void:
+	var holder: Node3D = camera.get_node_or_null("WeaponHolder") as Node3D
+	if holder:
+		holder.visible = false
+	var hand: Node3D = camera.get_node_or_null("Hand") as Node3D
+	if hand:
+		hand.visible = false
+
+	var from: Vector3 = head.global_position
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 6.0)
+	query.exclude = [get_rid()]
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	var origin_to_floor: float = STAND_HEIGHT * 0.5
+	if is_on_floor() and not hit.is_empty():
+		origin_to_floor = global_position.y - (hit["position"] as Vector3).y
+	var rest_y: float = DEATH_CAM_HEIGHT - origin_to_floor
+	var side: float = 1.0 if randf() < 0.5 else -1.0
+
+	var tween: Tween = create_tween()
+	tween.tween_property(head, "position:y", rest_y, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(head, "rotation:x", 0.1, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(camera, "rotation:z", side * deg_to_rad(78.0), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(camera, "position", Vector3(0.0, default_camera_y, 0.0), 0.3)
+	tween.parallel().tween_property(self, "rotation:y", rotation.y + side * 0.5, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(head, "position:y", rest_y + 0.12, 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(head, "position:y", rest_y, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 
 
 func shake(intensity: float) -> void:
