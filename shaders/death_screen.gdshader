@@ -1,61 +1,59 @@
 shader_type canvas_item;
 
-uniform float progress : hint_range(0.0, 1.0) = 0.0;
-uniform float time_val : hint_range(0.0, 100.0) = 0.0;
+uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
+uniform float fade : hint_range(0.0, 1.0) = 0.0;
+uniform float lids : hint_range(0.0, 1.0) = 0.0;
+
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float vein(vec2 p) {
+	float a = sin(p.x * 38.0 + sin(p.y * 9.0) * 2.5);
+	float b = sin(p.y * 31.0 + sin(p.x * 7.0) * 2.0);
+	return pow(1.0 - abs(a * b), 6.0);
+}
 
 void fragment() {
-    vec2 uv = UV;
+	vec2 uv = UV;
+	vec2 c = uv - 0.5;
+	float r = length(c * vec2(1.0, 0.75));
+	float beat = pow(0.5 + 0.5 * sin(TIME * 2.4), 8.0);
 
-    // --- VOID DISTORTION (dominant) ---
-    float void_strength = progress * 0.04;
-    uv += vec2(
-        sin(uv.y * 8.0 + time_val * 2.0) * void_strength,
-        cos(uv.x * 6.0 + time_val * 1.5) * void_strength
-    );
+	float blur = fade * 3.0;
+	vec3 col;
+	col.r = textureLod(screen_tex, SCREEN_UV - c * 0.03 * fade, blur).r;
+	col.g = textureLod(screen_tex, SCREEN_UV, blur).g;
+	col.b = textureLod(screen_tex, SCREEN_UV + c * 0.03 * fade, blur).b;
 
-    // --- FLESH WARP ---
-    float flesh = sin(uv.x * 20.0 + time_val) * cos(uv.y * 20.0 - time_val * 0.7);
-    uv += vec2(flesh * 0.008 * progress, flesh * 0.005 * progress);
+	float lum = dot(col, vec3(0.299, 0.587, 0.114));
+	col = mix(col, vec3(lum) * vec3(1.0, 0.72, 0.7), fade * 0.9);
+	col *= mix(1.0, 0.45, fade);
 
-    // --- GLITCH HORIZONTAL SLICE ---
-    float slice = floor(uv.y * 40.0) / 40.0;
-    float glitch_trigger = step(0.92, sin(slice * 200.0 + time_val * 8.0));
-    float glitch_offset = (fract(sin(slice * 91.3 + time_val) * 4831.2) - 0.5) * 0.04 * progress;
-    uv.x += glitch_offset * glitch_trigger;
+	float vig = smoothstep(0.18 - beat * (1.0 - lids) * 0.06, 0.62, r);
+	col = mix(col, vec3(0.38, 0.0, 0.02), vig * fade * 0.85);
 
-    // --- VOID COLOR BASE ---
-    // Deep purple-black void pulling inward from edges
-    float dist = distance(UV, vec2(0.5, 0.5));
-    float vignette = smoothstep(0.3, 0.85, dist);
-    vec3 void_color = mix(vec3(0.04, 0.0, 0.08), vec3(0.0, 0.0, 0.0), vignette);
+	float cols = floor(uv.x * 64.0);
+	float fx = fract(uv.x * 64.0);
+	float reach = (0.01 + hash(vec2(cols, 3.7)) * 0.3) * fade * fade;
+	reach *= 1.0 - pow(abs(fx - 0.5) * 2.0, 3.0) * 0.6;
+	float drip = 1.0 - smoothstep(reach - 0.012, reach, uv.y);
+	drip *= step(0.35, hash(vec2(cols, 9.1)));
+	col = mix(col, vec3(0.3, 0.0, 0.01), drip * 0.9 * smoothstep(0.0, 0.3, fade));
 
-    // --- BLOOD FLOOD from edges ---
-    float blood_edge = smoothstep(0.35, 0.75, dist) * progress;
-    float blood_drip = sin(uv.x * 30.0 + time_val * 0.5) * 0.5 + 0.5;
-    blood_drip = pow(blood_drip, 3.0) * 0.3;
-    vec3 blood_color = vec3(0.55, 0.0, 0.0) + vec3(blood_drip * 0.2, 0.0, 0.0);
-    vec3 col = mix(void_color, blood_color, blood_edge * 0.85);
+	float on = smoothstep(0.0, 0.05, lids);
+	float arch = c.x * c.x * 1.1;
+	float edge = lids * 0.5 + arch * sin(lids * 3.14159) * 0.7;
+	float gap = min(uv.y - edge, (1.0 - uv.y) - edge);
+	col *= 1.0 - smoothstep(0.16, 0.0, gap) * on * 0.85;
+	float lid_mask = 1.0 - smoothstep(-0.006, 0.006, gap);
+	float v = vein(uv * vec2(1.0, 0.6) + vec2(0.0, TIME * 0.01));
+	vec3 lid_col = vec3(0.07, 0.0, 0.01) + vec3(0.12, 0.0, 0.015) * v;
+	lid_col *= 0.8 + beat * 0.5;
+	lid_col += vec3(0.25, 0.02, 0.02) * smoothstep(0.05, 0.0, abs(gap)) * on;
+	col = mix(col, lid_col, lid_mask * on);
 
-    // --- COSMIC EYE PULSE (void iris pattern) ---
-    float eye_dist = distance(UV, vec2(0.5, 0.48));
-    float iris = smoothstep(0.22, 0.18, eye_dist) * progress;
-    float pupil = smoothstep(0.07, 0.04, eye_dist) * progress;
-    float iris_pattern = sin(eye_dist * 80.0 - time_val * 2.0) * 0.5 + 0.5;
-    vec3 iris_color = mix(vec3(0.25, 0.0, 0.35), vec3(0.55, 0.0, 0.6), iris_pattern);
-    col = mix(col, iris_color, iris * 0.6);
-    col = mix(col, vec3(0.0, 0.0, 0.0), pupil);
+	col += (hash(uv * 1000.0 + fract(TIME) * 50.0) - 0.5) * 0.05 * fade;
 
-    // --- SCANLINES ---
-    float scan = sin(UV.y * 800.0) * 0.04 * progress;
-    col -= scan;
-
-    // --- RGB SPLIT on glitch ---
-    float r_shift = glitch_trigger * glitch_offset * 2.0;
-    col.r += r_shift * progress;
-    col.b -= r_shift * progress;
-
-    // --- FADE IN ---
-    float alpha = smoothstep(0.0, 0.3, progress);
-
-    COLOR = vec4(col, alpha);
+	COLOR = vec4(col, 1.0);
 }

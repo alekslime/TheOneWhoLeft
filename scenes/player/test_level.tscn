@@ -191,8 +191,8 @@ light_color = Color(1, 0.33333334, 0.18039216, 1)
 light_energy = 1.891
 light_indirect_energy = 13.8
 light_volumetric_fog_energy = 15.109
-directional_shadow_mode = 0
 sky_mode = 1
+directional_shadow_mode = 0
 
 [node name="Forest" parent="." unique_id=405674404 instance=ExtResource("30_77k2j")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.185753, 0)
