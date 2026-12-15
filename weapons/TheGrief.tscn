@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bgntb5pydi8e0"]
 
 [ext_resource type="Script" uid="uid://c5a1ipw7wu8fw" path="res://weapons/the_grief.gd" id="1_slfk7"]
-[ext_resource type="PackedScene" uid="uid://dmg3qadyguxpw" path="res://assets/gun/apex_legends_peacekeeper_shotgun.glb" id="2_6xnwa"]
+[ext_resource type="PackedScene" uid="uid://c374lt41w3ssv" path="res://assets/gun/stylized_game-ready_shotgun.glb" id="2_6xnwa"]
 [ext_resource type="PackedScene" uid="uid://blenit6xr3wp6" path="res://weapons/BulletTrace.tscn" id="2_euayn"]
 [ext_resource type="Script" uid="uid://btrlgcfrjt20h" path="res://weapons/weapon_animator.gd" id="4_1kyf7"]
 
@@ -22,14 +22,19 @@ bullet_trace_scene = ExtResource("2_euayn")
 [node name="CockSound" type="AudioStreamPlayer3D" parent="." unique_id=2143938616]
 volume_db = -21.538
 
-[node name="Sketchfab_Scene" parent="." unique_id=324355118 instance=ExtResource("2_6xnwa")]
-transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+[node name="WeaponMesh" type="Node3D" parent="." unique_id=324355118]
+
+[node name="Model" parent="WeaponMesh" instance=ExtResource("2_6xnwa")]
+transform = Transform3D(0, 0, -0.022, 0, 0.022, 0, 0.022, 0, 0, 0, 0.0132, 0.11)
+
+[node name="belt_low" parent="WeaponMesh/Model/Sketchfab_model/1c175bc1f92f47a8a9e0b4b91f261665_fbx/RootNode"]
+visible = false
 
 [node name="FirePoint" type="Node3D" parent="." unique_id=735846766]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75735193, 2.0665812)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0561, -0.79706)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2004884612]
 
 [node name="WeaponAnimator" type="Node" parent="." unique_id=785863105 node_paths=PackedStringArray("weapon_mesh")]
 script = ExtResource("4_1kyf7")
-weapon_mesh = NodePath("../Sketchfab_Scene")
+weapon_mesh = NodePath("../WeaponMesh")
