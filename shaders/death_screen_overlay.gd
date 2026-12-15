@@ -4,7 +4,10 @@ const FONT: Font = preload("res://assets/font/DeadSecretary.ttf")
 const DEATH_SHADER: Shader = preload("res://shaders/death_screen.gdshader")
 const STAT_CAPTIONS: Array[String] = ["WAVE", "KILLS", "TIME", "SCORE"]
 
+const SAVE_PATH: String = "user://best_score.cfg"
+
 static var best_score: int = 0
+static var _best_loaded: bool = false
 
 var fx_material: ShaderMaterial
 var content: CenterContainer
@@ -19,6 +22,7 @@ var can_restart: bool = false
 
 
 func _ready() -> void:
+	_load_best()
 	layer = 10
 	visible = false
 	_build_ui()
@@ -101,6 +105,25 @@ func show_death() -> void:
 	_play_sequence()
 
 
+# Best score survives closing the game: it is read once from user:// and written
+# the moment a run beats it (so a crash or alt-F4 right after dying loses nothing).
+static func _load_best() -> void:
+	if _best_loaded:
+		return
+	_best_loaded = true
+	var cfg: ConfigFile = ConfigFile.new()
+	if cfg.load(SAVE_PATH) == OK:
+		best_score = maxi(int(cfg.get_value("best", "score", 0)), 0)
+
+
+static func _save_best() -> void:
+	var cfg: ConfigFile = ConfigFile.new()
+	cfg.set_value("best", "score", best_score)
+	var err: Error = cfg.save(SAVE_PATH)
+	if err != OK:
+		push_warning("Could not save best score (error %d)" % err)
+
+
 func _populate() -> void:
 	stat_values[0].text = str(maxi(GameManager.wave, 1))
 	stat_values[1].text = str(GameManager.kills)
@@ -115,7 +138,9 @@ func _populate() -> void:
 	else:
 		best_label.text = "BEST  %d" % best_score
 		best_label.add_theme_color_override("font_color", Color(0.5, 0.4, 0.4))
-	best_score = maxi(best_score, GameManager.score)
+	if GameManager.score > best_score:
+		best_score = GameManager.score
+		_save_best()
 
 
 func _set_param(value: float, param: String) -> void:
