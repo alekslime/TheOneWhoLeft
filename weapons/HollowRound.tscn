@@ -1,14 +1,14 @@
 [gd_scene format=3 uid="uid://bwe15l2nimykx"]
 
+[ext_resource type="PackedScene" uid="uid://cnniqw0wlyftk" path="res://assets/gun/m32_mgl_old_version.glb" id="1_c43ws"]
 [ext_resource type="Script" uid="uid://beyllghitln6g" path="res://weapons/hollow_round.gd" id="1_rep6q"]
 [ext_resource type="Script" uid="uid://btrlgcfrjt20h" path="res://weapons/weapon_animator.gd" id="3_ikdoj"]
-[ext_resource type="PackedScene" uid="uid://cp2dmusjbf5j8" path="res://assets/gun/new/m32_mgl_old_version.glb" id="4_glcrc"]
 
 [node name="HollowRound" type="Node3D" unique_id=1481437668]
 script = ExtResource("1_rep6q")
 
 [node name="FirePoint" type="Node3D" parent="." unique_id=1730178447]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3113322, -0.1426861, 0.06368045)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.097, -0.61)
 
 [node name="FireTimer" type="Timer" parent="." unique_id=821082799]
 
@@ -20,9 +20,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3113322, -0.1426861, 0.0636
 
 [node name="EmptySound" type="AudioStreamPlayer3D" parent="." unique_id=180564238]
 
+[node name="WeaponMesh" type="Node3D" parent="." unique_id=824532558]
+
+[node name="Model" parent="WeaponMesh" instance=ExtResource("1_c43ws")]
+transform = Transform3D(0, 0, -0.1, 0, 0.1, 0, 0.1, 0, 0, 0, -0.11, -0.14)
+
 [node name="WeaponAnimator" type="Node" parent="." unique_id=605905632 node_paths=PackedStringArray("weapon_mesh")]
 script = ExtResource("3_ikdoj")
-weapon_mesh = NodePath("")
-
-[node name="Sketchfab_Scene2" parent="." unique_id=1701214701 instance=ExtResource("4_glcrc")]
-transform = Transform3D(-0.07917216, 0.011360387, 0.0016465915, 0.010435334, 0.066447884, 0.043310303, 0.0047826166, 0.04307692, -0.067242146, -0.08601618, -0.23189183, -3.3944845e-05)
+weapon_mesh = NodePath("../WeaponMesh")
