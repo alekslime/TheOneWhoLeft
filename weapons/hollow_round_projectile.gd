@@ -87,7 +87,7 @@ func _implode() -> void:
 	explosion_audio.global_position = global_position
 	explosion_audio.stream = load("res://assets/audio/weapons/explosion.mp3")
 	explosion_audio.pitch_scale = randf_range(1.4, 1.6)
-	explosion_audio.volume_db = -18.0
+	explosion_audio.volume_db = +4.0
 	explosion_audio.play()
 	await get_tree().create_timer(1.0).timeout
 	explosion_audio.queue_free()
