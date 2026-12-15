@@ -2,17 +2,20 @@
 
 [ext_resource type="Script" uid="uid://bfa402r6wimju" path="res://weapons/remnant.gd" id="1_53dqc"]
 [ext_resource type="PackedScene" uid="uid://blenit6xr3wp6" path="res://weapons/BulletTrace.tscn" id="2_my7me"]
-[ext_resource type="PackedScene" uid="uid://cshh7rcfl4qe" path="res://assets/gun/heavy_revolver_concept.glb" id="2_v7avc"]
+[ext_resource type="PackedScene" uid="uid://bull13qjv7rrk" path="res://assets/gun/tf2_hd_revolver.glb" id="2_v7avc"]
 [ext_resource type="Script" uid="uid://btrlgcfrjt20h" path="res://weapons/weapon_animator.gd" id="4_gu1ob"]
 
 [node name="Remnant" type="Node3D" unique_id=79001301]
 script = ExtResource("1_53dqc")
 bullet_trace_scene = ExtResource("2_my7me")
 
-[node name="Sketchfab_Scene" parent="." unique_id=1848214949 instance=ExtResource("2_v7avc")]
+[node name="WeaponMesh" type="Node3D" parent="." unique_id=1848214949]
+
+[node name="Model" parent="WeaponMesh" instance=ExtResource("2_v7avc")]
+transform = Transform3D(-0.028, 0, 0, 0, 0.028, 0, 0, 0, -0.028, 0, 0.0448, -0.0224)
 
 [node name="FirePoint" type="Node3D" parent="." unique_id=1989877710]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055908978, 6.732785, 22.54773)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1148, -0.42588)
 
 [node name="FireTimer" type="Timer" parent="." unique_id=1076593880]
 
@@ -30,4 +33,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055908978, 6.732785, 22.547
 
 [node name="WeaponAnimator" type="Node" parent="." unique_id=1332415077 node_paths=PackedStringArray("weapon_mesh")]
 script = ExtResource("4_gu1ob")
-weapon_mesh = NodePath("../Sketchfab_Scene")
+weapon_mesh = NodePath("../WeaponMesh")
