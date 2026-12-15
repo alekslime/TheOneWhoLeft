@@ -1,0 +1,18 @@
+Weapon models (all from Sketchfab)
+
+tf2_hd_revolver.glb             "[TF2 HD] Revolver" by JotC (https://sketchfab.com/IceFredd)
+                                https://sketchfab.com/3d-models/tf2-hd-revolver-d0c8c30432594356976ec847be89de1c
+                                License: SKETCHFAB Standard (https://sketchfab.com/licenses)
+
+stylized_game-ready_shotgun.glb "Stylized Game-Ready Shotgun" by Webster3D (https://sketchfab.com/Webster3D)
+                                https://sketchfab.com/3d-models/stylized-game-ready-shotgun-29d11d0546d6481e99170fc576c27a8b
+                                License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+                                Modified for this project: sling strap hidden, rescaled/reoriented.
+
+ar-15.glb                       "AR-15" by Elisei (https://sketchfab.com/elisei_)
+                                https://sketchfab.com/3d-models/ar-15-0c0d5b602c3d494b8ab2078f737aef28
+                                License: SKETCHFAB Standard (https://sketchfab.com/licenses)
+
+m32_mgl_old_version.glb         "M32 MGL (old version)" by ardickasaretas (https://sketchfab.com/ardickasaretas)
+                                https://sketchfab.com/3d-models/m32-mgl-old-version-7e8cf6e624ed4b4ebeea8eff77a105dd
+                                License: SKETCHFAB Standard (https://sketchfab.com/licenses)
