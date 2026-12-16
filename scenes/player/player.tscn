@@ -29,6 +29,7 @@ shape = SubResource("CapsuleShape3D_x7p2l")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Head" unique_id=1286173871]
+transform = Transform3D(0.99991435, 5.7113954e-05, 0.0130894715, 0, 0.99999046, -0.004363309, -0.013089596, 0.004362935, 0.9999048, -0.002511438, 0.00083714724, -0.191849)
 fov = 68.1
 
 [node name="Hand" type="Node3D" parent="Head/Camera3D" unique_id=893320645]
