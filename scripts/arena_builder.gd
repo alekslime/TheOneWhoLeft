@@ -34,6 +34,9 @@ var sound: bool = true           # door sounds, ambience per hall, random creaks
 var ambient_energy: float = 0.6          # raise this if it gets too dark to play (scales every hall's ambient)
 var ground_fog_density: float = 0.12     # extra mist that sits low, around knee height
 var ground_fog_height: float = 5.0       # metres above the floor
+var hell_upgrade: bool = true            # the Breach as a ruined gothic cathedral (scripts/hell_arena.gd). false = the old Breach
+var hell_quality: int = 1                # 0 = lean (integrated GPUs), 1 = full
+var hell_glow: bool = true               # bloom on the Breach's emissives. Off is a bit cheaper
 
 # ── Layout ───────────────────────────────────────────────────────────────────
 const DOOR_W := 6.0              # doorway and corridor width (a double gate, three people abreast)
@@ -498,6 +501,9 @@ func _build() -> void:
 
 	if atmosphere:
 		_apply_atmosphere()
+		if _cathedral != null:
+			_cathedral.attach_sky(_sky_mat, _env)
+			_cathedral.connect_spawner(_spawner)
 	if backdrop:
 		_build_backdrop()
 
@@ -515,10 +521,12 @@ func _plan_layout() -> void:
 		var st: Dictionary = STAGES[i]
 		var w: float = float(st["w"]) * size
 		var l: float = float(st["l"]) * size
+		var gd: float = float(st.get("gate_depth", 0.0)) if hell_upgrade else 0.0   # extra length behind the invisible wall: the stairs
+		l += gd
 		var v0: float = -l / 2.0
 		if i > 0:
 			v0 = float(_chambers[i - 1]["v1"]) + wall_thickness * 2.0 + CORRIDOR_LEN
-		_chambers.append({"i": i, "st": st, "w": w, "l": l, "v0": v0, "v1": v0 + l, "lights": []})
+		_chambers.append({"i": i, "st": st, "w": w, "l": l, "v0": v0, "v1": v0 + l, "vp": v0 + l - gd, "lights": []})
 
 
 # Everything solid the level has inside the footprint of the whole chain when it runs along d.
@@ -883,9 +891,17 @@ func _build_chamber(c: Dictionary) -> void:
 	_cover_pos.clear()
 	_chain_xf.clear()
 
+	# The Breach gets black gothic stone everywhere instead of the brick/concrete/flesh shader.
+	var is_breach: bool = _cathedral != null and String(st["kind"]) == "breach"
+	if is_breach:
+		var hs: Material = _cathedral.stone_material()
+		for key in ["wall_ew", "wall_ns", "hellstone", "brick", "concrete", "corrugated", "rib"]:
+			_m[key] = hs
+
 	_build_floor(c)
 	_build_chamber_walls(c)
-	_wall_dressing(c)
+	if not is_breach:
+		_wall_dressing(c)
 	if float(st["ceiling"]) > 0.0:
 		var w: float = c["w"]
 		var t: float = wall_thickness
@@ -1451,7 +1467,10 @@ func _scatter(c: Dictionary, count: int, kinds: Array, sep: float) -> void:
 		var h: float = _rng.randf_range(k["h"].x, k["h"].y)
 		var d: float = _rng.randf_range(k["d"].x, k["d"].y)
 		var yaw: float = deg_to_rad(_rng.randi_range(0, 11) * 15.0)
-		_add_box(Vector3(w, h, d), Vector3(p.x, h / 2.0 - 0.1, p.y), yaw, _m[k["mat"]], "%s%d" % [k["name"], placed])
+		if k.has("gothic") and _cathedral != null:
+			_cathedral.add_cover(String(k["gothic"]), Vector3(p.x, 0.0, p.y), Vector3(w, h, d), yaw)
+		else:
+			_add_box(Vector3(w, h, d), Vector3(p.x, h / 2.0 - 0.1, p.y), yaw, _m[k["mat"]], "%s%d" % [k["name"], placed])
 		_cover_pos.append(p)
 		placed += 1
 
