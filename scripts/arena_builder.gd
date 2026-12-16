@@ -83,6 +83,7 @@ const MOTES: Array = [
 ]
 
 const TEX_DIR := "res://assets/arena/"
+const HellArena := preload("res://scripts/hell_arena.gd")
 
 # Shared noise used by all three shaders.
 # Faint additive beam of coloured light from a window to the floor. Soft at the edges, fades out.
@@ -483,6 +484,12 @@ func _build() -> void:
 	_floor_shader = Shader.new()
 	_floor_shader.code = FLOOR_SHADER.replace("//NOISE//", NOISE_GLSL)
 	_make_shared()
+
+	if atmosphere and hell_upgrade:
+		var bc: Dictionary = _chambers[_chambers.size() - 1]
+		_cathedral = HellArena.new()
+		_cathedral.setup(arena_root, float(bc["w"]), float(bc["v0"]), float(bc["v1"]), float(bc["vp"]), wall_height - 12.0, wall_thickness, ground_y, seed_value, hell_quality)
+		_cathedral.set_active(false)     # switched on when the way into the Breach opens
 
 	for c in _chambers:
 		_build_chamber(c)
