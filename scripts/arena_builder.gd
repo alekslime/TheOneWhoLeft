@@ -2383,6 +2383,8 @@ func _on_wave_cleared(wave: int) -> void:
 	if wave < int(_chambers[_stage]["st"]["last_wave"]):
 		return
 	_gate_open = true
+	if _cathedral != null and _stage + 1 == _chambers.size() - 1:
+		_cathedral.set_active(true)      # the Breach shows up through the open door
 	_spawner.set("hold_waves", true)
 	_spawner.set("hold_message", "THE WAY FORWARD IS OPEN")
 	_set_door(_chambers[_stage]["exit_door"], true)
@@ -2396,6 +2398,8 @@ func _on_wave_cleared(wave: int) -> void:
 func _enter_stage(k: int) -> void:
 	_stage = k
 	_gate_open = false
+	if _cathedral != null:
+		_cathedral.set_active(k >= _chambers.size() - 1)
 	var c: Dictionary = _chambers[k]
 	_set_door(c["entry_door"], false)
 	if _audio != null:
