@@ -2250,9 +2250,14 @@ func _apply_look(k: int, instant: bool) -> void:
 	var fog: Color = st["fog"]
 	var fog_d: float = float(st["fog_d"]) * 1.6      # haze
 	var hell: float = float(st["hell"])
+	var sun_col: Color = st.get("sun_color", Color(0.75, 0.8, 0.95))
 	if _look_tween != null:
 		_look_tween.kill()
+	if _env != null:
+		_env.glow_enabled = hell_glow and _cathedral != null and hell >= 0.99
 	if instant or _env == null:
+		if _sun != null:
+			_sun.light_color = sun_col
 		if _env != null:
 			_env.ambient_light_color = amb
 			_env.ambient_light_energy = amb_e
@@ -2265,6 +2270,8 @@ func _apply_look(k: int, instant: bool) -> void:
 	_look_tween.tween_property(_env, "ambient_light_energy", amb_e, 3.0)
 	_look_tween.tween_property(_env, "fog_light_color", fog, 3.0)
 	_look_tween.tween_property(_env, "fog_density", fog_d, 3.0)
+	if _sun != null:
+		_look_tween.tween_property(_sun, "light_color", sun_col, 3.0)
 	_look_tween.tween_method(_set_hell, _hell, hell, 4.0)
 
 
