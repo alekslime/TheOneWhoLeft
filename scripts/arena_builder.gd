@@ -2035,6 +2035,11 @@ func _add_blood_pool(pos: Vector3, r: float) -> void:
 func _build_dressing(c: Dictionary) -> void:
 	var st: Dictionary = c["st"]
 	var d: Dictionary = DRESS[int(c["i"])]
+	if _cathedral != null and String(st["kind"]) == "breach":
+		d = d.duplicate()
+		d["drums"] = 0
+		d["pipes"] = false
+		d["beams"] = false
 	var w: float = c["w"]
 	var v0: float = c["v0"]
 	var v1: float = c["v1"]
@@ -2216,7 +2221,12 @@ func _apply_atmosphere() -> void:
 		# Wet floor reflects the embers.
 		_env.ssr_enabled = true
 		_env.ssr_max_steps = 48
-		_env.glow_enabled = false      # no bloom: it made every lit surface glow
+		_env.glow_enabled = false      # off in the halls: it made every lit surface glow. The Breach turns it on (see _apply_look)
+		_env.glow_hdr_threshold = 1.25   # only things brighter than white bloom: the halo, the portal, the veins
+		_env.glow_intensity = 0.7
+		_env.glow_strength = 1.0
+		_env.glow_bloom = 0.0
+		_env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 
 	var crt := level.get_node_or_null("CanvasLayer/ColorRect2") as ColorRect
 	if crt != null:
