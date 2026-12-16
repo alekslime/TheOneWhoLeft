@@ -1405,7 +1405,9 @@ func _kind_abattoir(c: Dictionary) -> void:
 
 func _kind_breach(c: Dictionary) -> void:
 	var st: Dictionary = c["st"]
-	var vm: float = (float(c["v0"]) + float(c["v1"])) / 2.0
+	var vm: float = (float(c["v0"]) + float(c.get("vp", c["v1"]))) / 2.0
+	if _cathedral != null:
+		_cathedral.build()
 
 	var rift_mat := StandardMaterial3D.new()
 	rift_mat.albedo_color = Color(0.05, 0.01, 0.0)
@@ -1434,11 +1436,19 @@ func _kind_breach(c: Dictionary) -> void:
 	_lights.append(l)
 	(c["lights"] as Array).append(l)
 
-	_scatter(c, _scaled(int(st["cover"])), [
-		{"name": "Hellstone", "w": Vector2(2.0, 3.5), "h": Vector2(7, 12), "d": Vector2(2.0, 3.5), "weight": 4, "mat": "hellstone"},
-		{"name": "HighBlock", "w": Vector2(5, 7), "h": Vector2(3.0, 3.6), "d": Vector2(5, 7), "weight": 2, "mat": "corrugated"},
-		{"name": "LowWall", "w": Vector2(4, 7), "h": Vector2(1.1, 1.4), "d": Vector2(0.8, 1.3), "weight": 2, "mat": "brick"},
-	], 6.0)
+	if _cathedral != null:
+		# Ruined cathedral furniture: broken columns, sarcophagi, standing arch ruins.
+		_scatter(c, _scaled(int(st["cover"])), [
+			{"name": "Column", "gothic": "column", "w": Vector2(2.1, 2.8), "h": Vector2(7, 12), "d": Vector2(2.1, 2.8), "weight": 4, "mat": "hellstone"},
+			{"name": "Sarcophagus", "gothic": "sarcophagus", "w": Vector2(4.5, 6.5), "h": Vector2(1.5, 1.9), "d": Vector2(1.9, 2.6), "weight": 2, "mat": "hellstone"},
+			{"name": "ArchRuin", "gothic": "arch", "w": Vector2(6.5, 8.0), "h": Vector2(8, 10), "d": Vector2(1.4, 1.8), "weight": 2, "mat": "hellstone"},
+		], 6.0)
+	else:
+		_scatter(c, _scaled(int(st["cover"])), [
+			{"name": "Hellstone", "w": Vector2(2.0, 3.5), "h": Vector2(7, 12), "d": Vector2(2.0, 3.5), "weight": 4, "mat": "hellstone"},
+			{"name": "HighBlock", "w": Vector2(5, 7), "h": Vector2(3.0, 3.6), "d": Vector2(5, 7), "weight": 2, "mat": "corrugated"},
+			{"name": "LowWall", "w": Vector2(4, 7), "h": Vector2(1.1, 1.4), "d": Vector2(0.8, 1.3), "weight": 2, "mat": "brick"},
+		], 6.0)
 
 
 # ── Cover ────────────────────────────────────────────────────────────────────
