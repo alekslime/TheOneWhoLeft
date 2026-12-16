@@ -912,7 +912,7 @@ func _build_chamber(c: Dictionary) -> void:
 	_build_dressing(c)
 	_build_chamber_lights(c)
 	_build_motes(c)
-	c["rect"] = _world_rect(-float(c["w"]) / 2.0, float(c["w"]) / 2.0, float(c["v0"]), float(c["v1"]))
+	c["rect"] = _world_rect(-float(c["w"]) / 2.0, float(c["w"]) / 2.0, float(c["v0"]), float(c.get("vp", c["v1"])))
 	c["name_idx"] = i
 
 
