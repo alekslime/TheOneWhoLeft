@@ -67,8 +67,8 @@ const STAGES: Array = [
 	{
 		"name": "THE BREACH", "sub": "It was watching the whole time.", "kind": "breach", "w": 0.42, "l": 0.5, "last_wave": -1, "cover": 6, "ceiling": 0.0,
 		"flesh": 1.0, "blood": 1.0, "top": 9.0, "patch": 0.35, "crack": 2.4, "hell": 1.0, "ritual": 1.0,
-		"ambient": Color(0.3, 0.07, 0.08), "ambient_e": 0.95, "fog": Color(0.09, 0.015, 0.015), "fog_d": 0.01, "sun_e": 0.6,
-		"light": Color(0.9, 0.06, 0.04), "light_e": 3.8, "lights": 10, "light_y": 1.6, "light_range": 26.0,
+		"ambient": Color(0.3, 0.05, 0.06), "ambient_e": 0.55, "fog": Color(0.2, 0.022, 0.022), "fog_d": 0.0065, "sun_e": 0.7, "sun_color": Color(1.0, 0.2, 0.14), "gate_depth": 16.0,
+		"light": Color(0.9, 0.06, 0.04), "light_e": 2.2, "lights": 10, "light_y": 1.6, "light_range": 26.0,
 		"rails": true, "growths": 16, "gibs": 20, "fixture": "vent", "slab": 0.0, "pitch": 12.0,
 	},
 ]
@@ -287,28 +287,42 @@ void fragment() {
 """
 
 # Hell sky: dark dome, lit red clouds, glowing rifts tearing open, a black eclipse sun.
+# Hell sky: a storm of red clouds lit from below by the horizon, rifts tearing open in it,
+# lightning (`flash`, driven by hell_arena.gd), and a black eclipse sun.
 const SKY_SHADER := """
 shader_type sky;
 uniform vec3 sun_dir = vec3(0.3, 0.45, 0.84);
 uniform float hell = 0.3;
+uniform float flash = 0.0;
 //NOISE//
 void sky() {
 	vec3 d = EYEDIR;
 	float up = clamp(d.y, 0.0, 1.0);
-	vec3 hz = mix(vec3(0.16, 0.1, 0.12), vec3(0.2, 0.025, 0.03), hell);
-	vec3 col = mix(hz, vec3(0.006, 0.007, 0.022), pow(up, 0.3));
-	col += mix(vec3(0.3, 0.13, 0.1), vec3(0.45, 0.03, 0.03), hell) * exp(-abs(d.y) * 7.0) * 0.55;   // dusk glow along the horizon
+	vec3 hz = mix(vec3(0.16, 0.1, 0.12), vec3(0.55, 0.045, 0.03), hell);
+	vec3 zen = mix(vec3(0.006, 0.007, 0.022), vec3(0.055, 0.003, 0.007), hell);
+	vec3 col = mix(hz, zen, pow(up, mix(0.3, 0.5, hell)));
+	col += mix(vec3(0.3, 0.13, 0.1), vec3(0.95, 0.07, 0.035), hell) * exp(-abs(d.y) * mix(7.0, 4.2, hell)) * mix(0.55, 0.85, hell);   // glow along the horizon
 	if (d.y < 0.0) {
 		col = vec3(0.01, 0.01, 0.014);
 	}
 	vec2 uv = d.xz / (abs(d.y) * 0.8 + 0.35);
 	float t = TIME * 0.012;
-	float clouds = fbm(uv * 1.3 + vec2(t, t * 0.5));
-	col += mix(vec3(0.14, 0.15, 0.19), vec3(0.16, 0.015, 0.02), hell) * smoothstep(0.42, 0.78, clouds) * (0.25 + up) * mix(0.3, 0.55, hell);
+	// Storm: warped fbm for body, the same field nudged toward the horizon for the lit rims.
+	vec2 q = vec2(fbm(uv * 0.8 + vec2(t, 0.0)), fbm(uv * 0.8 + vec2(5.2, 1.3 - t)));
+	vec2 cuv = uv * 1.35 + 2.2 * q + vec2(t * 0.7, t * 0.4);
+	float c = fbm(cuv);
+	float c2 = fbm(cuv + vec2(0.0, 0.16));
+	float body = smoothstep(0.34, 0.78, c);
+	float rim = clamp((c - c2) * 6.0 + 0.45, 0.0, 1.0);
+	vec3 dark = mix(vec3(0.02), vec3(0.03, 0.002, 0.005), hell);
+	vec3 lit = mix(vec3(0.14, 0.15, 0.19), vec3(1.0, 0.11, 0.05), hell);
+	col = mix(col, dark, body * mix(0.3, 0.8, hell));
+	col += lit * pow(rim, 2.0) * body * (0.3 + 0.7 * exp(-up * 2.2)) * mix(0.25, 0.95, hell);
 	float rn = fbm(uv * 0.9 + 3.0 + vec2(0.0, t * 3.0));
 	float rift = 1.0 - smoothstep(0.0, 0.03, abs(rn - 0.5));
 	rift *= smoothstep(0.05, 0.4, d.y);
-	col += vec3(0.9, 0.05, 0.03) * rift * 0.9 * mix(0.1, 0.5, hell);
+	col += vec3(0.9, 0.05, 0.03) * rift * 0.9 * mix(0.1, 0.55, hell);
+	col += vec3(0.9, 0.2, 0.14) * flash * (0.12 + 0.8 * body) * (0.3 + up);          // lightning inside the clouds
 	float a = dot(d, normalize(sun_dir));
 	float disc = smoothstep(0.9945, 0.9950, a);
 	col += mix(vec3(0.7, 0.75, 0.9), vec3(1.0, 0.08, 0.03), hell) * pow(max(a, 0.0), 80.0) * 0.9;
@@ -400,6 +414,7 @@ var _hell: float = 0.0
 var _backdrop_mats: Array = []
 var _look_tween: Tween
 var _audio: Node
+var _cathedral: Node3D           # the Breach's cathedral, null when hell_upgrade is off
 
 
 func _ready() -> void:
@@ -841,7 +856,7 @@ func _world_rect(u0: float, u1: float, v0: float, v1: float) -> Rect2:
 func _rand_in(c: Dictionary, margin: float) -> Vector2:
 	var w: float = c["w"]
 	var v0: float = c["v0"]
-	var v1: float = c["v1"]
+	var v1: float = c.get("vp", c["v1"])
 	for attempt in 30:
 		var p := Vector2(_rng.randf_range(-w / 2.0 + margin, w / 2.0 - margin), _rng.randf_range(v0 + margin, v1 - margin))
 		if absf(p.x) < DOOR_W / 2.0 + 3.0 and (p.y < v0 + 14.0 or p.y > v1 - 14.0):
@@ -909,7 +924,10 @@ func _build_floor(c: Dictionary) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "BloodFloor%d" % int(c["i"])
 	mi.mesh = plane
-	mi.material_override = _floor_mat(float(st["blood"]), float(st["crack"]), float(st["ritual"]), Vector3(0, 0, vm), float(st["slab"]))
+	if _cathedral != null and String(st["kind"]) == "breach":
+		mi.material_override = _cathedral.floor_material(Vector3(0, 0, (float(c["v0"]) + float(c.get("vp", c["v1"]))) / 2.0))
+	else:
+		mi.material_override = _floor_mat(float(st["blood"]), float(st["crack"]), float(st["ritual"]), Vector3(0, 0, vm), float(st["slab"]))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	arena_root.add_child(mi)
 	mi.position = Vector3(0, 0.05, vm)    # just above the collision floor so it doesn't z-fight
@@ -1958,7 +1976,7 @@ func _build_gibs(c: Dictionary, clusters: int) -> void:
 func _drand(c: Dictionary, margin: float) -> Vector2:
 	var w: float = c["w"]
 	var v0: float = c["v0"]
-	var v1: float = c["v1"]
+	var v1: float = c.get("vp", c["v1"])
 	for attempt in 30:
 		var p := Vector2(_drng.randf_range(-w / 2.0 + margin, w / 2.0 - margin), _drng.randf_range(v0 + margin, v1 - margin))
 		if absf(p.x) < DOOR_W / 2.0 + 3.0 and (p.y < v0 + 14.0 or p.y > v1 - 14.0):
