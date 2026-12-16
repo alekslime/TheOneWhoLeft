@@ -38,6 +38,7 @@ var hell_upgrade: bool = true            # the Breach as a ruined gothic cathedr
 var hell_quality: int = 1                # 0 = lean (integrated GPUs), 1 = full
 var hell_glow: bool = true               # bloom on the Breach's emissives. Off is a bit cheaper
 var cellar_upgrade: bool = true          # the first hall: vaulted brick, real timber, candlelit table (scripts/cellar_arena.gd)
+var hooks_upgrade: bool = true           # the second hall: butcher's tile, wall hooks, swaying carcasses (scripts/hooks_arena.gd)
 
 # ── Layout ───────────────────────────────────────────────────────────────────
 const DOOR_W := 6.0              # doorway and corridor width (a double gate, three people abreast)
@@ -59,7 +60,7 @@ const STAGES: Array = [
 		"flesh": 0.9, "blood": 0.7, "top": 5.2, "patch": 0.45, "crack": 0.35, "hell": 0.35, "ritual": 0.0,
 		"ambient": Color(0.48, 0.36, 0.32), "ambient_e": 1.9, "fog": Color(0.05, 0.025, 0.02), "fog_d": 0.009, "sun_e": 0.0,
 		"light": Color(1.0, 0.5, 0.28), "light_e": 6.8, "lights": 10, "light_y": 3.0, "light_range": 19.0,
-		"rails": true, "growths": 8, "gibs": 8, "fixture": "sconce", "slab": 0.0, "pitch": 10.0,
+		"rails": true, "growths": 8, "gibs": 8, "fixture": "sconce", "slab": 2.2, "pitch": 10.0,
 	},
 	{
 		"name": "THE ABATTOIR", "sub": "Salvation through suffering.", "kind": "abattoir", "w": 0.36, "l": 0.48, "last_wave": 9, "cover": 7, "ceiling": 6.5,
@@ -89,6 +90,7 @@ const MOTES: Array = [
 const TEX_DIR := "res://assets/arena/"
 const HellArena := preload("res://scripts/hell_arena.gd")
 const CellarArena := preload("res://scripts/cellar_arena.gd")
+const HooksArena := preload("res://scripts/hooks_arena.gd")
 
 # Shared noise used by all three shaders.
 # Faint additive beam of coloured light from a window to the floor. Soft at the edges, fades out.
@@ -421,6 +423,7 @@ var _backdrop_mats: Array = []
 var _look_tween: Tween
 var _audio: Node
 var _cellar: Node3D              # the first hall's dressing, null when cellar_upgrade is off
+var _hooks: Node3D               # the Hall of Hooks' dressing, null when hooks_upgrade is off
 var _cathedral: Node3D           # the Breach's cathedral, null when hell_upgrade is off
 
 
@@ -1339,21 +1342,33 @@ func _kind_hall(c: Dictionary) -> void:
 	var ch: float = float(st["ceiling"])
 	var row_u: float = w * 0.25
 	c["row_u"] = row_u
+	if atmosphere and hooks_upgrade:
+		_hooks = HooksArena.new()
+		_hooks.setup(arena_root, w, v0, v1, ch, ground_y, seed_value, _m["wall_ew"])
+	var col_vs: Array = []
 
 	var n: int = 0
 	var v: float = v0 + 8.0
 	while v <= v1 - 8.0:
+		col_vs.append(v)
 		for side in [-1.0, 1.0]:
 			var u: float = side * row_u
-			_add_box(Vector3(1.6, ch, 1.6), Vector3(u, ch / 2.0, v), 0.0, _m["wall_ew"], "Colonnade%d" % n)
-			_add_visual_box(Vector3(2.1, 0.5, 2.1), Vector3(u, 0.25, v), _m["wall_ew"], "ColonnadeBase%d" % n)
-			_add_visual_box(Vector3(2.1, 0.5, 2.1), Vector3(u, ch - 0.25, v), _m["wall_ew"], "ColonnadeCap%d" % n)
+			if _hooks != null:
+				_add_collider(Vector3(1.6, ch, 1.6), Vector3(u, ch / 2.0, v), "Colonnade%d" % n)
+				_hooks.add_column(u, v)
+			else:
+				_add_box(Vector3(1.6, ch, 1.6), Vector3(u, ch / 2.0, v), 0.0, _m["wall_ew"], "Colonnade%d" % n)
+				_add_visual_box(Vector3(2.1, 0.5, 2.1), Vector3(u, 0.25, v), _m["wall_ew"], "ColonnadeBase%d" % n)
+				_add_visual_box(Vector3(2.1, 0.5, 2.1), Vector3(u, ch - 0.25, v), _m["wall_ew"], "ColonnadeCap%d" % n)
 			_cover_pos.append(Vector2(u, v))
 			n += 1
 		_add_visual_box(Vector3(w, 0.6, 0.8), Vector3(0, ch - 0.3, v), _m["rib"], "Rib%d" % n)
 		v += 10.0
 	for side in [-1.0, 1.0]:
 		_add_visual_box(Vector3(0.7, 0.7, v1 - v0), Vector3(side * row_u, ch - 0.35, (v0 + v1) / 2.0), _m["rib"], "Beam")
+
+	if _hooks != null:
+		_hooks.build_hall(row_u, col_vs)
 
 	# Barricades staggered down the middle (between the pillars), chest high.
 	var vb: float = v0 + 13.0
@@ -1368,6 +1383,8 @@ func _kind_hall(c: Dictionary) -> void:
 	_scatter(c, _scaled(int(st["cover"])), [
 		{"name": "LowWall", "w": Vector2(3.5, 5), "h": Vector2(1.1, 1.4), "d": Vector2(0.8, 1.2), "weight": 1, "mat": "brick"},
 	], 6.0)
+	if _hooks != null:
+		_hooks.finish()
 
 
 # ── Hall 3: the abattoir ─────────────────────────────────────────────────────
@@ -1945,16 +1962,21 @@ func _build_rails(c: Dictionary) -> void:
 			var p: Vector2 = a + along * _rng.randf_range(2.0, span - 2.0)
 			var chain_len: float = _rng.randf_range(1.0, 2.0) if ch > 0.0 else _rng.randf_range(1.2, 2.4)
 			var anchor := Vector3(p.x, rail_y, p.y)
-			var links: int = int(chain_len / 0.1)
+			var use_hooks: bool = _hooks != null and String(st["kind"]) == "hall"
+			var links: int = 0 if use_hooks else int(chain_len / 0.1)
 			for j in links:
 				var pos := anchor - Vector3(0, 0.1 + j * 0.1, 0)
 				var bs := Basis(Vector3.UP, (j % 2) * PI / 2.0) * Basis(Vector3.RIGHT, PI / 2.0)
 				_chain_xf.append(Transform3D(bs, pos))
 			var ph: float = _rng.randf_range(0.0, TAU)
-			var carcass := _add_mesh(carcass_mesh, anchor - Vector3(0, chain_len + 1.0, 0), _flesh_mat(0.3, ph), "Carcass%d_%d" % [idx, i])
-			carcass.scale = Vector3(1.0, _rng.randf_range(0.9, 1.15), 0.8)
-			carcass.set_meta("ph", ph)
-			_carcasses.append(carcass)
+			if use_hooks:
+				_hooks.add_hanger(anchor, chain_len, _flesh_mat(0.3, ph))
+				_rng.randf_range(0.9, 1.15)        # keep the random sequence the same as without the upgrade
+			else:
+				var carcass := _add_mesh(carcass_mesh, anchor - Vector3(0, chain_len + 1.0, 0), _flesh_mat(0.3, ph), "Carcass%d_%d" % [idx, i])
+				carcass.scale = Vector3(1.0, _rng.randf_range(0.9, 1.15), 0.8)
+				carcass.set_meta("ph", ph)
+				_carcasses.append(carcass)
 			_add_blood_pool(Vector3(p.x, 0.07, p.y), _drng.randf_range(0.6, 1.2))
 		idx += 1
 	_add_multimesh(link_mesh, _chain_xf, _shared["steel"], "Chains%d" % int(c["i"]))
@@ -2426,6 +2448,9 @@ func _enter_stage(k: int) -> void:
 	_gate_open = false
 	if _cathedral != null:
 		_cathedral.set_active(k >= _chambers.size() - 1)
+	if _hooks != null and k >= 2:
+		_hooks.visible = false          # left behind: stop drawing it
+		_hooks.set_process(false)
 	if _cellar != null and k >= 1:
 		_cellar.visible = false         # the way back is sealed: stop drawing the cellar
 		_cellar.set_process(false)
