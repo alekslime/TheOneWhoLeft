@@ -37,6 +37,7 @@ var ground_fog_height: float = 5.0       # metres above the floor
 var hell_upgrade: bool = true            # the Breach as a ruined gothic cathedral (scripts/hell_arena.gd). false = the old Breach
 var hell_quality: int = 1                # 0 = lean (integrated GPUs), 1 = full
 var hell_glow: bool = true               # bloom on the Breach's emissives. Off is a bit cheaper
+var cellar_upgrade: bool = true          # the first hall: vaulted brick, real timber, candlelit table (scripts/cellar_arena.gd)
 
 # ── Layout ───────────────────────────────────────────────────────────────────
 const DOOR_W := 6.0              # doorway and corridor width (a double gate, three people abreast)
@@ -87,6 +88,7 @@ const MOTES: Array = [
 
 const TEX_DIR := "res://assets/arena/"
 const HellArena := preload("res://scripts/hell_arena.gd")
+const CellarArena := preload("res://scripts/cellar_arena.gd")
 
 # Shared noise used by all three shaders.
 # Faint additive beam of coloured light from a window to the floor. Soft at the edges, fades out.
@@ -418,6 +420,7 @@ var _hell: float = 0.0
 var _backdrop_mats: Array = []
 var _look_tween: Tween
 var _audio: Node
+var _cellar: Node3D              # the first hall's dressing, null when cellar_upgrade is off
 var _cathedral: Node3D           # the Breach's cathedral, null when hell_upgrade is off
 
 
@@ -1045,10 +1048,19 @@ func _kind_cellar(c: Dictionary) -> void:
 	var v0: float = c["v0"]
 	var v1: float = c["v1"]
 	var ch: float = float(st["ceiling"])
-	# Ordinary timber, lighter than the burnt wood used elsewhere.
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.36, 0.23, 0.13)
-	wood.roughness = 0.9
+	if atmosphere and cellar_upgrade:
+		_cellar = CellarArena.new()
+		_cellar.setup(arena_root, w, v0, v1, ch, ground_y, seed_value, _m["wall_ew"])
+		_cellar.build_vault()
+	# Ordinary timber, lighter than the burnt wood used elsewhere (planks and grain when upgraded).
+	var wood: Material
+	if _cellar != null:
+		wood = _cellar.wood_material()
+	else:
+		var plain := StandardMaterial3D.new()
+		plain.albedo_color = Color(0.36, 0.23, 0.13)
+		plain.roughness = 0.9
+		wood = plain
 
 	# Piers in two rows, with a stone rib across the roof at every pair.
 	var n: int = 0
@@ -1071,11 +1083,16 @@ func _kind_cellar(c: Dictionary) -> void:
 	while rv <= v1 - 4.0:
 		for side in [-1.0, 1.0]:
 			if _rng.randf() < 0.3:
+				if _cellar != null:
+					_cellar.maybe_eyes(Vector3(side * (w / 2.0 - 0.7), 1.4, rv))
 				continue
 			var rx: float = side * (w / 2.0 - 0.9)
 			_add_visual_box(Vector3(0.5, 2.3, 3.2), Vector3(rx, 1.15, rv), wood, "WineRack%d" % rn)
-			for row in 3:
-				_add_visual_box(Vector3(0.35, 0.18, 2.8), Vector3(rx - side * 0.12, 0.55 + float(row) * 0.65, rv), _shared["steel"], "Bottles%d" % rn)
+			if _cellar != null:
+				_cellar.add_rack(rx, rv, side)
+			else:
+				for row in 3:
+					_add_visual_box(Vector3(0.35, 0.18, 2.8), Vector3(rx - side * 0.12, 0.55 + float(row) * 0.65, rv), _shared["steel"], "Bottles%d" % rn)
 			rn += 1
 		rv += 7.0
 
@@ -1086,6 +1103,8 @@ func _kind_cellar(c: Dictionary) -> void:
 		_add_box(Vector3(4.0, sh, 1.0), Vector3(sx, sh / 2.0 - 0.05, v0 + 0.5 + float(4 - k)), 0.0, wood, "CellarStair%d" % k)
 	_add_visual_box(Vector3(4.0, 0.6, 1.0), Vector3(sx, ch - 0.3, v0 + 0.5), _m["concrete"], "StairLintel")
 	_add_box(Vector3(3.4, 1.4, 1.8), Vector3(sx + 0.8, 0.65, v0 + 6.2), 0.2, _m["concrete"], "StairRubble")
+	if _cellar != null:
+		_cellar.dress_stairs(sx, v0)
 	_cover_pos.append(Vector2(sx, v0 + 6.0))
 
 	# The table, still laid for dinner. Off to one side, clear of the doorway lanes.
@@ -1108,6 +1127,8 @@ func _kind_cellar(c: Dictionary) -> void:
 		if k == 3:
 			chair.rotation = Vector3(0.0, 0.6, PI / 2.0)
 			chair.position.y = 0.28
+	if _cellar != null:
+		_cellar.dress_table(tx, tz)
 	var cl := OmniLight3D.new()
 	cl.name = "TableCandle"
 	cl.light_color = Color(1.0, 0.7, 0.35)
@@ -1151,7 +1172,10 @@ func _kind_cellar(c: Dictionary) -> void:
 				barrel.bottom_radius = 0.5
 				barrel.height = 1.1
 				barrel.radial_segments = 10
-				_add_mesh(barrel, Vector3(bp.x, 0.55, bp.y), wood, "Barrel%d_%d" % [placed, k])
+				if _cellar != null:
+					_cellar.add_barrel(Vector3(bp.x, 0.0, bp.y), fmod(bp.x * 7.3 + bp.y * 3.1, TAU))
+				else:
+					_add_mesh(barrel, Vector3(bp.x, 0.55, bp.y), wood, "Barrel%d_%d" % [placed, k])
 				_add_collider(Vector3(1.0, 1.1, 1.0), Vector3(bp.x, 0.55, bp.y), "BarrelCol")
 		_cover_pos.append(p)
 		placed += 1
@@ -1160,6 +1184,8 @@ func _kind_cellar(c: Dictionary) -> void:
 		{"name": "LowWall", "w": Vector2(3.5, 5), "h": Vector2(1.1, 1.4), "d": Vector2(0.8, 1.2), "weight": 3, "mat": "brick"},
 		{"name": "Rubble", "w": Vector2(2.4, 3.6), "h": Vector2(1.0, 1.6), "d": Vector2(2.4, 3.6), "weight": 2, "mat": "concrete"},
 	], 4.0)
+	if _cellar != null:
+		_cellar.finish()
 
 
 # ── Hall 1: the ruined nave ──────────────────────────────────────────────────
@@ -2400,6 +2426,9 @@ func _enter_stage(k: int) -> void:
 	_gate_open = false
 	if _cathedral != null:
 		_cathedral.set_active(k >= _chambers.size() - 1)
+	if _cellar != null and k >= 1:
+		_cellar.visible = false         # the way back is sealed: stop drawing the cellar
+		_cellar.set_process(false)
 	var c: Dictionary = _chambers[k]
 	_set_door(c["entry_door"], false)
 	if _audio != null:
