@@ -52,7 +52,7 @@ const STAGES: Array = [
 		"flesh": 0.9, "blood": 0.5, "top": 4.4, "patch": 0.5, "crack": 0.0, "hell": 0.0, "ritual": 0.0,
 		"ambient": Color(0.5, 0.4, 0.36), "ambient_e": 1.9, "fog": Color(0.05, 0.025, 0.02), "fog_d": 0.008, "sun_e": 0.0,
 		"light": Color(1.0, 0.58, 0.32), "light_e": 6.5, "lights": 14, "light_y": 2.9, "light_range": 19.0,
-		"rails": false, "growths": 10, "gibs": 6, "fixture": "torch", "slab": 0.0, "pitch": 10.0,
+		"rails": false, "growths": 10, "gibs": 6, "fixture": "torch", "slab": 1.4, "pitch": 10.0,
 	},
 	{
 		"name": "THE HALL OF HOOKS", "sub": "They hung their offerings here.", "kind": "hall", "w": 0.28, "l": 0.46, "last_wave": 6, "cover": 2, "ceiling": 5.2,
