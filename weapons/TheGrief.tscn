@@ -24,11 +24,8 @@ volume_db = -21.538
 
 [node name="WeaponMesh" type="Node3D" parent="." unique_id=324355118]
 
-[node name="Model" parent="WeaponMesh" instance=ExtResource("2_6xnwa")]
+[node name="Model" parent="WeaponMesh" unique_id=1217605281 instance=ExtResource("2_6xnwa")]
 transform = Transform3D(0, 0, -0.022, 0, 0.022, 0, 0.022, 0, 0, 0, 0.0132, 0.11)
-
-[node name="belt_low" parent="WeaponMesh/Model/Sketchfab_model/1c175bc1f92f47a8a9e0b4b91f261665_fbx/RootNode"]
-visible = false
 
 [node name="FirePoint" type="Node3D" parent="." unique_id=735846766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0561, -0.79706)
