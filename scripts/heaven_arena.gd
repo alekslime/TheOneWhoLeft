@@ -570,16 +570,22 @@ func _fallen(at: Vector2, yaw: float) -> void:
 # A low parapet shows where the plaza ends; the wall above it is invisible.
 func _build_edge() -> void:
 	for s in [-1.0, 1.0]:
-		_box(_blocks, Vector3(0.7, 0.9, HALF.y * 2.0), Vector3(s * HALF.x, 0.45, 0.0))
-		_box(_blocks, Vector3(1.0, 0.2, HALF.y * 2.0), Vector3(s * HALF.x, 1.0, 0.0))
-		_box(_blocks, Vector3(HALF.x * 2.0, 0.9, 0.7), Vector3(0.0, 0.45, s * HALF.y))
-		_box(_blocks, Vector3(HALF.x * 2.0, 0.2, 1.0), Vector3(0.0, 1.0, s * HALF.y))
-		for i in 13:
-			_box(_blocks, Vector3(1.3, 1.7, 1.3), Vector3(s * HALF.x, 0.85, lerpf(-HALF.y, HALF.y, i / 12.0)))
-		for i in range(1, 9):
-			_box(_blocks, Vector3(1.3, 1.7, 1.3), Vector3(lerpf(-HALF.x, HALF.x, i / 9.0), 0.85, s * HALF.y))
+		_parapet(Vector2(s * HALF.x, -HALF.y), Vector2(s * HALF.x, HALF.y))
 		_collider(Vector3(2.0, 60.0, HALF.y * 2.0 + 4.0), Vector3(s * (HALF.x + 0.6), 30.0, 0.0))
+		_parapet(Vector2(-HALF.x, s * HALF.y), Vector2(HALF.x, s * HALF.y))
 		_collider(Vector3(HALF.x * 2.0 + 4.0, 60.0, 2.0), Vector3(0.0, 30.0, s * (HALF.y + 0.6)))
+
+
+func _parapet(a: Vector2, b: Vector2) -> void:
+	var mid := (a + b) / 2.0
+	var along := a.distance_to(b)
+	var yaw := atan2(b.x - a.x, b.y - a.y)
+	_box(_blocks, Vector3(0.7, 0.9, along), Vector3(mid.x, 0.45, mid.y), yaw)
+	_box(_blocks, Vector3(1.0, 0.2, along), Vector3(mid.x, 1.0, mid.y), yaw)
+	var posts := maxi(roundi(along / 9.0), 1)
+	for i in posts + 1:
+		var at := a.lerp(b, float(i) / posts)
+		_box(_blocks, Vector3(1.3, 1.7, 1.3), Vector3(at.x, 0.85, at.y))
 
 
 # Drowned towers out in the flood, thicker toward the sun.
