@@ -54,9 +54,6 @@ func trigger_crit() -> void:
 	crit_flash = 1.0
 
 func trigger_shoot() -> void:
-	var crosshair = get_tree().current_scene.get_node_or_null("HUD/HUDRoot/Crosshair")
-	if crosshair and crosshair.has_method("trigger_shoot"):
-		crosshair.trigger_shoot()
 	spread = min(spread + 0.3, 1.5)
 
 func _draw() -> void:

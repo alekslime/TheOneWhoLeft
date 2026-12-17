@@ -152,6 +152,7 @@ func _connect_ammo() -> void:
 		return
 	wm.weapon_switched.connect(func(w, _i): update_ammo(w.current_ammo, w.magazine_size, false))
 	for w in wm.weapons:
+		w.on_fire.connect($HUDRoot/Crosshair.trigger_shoot)
 		w.ammo_changed.connect(func(current, maximum):
 			if w == wm.current_weapon:
 				update_ammo(current, maximum, false))
