@@ -105,6 +105,10 @@ var is_ads := false
 # --- STATE ---
 var current_speed := RUN_SPEED
 
+# --- CALM (story places: a slow walk, no weapons, no dash, slide, jump or rage) ---
+const CALM_SPEED := 3.6
+var calm := false
+
 # --- SCREEN SHAKE ---
 const SHAKE_DECAY = 5.0
 var shake_intensity := 0.0
@@ -143,6 +147,14 @@ func _ready() -> void:
 	_update_dash_hud()
 
 
+func set_calm(on: bool) -> void:
+	calm = on
+	weapon_manager.visible = not on
+	weapon_manager.set_process_input(not on)
+	$Head/Camera3D/Hand.visible = not on
+	$Head/Camera3D/MeleeSystem.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+
+
 func _input(event: InputEvent) -> void:
 	if is_dead:
 		return
@@ -173,6 +185,14 @@ func _physics_process(delta: float) -> void:
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var wish_dir := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+
+	if calm:
+		_handle_gravity(delta)
+		_handle_movement(delta, wish_dir)
+		_handle_camera(delta)
+		_handle_footsteps(delta)
+		move_and_slide()
+		return
 
 	_handle_dash_input(wish_dir)
 	_handle_slide_input(wish_dir)
@@ -245,6 +265,8 @@ func _handle_jump() -> void:
 func _handle_movement(delta: float, wish_dir: Vector3) -> void:
 	var rage_boost := RAGE_SPEED_MULTIPLIER if is_raging else 1.0
 	var target_speed := (CROUCH_SPEED if is_crouched else RUN_SPEED) * rage_boost
+	if calm:
+		target_speed = CALM_SPEED
 	current_speed = target_speed
 	var horiz := Vector3(velocity.x, 0.0, velocity.z)
 
@@ -440,7 +462,7 @@ func _handle_camera_bob(delta: float) -> void:
 	var horizontal_velocity = Vector3(velocity.x, 0, velocity.z)
 	var speed = horizontal_velocity.length()
 	if is_on_floor() and speed > 0.5 and not is_sliding and not is_dashing:
-		bob_timer += delta * BOB_FREQUENCY
+		bob_timer += delta * BOB_FREQUENCY * (0.8 if calm else 1.0)
 		camera.position.y = default_camera_y + sin(bob_timer) * BOB_AMPLITUDE
 	else:
 		bob_timer = 0.0
@@ -561,7 +583,7 @@ func _handle_footsteps(delta: float) -> void:
 	var on_floor = is_on_floor()
 	var speed = Vector3(velocity.x, 0, velocity.z).length()
 	if on_floor and speed > 1.0 and not is_sliding and not is_dashing:
-		var interval = 0.3
+		var interval = 0.56 if calm else 0.3
 		footstep_timer -= delta
 		if footstep_timer <= 0:
 			footstep_sound.play()
