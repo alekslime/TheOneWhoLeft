@@ -3,6 +3,7 @@ extends Node3D
 # Most of the time it only watches. On the boss wave it comes down and fights:
 #  - Only the eyes of the outermost ring are awake. Shoot them all out and the ring shatters,
 #    the wheel sinks and reels for a moment, and the next ring wakes.
+#  - With all three rings gone its heart lies open.
 #  - It attacks with beams (a thin line follows you, stops, then fires: move or take cover),
 #    a wave along the floor (jump)
 #    and bursts of shots (knock them back into its eyes)
@@ -12,6 +13,7 @@ const FIGHT_Y := 8.5
 const STAGGER_Y := 5.0
 const EYE_LAYER := 16              # its own physics layer: shots hit it, bodies pass through
 const EYE_HEALTH := 90.0
+const HEART_HEALTH := 700.0
 const STAGGER_TIME := 4.0
 
 # radius, half width, engraved eyes, turning axis, turning speed, large eyes
@@ -112,7 +114,11 @@ void fragment() {
 const HEART_SHADER := """
 shader_type spatial;
 render_mode unshaded, shadows_disabled, fog_disabled;
-void fragment() { ALBEDO = vec3(1.3, 1.24, 1.12); }
+uniform float hurt = 0.0;
+void fragment() {
+	float edge = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
+	ALBEDO = mix(vec3(1.3, 1.24, 1.12), vec3(1.3, 0.16, 0.08), hurt * (0.35 + 0.65 * edge));
+}
 """
 
 const BEAM_SHADER := """
@@ -153,6 +159,24 @@ class Eye extends StaticBody3D:
 			burst.emit(self)
 
 
+# The heart takes damage the same way, but a single blow can't end it.
+class Heart extends StaticBody3D:
+	signal hurt
+	signal stopped
+	var max_health: float = HEART_HEALTH
+	var current_health: float = HEART_HEALTH
+	var is_dead: bool = false
+
+	func take_damage(amount: float) -> void:
+		if is_dead:
+			return
+		current_health = maxf(current_health - minf(amount, 130.0), 0.0)
+		hurt.emit()
+		if current_health <= 0.0:
+			is_dead = true
+			stopped.emit()
+
+
 enum State { WATCHING, WAKING, FIGHTING, REELING, DYING, GONE }
 
 # Read by the wave spawner and the HUD's boss bar.
@@ -169,6 +193,8 @@ var _pairs: Array = []             # [mesh, its copy under the floor]
 var _rings: Array = []             # [pivot, axis, speed, band, eyes]
 var _band_mats: Array = []
 var _heart: MeshInstance3D
+var _heart_body: Heart
+var _heart_mat: ShaderMaterial
 var _ring: int = 0                 # the one that is awake
 var _timer: float = 0.0
 var _strength: float = 1.0         # grows every time it comes back
@@ -222,7 +248,18 @@ func build(mirror: Node3D, layers: int) -> void:
 	core.height = 2.4
 	core.radial_segments = 24
 	core.rings = 12
-	_heart = _mesh(core, _material(HEART_SHADER), self, layers)
+	_heart_mat = _material(HEART_SHADER)
+	_heart_body = Heart.new()
+	_heart_body.collision_layer = 0
+	_heart_body.collision_mask = 0
+	_heart_body.hurt.connect(func(): _heart_mat.set_shader_parameter("hurt", 1.0 - 0.75 * _heart_body.current_health / _heart_body.max_health))
+	_heart_body.stopped.connect(_die)
+	var heart_shape := CollisionShape3D.new()
+	heart_shape.shape = SphereShape3D.new()
+	heart_shape.shape.radius = 1.4
+	_heart_body.add_child(heart_shape)
+	add_child(_heart_body)
+	_heart = _mesh(core, _heart_mat, _heart_body, layers)
 	_beam_mat = _material(BEAM_SHADER)
 	_wave_mat = _material(WAVE_SHADER)
 	_wave_mesh = _band(1.0, 0.5)
@@ -321,6 +358,9 @@ func _move(delta: float) -> void:
 		State.REELING:
 			goal = STAGGER_Y
 			spin = 0.35
+		State.DYING:
+			goal = FIGHT_Y
+			spin = 0.0
 	_y = lerpf(_y, goal, 1.0 - exp(-delta * 2.2))
 	position.y = _y + sin(_time * 0.6) * 0.35
 	for r in _rings:
@@ -352,6 +392,10 @@ func reset() -> void:
 		_drop_mesh(w[0])
 	_waves.clear()
 	_heart.visible = true
+	_heart.scale = Vector3.ONE
+	_heart_body.is_dead = false
+	_heart_body.collision_layer = 0
+	_heart_mat.set_shader_parameter("hurt", 0.0)
 	for r in _rings:
 		r[3].visible = true
 		for eye in r[4]:
@@ -368,6 +412,8 @@ func wake(strength: float) -> void:
 		for eye in r[4]:
 			eye.max_health = EYE_HEALTH * strength
 			eye.current_health = eye.max_health
+	_heart_body.max_health = HEART_HEALTH * strength
+	_heart_body.current_health = _heart_body.max_health
 	state = State.WAKING
 	_timer = 2.6
 	_count_health()
@@ -380,6 +426,12 @@ func _start_ring(i: int) -> void:
 	state = State.FIGHTING
 	_ring = i
 	_attack_timer = 1.4
+	if i >= _rings.size():             # nothing left around the heart
+		_heart_body.add_to_group("enemies")
+		_heart_body.collision_layer = EYE_LAYER
+		_heart_mat.set_shader_parameter("hurt", 0.25)
+		_sound("tell", -4.0, 0.4)
+		return
 	for eye in _rings[i][4]:
 		eye.awake = true
 		eye.collision_layer = EYE_LAYER
@@ -403,6 +455,7 @@ func _count_health() -> void:
 	for r in _rings:
 		for eye in r[4]:
 			total += 0.0 if eye.is_dead else eye.current_health
+	total += _heart_body.current_health
 	current_health = total
 
 
@@ -440,11 +493,6 @@ func _break_ring() -> void:
 	for b in _beams:
 		_end_beam(b)
 	_beams.clear()
-	if _ring == _rings.size() - 1:
-		is_dead = true
-		state = State.GONE
-		_heart.visible = false
-		GameManager.register_kill()
 
 
 # Bits of `color` thrown out from a point.
@@ -501,7 +549,10 @@ func _attack(delta: float) -> void:
 		_volley(5 if _ring == 2 else 7)
 		return
 	var from: Array = []
-	from = _rings[_ring][4].filter(func(e): return not e.is_dead)
+	if _ring >= _rings.size():
+		from = [_heart_body]
+	else:
+		from = _rings[_ring][4].filter(func(e): return not e.is_dead)
 	from.shuffle()
 	for i in mini(from.size(), mini(_ring + 1, 3)):
 		_start_beam(from[i], i * 0.35)
@@ -632,3 +683,38 @@ func _open_to_parries() -> void:
 	for shot in get_tree().get_nodes_in_group("enemy_projectile"):
 		if shot.parried:
 			shot.collision_mask |= EYE_LAYER
+
+
+# ── The end ──────────────────────────────────────────────────────────────────
+
+func _die() -> void:
+	state = State.DYING
+	for b in _beams:
+		_end_beam(b)
+	_beams.clear()
+	for w in _waves:
+		_drop_mesh(w[0])
+	_waves.clear()
+	_heart_body.set_deferred("collision_layer", 0)
+	_heart_body.remove_from_group.call_deferred("enemies")
+	_sound("boom", 0.0, 0.3)
+	_shake(0.3)
+	var swell := create_tween()
+	swell.tween_property(_heart, "scale", Vector3.ONE * 2.6, 1.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	swell.tween_property(_heart, "scale", Vector3.ONE * 0.01, 0.12)
+	swell.tween_callback(_gone)
+
+
+func _gone() -> void:
+	state = State.GONE
+	_heart.visible = false
+	_splash(global_position, 70, Color(1.0, 0.95, 0.85), 0.2)
+	if GameManager.juice:
+		GameManager.juice.boom(global_position)
+	_shake(0.6)
+	# Its light takes everything it called with it.
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e is CharacterBody3D and not e.is_dead:
+			e.take_damage(9999.0)
+	GameManager.register_kill()
+	is_dead = true                     # the wave can end now
