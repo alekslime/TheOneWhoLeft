@@ -1,6 +1,9 @@
 extends Node3D
 # Heaven's second room: a great domed rotunda behind the giant gate, reached over a causeway.
+# One shaft of light falls through the hole in the dome.
 # Built with the helpers of heaven_arena.gd (`_a`), which also decides when the way opens.
+
+const ArenaNoise := preload("res://scripts/arena_noise.gd")
 
 const DOOR := 10.0                 # width of both doorways
 const DOOR_H := 11.0
@@ -12,6 +15,28 @@ const CENTRE := Vector3(0.0, 0.0, ENTRY_Z + RADIUS)
 const WALL_H := 20.0
 const SIDES := 32
 const DOME: Array = [[30.0, 20.0], [29.4, 24.0], [27.6, 28.5], [24.6, 33.0], [20.4, 37.0], [15.4, 40.0], [10.0, 42.0], [5.2, 43.0]]
+const OCULUS := 5.2
+
+const BEAM_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+//NOISE//
+varying vec3 lp;
+void vertex() { lp = VERTEX; }
+void fragment() {
+	float face = abs(dot(normalize(NORMAL), VIEW));
+	float a = atan(lp.z, lp.x);
+	float dust = vnoise(vec2(a * 5.0, lp.y * 0.12 + TIME * 0.12)) * 0.6 + vnoise(vec2(a * 13.0 + 9.0, lp.y * 0.05 - TIME * 0.05)) * 0.4;
+	float up = smoothstep(-21.5, 21.5, lp.y);
+	ALBEDO = vec3(1.0, 0.93, 0.82) * face * face * (0.4 + dust) * mix(0.26, 0.6, up);
+}
+"""
+
+const CORE_SHADER := """
+shader_type spatial;
+render_mode unshaded, shadows_disabled, fog_disabled;
+void fragment() { ALBEDO = vec3(1.3, 1.24, 1.12); }
+"""
 
 var _a: Node3D                     # heaven_arena.gd
 var _inside: Node3D                # everything only seen from within, and its reflection
@@ -41,6 +66,7 @@ func build(arena: Node3D) -> void:
 	_build_inside()
 	_a._flush(stone, carved)
 	_build_dome()
+	_build_light()
 	show_inside(false)
 	_place_leaves()
 
@@ -211,6 +237,58 @@ func _build_dome() -> void:
 	_a._floors.append(way)
 	_a._sheet(Rect2(-DOOR / 2.0 - 1.0, GATE_Z, DOOR + 2.0, ENTRY_Z - GATE_Z + 1.2), way, 2.0)
 	way.render_priority = -19
+
+
+func _build_light() -> void:
+	# The bright sky seen through the hole, and its reflection.
+	var hole := CylinderMesh.new()
+	hole.top_radius = OCULUS + 0.3
+	hole.bottom_radius = OCULUS + 0.3
+	hole.height = 0.05
+	var glow := ShaderMaterial.new()
+	glow.shader = Shader.new()
+	glow.shader.code = CORE_SHADER
+	_both(hole, glow, CENTRE + Vector3.UP * 43.05)
+
+	var beam := CylinderMesh.new()
+	beam.top_radius = OCULUS
+	beam.bottom_radius = OCULUS + 0.8
+	beam.height = 43.0
+	beam.cap_top = false
+	beam.cap_bottom = false
+	beam.radial_segments = 40
+	var light := ShaderMaterial.new()
+	light.shader = ArenaNoise.make_shader(BEAM_SHADER)
+	var mi := MeshInstance3D.new()
+	mi.mesh = beam
+	mi.material_override = light
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = CENTRE + Vector3.UP * 21.5
+	_inside.add_child(mi)
+
+	var lamp := OmniLight3D.new()       # for guns and enemies only
+	lamp.light_color = Color(1.0, 0.93, 0.82)
+	lamp.light_energy = 2.2
+	lamp.omni_range = 34.0
+	lamp.omni_attenuation = 0.7
+	lamp.light_cull_mask = 0xFFFFF & ~_a.MARBLE_LAYER
+	lamp.position = CENTRE + Vector3.UP * 11.0
+	_inside.add_child(lamp)
+
+
+# The same mesh upright and mirrored. Returns both.
+func _both(mesh: Mesh, material: Material, at: Vector3) -> Array:
+	var out: Array = []
+	for parent in [_inside, _inside_mirror]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = material
+		mi.layers = _a.MARBLE_LAYER
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = at
+		parent.add_child(mi)
+		out.append(mi)
+	return out
 
 
 func _process(delta: float) -> void:
