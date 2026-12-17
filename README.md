@@ -26,6 +26,57 @@ What begins as a search for the source of this evil becomes a journey through gu
 
 ---
 
+## Screenshots
+
+*Captured in the game engine, with the HUD and weapons hidden.*
+
+### The House
+
+<table>
+<tr>
+<td width="50%"><img alt="The house in a green evening field" src="docs/screenshots/house-remembered.jpg" width="100%"><br><sub>The home you remember.</sub></td>
+<td width="50%"><img alt="The same house, grey, with bare trees and red poppies" src="docs/screenshots/house-now.jpg" width="100%"><br><sub>The home you came back to.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img alt="A dinner table lit by candles and evening sun" src="docs/screenshots/house-table.jpg" width="100%"><br><sub>She laid your plate every evening.</sub></td>
+<td width="50%"><img alt="A hallway with a photograph and a candle" src="docs/screenshots/house-hall.jpg" width="100%"><br><sub>Someone has scratched out your face.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img alt="A bedroom in red light with eyes open on the walls" src="docs/screenshots/house-eyes.jpg" width="100%"><br><sub>You came back. Now you want to see.</sub></td>
+<td width="50%"><img alt="A red stairway leading down" src="docs/screenshots/house-stairs.jpg" width="100%"><br><sub>Your room is open.</sub></td>
+</tr>
+</table>
+
+### Hell
+
+<table>
+<tr>
+<td width="50%"><img alt="Two believers in a brick cellar" src="docs/screenshots/hell-cellar.jpg" width="100%"><br><sub><b>The Cellar.</b> Home. It was never empty.</sub></td>
+<td width="50%"><img alt="Believers in a vaulted hall" src="docs/screenshots/hell-hooks.jpg" width="100%"><br><sub><b>The Hall of Hooks.</b> They hung their offerings here.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img alt="Rusted machines and hanging meat" src="docs/screenshots/hell-abattoir.jpg" width="100%"><br><sub><b>The Abattoir.</b> Salvation through suffering.</sub></td>
+<td width="50%"><img alt="Ruined arches under a burning sky" src="docs/screenshots/hell-breach.jpg" width="100%"><br><sub><b>The Breach.</b> It was watching the whole time.</sub></td>
+</tr>
+</table>
+
+### Heaven
+
+<img alt="Dark figures in front of a huge sun in a white marble plaza" src="docs/screenshots/heaven-plaza.jpg" width="100%">
+
+<table>
+<tr>
+<td width="50%"><img alt="An open marble gate with a wheel of eyes behind it" src="docs/screenshots/heaven-gate.jpg" width="100%"><br><sub>The gate opens.</sub></td>
+<td width="50%"><img alt="A domed hall with a wheel of eyes hanging in a shaft of light" src="docs/screenshots/heaven-rotunda.jpg" width="100%"><br><sub><b>The Rotunda.</b> It has been watching the whole time.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img alt="The wheel of eyes in red light" src="docs/screenshots/heaven-wheel.jpg" width="100%"><br><sub><b>The Wheel.</b></sub></td>
+<td width="50%"><img alt="The wheel firing red beams from its eyes" src="docs/screenshots/heaven-beams.jpg" width="100%"><br><sub>Put out its eyes.</sub></td>
+</tr>
+</table>
+
+---
+
 <h1 align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/branding/headings/the-story-dark.png">
