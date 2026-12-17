@@ -1,9 +1,15 @@
 extends Node3D
 # The wheel of eyes in Heaven's rotunda: three turning rings around a burning heart.
+# Most of the time it only watches. On the boss wave it comes down and fights:
+#  - Only the eyes of the outermost ring are awake. Shoot them all out and the ring shatters,
+#    the wheel sinks and reels for a moment, and the next ring wakes.
 
 const HOVER_Y := 15.0              # where it hangs while it only watches
+const FIGHT_Y := 8.5
+const STAGGER_Y := 5.0
 const EYE_LAYER := 16              # its own physics layer: shots hit it, bodies pass through
 const EYE_HEALTH := 90.0
+const STAGGER_TIME := 4.0
 
 # radius, half width, engraved eyes, turning axis, turning speed, large eyes
 const RINGS: Array = [
@@ -18,6 +24,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 uniform float count = 18.0;
 uniform float anger = 0.0;         // 0 = calm, 1 = a wave has just begun
+uniform float shut = 0.0;
 uniform vec3 player;
 varying vec3 wp;
 varying vec3 centre;
@@ -34,7 +41,7 @@ void fragment() {
 	float id = floor(x);
 	vec2 p = vec2(fract(x) - 0.5, (fract(UV.y) - 0.5) * 1.5) * 2.0;
 	float blink = 1.0 - smoothstep(0.0, 0.12, abs(fract(TIME * 0.13 + rnd(id)) - 0.5));
-	float open = (0.62 - 0.12 * (1.0 - anger)) * (1.0 - blink);
+	float open = (0.62 - 0.12 * (1.0 - anger)) * (1.0 - blink) * (1.0 - shut);
 	float lid = open * (1.0 - p.x * p.x * 1.5);
 	float d = abs(p.y) - lid;
 	col *= 0.55 + 0.45 * smoothstep(0.0, 0.14, abs(d));                     // engraved lids
@@ -113,6 +120,14 @@ class Eye extends StaticBody3D:
 			burst.emit(self)
 
 
+enum State { WATCHING, WAKING, FIGHTING, REELING, DYING, GONE }
+
+# Read by the wave spawner and the HUD's boss bar.
+var max_health: float = 1.0
+var current_health: float = 1.0
+var is_dead: bool = false
+var state: State = State.WATCHING
+
 var player: Node3D
 var anger: float = 0.0             # 1 = a wave has just begun
 
@@ -121,6 +136,9 @@ var _pairs: Array = []             # [mesh, its copy under the floor]
 var _rings: Array = []             # [pivot, axis, speed, band, eyes]
 var _band_mats: Array = []
 var _heart: MeshInstance3D
+var _ring: int = 0                 # the one that is awake
+var _timer: float = 0.0
+var _strength: float = 1.0         # grows every time it comes back
 var _y: float = HOVER_Y
 var _time: float = 0.0
 
@@ -224,18 +242,35 @@ func _physics_process(delta: float) -> void:
 		return
 	_time += delta
 	anger = move_toward(anger, 0.0, delta * 0.12)
+	match state:
+		State.WAKING:
+			_timer -= delta
+			if _timer <= 0.0:
+				_start_ring(0)
+		State.REELING:
+			_timer -= delta
+			if _timer <= 0.0:
+				_start_ring(_ring + 1)
 	_move(delta)
 
 
 func _move(delta: float) -> void:
 	var goal := HOVER_Y
 	var spin := 1.0 + anger * 5.0
+	match state:
+		State.WAKING, State.FIGHTING:
+			goal = FIGHT_Y
+			spin = 2.2
+		State.REELING:
+			goal = STAGGER_Y
+			spin = 0.35
 	_y = lerpf(_y, goal, 1.0 - exp(-delta * 2.2))
 	position.y = _y + sin(_time * 0.6) * 0.35
 	for r in _rings:
 		r[0].basis = (Basis(r[1], r[2] * delta * spin) * r[0].basis).orthonormalized()
 	for m in _band_mats:
 		m.set_shader_parameter("anger", smoothstep(0.0, 0.5, anger))
+		m.set_shader_parameter("shut", 0.0 if state == State.WATCHING else 1.0)      # only the targets look at you
 		m.set_shader_parameter("player", player.global_position)
 	for r in _rings:
 		for eye in r[4]:
@@ -246,6 +281,72 @@ func _move(delta: float) -> void:
 		pair[1].global_transform = flip * pair[0].global_transform
 
 
+# ── The fight ────────────────────────────────────────────────────────────────
+
+# Whole again and only watching. Called whenever you enter the rotunda.
+func reset() -> void:
+	state = State.WATCHING
+	is_dead = false
+	_y = HOVER_Y
+	_heart.visible = true
+	for r in _rings:
+		r[3].visible = true
+		for eye in r[4]:
+			eye.is_dead = false
+			eye.visible = true
+			_sleep(eye)
+
+
+# The boss wave begins. `strength` multiplies its health.
+func wake(strength: float) -> void:
+	reset()
+	_strength = strength
+	for r in _rings:
+		for eye in r[4]:
+			eye.max_health = EYE_HEALTH * strength
+			eye.current_health = eye.max_health
+	state = State.WAKING
+	_timer = 2.6
+	_count_health()
+	max_health = current_health
+	_sound("boom", -2.0, 0.35)
+	_shake(0.25)
+
+
+func _start_ring(i: int) -> void:
+	state = State.FIGHTING
+	_ring = i
+	for eye in _rings[i][4]:
+		eye.awake = true
+		eye.collision_layer = EYE_LAYER
+		eye.add_to_group("enemies")
+		var m: ShaderMaterial = eye.mat
+		create_tween().tween_method(func(x): m.set_shader_parameter("open", x), 0.0, 1.0, randf_range(0.2, 0.5))
+	_sound("tell", -6.0, 0.6)
+
+
+func _sleep(eye: Eye) -> void:
+	eye.awake = false
+	eye.collision_layer = 0
+	eye.mat.set_shader_parameter("open", 0.0)
+	eye.mat.set_shader_parameter("glare", 0.0)
+	if eye.is_in_group("enemies"):
+		eye.remove_from_group("enemies")
+
+
+func _count_health() -> void:
+	var total := 0.0
+	for r in _rings:
+		for eye in r[4]:
+			total += 0.0 if eye.is_dead else eye.current_health
+	current_health = total
+
+
+func _process(_delta: float) -> void:
+	if state != State.WATCHING:
+		_count_health()
+
+
 func _on_eye_burst(eye: Eye) -> void:
 	GameManager.register_kill()        # counts for style, healing and rage like any kill
 	if player.has_method("add_rage"):
@@ -254,6 +355,29 @@ func _on_eye_burst(eye: Eye) -> void:
 	eye.set_deferred("collision_layer", 0)
 	_sound("gib", 0.0, 0.8)
 	_splash(eye.global_position, 26, Color(0.6, 0.01, 0.01), 0.14)
+	if eye.is_in_group("enemies"):
+		eye.remove_from_group.call_deferred("enemies")
+	if _rings[_ring][4].all(func(e): return e.is_dead):
+		_break_ring()
+
+
+func _break_ring() -> void:
+	var r: Array = _rings[_ring]
+	var radius: float = RINGS[_ring][0]
+	for i in 8:
+		var a: float = TAU * i / 8.0
+		_splash(r[0].to_global(Vector3(cos(a), 0.0, sin(a)) * radius), 9, Color(0.72, 0.65, 0.55), 0.42)
+	r[3].visible = false
+	if GameManager.juice:
+		GameManager.juice.boom(global_position)
+	_shake(0.45)
+	state = State.REELING
+	_timer = STAGGER_TIME
+	if _ring == _rings.size() - 1:
+		is_dead = true
+		state = State.GONE
+		_heart.visible = false
+		GameManager.register_kill()
 
 
 # Bits of `color` thrown out from a point.
@@ -287,3 +411,8 @@ func _splash(at: Vector3, amount: int, color: Color, bit: float) -> void:
 func _sound(kind: String, db: float, pitch: float) -> void:
 	if GameManager.juice:
 		GameManager.juice.play(kind, db, pitch, 0.04)
+
+
+func _shake(amount: float) -> void:
+	if player.has_method("shake"):
+		player.shake(amount)
