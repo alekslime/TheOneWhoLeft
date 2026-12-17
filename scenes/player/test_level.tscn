@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://dessxnq7084o1" path="res://scenes/ui/hud.tscn" id="3_nweu1"]
 [ext_resource type="Script" uid="uid://cf66vaypto2ba" path="res://scenes/ui/hud.gd" id="4_acnbp"]
 [ext_resource type="PackedScene" uid="uid://brrfftrnv42ls" path="res://pickupable/Medkit.tscn" id="12_0ajne"]
-[ext_resource type="PackedScene" uid="uid://1a5brlttxmhf" path="res://music/MusicManager.tscn" id="14_fixga"]
 [ext_resource type="Shader" uid="uid://d0de685sshyn4" path="res://scenes/player/crt.gdshader" id="15_aapoj"]
 [ext_resource type="Shader" uid="uid://cfsunswhajpkq" path="res://scenes/player/test_level.gdshader" id="15_e14y5"]
 [ext_resource type="PackedScene" uid="uid://ce3a8r7qy4f8k" path="res://assets/gald/hell_arena.glb" id="15_kdquw"]
@@ -62,8 +61,6 @@ fog_light_color = Color(0.80616933, 0.50848466, 0.28089193, 1)
 fog_height_density = 0.4485
 
 [node name="TestLevel" type="Node3D" unique_id=1500266787]
-
-[node name="MusicManager" parent="." unique_id=634783044 instance=ExtResource("14_fixga")]
 
 [node name="HUD" parent="." unique_id=464664150 instance=ExtResource("3_nweu1")]
 script = ExtResource("4_acnbp")
