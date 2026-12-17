@@ -58,6 +58,7 @@ func _ready() -> void:
 
 	_build_dash_icons(parent)
 	_build_reactive_hud(parent)
+	_connect_ammo.call_deferred()     # the player may enter the tree after the HUD
 
 	# Nothing on the HUD is clickable; without this its full-screen tints block the pause menu.
 	for control in [parent] + parent.find_children("*", "Control", true, false):
@@ -143,6 +144,19 @@ func pulse_health_bar(amount: float) -> void:
 func update_health(current: float, maximum: float) -> void:
 	health_bar.max_value = maximum
 	health_bar.value = current
+
+func _connect_ammo() -> void:
+	var player_node = get_tree().get_first_node_in_group("player")
+	var wm = player_node.get("weapon_manager") if player_node else null
+	if wm == null:
+		return
+	wm.weapon_switched.connect(func(w, _i): update_ammo(w.current_ammo, w.magazine_size, false))
+	for w in wm.weapons:
+		w.ammo_changed.connect(func(current, maximum):
+			if w == wm.current_weapon:
+				update_ammo(current, maximum, false))
+	if wm.current_weapon:
+		update_ammo(wm.current_weapon.current_ammo, wm.current_weapon.magazine_size, false)
 
 func update_ammo(current: int, maximum: int, infinite: bool) -> void:
 	if infinite:

@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://ctdlgn2gv0slu" path="res://scenes/ui/crosshair.gd" id="2_hqnrr"]
 [ext_resource type="Texture2D" uid="uid://d1qbb6g1gc2iq" path="res://ui/rage_frame.png" id="3_8qguk"]
 [ext_resource type="FontFile" uid="uid://dv6s86xayt4rq" path="res://assets/font/DeadSecretary.ttf" id="4_8qguk"]
+[ext_resource type="FontFile" path="res://assets/font/OldStandard-Bold.ttf" id="5_ammo"]
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=464664150 groups=["hud"]]
 
@@ -63,12 +64,15 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -92.734985
-offset_top = -86.30499
-offset_right = -52.73474
-offset_bottom = -63.30493
+offset_left = -300.0
+offset_top = -110.0
+offset_right = -52.0
+offset_bottom = -50.0
 grow_horizontal = 0
 grow_vertical = 0
+theme_override_fonts/font = ExtResource("5_ammo")
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 2
 text = "∞"
 
 [node name="RageVignette" type="ColorRect" parent="HUDRoot" unique_id=1406027168]
