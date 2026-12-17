@@ -10,6 +10,14 @@ extends BaseEnemy
 
 var is_stunned: bool = false
 
+# Loaded by path, so it works even before Godot has registered the class name.
+const ModelScript = preload("res://enemies/enemy_model.gd")
+const WALK_CLIP_SPEED := 4.2     # m/s the run clip covers at this model size (stops foot sliding)
+const IRON := Color(0.16, 0.15, 0.16)
+
+@onready var model: ModelScript = $Model
+var _swing_time: float = 0.0
+
 func _ready() -> void:
 	super()
 	max_health = 280.0
@@ -19,6 +27,71 @@ func _ready() -> void:
 	attack_range = 2.0
 	attack_cooldown = 1.8
 	rage_on_kill = 25.0
+	corpse_time = 2.6           # long enough to see the death animation
+	_add_chains()
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if is_dead or not player:
+		return
+	if is_stunned:
+		model.play("idle", 0.15)
+		return
+	_swing_time -= delta
+	model.face(player.global_position)
+	if _swing_time > 0.0:
+		return
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if _active and speed > 0.3:
+		model.play("run", clampf(speed / WALK_CLIP_SPEED, 0.45, 1.5))
+	else:
+		model.play("idle")
+
+func _do_attack() -> void:
+	super()
+	_swing_time = 1.1
+	model.play("attack", 0.9, 0.25)
+
+func die() -> void:
+	if is_dead:
+		return
+	model.play("death", 1.1)
+	super()
+
+# Iron bands round the chest, hung from the spine so they move with it.
+func _add_chains() -> void:
+	var found := model.find_children("*", "Skeleton3D", true, false)
+	if found.is_empty():
+		return
+	var skeleton: Skeleton3D = found[0]
+	var spine: int = -1
+	for i in skeleton.get_bone_count():
+		if skeleton.get_bone_name(i).ends_with("Spine2"):
+			spine = i
+	if spine == -1:
+		return
+	var hook := BoneAttachment3D.new()
+	skeleton.add_child(hook)
+	hook.bone_idx = spine
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = IRON
+	iron.metallic = 0.3
+	iron.roughness = 0.5
+	# size in metres, whatever scale the skeleton was imported at
+	var unit: float = 1.0 / hook.global_transform.basis.get_scale().x
+	for band in [[0.02, 0.5], [-0.13, -0.45], [-0.26, 0.1]]:
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.3
+		ring.outer_radius = 0.37
+		ring.rings = 14
+		ring.ring_segments = 6
+		var mi := MeshInstance3D.new()
+		mi.mesh = ring
+		mi.material_override = iron
+		hook.add_child(mi)
+		mi.scale = Vector3(1.0, 1.0, 0.8) * unit
+		mi.position = Vector3(0.0, float(band[0]) * unit, 0.0)
+		mi.rotation.z = float(band[1])
 
 func _update_navigation() -> void:
 	if is_stunned:

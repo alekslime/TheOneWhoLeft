@@ -4,6 +4,8 @@ extends Node3D
 # A Mixamo character plus its animation library. Reusable for the other enemies.
 
 @export var animations: AnimationLibrary
+@export var tint: Color = Color.WHITE                    # multiplies the skin
+@export var rim_color: Color = Color(0.75, 0.8, 0.85)    # the edge light
 
 var _anim: AnimationPlayer
 
@@ -20,16 +22,11 @@ void fragment() {
 	ALBEDO = rim * (edge * strength * far + fill);
 }
 """
-static var _rim: ShaderMaterial = null
+static var _rims: Dictionary = {}      # one shared material per colour
 
 
 func _ready() -> void:
-	if _rim == null:
-		_rim = ShaderMaterial.new()
-		_rim.shader = Shader.new()
-		_rim.shader.code = RIM_SHADER
-	for m in find_children("*", "MeshInstance3D", true, false):
-		m.material_overlay = _rim
+	set_look(tint, rim_color)
 	var found := find_children("*", "AnimationPlayer", true, false)
 	if found.is_empty() or animations == null:
 		push_warning("EnemyModel: missing AnimationPlayer or animation library")
@@ -40,6 +37,28 @@ func _ready() -> void:
 	# Start each enemy at a different point so a group doesn't move in lockstep.
 	if _anim.current_animation != "":
 		_anim.seek(randf() * _anim.current_animation_length, true)
+
+
+# Colours that set one kind of enemy apart from another.
+func set_look(skin: Color, rim: Color) -> void:
+	tint = skin
+	rim_color = rim
+	if not _rims.has(rim):
+		var mat := ShaderMaterial.new()
+		mat.shader = Shader.new()
+		mat.shader.code = RIM_SHADER
+		mat.set_shader_parameter("rim", rim)
+		_rims[rim] = mat
+	for m in find_children("*", "MeshInstance3D", true, false):
+		m.material_overlay = _rims[rim]
+		if skin == Color.WHITE or m.mesh == null:
+			continue
+		for i in m.mesh.get_surface_count():
+			var base = m.mesh.surface_get_material(i)
+			if base is BaseMaterial3D:
+				var copy: BaseMaterial3D = base.duplicate()
+				copy.albedo_color = base.albedo_color * skin
+				m.set_surface_override_material(i, copy)
 
 
 func play(anim_name: String, speed: float = 1.0, from: float = -1.0) -> void:
