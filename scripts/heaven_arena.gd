@@ -250,6 +250,7 @@ var _step_timer: float = 0.0
 var _enemy_step_timer: float = 0.0
 var _was_on_floor: bool = true
 var _time: float = 0.0
+var _into: Array = []              # the two parents new geometry goes to: [upright, mirrored]
 var _shadow_mesh: PlaneMesh
 static var _choir: AudioStreamWAV    # kept, so a restart does not make it again
 
@@ -279,6 +280,7 @@ func _ready() -> void:
 	_mirror.name = "Reflection"
 	_mirror.scale = Vector3(1.0, -1.0, 1.0)
 	add_child(_mirror)
+	_into = [_world, _mirror]
 
 	_build_light()
 	_build_floor()
@@ -286,7 +288,7 @@ func _ready() -> void:
 	_build_cover()
 	_build_edge()
 	_build_horizon()
-	_flush()
+	_flush(_marble, _frieze)
 	_build_shadows()
 	_build_feathers()
 	_build_sound()
@@ -354,7 +356,7 @@ func _multimesh(mesh: Mesh, transforms: Array, material: Material) -> void:
 	mm.instance_count = transforms.size()
 	for i in transforms.size():
 		mm.set_instance_transform(i, transforms[i])
-	for parent in [_world, _mirror]:
+	for parent in _into:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.material_override = material
@@ -363,27 +365,30 @@ func _multimesh(mesh: Mesh, transforms: Array, material: Material) -> void:
 		parent.add_child(mmi)
 
 
-func _flush() -> void:
+# Turns everything collected so far into multimeshes and starts the lists over.
+func _flush(marble: Material, frieze: Material) -> void:
 	var white := func(mesh: PrimitiveMesh) -> Mesh: return _uncoloured(mesh)
-	_multimesh(_lathe(COLUMN, 20), _columns, _marble)
-	_multimesh(_lathe(_cut(7.0), 20), _stumps, _marble)
-	_multimesh(_lathe(SHAFT, 20), _shafts, _marble)
-	_multimesh(white.call(BoxMesh.new()), _blocks, _marble)
-	_multimesh(white.call(BoxMesh.new()), _friezes, _frieze)
-	_multimesh(white.call(PrismMesh.new()), _gables, _frieze)
+	_multimesh(_lathe(COLUMN, 20), _columns, marble)
+	_multimesh(_lathe(_cut(7.0), 20), _stumps, marble)
+	_multimesh(_lathe(SHAFT, 20), _shafts, marble)
+	_multimesh(white.call(BoxMesh.new()), _blocks, marble)
+	_multimesh(white.call(BoxMesh.new()), _friezes, frieze)
+	_multimesh(white.call(PrismMesh.new()), _gables, frieze)
 	var needle := CylinderMesh.new()
 	needle.radial_segments = 4
 	needle.rings = 1
 	needle.bottom_radius = 0.5
 	needle.top_radius = 0.28
 	needle.height = 1.0
-	_multimesh(white.call(needle), _obelisks, _marble)
+	_multimesh(white.call(needle), _obelisks, marble)
 	var drum := CylinderMesh.new()
 	drum.top_radius = 1.0
 	drum.bottom_radius = 1.0
 	drum.height = 1.0
 	drum.radial_segments = 24
-	_multimesh(white.call(drum), _drums, _marble)
+	_multimesh(white.call(drum), _drums, marble)
+	for list in [_columns, _stumps, _shafts, _blocks, _drums, _friezes, _gables, _obelisks]:
+		list.clear()
 
 
 # Meshes without vertex colours read as white in a shader, which would flute and carve them.
@@ -469,7 +474,7 @@ func _sheet(rect: Rect2, material: ShaderMaterial, cell: float) -> void:
 
 
 # One column on its square plinth, with the flat slab on top. `h` includes both.
-func _column(x: float, z: float, h: float, r: float) -> void:
+func _column(x: float, z: float, h: float, r: float, solid := false) -> void:
 	var plinth := r * 0.7
 	var shaft := h - plinth - r * 0.45
 	var giant := r > 2.0      # round base: enemies walk straight at you and would stop at a wide flat one
@@ -480,7 +485,9 @@ func _column(x: float, z: float, h: float, r: float) -> void:
 	_box(_blocks, Vector3(r * 3.2, r * 0.45, r * 3.2), Vector3(x, h - r * 0.225, z))
 	var turn := Basis(Vector3.UP, _rng.randf() * TAU)
 	_columns.append(Transform3D(Basis.from_scale(Vector3(r, shaft / COLUMN_H, r)) * turn, Vector3(x, plinth, z)))
-	if absf(x) < HALF.x and absf(z) < HALF.y:
+	if solid:
+		_collider(Vector3(r * 2.9, h, r * 2.9), Vector3(x, h / 2.0, z))
+	elif absf(x) < HALF.x and absf(z) < HALF.y:
 		if giant:
 			_round_collider(r * 1.7, h, Vector3(x, h / 2.0, z))
 		else:
