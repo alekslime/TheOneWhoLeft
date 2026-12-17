@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 	_apply_all(delta)
 
 	# Decay mouse delta — prevents drift
-	mouse_delta = mouse_delta.lerp(Vector2.ZERO, delta * 20.0)
+	mouse_delta = mouse_delta.lerp(Vector2.ZERO, minf(delta * 20.0, 1.0))
 
 # ── Mouse-look sway — gun lags behind your look direction ─────────────────────
 func _handle_mouse_sway(delta: float) -> void:
@@ -98,8 +98,8 @@ func _handle_mouse_sway(delta: float) -> void:
 		clamp(-mouse_delta.x * SWAY_ROT_AMOUNT, -0.12, 0.12),
 		clamp(-mouse_delta.x * SWAY_ROT_AMOUNT * 0.5, -0.06, 0.06)
 	)
-	sway_pos = sway_pos.lerp(target_sway_pos, delta * SWAY_SMOOTH)
-	sway_rot = sway_rot.lerp(target_sway_rot, delta * SWAY_SMOOTH)
+	sway_pos = sway_pos.lerp(target_sway_pos, minf(delta * SWAY_SMOOTH, 1.0))
+	sway_rot = sway_rot.lerp(target_sway_rot, minf(delta * SWAY_SMOOTH, 1.0))
 
 # ── Idle breathing — subtle constant life ─────────────────────────────────────
 func _handle_idle_sway(delta: float) -> void:
@@ -123,10 +123,10 @@ func _handle_sprint_bob(delta: float) -> void:
 		var bob_x = sin(bob_timer) * BOB_AMOUNT_X * (1.5 if is_sprinting else 0.6)
 		var bob_y = abs(sin(bob_timer * 0.5)) * BOB_AMOUNT_Y * (1.5 if is_sprinting else 0.6)
 		var bob_tilt = sin(bob_timer) * BOB_TILT * (1.2 if is_sprinting else 0.5)
-		bob_pos = bob_pos.lerp(Vector3(bob_x, -bob_y, 0.0), delta * 10.0)
-		weapon_mesh.rotation.z = lerp(weapon_mesh.rotation.z, origin_rot.z + bob_tilt, delta * 8.0)
+		bob_pos = bob_pos.lerp(Vector3(bob_x, -bob_y, 0.0), minf(delta * 10.0, 1.0))
+		weapon_mesh.rotation.z = lerp(weapon_mesh.rotation.z, origin_rot.z + bob_tilt, minf(delta * 8.0, 1.0))
 	else:
-		bob_pos = bob_pos.lerp(Vector3.ZERO, delta * 8.0)
+		bob_pos = bob_pos.lerp(Vector3.ZERO, minf(delta * 8.0, 1.0))
 
 # ── Landing impact ─────────────────────────────────────────────────────────────
 func trigger_land(intensity: float = 1.0) -> void:
@@ -151,8 +151,8 @@ func trigger_damage() -> void:
 	)
 
 func _handle_damage_tilt(delta: float) -> void:
-	damage_tilt = damage_tilt.lerp(damage_tilt_target, delta * DAMAGE_TILT_SPEED)
-	damage_tilt_target = damage_tilt_target.lerp(Vector3.ZERO, delta * (DAMAGE_TILT_SPEED * 0.7))
+	damage_tilt = damage_tilt.lerp(damage_tilt_target, minf(delta * DAMAGE_TILT_SPEED, 1.0))
+	damage_tilt_target = damage_tilt_target.lerp(Vector3.ZERO, minf(delta * (DAMAGE_TILT_SPEED * 0.7), 1.0))
 
 # ── Empty clip droop ───────────────────────────────────────────────────────────
 func set_empty(empty: bool) -> void:
@@ -160,7 +160,7 @@ func set_empty(empty: bool) -> void:
 
 func _handle_empty_droop(delta: float) -> void:
 	var target = 1.0 if (is_empty and not is_reloading) else 0.0
-	empty_droop = lerp(empty_droop, target, delta * 5.0)
+	empty_droop = lerp(empty_droop, target, minf(delta * 5.0, 1.0))
 
 # ── Apply everything together ──────────────────────────────────────────────────
 func _apply_all(delta: float) -> void:
@@ -184,9 +184,9 @@ func _apply_all(delta: float) -> void:
 		+ Vector3(0.0, 0.0, idle_rot_z) \
 		+ Vector3(empty_droop * EMPTY_DROOP_ROT, 0.0, 0.0)
 
-	weapon_mesh.position = weapon_mesh.position.lerp(target_pos, delta * 16.0)
-	weapon_mesh.rotation.x = lerp(weapon_mesh.rotation.x, target_rot.x, delta * 16.0)
-	weapon_mesh.rotation.y = lerp(weapon_mesh.rotation.y, target_rot.y, delta * 16.0)
+	weapon_mesh.position = weapon_mesh.position.lerp(target_pos, minf(delta * 16.0, 1.0))
+	weapon_mesh.rotation.x = lerp(weapon_mesh.rotation.x, target_rot.x, minf(delta * 16.0, 1.0))
+	weapon_mesh.rotation.y = lerp(weapon_mesh.rotation.y, target_rot.y, minf(delta * 16.0, 1.0))
 
 # ── Tween helpers ──────────────────────────────────────────────────────────────
 func _kill_tween() -> void:

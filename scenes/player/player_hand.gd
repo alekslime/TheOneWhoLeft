@@ -99,15 +99,15 @@ func _process(delta: float) -> void:
 		bob_x = cos(bob_timer) * BOB_AMOUNT_X
 		bob_y = abs(sin(bob_timer)) * BOB_AMOUNT_Y
 	else:
-		bob_timer = lerp(bob_timer, 0.0, delta * 6.0)
+		bob_timer = lerp(bob_timer, 0.0, minf(delta * 6.0, 1.0))
 		bob_x = move_toward(bob_x, 0.0, delta * 4.0)
 		bob_y = move_toward(bob_y, 0.0, delta * 4.0)
 
 	# Mouse sway — hand lags behind look direction
 	var target_sway_x = -last_mouse_delta.x * SWAY_AMOUNT * 0.01
 	var target_sway_y = -last_mouse_delta.y * SWAY_AMOUNT * 0.01
-	sway_offset.x = lerp(sway_offset.x, target_sway_x, delta * SWAY_SPEED)
-	sway_offset.y = lerp(sway_offset.y, target_sway_y, delta * SWAY_SPEED)
+	sway_offset.x = lerp(sway_offset.x, target_sway_x, minf(delta * SWAY_SPEED, 1.0))
+	sway_offset.y = lerp(sway_offset.y, target_sway_y, minf(delta * SWAY_SPEED, 1.0))
 	last_mouse_delta = Vector2.ZERO
 
 	# Slide tilt — hand rolls inward
@@ -124,8 +124,8 @@ func _process(delta: float) -> void:
 		target_pos.x += randf_range(-0.002, 0.002)
 		target_pos.y += randf_range(-0.002, 0.002)
 
-	position = lerp(position, target_pos, delta * 20.0)
-	rotation.z = lerp(rotation.z, slide_tilt, delta * 8.0)
+	position = lerp(position, target_pos, minf(delta * 20.0, 1.0))
+	rotation.z = lerp(rotation.z, slide_tilt, minf(delta * 8.0, 1.0))
 
 	# Sync WeaponHolder so guns bob with the hand
 	if weapon_holder:
@@ -133,5 +133,5 @@ func _process(delta: float) -> void:
 		wp.x += bob_x + sway_offset.x
 		wp.y += -bob_y - land_bob + sway_offset.y
 		wp.z += dash_kick
-		weapon_holder.position = lerp(weapon_holder.position, wp, delta * 20.0)
-		weapon_holder.rotation.z = lerp(weapon_holder.rotation.z, slide_tilt, delta * 8.0)
+		weapon_holder.position = lerp(weapon_holder.position, wp, minf(delta * 20.0, 1.0))
+		weapon_holder.rotation.z = lerp(weapon_holder.rotation.z, slide_tilt, minf(delta * 8.0, 1.0))

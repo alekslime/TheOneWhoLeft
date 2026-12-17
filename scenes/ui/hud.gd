@@ -86,15 +86,15 @@ func _process(delta: float) -> void:
 		var desat_alpha = clamp(1.0 - (hp_ratio / 0.35), 0.0, 0.55)
 		desat_overlay.color = Color(0.05, 0.0, 0.0, desat_alpha * (1.0 - hp_ratio))
 
-	vignette_alpha = lerp(vignette_alpha, 0.0, delta * 4.0)
+	vignette_alpha = lerp(vignette_alpha, 0.0, minf(delta * 4.0, 1.0))
 	damage_vignette.color = Color(0.6, 0, 0, vignette_alpha)
 
 	if heal_vignette:
-		heal_alpha = lerp(heal_alpha, 0.0, delta * 4.0)
+		heal_alpha = lerp(heal_alpha, 0.0, minf(delta * 4.0, 1.0))
 		heal_vignette.color = Color(0.0, 0.6, 0.2, heal_alpha)
 
 	if fire_vignette:
-		fire_alpha = lerp(fire_alpha, 0.0, delta * 2.0)
+		fire_alpha = lerp(fire_alpha, 0.0, minf(delta * 2.0, 1.0))
 		fire_vignette.color = Color(1.0, 0.75, 0.0, fire_alpha)
 
 	# Rage pulse + flicker when full

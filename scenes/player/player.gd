@@ -443,7 +443,7 @@ func _handle_camera_bob(delta: float) -> void:
 		camera.position.y = default_camera_y + sin(bob_timer) * BOB_AMPLITUDE
 	else:
 		bob_timer = 0.0
-		camera.position.y = lerp(camera.position.y, default_camera_y, delta * 10.0)
+		camera.position.y = lerp(camera.position.y, default_camera_y, minf(delta * 10.0, 1.0))
 
 
 func _handle_camera_fov(delta: float) -> void:
@@ -533,11 +533,11 @@ func shake(intensity: float) -> void:
 
 func _handle_screen_shake(delta: float) -> void:
 	if shake_intensity > 0:
-		shake_intensity = lerp(shake_intensity, 0.0, SHAKE_DECAY * delta)
+		shake_intensity = lerp(shake_intensity, 0.0, minf(SHAKE_DECAY * delta, 1.0))
 		camera.position.x = randf_range(-shake_intensity, shake_intensity)
 		camera.position.y = default_camera_y + randf_range(-shake_intensity, shake_intensity)
 	else:
-		camera.position.x = lerp(camera.position.x, 0.0, delta * 10.0)
+		camera.position.x = lerp(camera.position.x, 0.0, minf(delta * 10.0, 1.0))
 
 
 func _handle_landing_bob(delta: float) -> void:

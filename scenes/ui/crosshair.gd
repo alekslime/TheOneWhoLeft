@@ -31,7 +31,7 @@ func _process(delta: float) -> void:
 			target_spread = 0.4
 		if player.is_raging:
 			target_spread = 0.7
-	spread = lerp(spread, target_spread, delta * 12.0)
+	spread = lerp(spread, target_spread, minf(delta * 12.0, 1.0))
 	crit_flash = move_toward(crit_flash, 0.0, delta * 6.0)
 	_check_enemy_aim()
 	queue_redraw()
