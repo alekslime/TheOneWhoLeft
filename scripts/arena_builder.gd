@@ -114,29 +114,7 @@ void fragment() {
 }
 """
 
-const NOISE_GLSL := """
-float hash21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float vnoise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
-			mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-float fbm(vec2 p) {
-	float v = 0.0;
-	float a = 0.5;
-	for (int i = 0; i < 4; i++) {
-		v += a * vnoise(p);
-		p *= 2.03;
-		a *= 0.5;
-	}
-	return v;
-}
-float heartbeat(float t) {
-	return pow(max(sin(t), 0.0), 6.0) * 0.6 + pow(max(sin(t - 0.9), 0.0), 6.0) * 0.4;
-}
-"""
+const ArenaNoise := preload("res://scripts/arena_noise.gd")
 
 # Walls and cover: retro texture + blood splatter, drips, blood rising from the floor,
 # and flesh with pulsing veins creeping down from the top and in patches.
@@ -493,8 +471,7 @@ func _build() -> void:
 	arena_root.global_position = Vector3(start.x, ground_y, start.z)
 	arena_root.rotation.y = atan2(dir.x, dir.y)
 
-	_floor_shader = Shader.new()
-	_floor_shader.code = FLOOR_SHADER.replace("//NOISE//", NOISE_GLSL)
+	_floor_shader = ArenaNoise.make_shader(FLOOR_SHADER)
 	_make_shared()
 
 	if atmosphere and hell_upgrade:
@@ -624,10 +601,8 @@ func _place_player(pos: Vector3) -> void:
 
 
 func _make_shared() -> void:
-	_gore_shader = Shader.new()
-	_gore_shader.code = GORE_SHADER.replace("//NOISE//", NOISE_GLSL)
-	_flesh_shader = Shader.new()
-	_flesh_shader.code = FLESH_SHADER.replace("//NOISE//", NOISE_GLSL)
+	_gore_shader = ArenaNoise.make_shader(GORE_SHADER)
+	_flesh_shader = ArenaNoise.make_shader(FLESH_SHADER)
 
 	var steel := StandardMaterial3D.new()
 	steel.albedo_color = Color(0.12, 0.1, 0.1)
@@ -2274,8 +2249,7 @@ func _apply_atmosphere() -> void:
 		_env = we.environment
 
 		# Sky: custom hell sky (see SKY_SHADER). Cheap radiance settings, it animates.
-		var sky_shader := Shader.new()
-		sky_shader.code = SKY_SHADER.replace("//NOISE//", NOISE_GLSL)
+		var sky_shader := ArenaNoise.make_shader(SKY_SHADER)
 		_sky_mat = ShaderMaterial.new()
 		_sky_mat.shader = sky_shader
 		_sky_mat.set_shader_parameter("sun_dir", sun_dir)
@@ -2367,8 +2341,7 @@ func _set_hell(x: float) -> void:
 # of them beyond the last hall, so the way forward always looks worse.
 
 func _build_backdrop() -> void:
-	var shader := Shader.new()
-	shader.code = BACKDROP_SHADER.replace("//NOISE//", NOISE_GLSL)
+	var shader := ArenaNoise.make_shader(BACKDROP_SHADER)
 	var ruin_mat := ShaderMaterial.new()
 	ruin_mat.shader = shader
 	var spire_mat := ShaderMaterial.new()

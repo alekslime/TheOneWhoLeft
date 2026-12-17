@@ -11,16 +11,7 @@ extends Node3D
 
 const HellArena := preload("res://scripts/hell_arena.gd")
 
-const NOISE_GLSL := """
-float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float vn(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x),
-			mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-"""
+const ArenaNoise := preload("res://scripts/arena_noise.gd")
 
 # Planks with grain and dark seams, projected from world space. Vertex colour red = 0 marks
 # iron (barrel hoops, nail bands): dark and a little metallic.
@@ -48,8 +39,8 @@ void fragment() {
 	float pid = floor(p.x / plank);
 	float pf = fract(p.x / plank);
 	float seam = 1.0 - smoothstep(0.02, 0.09, min(pf, 1.0 - pf));
-	float grain = vn(vec2(p.x * 11.0, p.y * 1.3 + h21(vec2(pid, 1.0)) * 20.0)) * 0.55 + vn(vec2(p.x * 31.0, p.y * 3.0)) * 0.3;
-	float tone = 0.55 + 0.9 * h21(vec2(pid, 7.0));
+	float grain = vnoise(vec2(p.x * 11.0, p.y * 1.3 + hash21(vec2(pid, 1.0)) * 20.0)) * 0.55 + vnoise(vec2(p.x * 31.0, p.y * 3.0)) * 0.3;
+	float tone = 0.55 + 0.9 * hash21(vec2(pid, 7.0));
 	vec3 col = base_color * tone * (0.55 + 0.9 * grain);
 	col *= 1.0 - 0.8 * seam;
 	float iron = 1.0 - step(0.5, vcol.r);
@@ -74,7 +65,7 @@ void vertex() {
 void fragment() {
 	float f = abs(dot(normalize(NORMAL), normalize(VIEW)));
 	float near = smoothstep(1.5, 7.0, length(VERTEX));
-	float dust = 0.6 + 0.8 * vn(vec2(UV.x * 10.0, t * 6.0 - TIME * 0.25));
+	float dust = 0.6 + 0.8 * vnoise(vec2(UV.x * 10.0, t * 6.0 - TIME * 0.25));
 	ALBEDO = tint * strength * pow(f, 1.8) * (1.0 - t * 0.5) * near * dust;
 	ALPHA = 1.0;
 }
@@ -91,8 +82,8 @@ void fragment() {
 	float r = length(uv);
 	float ang = atan(uv.y, uv.x);
 	float strand = 1.0 - smoothstep(0.0, 0.035, abs(fract(ang / 0.2618 + 0.5) - 0.5) * r * 2.0);
-	float ring = 1.0 - smoothstep(0.0, 0.05, abs(fract(r * 6.0 + vn(vec2(ang * 3.0, 1.0)) * 0.4) - 0.5) * 0.5);
-	float tear = smoothstep(0.35, 0.6, vn(uv * 5.0 + 2.0));
+	float ring = 1.0 - smoothstep(0.0, 0.05, abs(fract(r * 6.0 + vnoise(vec2(ang * 3.0, 1.0)) * 0.4) - 0.5) * 0.5);
+	float tear = smoothstep(0.35, 0.6, vnoise(uv * 5.0 + 2.0));
 	float a = max(strand, ring * 0.7) * tear * (1.0 - smoothstep(0.8, 1.0, r));
 	ALBEDO = tint;
 	ALPHA = a * 0.8;
@@ -167,9 +158,7 @@ func wood_material() -> ShaderMaterial:
 # ── Materials ────────────────────────────────────────────────────────────────
 
 func _shader(code: String) -> Shader:
-	var s := Shader.new()
-	s.code = code.replace("//NOISE//", NOISE_GLSL)
-	return s
+	return ArenaNoise.make_shader(code)
 
 
 func _make_materials() -> void:

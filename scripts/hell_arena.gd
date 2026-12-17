@@ -20,16 +20,7 @@ extends Node3D
 
 # ── Shaders ──────────────────────────────────────────────────────────────────
 
-const NOISE_GLSL := """
-float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float vn(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x),
-			mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-"""
+const ArenaNoise := preload("res://scripts/arena_noise.gd")
 
 # Black wet stone in big blocks (projected from world space, so instance scale never
 # stretches it). Red light comes from three places: rim light from the sky, bounce from the
@@ -66,14 +57,14 @@ void fragment() {
 	}
 	float bh = block * 0.55;
 	float row = floor(p.y / bh);
-	float off = h21(vec2(row, 3.0)) * block;
+	float off = hash21(vec2(row, 3.0)) * block;
 	vec2 bp = vec2((p.x + off) / block, p.y / bh);
 	vec2 bid = floor(bp);
 	vec2 bf = fract(bp);
 	float seam = min(min(bf.x, 1.0 - bf.x) * block, min(bf.y, 1.0 - bf.y) * bh);
 	float mortar = 1.0 - smoothstep(0.03, 0.12, seam);
-	float grain = vn(p * 2.3) * 0.6 + vn(p * 9.0) * 0.4;
-	vec3 col = base_color * (0.5 + 0.9 * h21(bid + 7.0)) * (0.55 + 0.9 * grain);
+	float grain = vnoise(p * 2.3) * 0.6 + vnoise(p * 9.0) * 0.4;
+	vec3 col = base_color * (0.5 + 0.9 * hash21(bid + 7.0)) * (0.55 + 0.9 * grain);
 	col *= 1.0 - 0.75 * mortar;
 	float win = 1.0 - vcol.g;
 	ALBEDO = mix(col, vec3(0.02, 0.0, 0.0), win);
@@ -115,14 +106,14 @@ void fragment() {
 	vec2 sid = floor(sp);
 	vec2 sf = fract(sp);
 	float seam = min(min(sf.x, 1.0 - sf.x), min(sf.y, 1.0 - sf.y)) * slab;
-	float sl = h21(sid);
-	float grain = vn(p * 1.7) * 0.6 + vn(p * 6.0) * 0.4;
+	float sl = hash21(sid);
+	float grain = vnoise(p * 1.7) * 0.6 + vnoise(p * 6.0) * 0.4;
 	vec3 col = vec3(0.011, 0.009, 0.011) * (0.5 + 1.0 * sl) * (0.6 + 0.8 * grain);
 	float groove = 1.0 - smoothstep(0.03, 0.14, seam);
 
-	float cn = vn(p * 0.31) * 0.65 + vn(p * 0.9) * 0.35;
-	float crack = (1.0 - smoothstep(0.0, 0.022, abs(cn - 0.5))) * smoothstep(0.42, 0.62, vn(p * 0.06 + 3.0));
-	float pool_n = vn(p * 0.085 + 11.0) * 0.65 + vn(p * 0.33) * 0.35;
+	float cn = vnoise(p * 0.31) * 0.65 + vnoise(p * 0.9) * 0.35;
+	float crack = (1.0 - smoothstep(0.0, 0.022, abs(cn - 0.5))) * smoothstep(0.42, 0.62, vnoise(p * 0.06 + 3.0));
+	float pool_n = vnoise(p * 0.085 + 11.0) * 0.65 + vnoise(p * 0.33) * 0.35;
 	float pool = smoothstep(0.56, 0.66, pool_n);
 
 	ALBEDO = mix(col, vec3(0.1, 0.004, 0.004), pool * 0.85);
@@ -167,7 +158,7 @@ uniform float hot = 0.35;
 void fragment() {
 	vec2 uv = UV;
 	float low = uv.y;                       // UV.y is 1 at the bottom of the shape, 0 at the crown
-	float n = vn(vec2(uv.x * 3.0, uv.y * 4.0 + TIME * speed)) * 0.6 + vn(vec2(uv.x * 8.0 + 3.0, uv.y * 9.0 + TIME * speed * 2.0)) * 0.4;
+	float n = vnoise(vec2(uv.x * 3.0, uv.y * 4.0 + TIME * speed)) * 0.6 + vnoise(vec2(uv.x * 8.0 + 3.0, uv.y * 9.0 + TIME * speed * 2.0)) * 0.4;
 	float g = mix(0.18, 1.0, pow(low, 1.5)) * (0.55 + 0.9 * n);
 	vec3 c = tint * g * energy;
 	c = mix(c, vec3(1.0, 0.55, 0.35) * energy, pow(low, 7.0) * hot);
@@ -190,7 +181,7 @@ void vertex() {
 void fragment() {
 	float f = abs(dot(normalize(NORMAL), normalize(VIEW)));
 	float core = pow(f, 1.4);
-	float flow = vn(vec2(UV.x * 14.0, t * 9.0 - TIME * 0.9));
+	float flow = vnoise(vec2(UV.x * 14.0, t * 9.0 - TIME * 0.9));
 	ALBEDO = tint * strength * core * (0.55 + 0.9 * flow) * (1.0 - t * 0.55);
 	ALPHA = 1.0;
 }
@@ -208,7 +199,7 @@ void vertex() {
 	lp = VERTEX;
 }
 void fragment() {
-	float n = vn(vec2(lp.x * 0.5 + TIME * 0.15, lp.y * 0.9 - TIME * 0.5)) * 0.6 + vn(vec2(lp.x * 1.7, lp.y * 2.3 - TIME * 1.1)) * 0.4;
+	float n = vnoise(vec2(lp.x * 0.5 + TIME * 0.15, lp.y * 0.9 - TIME * 0.5)) * 0.6 + vnoise(vec2(lp.x * 1.7, lp.y * 2.3 - TIME * 1.1)) * 0.4;
 	float edge = pow(1.0 - clamp(lp.y / 14.0 + 0.5, 0.0, 1.0), 1.6);
 	ALBEDO = tint * amount * (0.15 + 1.2 * n) * (0.2 + edge);
 	ALPHA = 1.0;
@@ -397,9 +388,7 @@ func add_cover(kind: String, pos: Vector3, size: Vector3, yaw: float) -> void:
 # ── Materials ────────────────────────────────────────────────────────────────
 
 func _shader(code: String) -> Shader:
-	var s := Shader.new()
-	s.code = code.replace("//NOISE//", NOISE_GLSL)
-	return s
+	return ArenaNoise.make_shader(code)
 
 
 func _make_materials() -> void:

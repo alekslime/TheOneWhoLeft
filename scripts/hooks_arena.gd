@@ -14,16 +14,7 @@ extends Node3D
 const HellArena := preload("res://scripts/hell_arena.gd")
 const CellarArena := preload("res://scripts/cellar_arena.gd")
 
-const NOISE_GLSL := """
-float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float vn(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x),
-			mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-"""
+const ArenaNoise := preload("res://scripts/arena_noise.gd")
 
 # Butcher's tile: running-bond subway tile, glossy, grimy toward the floor, a few tiles
 # gone, blood streaming from the top edge in strands of different lengths.
@@ -48,24 +39,24 @@ void fragment() {
 	vec2 tid = floor(tp);
 	vec2 tf = fract(tp);
 	float grout = 1.0 - smoothstep(0.03, 0.1, min(min(tf.x, 1.0 - tf.x) * ts.x, min(tf.y, 1.0 - tf.y) * ts.y) * 6.0);
-	float rnd = h21(tid + 3.0);
-	float gone = step(0.965, h21(tid + 11.0));
+	float rnd = hash21(tid + 3.0);
+	float gone = step(0.965, hash21(tid + 11.0));
 	vec3 col = tile_color * (0.7 + 0.5 * rnd);
-	float grime = vn(p * vec2(3.0, 2.0)) * 0.5 + vn(p * 9.0) * 0.3;
+	float grime = vnoise(p * vec2(3.0, 2.0)) * 0.5 + vnoise(p * 9.0) * 0.3;
 	col *= 0.62 + 0.45 * (1.0 - grime * 0.8);
 	col *= mix(0.55, 1.0, smoothstep(0.0, 1.0, p.y));            // dirtier toward the floor
 	col = mix(col, vec3(0.05, 0.035, 0.03), grout * 0.85);
 	col = mix(col, vec3(0.07, 0.05, 0.045), gone);
 	// blood: strands run down from the top edge, each its own length and width
 	float strand = floor(p.x * 2.6);
-	float len = 0.25 + 1.7 * pow(h21(vec2(strand, 5.0)), 1.6);
-	float w = 0.1 + 0.28 * h21(vec2(strand, 9.0));
+	float len = 0.25 + 1.7 * pow(hash21(vec2(strand, 5.0)), 1.6);
+	float w = 0.1 + 0.28 * hash21(vec2(strand, 9.0));
 	float sx = abs(fract(p.x * 2.6) - 0.5);
 	float run = (1.0 - smoothstep(w * 0.5, w * 0.5 + 0.12, sx)) * step(top - len, p.y) * step(p.y, top + 0.01);
-	run *= 0.55 + 0.45 * vn(vec2(p.x * 20.0, p.y * 3.0));
-	float splat = smoothstep(0.62, 0.7, vn(p * 1.3 + 7.0)) * 0.8;
+	run *= 0.55 + 0.45 * vnoise(vec2(p.x * 20.0, p.y * 3.0));
+	float splat = smoothstep(0.62, 0.7, vnoise(p * 1.3 + 7.0)) * 0.8;
 	float blood = clamp(max(run, splat), 0.0, 1.0);
-	vec3 bcol = vec3(0.22, 0.012, 0.012) * (0.6 + 0.6 * vn(p * 14.0));
+	vec3 bcol = vec3(0.22, 0.012, 0.012) * (0.6 + 0.6 * vnoise(p * 14.0));
 	ALBEDO = mix(col, bcol, blood * 0.9);
 	ROUGHNESS = mix(0.22, 0.12, blood) + 0.35 * gone;
 	SPECULAR = 0.8;
@@ -124,8 +115,7 @@ func setup(arena: Node3D, w: float, z0: float, z1: float, ceiling: float, ground
 
 func _make_materials() -> void:
 	_tile = ShaderMaterial.new()
-	var sh := Shader.new()
-	sh.code = TILE_SHADER.replace("//NOISE//", NOISE_GLSL)
+	var sh := ArenaNoise.make_shader(TILE_SHADER)
 	_tile.shader = sh
 	_tile.set_shader_parameter("ground_y", _arena.global_position.y)
 	_metal = StandardMaterial3D.new()

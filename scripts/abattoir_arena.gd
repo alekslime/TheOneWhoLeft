@@ -20,16 +20,7 @@ const HellArena := preload("res://scripts/hell_arena.gd")
 const CellarArena := preload("res://scripts/cellar_arena.gd")
 const HooksArena := preload("res://scripts/hooks_arena.gd")
 
-const NOISE_GLSL := """
-float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float vn(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x),
-			mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-"""
+const ArenaNoise := preload("res://scripts/arena_noise.gd")
 
 # Painted steel plate: panels with seams and rivets, rust gathering low and at the seams,
 # blood run down from above. hazard = 1 turns it into worn yellow-and-black warning stripes.
@@ -62,12 +53,12 @@ void fragment() {
 	float seam = 1.0 - smoothstep(0.012, 0.045, edge);
 	vec2 cell = fract(pf * ps / 0.2) - 0.5;
 	float rivet = (1.0 - smoothstep(0.1, 0.16, length(cell) * 0.2 * 5.0)) * (1.0 - smoothstep(0.0, 0.03, abs(edge - 0.1)));
-	float grain = vn(p * 3.0) * 0.5 + vn(p * 13.0) * 0.3;
-	vec3 col = paint * (0.55 + 0.9 * h21(pid + 4.0)) * (0.6 + 0.8 * grain);
-	float rust_n = vn(p * 2.1 + pid * 3.0) * 0.6 + vn(p * 7.0) * 0.4;
+	float grain = vnoise(p * 3.0) * 0.5 + vnoise(p * 13.0) * 0.3;
+	vec3 col = paint * (0.55 + 0.9 * hash21(pid + 4.0)) * (0.6 + 0.8 * grain);
+	float rust_n = vnoise(p * 2.1 + pid * 3.0) * 0.6 + vnoise(p * 7.0) * 0.4;
 	float rust = smoothstep(0.5, 0.78, rust_n + (1.0 - clamp(p.y / 2.4, 0.0, 1.0)) * 0.25 + seam * 0.3);
 	col = mix(col, vec3(0.34, 0.14, 0.055) * (0.5 + grain), rust);
-	float drip = smoothstep(0.6, 0.78, vn(vec2(p.x * 7.0, p.y * 0.5))) * (1.0 - smoothstep(0.2, 2.6, p.y));
+	float drip = smoothstep(0.6, 0.78, vnoise(vec2(p.x * 7.0, p.y * 0.5))) * (1.0 - smoothstep(0.2, 2.6, p.y));
 	col = mix(col, vec3(0.2, 0.012, 0.012), drip * 0.8);
 	col *= 1.0 - seam * 0.7;
 	col += vec3(0.08) * rivet;
@@ -75,7 +66,7 @@ void fragment() {
 	if (hazard > 0.5) {
 		float st = step(0.5, fract((p.x + p.y) / 0.5));
 		vec3 hz = mix(vec3(0.03, 0.028, 0.025), vec3(0.62, 0.44, 0.04), st);
-		hz *= 0.5 + 0.7 * vn(p * 6.0);
+		hz *= 0.5 + 0.7 * vnoise(p * 6.0);
 		col = mix(hz, vec3(0.3, 0.13, 0.05), rust * 0.7);
 		metal = 0.15;
 	}
@@ -95,9 +86,9 @@ void vertex() {
 }
 void fragment() {
 	float weave = 0.75 + 0.25 * sin(wp.x * 70.0 + wp.z * 20.0) * sin(wp.y * 70.0 + wp.z * 50.0);
-	float tone = 0.7 + 0.6 * h21(floor(wp.xz * 1.7) + floor(wp.y * 3.0) * 7.0);
-	vec3 col = vec3(0.34, 0.27, 0.17) * tone * weave * (0.6 + 0.6 * vn(wp.xz * 5.0 + wp.y * 3.0));
-	float blood = smoothstep(0.62, 0.74, vn(wp.xz * 1.6 + wp.y * 2.0));
+	float tone = 0.7 + 0.6 * hash21(floor(wp.xz * 1.7) + floor(wp.y * 3.0) * 7.0);
+	vec3 col = vec3(0.34, 0.27, 0.17) * tone * weave * (0.6 + 0.6 * vnoise(wp.xz * 5.0 + wp.y * 3.0));
+	float blood = smoothstep(0.62, 0.74, vnoise(wp.xz * 1.6 + wp.y * 2.0));
 	col = mix(col, vec3(0.17, 0.015, 0.012), blood * 0.8);
 	ALBEDO = col;
 	ROUGHNESS = 1.0;
@@ -114,8 +105,8 @@ void vertex() {
 }
 void fragment() {
 	vec2 uv = UV;
-	float fold = 0.75 + 0.25 * sin(uv.x * 40.0 + vn(uv * 6.0) * 2.0);
-	vec3 col = vec3(0.2, 0.018, 0.024) * fold * (0.6 + 0.6 * vn(uv * 9.0));
+	float fold = 0.75 + 0.25 * sin(uv.x * 40.0 + vnoise(uv * 6.0) * 2.0);
+	vec3 col = vec3(0.2, 0.018, 0.024) * fold * (0.6 + 0.6 * vnoise(uv * 9.0));
 	vec2 c = (uv - vec2(0.5, 0.36)) * vec2(1.0, 0.42);
 	float disc = 1.0 - smoothstep(0.17, 0.2, length(c));
 	vec2 e = (uv - vec2(0.5, 0.36));
@@ -190,9 +181,7 @@ func set_active(on: bool) -> void:
 
 
 func _shader(code: String) -> Shader:
-	var s := Shader.new()
-	s.code = code.replace("//NOISE//", NOISE_GLSL)
-	return s
+	return ArenaNoise.make_shader(code)
 
 
 func _make_materials() -> void:
