@@ -42,7 +42,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06, -0.225, -0.265)
 script = ExtResource("2_gmlin")
 
 [node name="Remnant" parent="Head/Camera3D/WeaponHolder" unique_id=79001301 instance=ExtResource("4_fm80t")]
-transform = Transform3D(0.992546, 0.00637815, 0.121702, 0, 0.99863, -0.052336, -0.121869, 0.0519459, 0.991186, 0.27, 0.06, 0)
+transform = Transform3D(0.992546, 0.00637815, 0.121702, 0, 0.99863, -0.052336, -0.121869, 0.0519459, 0.991186, 0.29, -0.03, -0.04)
 
 [node name="AshenRepeater" parent="Head/Camera3D/WeaponHolder" unique_id=1769328427 instance=ExtResource("5_gx1jg")]
 transform = Transform3D(0.994522, 0.00364799, 0.104465, 0, 0.999391, -0.0348995, -0.104528, 0.0347083, 0.993916, 0.32, -0.02, -0.14)
