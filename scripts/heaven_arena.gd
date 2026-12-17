@@ -22,6 +22,7 @@ render_mode specular_disabled, ambient_light_disabled;
 uniform vec3 sun_dir;
 uniform float carve = 0.0;         // 1 = relief all over (friezes)
 uniform float indoor = 0.0;        // 1 = lit by the pool of light in the rotunda instead of the sun
+uniform float coffers = 0.0;       // 1 = the dome's sunken panels
 uniform vec3 room;                 // centre of the rotunda
 //NOISE//
 varying vec3 wp;
@@ -45,6 +46,14 @@ void fragment() {
 		float l = max(dot(n, normalize(up)), 0.0) * 1.0 / (1.0 + dot(up, up) / 230.0);
 		l += max(dot(n, normalize(high)), 0.0) * 0.75 / (1.0 + dot(high, high) / 170.0);
 		col = vec3(0.085, 0.077, 0.07) + vec3(1.0, 0.91, 0.77) * l * 0.8;
+		if (coffers > 0.5) {
+			vec3 d = at - room;
+			float ring = atan(d.y - 16.0, length(d.xz)) * 5.4;
+			vec2 cell = abs(fract(vec2(atan(d.z, d.x) * 4.4563, ring)) - 0.5) * 2.0;      // 28 panels around
+			float edge = max(cell.x, cell.y);
+			float fade = 1.0 - smoothstep(4.4, 5.6, ring);
+			col *= 1.0 - fade * (0.4 * (1.0 - smoothstep(0.72, 0.78, edge)) + 0.22 * (1.0 - smoothstep(0.46, 0.5, edge)));
+		}
 	}
 	col *= 0.93 + 0.1 * n.y;
 
