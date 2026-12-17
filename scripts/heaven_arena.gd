@@ -240,6 +240,7 @@ var _gables: Array = []
 var _obelisks: Array = []
 var _shadows: Dictionary = {}      # enemy -> its long shadow
 var _copies: Dictionary = {}       # enemy -> [[its mesh, the upside-down copy], ...]
+var _solids: Dictionary = {}       # see-through material -> its solid version
 var _pillar_shadows: Array = []
 var _floors: Array = []            # floor materials, they need the time and the rings
 var _drops: Array = []
@@ -629,13 +630,24 @@ func _add_copies(enemy: Variant) -> void:
 		copy.skin = original.skin
 		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in original.mesh.get_surface_count():
-			copy.set_surface_override_material(i, original.get_surface_override_material(i))
+			copy.set_surface_override_material(i, _solid(original.get_active_material(i)))
 		add_child(copy)
 		var bones := original.get_node_or_null(original.skeleton) as Skeleton3D
 		if bones != null and original.skin != null:
 			copy.skeleton = copy.get_path_to(bones)
 		pairs.append([original, copy])
 	_copies[enemy] = pairs
+
+
+# See-through parts (hair, cloth) would be drawn over the floor instead of under it.
+func _solid(material: Material) -> Material:
+	var base := material as BaseMaterial3D
+	if base == null or base.transparency in [BaseMaterial3D.TRANSPARENCY_DISABLED, BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR]:
+		return material
+	if not _solids.has(base):
+		_solids[base] = base.duplicate()
+		_solids[base].transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	return _solids[base]
 
 
 func _remove_enemy(enemy: Node) -> void:
