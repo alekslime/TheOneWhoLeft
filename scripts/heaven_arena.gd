@@ -341,6 +341,12 @@ func _ready() -> void:
 	_spawner.arena_rect = Rect2(-HALF, HALF * 2.0)
 	_spawner.full_clear_wave = WAVES_PER_ROOM
 	_spawner.wave_cleared.connect(_on_wave_cleared)
+	# The wheel fights on the last wave in the rotunda, every time you are there.
+	_spawner.boss_first = WAVES_PER_ROOM * 2
+	_spawner.boss_every = WAVES_PER_ROOM * 2
+	_spawner.boss_title = "THE WHEEL"
+	_spawner.boss_subtitle = "Put out its eyes."
+	_spawner.boss_make = _wake_wheel
 	_announce.call_deferred()
 
 
@@ -361,8 +367,17 @@ func _on_wave_cleared(wave: int) -> void:
 	_spawner.get_node("WaveHUD").announce("THE GATE OPENS", "Behind you." if _room == 0 and _player.global_position.z < 40.0 else "")
 
 
+# The spawner asks for its boss. Every return it has more health.
+func _wake_wheel() -> Node3D:
+	var visit: int = _spawner.wave / _spawner.boss_every
+	_rotunda.wheel.wake(1.0 + 0.4 * (visit - 1))
+	return _rotunda.wheel
+
+
 func _enter_room(room: int) -> void:
 	_room = room
+	if room == 1:
+		_rotunda.wheel.reset()
 	_way_open = false
 	_rotunda.set_way(false)
 	_spawner.arena_rect = _rotunda.rect() if room == 1 else Rect2(-HALF, HALF * 2.0)
