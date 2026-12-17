@@ -119,6 +119,33 @@ void fragment() {
 }
 """
 
+const FEATHER_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, world_vertex_coords, shadows_disabled;
+uniform vec3 sun_dir;
+const vec3 BOX = vec3(36.0, 16.0, 36.0);
+varying float shade;
+void vertex() {
+	// Every quad drifts on its own and wraps around the camera, so a few look like many.
+	float id = float(INSTANCE_ID);
+	vec3 seed = fract(sin(vec3(id * 12.99, id * 78.23, id * 37.72)) * 43758.55);
+	vec3 at = seed * BOX + vec3(sin(TIME * 0.5 + id) * 0.9, -TIME * (0.35 + seed.x * 0.3), cos(TIME * 0.4 + id * 2.0) * 0.9 + TIME * 0.3);
+	at = mod(at - CAMERA_POSITION_WORLD, BOX) - BOX * 0.5 + CAMERA_POSITION_WORLD;
+	float a = TIME * (0.5 + seed.y) + id;
+	float b = sin(TIME * (0.8 + seed.z) + id) * 0.9;
+	vec3 x = vec3(cos(a), sin(b) * 0.5, sin(a));
+	vec3 y = normalize(cross(x, vec3(sin(b), 0.4, cos(b))));
+	VERTEX = at + (x * (UV.x - 0.5) * 0.3 + y * (UV.y - 0.5) * 0.085) * (0.6 + seed.z * 0.8);
+	shade = abs(dot(normalize(cross(x, y)), sun_dir));
+}
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float width = (1.0 - p.x * p.x) * (0.75 - 0.25 * p.x);
+	if (abs(p.y) > width || (abs(p.y) < 0.08 && p.x > 0.6)) discard;
+	ALBEDO = mix(vec3(0.24, 0.215, 0.19), vec3(1.05, 1.0, 0.92), shade);
+}
+"""
+
 const SKY_SHADER := """
 shader_type sky;
 uniform vec3 sun_dir;
@@ -222,6 +249,7 @@ func _ready() -> void:
 	_build_horizon()
 	_flush()
 	_build_shadows()
+	_build_feathers()
 	_build_sound()
 
 	_spawner.arena_rect = Rect2(-HALF, HALF * 2.0)
@@ -545,7 +573,7 @@ func _process(_delta: float) -> void:
 	_update_rays()
 
 
-# ── Light rays ───────────────────────────────────────────────────────────────
+# ── Light rays, feathers ─────────────────────────────────────────────────────
 
 # Tells the screen shader where the sun is. The rays fade as you turn away from it.
 func _update_rays() -> void:
@@ -558,6 +586,22 @@ func _update_rays() -> void:
 	if strength > 0.0:
 		var at := cam.unproject_position(cam.global_position + sun_dir * 100.0)
 		_grade.set_shader_parameter("sun_uv", at / get_viewport().get_visible_rect().size)
+
+
+func _build_feathers() -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = QuadMesh.new()
+	mm.instance_count = 90
+	for i in mm.instance_count:
+		mm.set_instance_transform(i, Transform3D.IDENTITY)
+	mm.custom_aabb = AABB(Vector3(-500, -50, -500), Vector3(1000, 150, 1000))      # placed by the shader
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Feathers"
+	mmi.multimesh = mm
+	mmi.material_override = _material(FEATHER_SHADER)
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
 
 
 # ── Sound ────────────────────────────────────────────────────────────────────
