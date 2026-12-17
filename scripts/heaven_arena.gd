@@ -614,6 +614,11 @@ func _add_enemy(enemy: Node) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	_shadows[enemy] = mi
+	# The plaza is longer than the distance at which enemies lose interest. A straggler asleep
+	# at the far end would keep the gate shut.
+	for range_name in ["activation_range", "chase_range"]:
+		if range_name in enemy:
+			enemy.set(range_name, 200.0)
 	enemy.tree_exiting.connect(_remove_enemy.bind(enemy))
 	_add_copies.call_deferred(enemy)      # after the spawner has coloured it
 
