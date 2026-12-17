@@ -238,6 +238,7 @@ var _beams: Array = []             # running beams, see _start_beam
 var _attack_timer: float = 2.0
 var _attack_count: int = 0
 var _windup: float = 0.0
+var _beat: float = 0.0             # time to the next heartbeat
 var _voices: Dictionary = {}       # sound -> its player
 var _beam_mat: ShaderMaterial
 var _waves: Array = []             # [mesh, radius, has hit]
@@ -388,6 +389,7 @@ func _physics_process(delta: float) -> void:
 	_update_beams(delta)
 	_update_waves(delta)
 	_update_pieces(delta)
+	_update_heart(delta)
 	_open_to_parries()
 	_move(delta)
 
@@ -834,6 +836,21 @@ func _open_to_parries() -> void:
 	for shot in get_tree().get_nodes_in_group("enemy_projectile"):
 		if shot.parried:
 			shot.collision_mask |= EYE_LAYER
+
+
+# Lying open, it beats: faster as it weakens.
+func _update_heart(delta: float) -> void:
+	if state != State.FIGHTING or _ring < _rings.size():
+		return
+	_beat -= delta
+	if _beat > 0.0:
+		return
+	var left: float = _heart_body.current_health / _heart_body.max_health
+	_beat = lerpf(0.42, 0.95, left)
+	_say("heart", 2.0)
+	var thump := _heart.create_tween()
+	thump.tween_property(_heart, "scale", Vector3.ONE * 1.3, 0.07)
+	thump.tween_property(_heart, "scale", Vector3.ONE, 0.25)
 
 
 # ── The end ──────────────────────────────────────────────────────────────────
