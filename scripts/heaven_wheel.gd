@@ -8,6 +8,7 @@ extends Node3D
 #    a wave along the floor (jump)
 #    and bursts of shots (knock them back into its eyes)
 
+signal died
 signal ring_broken(left: int)      # how many rings are still whole
 signal touched_floor(at: Vector3, strength: float)      # for rings in the water
 
@@ -874,6 +875,7 @@ func _update_heart(delta: float) -> void:
 
 func _die() -> void:
 	state = State.DYING
+	died.emit()                        # before the gate has its own message
 	for b in _beams:
 		_end_beam(b)
 	_beams.clear()
@@ -920,6 +922,40 @@ func _break_open() -> void:
 		grow.tween_callback(holder.queue_free)
 
 
+# What is left of it comes down slowly.
+func _feather_fall() -> void:
+	var p := CPUParticles3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.42, 0.12)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.albedo_color = Color(1.0, 0.98, 0.94)
+	quad.material = m
+	p.mesh = quad
+	p.amount = 120
+	p.lifetime = 9.0
+	p.one_shot = true
+	p.explosiveness = 0.85
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 4.0
+	p.direction = Vector3.UP
+	p.spread = 180.0
+	p.initial_velocity_min = 1.0
+	p.initial_velocity_max = 5.5
+	p.damping_min = 1.2
+	p.damping_max = 2.0
+	p.gravity = Vector3(0.0, -1.1, 0.0)
+	p.angle_max = 360.0
+	p.angular_velocity_min = -120.0
+	p.angular_velocity_max = 120.0
+	get_parent().add_child(p)
+	p.global_position = global_position
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+
+
 func _white_out() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 1                    # over the world, under the HUD
@@ -936,6 +972,7 @@ func _white_out() -> void:
 
 func _gone() -> void:
 	_white_out()
+	_feather_fall()
 	state = State.GONE
 	_heart.visible = false
 	_splash(global_position, 70, Color(1.0, 0.95, 0.85), 0.2)
