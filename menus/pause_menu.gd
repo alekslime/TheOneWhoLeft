@@ -3,10 +3,10 @@ extends CanvasLayer
 # --- STATE ---
 var is_paused := false
 
+const GameSettings := preload("res://scripts/game_settings.gd")
 const FONT := preload("res://assets/font/DeadSecretary.ttf")
 const BONE := Color(0.92, 0.89, 0.82)
 const BLOOD := Color(0.9, 0.12, 0.08)
-static var saved_sensitivity := -1.0   # survives a restart
 
 # --- NODES ---
 @onready var root: Control = $Control
@@ -35,16 +35,57 @@ func _ready() -> void:
 	_connect_buttons()
 	_apply_style()
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_load_sensitivity.call_deferred()
+	_load_settings.call_deferred()
 
 
-func _load_sensitivity() -> void:
-	var player = get_tree().get_first_node_in_group("player")
-	if player:
-		if saved_sensitivity > 0.0:
-			player.set("MOUSE_SENSITIVITY", saved_sensitivity)
-		sensitivity_slider.set_value_no_signal(player.get("MOUSE_SENSITIVITY"))
-	sensitivity_label.text = "SENSITIVITY: %.4f" % sensitivity_slider.value
+func _load_settings() -> void:
+	GameSettings.load_all()
+	GameSettings.apply_all(get_tree())
+	sensitivity_slider.set_value_no_signal(GameSettings.values["sensitivity"])
+	_show_sensitivity()
+	_add_slider("volume", 0.0, 1.0, 0.05, func(v): return "VOLUME: %d%%" % roundi(v * 100.0))
+	_add_slider("fov", 70.0, 110.0, 1.0, func(v): return "FIELD OF VIEW: %d" % v)
+	_add_slider("resolution", 0.4, 1.0, 0.1, func(v): return "3D RESOLUTION: %d%%%s" % [roundi(v * 100.0), "  (SLOWER)" if v > 0.55 else ""])
+	_add_slider("shake", 0.0, 1.0, 0.1, func(v): return "SCREEN SHAKE: %d%%" % roundi(v * 100.0))
+	_add_toggle("fullscreen", "FULLSCREEN")
+
+
+# A label and a slider for one setting, placed above BACK. `text` turns the value into the label.
+func _add_slider(key: String, low: float, high: float, step: float, text: Callable) -> void:
+	var label := Label.new()
+	_style_text(label, 30, BONE)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var slider := HSlider.new()
+	slider.name = key
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = step
+	_style_slider(slider)
+	slider.set_value_no_signal(GameSettings.values[key])
+	label.text = text.call(slider.value)
+	slider.value_changed.connect(func(v: float):
+		GameSettings.change(key, v, get_tree())
+		label.text = text.call(v))
+	_add_row(label)
+	_add_row(slider)
+
+
+func _add_toggle(key: String, caption: String) -> void:
+	var btn := Button.new()
+	btn.name = key
+	_style_button(btn, 30)
+	var show_state := func(): btn.text = "%s: %s" % [caption, "ON" if GameSettings.values[key] else "OFF"]
+	show_state.call()
+	btn.pressed.connect(func():
+		GameSettings.change(key, not GameSettings.values[key], get_tree())
+		show_state.call()
+		btn.queue_redraw())
+	_add_row(btn)
+
+
+func _add_row(node: Control) -> void:
+	settings_panel.add_child(node)
+	settings_panel.move_child(node, btn_settings_back.get_index())
 
 
 func _apply_style() -> void:
@@ -66,7 +107,7 @@ func _apply_style() -> void:
 
 	_style_text(sensitivity_label, 30, BONE)
 	sensitivity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_style_slider()
+	_style_slider(sensitivity_slider)
 
 
 func _style_text(node: Control, size: int, color: Color) -> void:
@@ -78,9 +119,9 @@ func _style_text(node: Control, size: int, color: Color) -> void:
 
 
 # Bare bone-white text; the option you're on turns red and gets a claw mark.
-func _style_button(btn: Button) -> void:
+func _style_button(btn: Button, font_size: int = 46) -> void:
 	btn.custom_minimum_size = Vector2(320, 56)
-	_style_text(btn, 46, BONE)
+	_style_text(btn, font_size, BONE)
 	for state in ["font_hover_color", "font_focus_color", "font_hover_pressed_color", "font_pressed_color"]:
 		btn.add_theme_color_override(state, BLOOD)
 	for state in ["normal", "hover", "pressed", "focus"]:
@@ -88,13 +129,13 @@ func _style_button(btn: Button) -> void:
 	btn.mouse_entered.connect(btn.grab_focus)
 	btn.focus_entered.connect(btn.queue_redraw)
 	btn.focus_exited.connect(btn.queue_redraw)
-	btn.draw.connect(_draw_mark.bind(btn))
+	btn.draw.connect(_draw_mark.bind(btn, font_size))
 
 
-func _draw_mark(btn: Button) -> void:
+func _draw_mark(btn: Button, font_size: int) -> void:
 	if not btn.has_focus():
 		return
-	var half: float = FONT.get_string_size(btn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x * 0.5
+	var half: float = FONT.get_string_size(btn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x * 0.5
 	var mid := btn.size * 0.5
 	for side in [-1.0, 1.0]:
 		var x: float = mid.x + side * (half + 30.0)
@@ -104,16 +145,16 @@ func _draw_mark(btn: Button) -> void:
 			btn.draw_line(at + Vector2(6, -16), at + Vector2(-6, 16), BLOOD, 3.0)
 
 
-func _style_slider() -> void:
+func _style_slider(slider: HSlider) -> void:
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(BONE, 0.35)
 	track.content_margin_top = 2
 	track.content_margin_bottom = 2
 	var filled: StyleBoxFlat = track.duplicate()
 	filled.bg_color = BLOOD
-	sensitivity_slider.add_theme_stylebox_override("slider", track)
-	sensitivity_slider.add_theme_stylebox_override("grabber_area", filled)
-	sensitivity_slider.add_theme_stylebox_override("grabber_area_highlight", filled)
+	slider.add_theme_stylebox_override("slider", track)
+	slider.add_theme_stylebox_override("grabber_area", filled)
+	slider.add_theme_stylebox_override("grabber_area_highlight", filled)
 	var knob := Image.create(22, 22, false, Image.FORMAT_RGBA8)
 	for y in 22:
 		for x in 22:
@@ -121,7 +162,7 @@ func _style_slider() -> void:
 			if d <= 11.0:
 				knob.set_pixel(x, y, BONE if d <= 8.0 else Color.BLACK)
 	for icon in ["grabber", "grabber_highlight", "grabber_disabled"]:
-		sensitivity_slider.add_theme_icon_override(icon, ImageTexture.create_from_image(knob))
+		slider.add_theme_icon_override(icon, ImageTexture.create_from_image(knob))
 
 
 func _connect_buttons() -> void:
@@ -220,19 +261,22 @@ func _on_settings() -> void:
 
 
 func _on_settings_back() -> void:
+	GameSettings.save()
 	settings_panel.visible = false
 	button_list.visible = true
 	btn_settings.grab_focus.call_deferred()
 
 
 func _on_quit() -> void:
+	GameSettings.save()
 	get_tree().quit()
 
 
 func _on_sensitivity_changed(value: float) -> void:
-	sensitivity_label.text = "SENSITIVITY: %.4f" % value
-	saved_sensitivity = value
-	# Wire to player mouse sensitivity
-	var player = get_tree().get_first_node_in_group("player")
-	if player:
-		player.set("MOUSE_SENSITIVITY", value)
+	GameSettings.change("sensitivity", value, get_tree())
+	_show_sensitivity()
+
+
+# 100% = the default speed, easier to read than the raw number.
+func _show_sensitivity() -> void:
+	sensitivity_label.text = "MOUSE SENSITIVITY: %d%%" % roundi(sensitivity_slider.value / GameSettings.DEFAULTS["sensitivity"] * 100.0)

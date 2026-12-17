@@ -96,7 +96,7 @@ var bob_timer := 0.0
 var default_camera_y := 0.0
 
 # --- CAMERA FOV ---
-const FOV_DEFAULT = 90.0
+var base_fov: float = 90.0      # set from the Settings menu
 const FOV_SPEED_BONUS = 3.0   # extra FOV at dash speed
 const FOV_SMOOTH = 18.0         # was 10 (tighter, less soft)
 const FOV_ADS_MULTIPLIER := 0.65
@@ -108,6 +108,7 @@ var current_speed := RUN_SPEED
 # --- SCREEN SHAKE ---
 const SHAKE_DECAY = 5.0
 var shake_intensity := 0.0
+var shake_scale: float = 1.0    # set from the Settings menu
 
 # --- LANDING BOB ---
 var was_in_air := false
@@ -450,11 +451,11 @@ func _handle_camera_fov(delta: float) -> void:
 	var target_fov: float
 	fov_kick = lerpf(fov_kick, 0.0, clampf(delta * 8.0, 0.0, 1.0))
 	if is_ads:
-		target_fov = FOV_DEFAULT * FOV_ADS_MULTIPLIER
+		target_fov = base_fov * FOV_ADS_MULTIPLIER
 	else:
 		var horiz_speed := Vector3(velocity.x, 0.0, velocity.z).length()
 		var speed_t := clampf((horiz_speed - RUN_SPEED) / (DASH_SPEED - RUN_SPEED), 0.0, 1.0)
-		target_fov = FOV_DEFAULT + speed_t * FOV_SPEED_BONUS + fov_kick
+		target_fov = base_fov + speed_t * FOV_SPEED_BONUS + fov_kick
 	camera.fov = lerp(camera.fov, target_fov, clampf(delta * FOV_SMOOTH, 0.0, 1.0))
 
 
@@ -528,7 +529,7 @@ func _drop_camera() -> void:
 
 
 func shake(intensity: float) -> void:
-	shake_intensity = intensity
+	shake_intensity = intensity * shake_scale
 
 
 func _handle_screen_shake(delta: float) -> void:
