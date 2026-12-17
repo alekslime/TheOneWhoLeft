@@ -34,6 +34,10 @@ uniform float sharpen : hint_range(0.0, 3.0) = 1.2;           // crunches textur
 uniform float scratch_amount : hint_range(0.0, 0.01) = 0.0015; // vertical film scratches
 uniform float speck_amount : hint_range(0.0, 0.01) = 0.0005;   // dust flecks
 
+// light rays from a bright sun, broken up by whatever stands in front of it (Heaven only)
+uniform float rays : hint_range(0.0, 2.0) = 0.0;
+uniform vec2 sun_uv = vec2(0.5);
+
 float hash(vec2 p){
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
 }
@@ -77,6 +81,19 @@ void fragment(){
     vec3 blur = (texture(SCREEN_TEXTURE, uv + vec2(px.x, 0.0)).rgb + texture(SCREEN_TEXTURE, uv - vec2(px.x, 0.0)).rgb
                + texture(SCREEN_TEXTURE, uv + vec2(0.0, px.y)).rgb + texture(SCREEN_TEXTURE, uv - vec2(0.0, px.y)).rgb) * 0.25;
     col = max(col + (col - blur) * sharpen, 0.0);
+    
+    if(rays > 0.001){
+        vec2 stride = (sun_uv - uv) * 0.085;
+        vec2 at = uv + stride * hash(uv * 911.0);
+        float sum = 0.0;
+        float weight = 1.0;
+        for(int i = 0; i < 10; i++){
+            sum += smoothstep(0.94, 1.0, dot(textureLod(SCREEN_TEXTURE, at, 0.0).rgb, vec3(0.333))) * weight;
+            at += stride;
+            weight *= 0.93;
+        }
+        col += vec3(1.0, 0.93, 0.82) * sum * 0.05 * rays;
+    }
     
     // grade
     col *= exposure;
