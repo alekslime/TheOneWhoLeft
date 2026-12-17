@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://bl12f2jtopo1e"]
 
 [ext_resource type="Script" uid="uid://c41lq73v8krq5" path="res://weapons/shell_casing.gd" id="1_pbhtd"]
-[ext_resource type="AudioStream" uid="uid://c4vd5rkndj6bb" path="res://assets/sounds/sounds+/ShellEjectSound.mp3" id="2_ksewq"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vcmcu"]
 albedo_color = Color(0.4647619, 0.014291747, 7.219613e-08, 1)
@@ -44,4 +43,3 @@ shape = SubResource("ConcavePolygonShape3D_r3no3")
 wait_time = 0.043
 
 [node name="ClinkSound" type="AudioStreamPlayer" parent="." unique_id=842926156]
-stream = ExtResource("2_ksewq")
