@@ -41,7 +41,7 @@ func _ready() -> void:
 	if empty_sound:
 		empty_sound.stream = load("res://assets/audio/weapons/gun_empty_click.mp3")
 	on_reload_start.connect(func():
-		if reload_sound: reload_sound.play()
+		_play_reload_sound()
 		if animator: animator.ashen_reload()
 	)
 	if animator: animator.ashen_equip()

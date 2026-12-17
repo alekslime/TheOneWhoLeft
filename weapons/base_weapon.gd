@@ -125,8 +125,35 @@ func on_draw() -> void:
 	pass
 
 func on_holster() -> void:
+	if _reload_tween:
+		_reload_tween.kill()
 	if reload_sound:
 		reload_sound.stop()
+
+# ── Reload sound ─────────────────────────────────────────────────────────────
+# reload.mp3 is one long recording with gaps. Play only its four sounds, spread over this
+# gun's own reload_time, so the last one lands as the gun becomes ready.
+var _reload_tween: Tween = null
+
+func _play_reload_sound() -> void:
+	if reload_sound == null:
+		return
+	if _reload_tween:
+		_reload_tween.kill()
+	# [when it plays, where it starts in the file, how long it is], all in seconds
+	var cues: Array = [[0.08, 0.64, 0.31]]
+	if reload_time >= 1.5:
+		cues.append([reload_time * 0.36, 1.69, 0.36])
+	cues.append([reload_time * 0.6 - 0.1, 2.23, 0.22])
+	cues.append([reload_time - 0.42, 3.04, 0.43])
+	_reload_tween = create_tween()
+	var now: float = 0.0
+	for c in cues:
+		_reload_tween.tween_interval(maxf(float(c[0]) - now, 0.001))
+		_reload_tween.tween_callback(reload_sound.play.bind(float(c[1])))
+		_reload_tween.tween_interval(float(c[2]))
+		_reload_tween.tween_callback(reload_sound.stop)
+		now = maxf(float(c[0]), now) + float(c[2])
 
 func drain_fuel(_amount: float) -> void:
 	pass
