@@ -503,8 +503,8 @@ func _build_horizon() -> void:
 				_column(side * (70.0 + i * 5.0), -70.0 + i * 13.0, 20.0, 1.3)
 
 
-# ── Enemy shadows ────────────────────────────────────────────────────────────
-# One soft stretched quad each, pointing away from the sun. Real shadows would cost far more.
+# ── Enemies on the wet floor ─────────────────────────────────────────────────
+# A soft stretched shadow pointing away from the sun. Real shadows would cost far more.
 
 func _build_shadows() -> void:
 	_shadow_mesh = PlaneMesh.new()
@@ -515,10 +515,10 @@ func _build_shadows() -> void:
 	m.shader.code = SHADOW_SHADER
 	m.render_priority = -10
 	_shadow_mesh.material = m
-	$Enemies.child_entered_tree.connect(_add_shadow)
+	$Enemies.child_entered_tree.connect(_add_enemy)
 
 
-func _add_shadow(enemy: Node) -> void:
+func _add_enemy(enemy: Node) -> void:
 	if not enemy is CharacterBody3D:
 		return
 	var mi := MeshInstance3D.new()
@@ -526,16 +526,20 @@ func _add_shadow(enemy: Node) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	_shadows[enemy] = mi
+	enemy.tree_exiting.connect(_remove_enemy.bind(enemy))
+
+
+func _remove_enemy(enemy: Node) -> void:
+	if _shadows.has(enemy):
+		_shadows[enemy].queue_free()
+		_shadows.erase(enemy)
 
 
 func _process(_delta: float) -> void:
-	for enemy in _shadows.keys():
-		var mi: MeshInstance3D = _shadows[enemy]
-		if not is_instance_valid(enemy) or enemy.get("is_dead"):
-			mi.queue_free()
-			_shadows.erase(enemy)
-			continue
-		mi.global_position = Vector3(enemy.global_position.x, 0.03, enemy.global_position.z)
+	for enemy in _shadows:
+		var at: Vector3 = enemy.global_position
+		_shadows[enemy].visible = not enemy.is_dead
+		_shadows[enemy].global_position = Vector3(at.x, 0.03, at.z)
 
 
 # ── Sound ────────────────────────────────────────────────────────────────────
