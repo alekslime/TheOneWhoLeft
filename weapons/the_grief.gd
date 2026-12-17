@@ -34,13 +34,16 @@ func _ready() -> void:
 	if has_node("CockSound"): cock_sound = $CockSound
 	if fire_sound:
 		fire_sound.stream = load("res://assets/audio/weapons/shotgun_shot.mp3")
-		fire_sound.volume_db = 0.0
+		fire_sound.volume_db = -2.0
 	if reload_sound:
 		reload_sound.stream = load("res://assets/audio/weapons/reload.mp3")
+		reload_sound.volume_db = -3.0
 	if cock_sound:
 		cock_sound.stream = load("res://assets/audio/weapons/shotgun_pump.mp3")
+		cock_sound.volume_db = -5.0
 	if empty_sound:
 		empty_sound.stream = load("res://assets/audio/weapons/gun_empty_click.mp3")
+		empty_sound.volume_db = -8.0
 	on_reload_start.connect(func():
 		_play_reload_sound()
 		if animator: animator.grief_reload()

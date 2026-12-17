@@ -24,11 +24,13 @@ func _ready() -> void:
 	if has_node("WeaponAnimator"): animator = $WeaponAnimator
 	if fire_sound:
 		fire_sound.stream = load("res://assets/audio/weapons/grenade_launcher_pop.mp3")
-		fire_sound.volume_db = -4.0
+		fire_sound.volume_db = 1.0
 	if reload_sound:
 		reload_sound.stream = load("res://assets/audio/weapons/reload.mp3")
+		reload_sound.volume_db = -3.0
 	if empty_sound:
 		empty_sound.stream = load("res://assets/audio/weapons/gun_empty_click.mp3")
+		empty_sound.volume_db = -8.0
 	on_reload_start.connect(func():
 		_play_reload_sound()
 		if animator: animator.hollow_reload()

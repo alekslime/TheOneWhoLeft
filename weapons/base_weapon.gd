@@ -59,6 +59,12 @@ func _ready() -> void:
 	reload_timer.timeout.connect(_on_reload_timer_timeout)
 	player = get_tree().get_first_node_in_group("player")
 	_soften_metal()
+	# These sit right at the ear, where distance falloff pins every one at its +3 dB cap and
+	# volume_db does nothing. Without falloff the volumes set in each weapon count.
+	for n in ["FireSound", "ReloadSound", "EmptySound", "CockSound"]:
+		var snd := get_node_or_null(n) as AudioStreamPlayer3D
+		if snd:
+			snd.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
 
 # Full metal needs something to reflect, and these halls have nothing: it renders black.
 # Work on copies, so the imported materials stay untouched.
@@ -185,17 +191,17 @@ func _feel_profile() -> Dictionary:
 	match weapon_name:
 		"The Remnant":
 			return {"kick": 3.6, "roll": 1.1, "fov": 5.5, "light": 8.0, "flash": 0.75,
-				"shake": 0.11, "snd": "revolver", "snd_db": -2.0,
+				"shake": 0.11, "snd": "revolver", "snd_db": -4.0,
 				"tracer_w": 0.05, "tracer_life": 0.12, "tracer_color": Color(1.0, 0.85, 0.5),
 				"shove": 0.45, "shell": true}
 		"The Grief":
 			return {"kick": 5.5, "roll": 1.6, "fov": 8.0, "light": 11.0, "flash": 1.2,
-				"shake": 0.2, "snd": "shotgun", "snd_db": 0.0,
+				"shake": 0.2, "snd": "shotgun", "snd_db": -4.0,
 				"tracer_w": 0.025, "tracer_life": 0.08, "tracer_color": Color(1.0, 0.7, 0.35),
 				"shove": 0.13, "shell": false}
 		"Ashen Repeater":
 			return {"kick": 0.8, "roll": 0.35, "fov": 0.8, "light": 3.5, "flash": 0.38,
-				"shake": 0.03, "snd": "smg", "snd_db": -5.0,
+				"shake": 0.03, "snd": "smg", "snd_db": -8.0,
 				"tracer_w": 0.02, "tracer_life": 0.07, "tracer_color": Color(1.0, 0.9, 0.6),
 				"shove": 0.05, "shell": true}
 		"The Hollow Round":
