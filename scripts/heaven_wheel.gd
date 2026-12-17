@@ -5,6 +5,7 @@ extends Node3D
 #    the wheel sinks and reels for a moment, and the next ring wakes.
 #  - It attacks with beams (a thin line follows you, stops, then fires: move or take cover),
 #    a wave along the floor (jump)
+#    and bursts of shots (knock them back into its eyes)
 
 const HOVER_Y := 15.0              # where it hangs while it only watches
 const FIGHT_Y := 8.5
@@ -28,6 +29,8 @@ const BEAM_RADIUS := 0.85
 const WAVE_SPEED := 13.0
 const WAVE_REACH := 29.0
 const WAVE_DAMAGE := 18.0
+const SHOT := preload("res://enemies/EnemyProjectile.tscn")
+const SHOT_DAMAGE := 12.0
 
 # One band of the wheel: pale metal with a row of eyes on the outer face.
 const BAND_SHADER := """
@@ -304,6 +307,7 @@ func _physics_process(delta: float) -> void:
 			_attack(delta)
 	_update_beams(delta)
 	_update_waves(delta)
+	_open_to_parries()
 	_move(delta)
 
 
@@ -493,6 +497,9 @@ func _attack(delta: float) -> void:
 	if _ring >= 1 and _attack_count % 3 == 0:
 		_start_wave()
 		return
+	if _ring >= 2 and _attack_count % 3 == 1:
+		_volley(5 if _ring == 2 else 7)
+		return
 	var from: Array = []
 	from = _rings[_ring][4].filter(func(e): return not e.is_dead)
 	from.shuffle()
@@ -603,3 +610,25 @@ func _update_waves(delta: float) -> void:
 		if absf(away - w[1]) < 0.5 and at.y - 0.9 < 0.5:      # feet
 			w[2] = true
 			player.take_damage(WAVE_DAMAGE)
+
+
+# A fan of slow shots. Parried ones fly back at the eye you are looking at.
+func _volley(count: int) -> void:
+	_sound("tell", -6.0, 0.9)
+	var from := global_position
+	var aim := from.direction_to(player.global_position)
+	for i in count:
+		var shot: Area3D = SHOT.instantiate()
+		get_tree().current_scene.add_child(shot)
+		var dir := aim.rotated(Vector3.UP, (i - (count - 1) / 2.0) * 0.16)
+		shot.global_position = from + dir * 2.0
+		shot.initialize(dir, 13.0, SHOT_DAMAGE)
+
+
+# Shots only notice bodies on the normal layer. Parried ones must find the eyes too.
+func _open_to_parries() -> void:
+	if state == State.WATCHING:
+		return
+	for shot in get_tree().get_nodes_in_group("enemy_projectile"):
+		if shot.parried:
+			shot.collision_mask |= EYE_LAYER
