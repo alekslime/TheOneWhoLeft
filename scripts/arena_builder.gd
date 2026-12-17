@@ -2292,8 +2292,9 @@ func _apply_atmosphere() -> void:
 		_env.fog_height = ground_y + ground_fog_height
 		_env.fog_height_density = ground_fog_density
 
-		# Wet floor reflects the embers.
-		_env.ssr_enabled = true
+		# Reflections cost a lot on integrated GPUs and only show on the Breach's polished
+		# floor, so they are off in the halls (see _apply_look).
+		_env.ssr_enabled = false
 		_env.ssr_max_steps = 48
 		_env.glow_enabled = false      # off in the halls: it made every lit surface glow. The Breach turns it on (see _apply_look)
 		_env.glow_hdr_threshold = 1.25   # only things brighter than white bloom: the halo, the portal, the veins
@@ -2329,6 +2330,7 @@ func _apply_look(k: int, instant: bool) -> void:
 		_look_tween.kill()
 	if _env != null:
 		_env.glow_enabled = hell_glow and _cathedral != null and hell >= 0.99
+		_env.ssr_enabled = hell >= 0.99
 	if instant or _env == null:
 		if _sun != null:
 			_sun.light_color = sun_col
