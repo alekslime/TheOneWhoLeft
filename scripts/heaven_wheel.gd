@@ -3,6 +3,7 @@ extends Node3D
 # Most of the time it only watches. On the boss wave it comes down and fights:
 #  - Only the eyes of the outermost ring are awake. Shoot them all out and the ring shatters,
 #    the wheel sinks and reels for a moment, and the next ring wakes.
+#  - It attacks with beams (a thin line follows you, stops, then fires: move or take cover),
 
 const HOVER_Y := 15.0              # where it hangs while it only watches
 const FIGHT_Y := 8.5
@@ -17,6 +18,12 @@ const RINGS: Array = [
 	[4.2, 0.85, 18.0, Vector3(1.0, 0.2, 0.3), -0.24, 5],
 	[2.9, 0.7, 14.0, Vector3(0.2, 0.3, 1.0), 0.34, 4],
 ]
+
+const BEAM_AIM := 0.85             # seconds the line follows you
+const BEAM_LOCK := 0.4             # seconds it stands still before it fires
+const BEAM_FIRE := 0.3
+const BEAM_DAMAGE := 22.0
+const BEAM_RADIUS := 0.85
 
 # One band of the wheel: pale metal with a row of eyes on the outer face.
 const BAND_SHADER := """
@@ -101,6 +108,15 @@ render_mode unshaded, shadows_disabled, fog_disabled;
 void fragment() { ALBEDO = vec3(1.3, 1.24, 1.12); }
 """
 
+const BEAM_SHADER := """
+shader_type spatial;
+render_mode unshaded, shadows_disabled, fog_disabled;
+void fragment() {
+	float face = clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
+	ALBEDO = mix(vec3(1.1, 0.06, 0.03), vec3(1.6, 1.4, 1.25), smoothstep(0.45, 0.85, face));
+}
+"""
+
 
 # One of the large eyes. Weapons, melee and parried shots treat it like any enemy.
 class Eye extends StaticBody3D:
@@ -141,6 +157,10 @@ var _timer: float = 0.0
 var _strength: float = 1.0         # grows every time it comes back
 var _y: float = HOVER_Y
 var _time: float = 0.0
+var _beams: Array = []             # running beams, see _start_beam
+var _attack_timer: float = 2.0
+var _attack_count: int = 0
+var _beam_mat: ShaderMaterial
 
 
 func build(mirror: Node3D, layers: int) -> void:
@@ -183,6 +203,7 @@ func build(mirror: Node3D, layers: int) -> void:
 	core.radial_segments = 24
 	core.rings = 12
 	_heart = _mesh(core, _material(HEART_SHADER), self, layers)
+	_beam_mat = _material(BEAM_SHADER)
 
 
 func _material(code: String) -> ShaderMaterial:
@@ -204,6 +225,15 @@ func _mesh(mesh: Mesh, material: Material, parent: Node3D, layers: int = 1) -> M
 	_mirror.add_child(copy)
 	_pairs.append([mi, copy])
 	return mi
+
+
+func _drop_mesh(mi: MeshInstance3D) -> void:
+	for pair in _pairs:
+		if pair[0] == mi:
+			pair[1].queue_free()
+			_pairs.erase(pair)
+			break
+	mi.queue_free()
 
 
 # A hoop: outside, inside and both rims. UV.x runs around it, UV.y across the face.
@@ -251,6 +281,9 @@ func _physics_process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				_start_ring(_ring + 1)
+		State.FIGHTING:
+			_attack(delta)
+	_update_beams(delta)
 	_move(delta)
 
 
@@ -288,6 +321,9 @@ func reset() -> void:
 	state = State.WATCHING
 	is_dead = false
 	_y = HOVER_Y
+	for b in _beams:
+		_end_beam(b)
+	_beams.clear()
 	_heart.visible = true
 	for r in _rings:
 		r[3].visible = true
@@ -316,6 +352,7 @@ func wake(strength: float) -> void:
 func _start_ring(i: int) -> void:
 	state = State.FIGHTING
 	_ring = i
+	_attack_timer = 1.4
 	for eye in _rings[i][4]:
 		eye.awake = true
 		eye.collision_layer = EYE_LAYER
@@ -373,6 +410,9 @@ func _break_ring() -> void:
 	_shake(0.45)
 	state = State.REELING
 	_timer = STAGGER_TIME
+	for b in _beams:
+		_end_beam(b)
+	_beams.clear()
 	if _ring == _rings.size() - 1:
 		is_dead = true
 		state = State.GONE
@@ -416,3 +456,98 @@ func _sound(kind: String, db: float, pitch: float) -> void:
 func _shake(amount: float) -> void:
 	if player.has_method("shake"):
 		player.shake(amount)
+
+
+# ── Attacks ──────────────────────────────────────────────────────────────────
+
+func _attack(delta: float) -> void:
+	_attack_timer -= delta
+	if _attack_timer > 0.0:
+		return
+	_attack_count += 1
+	# The fewer rings, the angrier. The heart alone counts as a fourth stage.
+	_attack_timer = [2.7, 2.5, 2.3, 2.0][_ring]
+	var from: Array = []
+	from = _rings[_ring][4].filter(func(e): return not e.is_dead)
+	from.shuffle()
+	for i in mini(from.size(), mini(_ring + 1, 3)):
+		_start_beam(from[i], i * 0.35)
+
+
+func _start_beam(eye: Node3D, delay: float) -> void:
+	var line := CylinderMesh.new()
+	line.top_radius = 1.0
+	line.bottom_radius = 1.0
+	line.height = 1.0
+	line.radial_segments = 10
+	line.rings = 1
+	var mi := _mesh(line, _beam_mat, get_parent())
+	mi.visible = false
+	_beams.append({"eye": eye, "mesh": mi, "t": -delay, "aim": _feet(), "hit": false, "fired": false})
+
+
+# Beams strike the floor under you, so they don't blind you.
+func _feet() -> Vector3:
+	return player.global_position + Vector3.DOWN * 0.75
+
+
+func _update_beams(delta: float) -> void:
+	for b in _beams.duplicate():
+		b["t"] += delta
+		var t: float = b["t"]
+		var eye: Node3D = b["eye"]
+		if eye.is_dead or t > BEAM_AIM + BEAM_LOCK + BEAM_FIRE:
+			_end_beam(b)
+			_beams.erase(b)
+			continue
+		if t < 0.0:
+			continue
+		if eye is Eye:
+			eye.mat.set_shader_parameter("glare", smoothstep(0.0, BEAM_AIM + BEAM_LOCK, t))
+		if t < BEAM_AIM:
+			b["aim"] = _feet()
+		var from: Vector3 = eye.global_position
+		from += from.direction_to(b["aim"]) * 0.9
+		var to := _beam_end(from, b["aim"])
+		var firing: bool = t > BEAM_AIM + BEAM_LOCK
+		var width := 0.025 if t < BEAM_AIM else 0.06
+		if firing:
+			width = 0.42 * (1.0 - (t - BEAM_AIM - BEAM_LOCK) / BEAM_FIRE * 0.6)
+			if not b["fired"]:
+				b["fired"] = true
+				_sound("revolver", -6.0, 0.45)
+				_shake(0.12)
+				_splash(to, 8, Color(1.0, 0.75, 0.6), 0.08)
+			if not b["hit"]:
+				var near := Geometry3D.get_closest_point_to_segment(player.global_position, from, to)
+				if near.distance_to(player.global_position) < BEAM_RADIUS:
+					b["hit"] = true
+					player.take_damage(BEAM_DAMAGE)
+		_lay_beam(b["mesh"], from, to, width)
+
+
+func _end_beam(b: Dictionary) -> void:
+	_drop_mesh(b["mesh"])
+	if b["eye"] is Eye:
+		b["eye"].mat.set_shader_parameter("glare", 0.0)
+
+
+# Where the beam stops: walls and columns block it, bodies don't.
+func _beam_end(from: Vector3, through: Vector3) -> Vector3:
+	var far := from + from.direction_to(through) * 80.0
+	var query := PhysicsRayQueryParameters3D.create(from, far, 1)
+	var skip: Array[RID] = [(player as CollisionObject3D).get_rid()]
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e is CollisionObject3D:
+			skip.append(e.get_rid())
+	query.exclude = skip
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return far if hit.is_empty() else hit["position"]
+
+
+func _lay_beam(mi: MeshInstance3D, from: Vector3, to: Vector3, width: float) -> void:
+	var along := to - from
+	var y := along.normalized()
+	var x := y.cross(Vector3.FORWARD if absf(y.z) < 0.9 else Vector3.RIGHT).normalized()
+	mi.visible = along.length() > 0.1
+	mi.global_transform = Transform3D(Basis(x * width, along, x.cross(y) * width), (from + to) / 2.0)
