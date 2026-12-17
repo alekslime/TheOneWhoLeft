@@ -81,6 +81,8 @@ render_mode unshaded, shadows_disabled;
 uniform vec3 player;
 uniform float open = 0.0;          // 0 = a stone lid, 1 = wide open
 uniform float glare = 0.0;         // 1 = about to fire
+uniform float hurt = 0.0;          // 0..1, grows with the damage it has taken
+uniform float flinch = 0.0;        // 1 right after a hit
 uniform float seed = 0.0;
 varying vec3 wp;
 varying vec3 centre;
@@ -95,12 +97,13 @@ void fragment() {
 	vec3 up = cross(side, to);
 	float c = dot(n, to);
 	float blink = 1.0 - smoothstep(0.0, 0.05, abs(fract(TIME * 0.21 + seed) - 0.5));
-	float lid = open * (1.0 - blink * (1.0 - glare)) * 0.82;
+	float lid = open * (1.0 - blink * (1.0 - glare)) * (0.82 - 0.3 * hurt) * (1.0 - 0.55 * flinch);
 	vec3 stone = mix(vec3(0.2, 0.17, 0.14), vec3(0.9, 0.82, 0.7), 0.5 + 0.5 * n.y);
 	vec3 col = vec3(1.0, 0.95, 0.88);
 	float a = atan(dot(n, up), dot(n, side));
-	float vein = smoothstep(0.86, 1.0, sin(a * 9.0 + sin(c * 14.0 + seed * 9.0) * 1.4)) * smoothstep(0.95, 0.2, c);
+	float vein = smoothstep(0.86 - hurt * 0.7, 1.0 - hurt * 0.2, sin(a * 9.0 + sin(c * 14.0 + seed * 9.0) * 1.4)) * smoothstep(0.95, 0.2, c);
 	col = mix(col, vec3(0.6, 0.02, 0.01), vein * 0.8);
+	col = mix(col, vec3(0.75, 0.12, 0.08), hurt * 0.45);
 	vec3 iris = mix(vec3(0.65, 0.01, 0.005), vec3(1.5, 0.35, 0.12), glare) * (0.75 + 0.35 * sin(a * 24.0));
 	col = mix(col, iris, smoothstep(0.72, 0.74, c));
 	col = mix(col, mix(vec3(0.005), vec3(2.0, 1.5, 1.2), glare), smoothstep(0.915 - glare * 0.02, 0.925 - glare * 0.02, c));
@@ -149,6 +152,16 @@ class Eye extends StaticBody3D:
 	var is_dead: bool = false
 	var awake: bool = false
 	var mat: ShaderMaterial
+	var body: MeshInstance3D
+	var _wince: Tween
+
+	func _flinch() -> void:
+		mat.set_shader_parameter("hurt", 1.0 - current_health / max_health)
+		if _wince:
+			_wince.kill()
+		_wince = create_tween().set_parallel(true)
+		_wince.tween_method(func(x: float): mat.set_shader_parameter("flinch", x), 1.0, 0.0, 0.3)
+		_wince.tween_property(body, "scale", Vector3.ONE, 0.3).from(Vector3.ONE * 0.8).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 	func take_damage(amount: float) -> void:
 		if is_dead or not awake:
@@ -157,6 +170,8 @@ class Eye extends StaticBody3D:
 		if current_health <= 0.0:
 			is_dead = true
 			burst.emit(self)
+		else:
+			_flinch()
 
 
 # The heart takes damage the same way, but a single blow can't end it.
@@ -240,7 +255,7 @@ func build(mirror: Node3D, layers: int) -> void:
 			eye.add_child(shape)
 			pivot.add_child(eye)
 			eye.position = Vector3(cos(a), 0.0, sin(a)) * float(c[0])
-			_mesh(ball, eye.mat, eye, layers)
+			eye.body = _mesh(ball, eye.mat, eye, layers)
 			eyes.append(eye)
 		_rings.append([pivot, (c[3] as Vector3).normalized(), c[4], band, eyes])
 	var core := SphereMesh.new()
@@ -462,6 +477,7 @@ func _sleep(eye: Eye) -> void:
 	eye.collision_layer = 0
 	eye.mat.set_shader_parameter("open", 0.0)
 	eye.mat.set_shader_parameter("glare", 0.0)
+	eye.mat.set_shader_parameter("hurt", 0.0)
 	if eye.is_in_group("enemies"):
 		eye.remove_from_group("enemies")
 
