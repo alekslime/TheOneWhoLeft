@@ -152,6 +152,15 @@ void fragment() {
 }
 """
 
+const RAY_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+void fragment() {
+	float face = abs(dot(normalize(NORMAL), VIEW));
+	ALBEDO = vec3(1.0, 0.9, 0.75) * face * face * UV.y * UV.y * 0.8;
+}
+"""
+
 const WAVE_SHADER := """
 shader_type spatial;
 render_mode unshaded, shadows_disabled, fog_disabled, cull_disabled;
@@ -876,13 +885,57 @@ func _die() -> void:
 	_sound("boom", 0.0, 0.3)
 	_say("groan", 4.0, 0.7)
 	_shake(0.3)
+	_break_open()
 	var swell := create_tween()
 	swell.tween_property(_heart, "scale", Vector3.ONE * 2.6, 1.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	swell.tween_property(_heart, "scale", Vector3.ONE * 0.01, 0.12)
 	swell.tween_callback(_gone)
 
 
+# Shafts of light break out of the heart one after another.
+func _break_open() -> void:
+	var cone := CylinderMesh.new()
+	cone.top_radius = 1.5
+	cone.bottom_radius = 0.05
+	cone.height = 1.0
+	cone.cap_top = false
+	cone.cap_bottom = false
+	cone.radial_segments = 12
+	var light := _material(RAY_SHADER)
+	for i in 14:
+		var holder := Node3D.new()
+		_heart_body.add_child(holder)
+		holder.basis = Basis(Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5).normalized(), randf() * TAU)
+		var mi := MeshInstance3D.new()
+		mi.mesh = cone
+		mi.material_override = light
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position.y = 0.5
+		holder.add_child(mi)
+		holder.scale = Vector3.ONE * 0.01
+		var grow := holder.create_tween()
+		grow.tween_interval(i * 0.08)
+		grow.tween_property(holder, "scale", Vector3(1.0, 26.0, 1.0), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		grow.tween_interval(1.42 - i * 0.08 - 0.35)
+		grow.tween_callback(holder.queue_free)
+
+
+func _white_out() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 1                    # over the world, under the HUD
+	var flash := ColorRect.new()
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.color = Color(1.0, 0.97, 0.92, 0.95)
+	layer.add_child(flash)
+	add_child(layer)
+	var fade := layer.create_tween()
+	fade.tween_property(flash, "color:a", 0.0, 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	fade.tween_callback(layer.queue_free)
+
+
 func _gone() -> void:
+	_white_out()
 	state = State.GONE
 	_heart.visible = false
 	_splash(global_position, 70, Color(1.0, 0.95, 0.85), 0.2)
