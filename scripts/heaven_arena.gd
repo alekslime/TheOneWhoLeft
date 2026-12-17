@@ -239,6 +239,7 @@ var _friezes: Array = []
 var _gables: Array = []
 var _obelisks: Array = []
 var _shadows: Dictionary = {}      # enemy -> its long shadow
+var _pillar_shadows: Array = []
 var _floors: Array = []            # floor materials, they need the time and the rings
 var _drops: Array = []
 var _next_drop: int = 0
@@ -456,6 +457,7 @@ func _column(x: float, z: float, h: float, r: float) -> void:
 	_columns.append(Transform3D(Basis.from_scale(Vector3(r, shaft / COLUMN_H, r)) * turn, Vector3(x, plinth, z)))
 	if absf(x) < HALF.x and absf(z) < HALF.y:
 		_collider(Vector3(r * 2.9, h, r * 2.9), Vector3(x, h / 2.0, z))
+		_pillar_shadows.append(Transform3D(Basis.from_scale(Vector3(r * 1.9, 1.0, r * 2.4)), Vector3(x, 0.015, z + r * 1.4)))
 
 
 # Beam, frieze and cornice from a to b, resting on top of columns `h` tall.
@@ -584,6 +586,18 @@ func _build_shadows() -> void:
 	m.render_priority = -10
 	_shadow_mesh.material = m
 	$Enemies.child_entered_tree.connect(_add_enemy)
+
+	# The columns throw the same kind of shadow.
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = _shadow_mesh
+	mm.instance_count = _pillar_shadows.size()
+	for i in _pillar_shadows.size():
+		mm.set_instance_transform(i, _pillar_shadows[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
 
 
 func _add_enemy(enemy: Node) -> void:
