@@ -90,6 +90,7 @@ func _fire() -> void:
 	on_fire.emit()
 	if current_ammo <= 0:
 		on_empty.emit()
+		if empty_sound: empty_sound.play()
 
 func on_draw() -> void:
 	if animator: animator.ashen_equip()
