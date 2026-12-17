@@ -12,11 +12,11 @@
 
 [sub_resource type="ShaderMaterial" id="Grade"]
 shader = ExtResource("6")
-shader_parameter/resolution_x = 960
-shader_parameter/resolution_y = 540
-shader_parameter/color_bit_depth = 8
+shader_parameter/resolution_x = 793
+shader_parameter/resolution_y = 484
+shader_parameter/color_bit_depth = 5
 shader_parameter/dither_strength = 0.0
-shader_parameter/jitter_amount = 0.001
+shader_parameter/jitter_amount = 0.002
 shader_parameter/jitter_speed = 0.11
 shader_parameter/jitter_frequency = 13.41
 shader_parameter/chromatic_aberration_strength = 0.0
@@ -32,9 +32,9 @@ shader_parameter/shadow_tint_hell = Color(0.92, 0.88, 0.85, 1)
 shader_parameter/highlight_tint = Color(1, 0.985, 0.965, 1)
 shader_parameter/hell = 0.0
 shader_parameter/grain_amount = 0.04
-shader_parameter/sharpen = 0.5
-shader_parameter/scratch_amount = 0.0
-shader_parameter/speck_amount = 0.0
+shader_parameter/sharpen = 1.2
+shader_parameter/scratch_amount = 0.0015
+shader_parameter/speck_amount = 0.0005
 
 [sub_resource type="Environment" id="Env"]
 ambient_light_source = 2
