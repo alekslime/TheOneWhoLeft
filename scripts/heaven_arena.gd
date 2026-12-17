@@ -29,6 +29,7 @@ uniform float carve = 0.0;         // 1 = relief all over (friezes)
 uniform float indoor = 0.0;        // 1 = lit by the pool of light in the rotunda instead of the sun
 uniform float coffers = 0.0;       // 1 = the dome's sunken panels
 uniform vec3 room;                 // centre of the rotunda
+uniform float dread = 0.0;         // 1 = the wheel is awake: the light turns red
 //NOISE//
 varying vec3 wp;
 varying vec3 lp;
@@ -51,6 +52,7 @@ void fragment() {
 		float l = max(dot(n, normalize(up)), 0.0) * 1.0 / (1.0 + dot(up, up) / 230.0);
 		l += max(dot(n, normalize(high)), 0.0) * 0.75 / (1.0 + dot(high, high) / 170.0);
 		col = vec3(0.085, 0.077, 0.07) + vec3(1.0, 0.91, 0.77) * l * 0.8;
+		col *= mix(vec3(1.0), vec3(0.82, 0.4, 0.34), dread);
 		if (coffers > 0.5) {
 			vec3 d = at - room;
 			float ring = atan(d.y - 16.0, length(d.xz)) * 5.4;
@@ -106,6 +108,7 @@ uniform vec3 sun_dir;
 uniform float water = 0.0;         // 0 = polished slabs, 1 = the flood around them
 uniform float indoor = 0.0;        // 1 = the rotunda's round floor
 uniform vec3 room;
+uniform float dread = 0.0;
 uniform float now = 0.0;
 uniform vec4 drops[8];             // rings on the wet floor: x, z, start time, strength
 uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
@@ -172,6 +175,7 @@ void fragment() {
 		float pool = 1.0 - smoothstep(4.6, 6.4, q + (bend.x + bend.y) * 2.0);       // where the shaft of light lands
 		col *= 0.2 + 0.75 * exp(-q * q / 150.0);
 		col += vec3(1.0, 0.93, 0.82) * pool * 0.75;
+		col *= mix(vec3(1.0), vec3(0.85, 0.42, 0.36), dread);
 		a = mix(a * 0.85, 0.9, pool * 0.7);
 	}
 	float glint = (1.0 - indoor) * pow(s, 60.0) * (0.55 + 0.6 * vnoise(vec2(p.x * 1.3, p.y * 4.0 + now * 0.6)));

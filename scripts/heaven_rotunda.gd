@@ -21,6 +21,7 @@ const OCULUS := 5.2
 const BEAM_SHADER := """
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+uniform float dread = 0.0;
 //NOISE//
 varying vec3 lp;
 void vertex() { lp = VERTEX; }
@@ -29,7 +30,7 @@ void fragment() {
 	float a = atan(lp.z, lp.x);
 	float dust = vnoise(vec2(a * 5.0, lp.y * 0.12 + TIME * 0.12)) * 0.6 + vnoise(vec2(a * 13.0 + 9.0, lp.y * 0.05 - TIME * 0.05)) * 0.4;
 	float up = smoothstep(-21.5, 21.5, lp.y);
-	ALBEDO = vec3(1.0, 0.93, 0.82) * face * face * (0.4 + dust) * mix(0.26, 0.6, up);
+	ALBEDO = mix(vec3(1.0, 0.93, 0.82), vec3(1.0, 0.2, 0.12), dread) * face * face * (0.4 + dust) * mix(0.26, 0.6, up);
 }
 """
 
@@ -44,6 +45,9 @@ var _inside: Node3D                # everything only seen from within, and its r
 var _inside_mirror: Node3D
 var _gates: Array = []             # [z, left leaf, right leaf, their reflections, the blocking shape]
 var wheel: Node3D                  # the wheel of eyes, see heaven_wheel.gd
+var _lit: Array = []               # every material that turns red with the wheel
+var _lamp: OmniLight3D
+var _dread: float = 0.0
 var _open: float = 0.0             # 0 = closed .. 1 = open
 var _target: float = 0.0
 
@@ -110,6 +114,7 @@ func _indoor(code: String) -> ShaderMaterial:
 	var m: ShaderMaterial = _a._material(code)
 	m.set_shader_parameter("indoor", 1.0)
 	m.set_shader_parameter("room", CENTRE)
+	_lit.append(m)
 	return m
 
 
@@ -263,6 +268,7 @@ func _build_light() -> void:
 	beam.radial_segments = 40
 	var light := ShaderMaterial.new()
 	light.shader = ArenaNoise.make_shader(BEAM_SHADER)
+	_lit.append(light)
 	var mi := MeshInstance3D.new()
 	mi.mesh = beam
 	mi.material_override = light
@@ -278,6 +284,7 @@ func _build_light() -> void:
 	lamp.light_cull_mask = 0xFFFFF & ~_a.MARBLE_LAYER
 	lamp.position = CENTRE + Vector3.UP * 11.0
 	_inside.add_child(lamp)
+	_lamp = lamp
 
 
 # The same mesh upright and mirrored. Returns both.
@@ -310,6 +317,12 @@ func _process(delta: float) -> void:
 	if _open != _target:
 		_open = move_toward(_open, _target, delta / 1.4)
 		_place_leaves()
+	var goal := 1.0 if wheel.is_awake() else 0.0
+	if _dread != goal:
+		_dread = move_toward(_dread, goal, delta * 0.45)
+		for m in _lit:
+			m.set_shader_parameter("dread", smoothstep(0.0, 1.0, _dread))
+		_lamp.light_color = Color(1.0, 0.93, 0.82).lerp(Color(1.0, 0.45, 0.35), _dread)
 
 
 func _place_leaves() -> void:

@@ -380,6 +380,10 @@ func _move(delta: float) -> void:
 
 # ── The fight ────────────────────────────────────────────────────────────────
 
+func is_awake() -> bool:
+	return state in [State.WAKING, State.FIGHTING, State.REELING]
+
+
 # Whole again and only watching. Called whenever you enter the rotunda.
 func reset() -> void:
 	state = State.WATCHING
