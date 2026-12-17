@@ -196,6 +196,10 @@ func _process(delta: float) -> void:
 		enemies_label.text = "%d / %d" % [done, total]
 		target = float(done) / float(maxi(total, 1))
 		countdown_label.text = ""
+		if is_instance_valid(spawner.boss):      # the bar shows the boss's health instead
+			enemies_label.add_theme_font_size_override("font_size", 21)
+			enemies_label.text = spawner.wave_title
+			target = clampf(spawner.boss.current_health / spawner.boss.max_health, 0.0, 1.0)
 	else:
 		countdown_label.text = ""
 
@@ -219,7 +223,10 @@ func _on_kills_changed(kills: int) -> void:
 
 func _on_wave_started(wave: int, count: int) -> void:
 	_wave_total = count
-	_show_banner("WAVE %d" % wave, ACCENT_COLOR)
+	if spawner.wave_title != "":
+		_show_banner(spawner.wave_title, ACCENT_COLOR, spawner.wave_subtitle)
+	else:
+		_show_banner("WAVE %d" % wave, ACCENT_COLOR)
 
 
 func _on_wave_cleared(_wave: int) -> void:

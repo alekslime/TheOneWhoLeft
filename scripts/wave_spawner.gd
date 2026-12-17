@@ -66,7 +66,36 @@ const ENEMY_TYPES: Array = [
 	# Disabled until it has a model again (Ch36_nonPBR.fbx was removed, so it spawned invisible).
 	# {"name": "demon",    "path": "res://scenes/enemies/demon.tscn",      "cost": 5, "min_wave": 5, "weight": 3.0},
 	{"name": "bound",    "path": "res://enemies/TheBound.tscn",          "cost": 5, "min_wave": 7, "weight": 2.0},
+	# Variants: the same scenes with other stats and colours (see enemy_variants.gd).
+	{"name": "frenzied", "path": "res://enemies/RemnantBeliever.tscn", "cost": 2, "min_wave": 5, "weight": 4.0, "variant": "frenzied"},
+	{"name": "bloated",  "path": "res://enemies/RemnantBeliever.tscn", "cost": 3, "min_wave": 8, "weight": 2.5, "variant": "bloated"},
+	{"name": "choirmaster", "path": "res://enemies/RangedEnemy.tscn",  "cost": 5, "min_wave": 9, "weight": 1.5, "variant": "choirmaster"},
 ]
+
+const EnemyVariants := preload("res://scripts/enemy_variants.gd")
+
+# Every THEME_EVERY waves from THEME_FIRST on, one kind of enemy takes over.
+# mix = weights, cap = at most this many of a type, budget = multiplies the wave's points.
+const THEME_FIRST: int = 5
+const THEME_EVERY: int = 4
+const THEME_MAX: int = 45        # enemies; cheap types would otherwise flood the late waves
+const THEMES: Array = [
+	{"title": "THE HUNT", "sub": "They only know how to run.", "min_wave": 5, "budget": 0.9,
+		"mix": {"fast": 5.0, "frenzied": 4.0}, "cap": {"fast": 12}},
+	{"title": "THE PROCESSION", "sub": "All of them. At once.", "min_wave": 5, "budget": 0.8,
+		"mix": {"believer": 10.0, "frenzied": 1.0}, "cap": {}},
+	{"title": "THE CHOIR", "sub": "Listen. Then move.", "min_wave": 9, "budget": 0.9,
+		"mix": {"ranged": 5.0, "choirmaster": 2.0, "believer": 4.0}, "cap": {"ranged": 5, "choirmaster": 2}},
+	{"title": "THE ROT", "sub": "Do not stand close when they fall.", "min_wave": 9, "budget": 0.9,
+		"mix": {"bloated": 6.0, "believer": 4.0}, "cap": {"bloated": 10}},
+]
+
+# The boss comes at BOSS_FIRST and every BOSS_EVERY waves after that, with half a wave around it.
+const BOSS_FIRST: int = 12
+const BOSS_EVERY: int = 6
+const BOSS: Dictionary = {"name": "warden", "path": "res://enemies/TheBound.tscn", "cost": 12, "variant": "warden"}
+const BOSS_CALLS: Array = [0.66, 0.33]   # health left when it calls for help
+const BOSS_CALL_COUNT: int = 4
 
 enum State { WAITING, ACTIVE, STOPPED }
 
@@ -80,7 +109,10 @@ var spawned_this_wave: int = 0
 var spawn_failures: int = 0
 
 var _types: Array = []              # ENEMY_TYPES with the scenes loaded
-var _queue: Array = []              # PackedScenes waiting to be spawned this wave
+var wave_title: String = ""         # set on themed and boss waves
+var wave_subtitle: String = ""
+var boss: Node3D = null             # the living boss, or null
+var _queue: Array = []              # ENEMY_TYPES entries waiting to be spawned this wave
 var _alive: Array = []              # live enemy nodes spawned by us
 var _spawn_timer: float = 0.0
 var _prune_timer: float = 0.0
@@ -97,7 +129,9 @@ var hold_message: String = ""      # shown by the HUD instead of the countdown
 var full_clear_wave: int = -1      # this wave must be completely cleared (the door opens after it)
 var _straggler_time: float = 0.0
 var _health_pickup_scene: PackedScene = null
-var _cost_by_scene: Dictionary = {}
+var _boss_entry: Dictionary = {}
+var _boss_calls: int = 0
+var _last_theme: String = ""
 var _kills_since_drop: int = 0
 
 
@@ -108,9 +142,10 @@ func _ready() -> void:
 			var entry: Dictionary = t.duplicate()
 			entry["scene"] = scene
 			_types.append(entry)
-			_cost_by_scene[scene] = t["cost"]
 		else:
 			push_warning("WaveSpawner: could not load %s" % t["path"])
+	_boss_entry = BOSS.duplicate()
+	_boss_entry["scene"] = load(BOSS["path"])
 	var pickup = load("res://pickupable/HealthPickup.tscn")
 	if pickup is PackedScene:
 		_health_pickup_scene = pickup
@@ -177,6 +212,7 @@ func _process_active(delta: float) -> void:
 		_spawn_timer = spawn_interval
 
 	_prune_tick(delta)
+	_update_boss()
 
 	alive_count = _alive.size()
 	to_spawn_count = _queue.size()
@@ -194,7 +230,7 @@ func _process_active(delta: float) -> void:
 			_alive.clear()
 	else:
 		_straggler_time = 0.0
-	if _queue.is_empty() and _alive.size() <= allowed:
+	if _queue.is_empty() and _alive.size() <= allowed and boss == null:
 		_finish_wave()
 
 
@@ -244,9 +280,53 @@ func get_budget(n: int) -> int:
 	return int(round(budget_base + budget_per_wave * n + budget_growth * n * n))
 
 
+func is_boss_wave(n: int) -> bool:
+	return n >= BOSS_FIRST and (n - BOSS_FIRST) % BOSS_EVERY == 0
+
+
+func _pick_theme(n: int) -> Dictionary:
+	if n < THEME_FIRST or (n - THEME_FIRST) % THEME_EVERY != 0 or is_boss_wave(n):
+		return {}
+	var options: Array = THEMES.filter(func(t): return t["min_wave"] <= n and t["title"] != _last_theme)
+	return {} if options.is_empty() else options.pick_random()
+
+
+func _build_themed_wave(theme: Dictionary, budget: int) -> Array:
+	var list: Array = []
+	var count: Dictionary = {}
+	while budget > 0 and list.size() < THEME_MAX:
+		var options: Array = []
+		for t in _types:
+			var id: String = t["name"]
+			if theme["mix"].has(id) and t["cost"] <= budget and int(count.get(id, 0)) < int(theme["cap"].get(id, 999)):
+				var entry: Dictionary = t.duplicate()
+				entry["weight"] = theme["mix"][id]
+				options.append(entry)
+		if options.is_empty():
+			break
+		var pick: Dictionary = _pick_weighted(options)
+		list.append(pick)
+		count[pick["name"]] = int(count.get(pick["name"], 0)) + 1
+		budget -= pick["cost"]
+	return list
+
+
 func _build_wave(n: int) -> Array:
 	var budget: int = get_budget(n)
 	var list: Array = []
+	wave_title = ""
+	wave_subtitle = ""
+	var theme: Dictionary = _pick_theme(n)
+	if not theme.is_empty():
+		_last_theme = theme["title"]
+		wave_title = theme["title"]
+		wave_subtitle = theme["sub"]
+		return _build_themed_wave(theme, int(budget * float(theme["budget"])))
+	var boss_wave: bool = is_boss_wave(n) and _boss_entry["scene"] is PackedScene
+	if boss_wave:
+		wave_title = "THE WARDEN"
+		wave_subtitle = "It kept the others in."
+		budget /= 2
 	var available: Array = _types.filter(func(t): return t["min_wave"] <= n)
 	if available.is_empty():
 		return list
@@ -258,7 +338,7 @@ func _build_wave(n: int) -> Array:
 				var count: int = 1 if t["cost"] >= 3 else 2
 				for i in count:
 					if budget >= t["cost"]:
-						list.append(t["scene"])
+						list.append(t)
 						budget -= t["cost"]
 
 	# Fill the rest of the budget with a weighted random mix.
@@ -267,10 +347,12 @@ func _build_wave(n: int) -> Array:
 		if options.is_empty():
 			break
 		var pick: Dictionary = _pick_weighted(options)
-		list.append(pick["scene"])
+		list.append(pick)
 		budget -= pick["cost"]
 
 	list.shuffle()
+	if boss_wave:
+		list.append(_boss_entry)      # the queue is taken from the back: the boss comes first
 	return list
 
 
@@ -288,7 +370,7 @@ func _pick_weighted(options: Array) -> Dictionary:
 
 # ── Spawning ─────────────────────────────────────────────────────────────────
 
-func _spawn_enemy(scene: PackedScene) -> bool:
+func _spawn_enemy(entry: Dictionary) -> bool:
 	var pos = _find_spawn_position()
 	if pos == null:
 		spawn_failures += 1
@@ -306,7 +388,7 @@ func _spawn_enemy(scene: PackedScene) -> bool:
 			pos = Vector3(clampf(pos.x, inner.position.x, inner.end.x), pos.y, clampf(pos.z, inner.position.y, inner.end.y))
 	_fail_streak = 0
 
-	var enemy: Node3D = scene.instantiate() as Node3D
+	var enemy: Node3D = (entry["scene"] as PackedScene).instantiate() as Node3D
 	# Enemies normally only react when the player is nearby. In a wave shooter
 	# they should always hunt the player, wherever they spawned.
 	if "chase_range" in enemy:
@@ -314,9 +396,14 @@ func _spawn_enemy(scene: PackedScene) -> bool:
 	if "activation_range" in enemy:
 		enemy.activation_range = 9999.0
 
-	enemy.set_meta("wave_cost", _cost_by_scene.get(scene, 1))
+	enemy.set_meta("wave_cost", entry["cost"])
 	_enemy_parent.add_child(enemy)
 	enemy.global_position = (pos as Vector3) + Vector3(0.0, 1.0, 0.0)
+	if entry.has("variant"):
+		EnemyVariants.apply(enemy, entry["variant"])
+	if entry["name"] == BOSS["name"]:
+		boss = enemy
+		_boss_calls = 0
 	if enemy_speed_multiplier != 1.0 and "move_speed" in enemy:
 		enemy.move_speed *= enemy_speed_multiplier
 	_alive.append(enemy)
@@ -324,6 +411,23 @@ func _spawn_enemy(scene: PackedScene) -> bool:
 	if debug_log:
 		print("[WaveSpawner] spawned %s at %s (player at %s, your floor y=%.1f)" % [enemy.name, enemy.global_position.snappedf(0.1), _player.global_position.snappedf(0.1), _stand_y - PLAYER_FEET_OFFSET])
 	return true
+
+
+# The boss calls for help as it weakens. They join the wave like any other enemy.
+func _update_boss() -> void:
+	if boss == null:
+		return
+	if not is_instance_valid(boss) or boss.is_dead:
+		boss = null
+		return
+	if _boss_calls < BOSS_CALLS.size() and boss.current_health / boss.max_health <= float(BOSS_CALLS[_boss_calls]):
+		_boss_calls += 1
+		var helpers: Array = _types.filter(func(t): return t["name"] == "believer")
+		if not helpers.is_empty():
+			for i in BOSS_CALL_COUNT:
+				_queue.append(helpers[0])
+		if GameManager.juice:
+			GameManager.juice.play("tell", -2.0, 0.45, 0.0)
 
 
 func _prune_alive() -> void:
