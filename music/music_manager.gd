@@ -75,7 +75,7 @@ func _process(delta: float) -> void:
 
 
 func _update_combat_state(delta: float) -> void:
-	var enemies = get_tree().get_nodes_in_group("enemy")
+	var enemies = get_tree().get_nodes_in_group("enemies")
 	var nearest_dist := INF
 
 	for enemy in enemies:
