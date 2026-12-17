@@ -220,7 +220,7 @@ func _process_active(delta: float) -> void:
 	# Wave is done once everything has spawned and only a few stragglers remain. The last wave
 	# of a hall has to be fully cleared, since the next wave happens somewhere else.
 	var allowed: int = 0 if wave == full_clear_wave else overlap_remaining
-	if wave == full_clear_wave and _queue.is_empty() and not _alive.is_empty() and _alive.size() <= overlap_remaining:
+	if wave == full_clear_wave and _queue.is_empty() and not _alive.is_empty() and _alive.size() <= overlap_remaining and boss == null:
 		# An enemy stuck behind something must not lock the door forever.
 		_straggler_time += delta
 		if _straggler_time > 25.0:
