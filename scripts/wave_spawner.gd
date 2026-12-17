@@ -63,7 +63,8 @@ const ENEMY_TYPES: Array = [
 	{"name": "believer", "path": "res://enemies/RemnantBeliever.tscn", "cost": 1, "min_wave": 1, "weight": 10.0},
 	{"name": "fast",     "path": "res://scenes/enemies/fast_enemy.tscn", "cost": 2, "min_wave": 2, "weight": 6.0},
 	{"name": "ranged",   "path": "res://enemies/RangedEnemy.tscn",       "cost": 3, "min_wave": 3, "weight": 4.0},
-	{"name": "demon",    "path": "res://scenes/enemies/demon.tscn",      "cost": 5, "min_wave": 5, "weight": 3.0},
+	# Disabled until it has a model again (Ch36_nonPBR.fbx was removed, so it spawned invisible).
+	# {"name": "demon",    "path": "res://scenes/enemies/demon.tscn",      "cost": 5, "min_wave": 5, "weight": 3.0},
 	{"name": "bound",    "path": "res://enemies/TheBound.tscn",          "cost": 5, "min_wave": 7, "weight": 2.0},
 ]
 
