@@ -115,6 +115,9 @@ func _fire() -> void:
 
 func _play_cock_delayed() -> void:
 	await get_tree().create_timer(0.3).timeout
-	if cock_sound:
+	if cock_sound and visible:     # not if you switched away meanwhile
 		cock_sound.pitch_scale = randf_range(0.95, 1.05)
 		cock_sound.play()
+
+func on_draw() -> void:
+	if animator: animator.grief_equip()

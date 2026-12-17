@@ -84,3 +84,6 @@ func on_ammo_empty() -> void:
 
 func on_reload_complete() -> void:
 	if animator: animator.set_empty(false)
+
+func on_draw() -> void:
+	if animator: animator.remnant_equip()

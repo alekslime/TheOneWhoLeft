@@ -120,6 +120,14 @@ func start_ads() -> void:
 func stop_ads() -> void:
 	is_ads = false
 
+# Called by the weapon manager when switching to and away from this gun.
+func on_draw() -> void:
+	pass
+
+func on_holster() -> void:
+	if reload_sound:
+		reload_sound.stop()
+
 func drain_fuel(_amount: float) -> void:
 	pass
 

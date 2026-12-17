@@ -90,3 +90,6 @@ func _fire() -> void:
 	on_fire.emit()
 	if current_ammo <= 0:
 		on_empty.emit()
+
+func on_draw() -> void:
+	if animator: animator.ashen_equip()

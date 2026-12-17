@@ -192,6 +192,7 @@ func _apply_all(delta: float) -> void:
 func _kill_tween() -> void:
 	if current_tween and current_tween.is_valid():
 		current_tween.kill()
+	is_reloading = false     # a killed reload never reaches its own "done" callback
 
 # ── REMNANT ────────────────────────────────────────────────────────────────────
 func remnant_fire() -> void:

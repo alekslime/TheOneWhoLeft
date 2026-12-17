@@ -62,3 +62,6 @@ func _fire() -> void:
 	if current_ammo <= 0:
 		on_empty.emit()
 		if empty_sound: empty_sound.play()
+
+func on_draw() -> void:
+	if animator: animator.hollow_equip()

@@ -44,11 +44,13 @@ func handle_input(_delta: float) -> void:
 	pass  # Input is handled in _input() — this exists so player.gd doesn't error
 
 func _equip(index: int) -> void:
-	if index >= weapons.size():
+	if index >= weapons.size() or weapons[index] == current_weapon:
 		return
 	if current_weapon:
+		current_weapon.on_holster()
 		current_weapon.visible = false
 	current_index = index
 	current_weapon = weapons[index]
 	current_weapon.visible = true
+	current_weapon.on_draw()
 	weapon_switched.emit(current_weapon, current_index)
