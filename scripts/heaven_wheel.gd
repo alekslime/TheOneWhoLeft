@@ -30,6 +30,7 @@ const BEAM_LOCK := 0.4             # seconds it stands still before it fires
 const BEAM_FIRE := 0.3
 const BEAM_DAMAGE := 22.0
 const BEAM_RADIUS := 0.85
+const WAVE_WINDUP := 0.6           # it rears up, then drops
 const WAVE_SPEED := 13.0
 const WAVE_REACH := 29.0
 const WAVE_DAMAGE := 18.0
@@ -235,6 +236,7 @@ var _pieces: Array = []            # falling parts of a broken ring: [mesh, velo
 var _beams: Array = []             # running beams, see _start_beam
 var _attack_timer: float = 2.0
 var _attack_count: int = 0
+var _windup: float = 0.0
 var _beam_mat: ShaderMaterial
 var _waves: Array = []             # [mesh, radius, has hit]
 var _wave_mat: ShaderMaterial
@@ -386,8 +388,8 @@ func _move(delta: float) -> void:
 	var spin := 1.0 + anger * 5.0
 	match state:
 		State.WAKING, State.FIGHTING:
-			goal = FIGHT_Y
-			spin = 2.2
+			goal = FIGHT_Y if _windup <= 0.0 else FIGHT_Y + 4.0
+			spin = 2.2 if _windup <= 0.0 else 7.0
 		State.REELING:
 			goal = STAGGER_Y
 			spin = 0.35
@@ -421,6 +423,7 @@ func is_awake() -> bool:
 func reset() -> void:
 	state = State.WATCHING
 	is_dead = false
+	_windup = 0.0
 	_y = HOVER_Y
 	for b in _beams:
 		_end_beam(b)
@@ -544,6 +547,7 @@ func _break_ring() -> void:
 	_shake(0.45)
 	state = State.REELING
 	_timer = STAGGER_TIME
+	_windup = 0.0
 	for b in _beams:
 		_end_beam(b)
 	_beams.clear()
@@ -635,6 +639,12 @@ func _shake(amount: float) -> void:
 # ── Attacks ──────────────────────────────────────────────────────────────────
 
 func _attack(delta: float) -> void:
+	if _windup > 0.0:
+		_windup -= delta
+		if _windup <= 0.0:
+			_y -= 2.2
+			_start_wave()
+		return
 	_attack_timer -= delta
 	if _attack_timer > 0.0:
 		return
@@ -642,7 +652,8 @@ func _attack(delta: float) -> void:
 	# The fewer rings, the angrier. The heart alone counts as a fourth stage.
 	_attack_timer = [2.7, 2.5, 2.3, 2.0][_ring]
 	if _ring >= 1 and _attack_count % 3 == 0:
-		_start_wave()
+		_windup = WAVE_WINDUP
+		_sound("tell", -2.0, 0.5)
 		return
 	if _ring >= 2 and _attack_count % 3 == 1:
 		_volley(5 if _ring == 2 else 7)
@@ -759,7 +770,6 @@ func _lay_beam(mi: MeshInstance3D, from: Vector3, to: Vector3, width: float) -> 
 
 # A ring of fire that runs outward along the floor. Jump over it.
 func _start_wave() -> void:
-	_sound("tell", -2.0, 0.5)
 	_sound("boom", -6.0, 0.7)
 	_shake(0.15)
 	var mi := _mesh(_wave_mesh, _wave_mat, get_parent())
