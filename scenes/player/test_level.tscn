@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://qbux8phgwvb4" path="res://assets/ui/DeathScreenOverlay.tscn" id="21_cddy5"]
 [ext_resource type="Script" uid="uid://dvpch85am6lj8" path="res://scripts/wave_spawner.gd" id="40_wspawn"]
 [ext_resource type="Script" uid="uid://dvpsucyy8v3ak" path="res://scenes/ui/wave_hud.gd" id="41_whud"]
+[ext_resource type="Script" path="res://scripts/story/chapter_exit.gd" id="42_cexit"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kdquw"]
 shader = ExtResource("15_e14y5")
@@ -98,6 +99,10 @@ script = ExtResource("40_wspawn")
 
 [node name="WaveHUD" type="CanvasLayer" parent="WaveSpawner" unique_id=323344814]
 script = ExtResource("41_whud")
+
+[node name="ChapterExit" type="Node" parent="."]
+script = ExtResource("42_cexit")
+next_scene = "res://scenes/levels/heaven.tscn"
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1462321222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 343.45135, 0, 0)
