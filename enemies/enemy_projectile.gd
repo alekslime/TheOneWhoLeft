@@ -26,7 +26,7 @@ var pulse_time := 0.0
 
 @onready var mesh: MeshInstance3D = $MeshInstance3D
 @onready var light: OmniLight3D = $OmniLight3D
-@onready var trail: GPUParticles3D = $Trail
+@onready var trail: GPUParticles3D = $GPUParticles3D
 
 
 func _ready() -> void:
@@ -118,7 +118,7 @@ func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("player"):
 		body.take_damage(damage)
 		_destroy()
-	elif not body.is_in_group("enemy"):
+	elif not body.is_in_group("enemies"):
 		_destroy()
 
 
