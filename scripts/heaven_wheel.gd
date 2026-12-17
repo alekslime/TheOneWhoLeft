@@ -231,6 +231,7 @@ var _timer: float = 0.0
 var _strength: float = 1.0         # grows every time it comes back
 var _y: float = HOVER_Y
 var _time: float = 0.0
+var _pieces: Array = []            # falling parts of a broken ring: [mesh, velocity, axis, spin, rest time]
 var _beams: Array = []             # running beams, see _start_beam
 var _attack_timer: float = 2.0
 var _attack_count: int = 0
@@ -327,10 +328,10 @@ func _drop_mesh(mi: MeshInstance3D) -> void:
 
 
 # A hoop: outside, inside and both rims. UV.x runs around it, UV.y across the face.
-func _band(radius: float, width: float) -> ArrayMesh:
+func _band(radius: float, width: float, span: float = TAU) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const STEPS := 56
+	var steps := maxi(roundi(56.0 * span / TAU), 4)
 	var thick := 0.16
 	var corners: Array = [
 		[Vector2(radius, -width), Vector2(radius, width), Vector2(1, 0), 0.0, 1.0],
@@ -340,18 +341,18 @@ func _band(radius: float, width: float) -> ArrayMesh:
 	]
 	var v := 0
 	for c in corners:
-		for i in STEPS + 1:
-			var a: float = TAU * i / STEPS
+		for i in steps + 1:
+			var a: float = span * i / steps
 			for k in 2:
 				var p: Vector2 = c[k]
 				st.set_normal(Vector3(cos(a) * c[2].x, c[2].y, sin(a) * c[2].x))
-				st.set_uv(Vector2(float(i) / STEPS, lerpf(0.0, 0.999, c[3 + k])))
+				st.set_uv(Vector2(float(i) / steps * span / TAU, lerpf(0.0, 0.999, c[3 + k])))
 				st.add_vertex(Vector3(cos(a) * p.x, p.y, sin(a) * p.x))
-		for i in STEPS:
+		for i in steps:
 			var k := v + i * 2
 			for idx in [k, k + 2, k + 1, k + 1, k + 2, k + 3]:
 				st.add_index(idx)
-		v += (STEPS + 1) * 2
+		v += (steps + 1) * 2
 	return st.commit()
 
 
@@ -375,6 +376,7 @@ func _physics_process(delta: float) -> void:
 			_attack(delta)
 	_update_beams(delta)
 	_update_waves(delta)
+	_update_pieces(delta)
 	_open_to_parries()
 	_move(delta)
 
@@ -426,6 +428,9 @@ func reset() -> void:
 	for w in _waves:
 		_drop_mesh(w[0])
 	_waves.clear()
+	for p in _pieces:
+		_drop_mesh(p[0])
+	_pieces.clear()
 	_heart.visible = true
 	_heart.scale = Vector3.ONE
 	_heart_body.is_dead = false
@@ -531,7 +536,8 @@ func _break_ring() -> void:
 	var radius: float = RINGS[_ring][0]
 	for i in 8:
 		var a: float = TAU * i / 8.0
-		_splash(r[0].to_global(Vector3(cos(a), 0.0, sin(a)) * radius), 9, Color(0.72, 0.65, 0.55), 0.42)
+		_splash(r[0].to_global(Vector3(cos(a), 0.0, sin(a)) * radius), 5, Color(0.72, 0.65, 0.55), 0.3)
+	_shatter(r[0], r[3], radius, RINGS[_ring][1])
 	r[3].visible = false
 	if GameManager.juice:
 		GameManager.juice.boom(global_position)
@@ -541,6 +547,51 @@ func _break_ring() -> void:
 	for b in _beams:
 		_end_beam(b)
 	_beams.clear()
+
+
+# The ring comes apart into curved pieces that drop to the floor.
+func _shatter(pivot: Node3D, band: MeshInstance3D, radius: float, width: float) -> void:
+	const PARTS := 7
+	var span := TAU / PARTS
+	var mesh := _band(radius, width, span * 0.94)
+	for i in PARTS:
+		var mi := _mesh(mesh, band.material_override, get_parent(), band.layers)
+		mi.global_transform = pivot.global_transform * Transform3D(Basis(Vector3.UP, span * i), Vector3.ZERO)
+		var out := (mi.global_basis * Vector3(cos(span / 2.0), 0.0, sin(span / 2.0))).normalized()
+		_pieces.append([mi, out * randf_range(2.0, 4.5) + Vector3.UP * randf_range(1.0, 4.0),
+				Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5).normalized(), randf_range(0.6, 1.6), 0.0, radius])
+
+
+func _update_pieces(delta: float) -> void:
+	for p in _pieces.duplicate():
+		var mi: MeshInstance3D = p[0]
+		# The mesh is an arc around its origin: move it by its middle, not by that origin.
+		var mid := mi.global_transform * (Vector3(cos(0.42), 0.0, sin(0.42)) * float(p[5]))
+		if p[4] > 0.0:
+			p[4] -= delta
+			if p[4] < 0.6:
+				mid.y -= delta * 1.5       # sinks away
+				_place_piece(mi, mi.global_basis, mid, p[5])
+			if p[4] <= 0.0:
+				_drop_mesh(mi)
+				_pieces.erase(p)
+			continue
+		p[1].y -= 17.0 * delta
+		mid += p[1] * delta
+		var turned: Basis = (Basis(p[2], p[3] * delta) * mi.global_basis).orthonormalized()
+		if mid.y < 0.45:
+			mid.y = 0.45
+			touched_floor.emit(mid, 1.4)
+			_splash(mid, 7, Color(0.9, 0.86, 0.8), 0.1)
+			if p[1].y < -5.0:
+				p[1] = Vector3(p[1].x * 0.5, -p[1].y * 0.22, p[1].z * 0.5)
+			else:
+				p[4] = 4.0             # lies still for a while
+		_place_piece(mi, turned, mid, p[5])
+
+
+func _place_piece(mi: MeshInstance3D, turned: Basis, mid: Vector3, radius: float) -> void:
+	mi.global_transform = Transform3D(turned, mid - turned * (Vector3(cos(0.42), 0.0, sin(0.42)) * radius))
 
 
 # Bits of `color` thrown out from a point.
