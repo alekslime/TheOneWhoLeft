@@ -45,6 +45,9 @@ func _ready() -> void:
 		if reload_sound: reload_sound.play()
 		if animator: animator.grief_reload()
 	)
+	# The model's sling hangs across the view. Hidden here so saving the scene can't bring it back.
+	var strap := find_child("belt_low", true, false) as Node3D
+	if strap: strap.visible = false
 	if animator: animator.grief_equip()
 
 func _fire() -> void:
