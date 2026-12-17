@@ -58,6 +58,25 @@ func _ready() -> void:
 	fire_timer.timeout.connect(_on_fire_timer_timeout)
 	reload_timer.timeout.connect(_on_reload_timer_timeout)
 	player = get_tree().get_first_node_in_group("player")
+	_soften_metal()
+
+# Full metal needs something to reflect, and these halls have nothing: it renders black.
+# Work on copies, so the imported materials stay untouched.
+const MAX_METALLIC: float = 0.3
+
+func _soften_metal() -> void:
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var mat = mi.get_active_material(i)
+			if mat is BaseMaterial3D and mat.metallic > MAX_METALLIC:
+				var copy: BaseMaterial3D = mat.duplicate()
+				copy.metallic = MAX_METALLIC
+				copy.albedo_color = Color(1.15, 1.15, 1.15)   # the black steel textures are nearly 0
+				copy.emission_enabled = true                  # faint floor, so the shape never vanishes
+				copy.emission = Color(0.05, 0.048, 0.05)
+				mi.set_surface_override_material(i, copy)
 
 func _on_fire_timer_timeout() -> void:
 	can_fire = true
