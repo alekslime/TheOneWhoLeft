@@ -16,6 +16,7 @@ signal wave_started(wave: int, enemy_count: int)
 signal wave_cleared(wave: int)
 signal intermission_started(next_wave: int, seconds: float)
 signal run_ended(wave: int)
+signal boss_defeated(wave: int)       # the wave's boss is dead (its helpers may still be alive)
 
 # --- TIMING ---
 @export var first_wave_delay: float = 2.0
@@ -435,6 +436,7 @@ func _update_boss() -> void:
 		return
 	if not is_instance_valid(boss) or boss.is_dead:
 		boss = null
+		boss_defeated.emit(wave)
 		return
 	if _boss_calls < BOSS_CALLS.size() and boss.current_health / boss.max_health <= float(BOSS_CALLS[_boss_calls]):
 		_boss_calls += 1
