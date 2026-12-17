@@ -66,14 +66,14 @@ const STAGES: Array = [
 	{
 		"name": "THE ABATTOIR", "sub": "Salvation through suffering.", "kind": "abattoir", "w": 0.36, "l": 0.48, "last_wave": 9, "cover": 7, "ceiling": 6.5,
 		"flesh": 1.0, "blood": 1.0, "top": 6.5, "patch": 0.38, "crack": 1.2, "hell": 0.65, "ritual": 0.0,
-		"ambient": Color(0.44, 0.28, 0.25), "ambient_e": 1.9, "fog": Color(0.07, 0.02, 0.016), "fog_d": 0.01, "sun_e": 0.0,
+		"ambient": Color(0.46, 0.34, 0.31), "ambient_e": 3.0, "fog": Color(0.07, 0.02, 0.016), "fog_d": 0.01, "sun_e": 0.0,
 		"light": Color(1.0, 0.36, 0.2), "light_e": 6.5, "lights": 10, "light_y": 4.2, "light_range": 20.0,
 		"rails": true, "growths": 14, "gibs": 14, "fixture": "lamp", "slab": 2.4, "pitch": 12.0,
 	},
 	{
 		"name": "THE BREACH", "sub": "It was watching the whole time.", "kind": "breach", "w": 0.42, "l": 0.5, "last_wave": -1, "cover": 6, "ceiling": 0.0,
 		"flesh": 1.0, "blood": 1.0, "top": 9.0, "patch": 0.35, "crack": 2.4, "hell": 1.0, "ritual": 1.0,
-		"ambient": Color(0.3, 0.05, 0.06), "ambient_e": 0.55, "fog": Color(0.2, 0.022, 0.022), "fog_d": 0.0065, "sun_e": 0.7, "sun_color": Color(1.0, 0.2, 0.14), "gate_depth": 16.0,
+		"ambient": Color(0.3, 0.05, 0.06), "ambient_e": 0.55, "fog": Color(0.2, 0.022, 0.022), "fog_d": 0.0065, "sun_e": 0.7, "sun_color": Color(1.0, 0.42, 0.32), "gate_depth": 16.0,
 		"light": Color(0.9, 0.06, 0.04), "light_e": 2.2, "lights": 10, "light_y": 1.6, "light_range": 26.0,
 		"rails": true, "growths": 16, "gibs": 20, "fixture": "vent", "slab": 0.0, "pitch": 12.0,
 	},
@@ -174,6 +174,11 @@ void fragment() {
 	flesh_col *= 0.62 * (0.55 + 0.6 * clamp(stone, 0.0, 1.5));
 	col = mix(col, flesh_col, fm);
 
+	// Grime and shadow gather where the wall meets the floor and the ceiling.
+	if (!is_top) {
+		col *= mix(0.4, 1.0, smoothstep(0.0, 1.3, h)) * mix(1.0, 0.6, smoothstep(top_height - 1.4, top_height, h));
+	}
+
 	float wet = max(blood, fm);
 	ALBEDO = col;
 	ROUGHNESS = mix(0.9, 0.5, wet);
@@ -247,6 +252,30 @@ void fragment() {
 	ALBEDO = mix(ALBEDO, pooled, line * 0.92);
 	ROUGHNESS = mix(ROUGHNESS, 0.08, line);
 	SPECULAR = mix(SPECULAR, 0.5, line);
+}
+"""
+
+# Blood pools: a ragged edge instead of a disc, thick and dark in the middle, thin and redder at
+# the rim, with a faint swell so the highlights break up.
+const POOL_SHADER := """
+shader_type spatial;
+varying vec3 wp;
+//NOISE//
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	float r = length(UV * 2.0 - 1.0);
+	float ragged = (vnoise(wp.xz * 1.6) - 0.5) * 0.5 + (vnoise(wp.xz * 5.0) - 0.5) * 0.2;
+	float depth = 1.0 - smoothstep(0.35, 0.8, r + ragged);     // 1 = deep, 0 = the edge
+	if (depth <= 0.02) {
+		discard;
+	}
+	ALBEDO = mix(vec3(0.2, 0.012, 0.012), vec3(0.085, 0.003, 0.004), smoothstep(0.1, 0.7, depth));
+	ROUGHNESS = mix(0.45, 0.12, smoothstep(0.0, 0.35, depth));
+	SPECULAR = 0.35;
+	vec2 tilt = vec2(vnoise(wp.xz * 3.0), vnoise(wp.xz * 3.0 + 9.0)) - 0.5;
+	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(tilt.x, 0.0, tilt.y, 0.0)).xyz * 0.25);
 }
 """
 
@@ -660,10 +689,8 @@ func _make_shared() -> void:
 	_shared["mote_mesh"] = quad
 
 	# Wet blood on the floor, dried blood on walls, black drain plates.
-	var pool := StandardMaterial3D.new()
-	pool.albedo_color = Color(0.55, 0.02, 0.04)
-	pool.roughness = 0.1
-	pool.metallic_specular = 0.9
+	var pool := ShaderMaterial.new()
+	pool.shader = ArenaNoise.make_shader(POOL_SHADER)
 	_shared["blood_pool"] = pool
 	var wall_blood := StandardMaterial3D.new()
 	wall_blood.albedo_color = Color(0.42, 0.02, 0.035)
@@ -673,13 +700,9 @@ func _make_shared() -> void:
 	drain.albedo_color = Color(0.02, 0.02, 0.025)
 	drain.roughness = 0.9
 	_shared["drain"] = drain
-	var disc := CylinderMesh.new()
-	disc.top_radius = 1.0
-	disc.bottom_radius = 1.0
-	disc.height = 0.02
-	disc.radial_segments = 14
-	disc.rings = 1
-	_shared["pool_mesh"] = disc
+	var sheet := PlaneMesh.new()
+	sheet.size = Vector2(2.6, 2.6)      # the shader's ragged edge stays well inside this
+	_shared["pool_mesh"] = sheet
 
 	# Stained glass: bone white and blood red mostly, a little silver and dried blood.
 	var glass: Array = []
@@ -2072,7 +2095,7 @@ func _drand(c: Dictionary, margin: float) -> Vector2:
 	return Vector2(w / 2.0 - margin, (v0 + v1) / 2.0)
 
 
-# A pool of blood on the floor: two overlapping glossy discs so the edge isn't a perfect circle.
+# A pool of blood on the floor: two overlapping sheets, the shader gives them a ragged edge.
 func _add_blood_pool(pos: Vector3, r: float) -> void:
 	for k in 2:
 		var mi := _add_mesh(_shared["pool_mesh"], pos + Vector3(_drng.randf_range(-0.4, 0.4) * r * float(k), 0.004 * float(k), _drng.randf_range(-0.4, 0.4) * r * float(k)), _shared["blood_pool"], "BloodPool")
