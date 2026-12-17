@@ -239,6 +239,7 @@ var _friezes: Array = []
 var _gables: Array = []
 var _obelisks: Array = []
 var _shadows: Dictionary = {}      # enemy -> its long shadow
+var _copies: Dictionary = {}       # enemy -> [[its mesh, the upside-down copy], ...]
 var _pillar_shadows: Array = []
 var _floors: Array = []            # floor materials, they need the time and the rings
 var _drops: Array = []
@@ -574,7 +575,11 @@ func _build_horizon() -> void:
 
 
 # ── Enemies on the wet floor ─────────────────────────────────────────────────
-# A soft stretched shadow pointing away from the sun. Real shadows would cost far more.
+# A soft stretched shadow pointing away from the sun, and an upside-down copy under the floor
+# that follows the same skeleton. Real shadows and reflections would cost far more.
+
+const REFLECT_RANGE := 32.0
+
 
 func _build_shadows() -> void:
 	_shadow_mesh = PlaneMesh.new()
@@ -609,20 +614,56 @@ func _add_enemy(enemy: Node) -> void:
 	add_child(mi)
 	_shadows[enemy] = mi
 	enemy.tree_exiting.connect(_remove_enemy.bind(enemy))
+	_add_copies.call_deferred(enemy)      # after the spawner has coloured it
+
+
+func _add_copies(enemy: Variant) -> void:
+	if not is_instance_valid(enemy) or not _shadows.has(enemy):
+		return
+	var pairs: Array = []
+	for original: MeshInstance3D in enemy.find_children("*", "MeshInstance3D", true, false):
+		if original.mesh == null:
+			continue
+		var copy := MeshInstance3D.new()
+		copy.mesh = original.mesh
+		copy.skin = original.skin
+		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for i in original.mesh.get_surface_count():
+			copy.set_surface_override_material(i, original.get_surface_override_material(i))
+		add_child(copy)
+		var bones := original.get_node_or_null(original.skeleton) as Skeleton3D
+		if bones != null and original.skin != null:
+			copy.skeleton = copy.get_path_to(bones)
+		pairs.append([original, copy])
+	_copies[enemy] = pairs
 
 
 func _remove_enemy(enemy: Node) -> void:
 	if _shadows.has(enemy):
 		_shadows[enemy].queue_free()
 		_shadows.erase(enemy)
+	for pair in _copies.get(enemy, []):
+		pair[1].queue_free()
+	_copies.erase(enemy)
 
 
 func _process(delta: float) -> void:
 	_time += delta
+	var eye: Vector3 = _player.global_position
+	var flip := Transform3D(Basis.from_scale(Vector3(1.0, -1.0, 1.0)), Vector3.ZERO)
 	for enemy in _shadows:
 		var at: Vector3 = enemy.global_position
 		_shadows[enemy].visible = not enemy.is_dead
 		_shadows[enemy].global_position = Vector3(at.x, 0.03, at.z)
+		var near: bool = at.distance_squared_to(eye) < REFLECT_RANGE * REFLECT_RANGE
+		for pair in _copies.get(enemy, []):
+			if not is_instance_valid(pair[0]):
+				pair[1].visible = false
+				continue
+			pair[1].visible = near and pair[0].is_visible_in_tree()
+			if near:
+				pair[1].global_transform = flip * pair[0].global_transform
+				pair[1].material_override = pair[0].material_override      # the white hit flash
 	_update_rings(delta)
 	_update_rays()
 
