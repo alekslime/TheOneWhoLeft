@@ -77,45 +77,60 @@ void fragment() {
 
 const FLOOR_SHADER := """
 shader_type spatial;
-render_mode specular_disabled, ambient_light_disabled, depth_draw_never;
+render_mode specular_disabled, ambient_light_disabled, depth_draw_never, fog_disabled;
 uniform vec3 sun_dir;
 uniform float water = 0.0;         // 0 = polished slabs, 1 = the flood around them
+uniform float now = 0.0;
+uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
 //NOISE//
 varying vec3 wp;
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 void fragment() {
-	vec3 v = normalize(wp - CAMERA_POSITION_WORLD);
+	vec3 v = wp - CAMERA_POSITION_WORLD;
+	float dist = length(v);
+	v /= dist;
 	float graze = pow(1.0 - clamp(-v.y, 0.0, 1.0), 3.0);
 	vec2 p = wp.xz;
 	float cloud = fbm(p * 0.3);
 	float puddle = smoothstep(0.35, 0.7, vnoise(p * 0.17 + cloud));
+	vec2 bend;                     // how far the surface pushes the reflection aside
+	vec3 col;
+	float a;
 
-	float vein = 1.0 - smoothstep(0.0, 0.045, abs(vnoise(p * 0.45 + cloud * 3.5) - 0.5));
-	vec3 col = vec3(0.66, 0.62, 0.565) * (0.8 + 0.36 * cloud) * (1.0 - vein * 0.16);
-	vec2 cell = abs(fract(p / 4.0) - 0.5);
-	float w = fwidth(p.y / 4.0) + 0.004;
-	float seam = smoothstep(0.5 - w - 0.004, 0.5, max(cell.x, cell.y)) * clamp(0.02 / w, 0.15, 1.0);
-	col *= 1.0 - seam * 0.36;
-	float tile = hash21(floor(p / 4.0 + 0.5));
-	col *= 0.95 + 0.08 * tile;
-
-	float a = mix(0.9, 0.34, graze) - puddle * 0.16 * graze;
 	if (water > 0.5) {
 		col = vec3(0.6, 0.575, 0.54);
-		float ripple = vnoise(vec2(p.x * 0.5, p.y * 2.2) + TIME * vec2(0.1, 0.35));
-		a = mix(0.8, 0.12, graze) + (ripple - 0.5) * 0.14;
+		vec2 q = vec2(p.x * 0.35, p.y * 1.1);
+		float r1 = vnoise(q + vec2(now * 0.15, now * 0.5));
+		float r2 = vnoise(q * 2.3 - vec2(now * 0.4, now * 0.2));
+		bend = vec2(r1 - 0.5, r2 - 0.5) * vec2(0.5, 1.0);
+		a = mix(0.8, 0.12, graze) + (r1 - 0.5) * 0.14;
+	} else {
+		float vein = 1.0 - smoothstep(0.0, 0.045, abs(vnoise(p * 0.45 + cloud * 3.5) - 0.5));
+		col = vec3(0.66, 0.62, 0.565) * (0.8 + 0.36 * cloud) * (1.0 - vein * 0.16);
+		vec2 cell = abs(fract(p / 4.0) - 0.5);
+		float w = fwidth(p.y / 4.0) + 0.004;
+		float seam = smoothstep(0.5 - w - 0.004, 0.5, max(cell.x, cell.y)) * clamp(0.02 / w, 0.15, 1.0);
+		col *= 1.0 - seam * 0.36;
+		col *= 0.95 + 0.08 * hash21(floor(p / 4.0 + 0.5));
+		a = mix(0.9, 0.34, graze) - puddle * 0.16 * graze;
+		// Standing water shivers, dry stone only smears a little.
+		float s1 = vnoise(p * 1.7 + now * 0.35);
+		float s2 = vnoise(p * 1.7 + vec2(40.0 - now * 0.3, 7.0));
+		bend = (vec2(s1, s2) - 0.5) * (0.12 + 0.4 * puddle);
 	}
 	// The path of light toward the sun, broken up by the surface.
 	vec3 r = vec3(v.x, -v.y, v.z);
 	float s = max(dot(normalize(r * vec3(1.0, 0.45, 1.0)), normalize(sun_dir * vec3(1.0, 0.45, 1.0))), 0.0);
-	float glint = pow(s, 60.0) * (0.55 + 0.6 * vnoise(vec2(p.x * 1.3, p.y * 4.0)));
+	float glint = pow(s, 60.0) * (0.55 + 0.6 * vnoise(vec2(p.x * 1.3, p.y * 4.0 + now * 0.6)));
 	col += vec3(1.0, 0.94, 0.84) * glint * 0.5;
+	col = mix(col, vec3(0.85, 0.79, 0.69), 1.0 - exp(-dist * 0.0035));      // the level's fog
 
+	// What is mirrored under the floor is already on screen: look it up, pushed aside by the surface.
+	vec3 below = textureLod(screen, SCREEN_UV + bend * 0.09 / (1.0 + dist * 0.12), 0.0).rgb;
 	ALBEDO = vec3(0.3);
-	EMISSION = col;
-	ALPHA = clamp(a, 0.0, 1.0);
+	EMISSION = mix(below, col, clamp(a, 0.0, 1.0));
 }
 """
 
@@ -211,6 +226,8 @@ var _friezes: Array = []
 var _gables: Array = []
 var _obelisks: Array = []
 var _shadows: Dictionary = {}      # enemy -> its long shadow
+var _floors: Array = []            # floor materials, they need the time
+var _time: float = 0.0
 var _shadow_mesh: PlaneMesh
 static var _choir: AudioStreamWAV    # kept, so a restart does not make it again
 
@@ -385,6 +402,7 @@ func _build_floor() -> void:
 	var slabs := _material(FLOOR_SHADER)
 	var flood := _material(FLOOR_SHADER)
 	flood.set_shader_parameter("water", 1.0)
+	_floors = [slabs, flood]
 	_sheet(Rect2(-HALF, HALF * 2.0), slabs, 2.0)      # fine enough for muzzle flashes to light it
 	var far := 900.0
 	_sheet(Rect2(-far, -far, far * 2.0, far - HALF.y), flood, far)
@@ -565,15 +583,22 @@ func _remove_enemy(enemy: Node) -> void:
 		_shadows.erase(enemy)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_time += delta
 	for enemy in _shadows:
 		var at: Vector3 = enemy.global_position
 		_shadows[enemy].visible = not enemy.is_dead
 		_shadows[enemy].global_position = Vector3(at.x, 0.03, at.z)
+	_update_water()
 	_update_rays()
 
 
-# ── Light rays, feathers ─────────────────────────────────────────────────────
+# ── Moving water, light rays, feathers ───────────────────────────────────────
+
+func _update_water() -> void:
+	for m in _floors:
+		m.set_shader_parameter("now", _time)
+
 
 # Tells the screen shader where the sun is. The rays fade as you turn away from it.
 func _update_rays() -> void:
