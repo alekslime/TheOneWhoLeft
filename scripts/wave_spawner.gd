@@ -47,7 +47,7 @@ signal run_ended(wave: int)
 @export var arena_cover_count: int = 12
 
 # --- DEBUG ---
-@export var debug_log: bool = true           # prints spawn info to the Output panel
+@export var debug_log: bool = false          # prints spawn info to the Output panel
 
 # --- REWARDS / DROPS ---
 @export var clear_heal: float = 5.0          # HP restored instantly when a wave is cleared (kills heal you too)
