@@ -523,8 +523,8 @@ func _build_city() -> void:
 	# Two pairs of giants around the start; the second pair carries the gate behind you.
 	for s in [-1.0, 1.0]:
 		_column(s * 17.0, 31.0, 44.0, 2.5)
-		_column(s * 17.0, 52.0, 44.0, 2.5)
-	_entablature(Vector2(-17.0, 52.0), Vector2(17.0, 52.0), 44.0, 2.5)
+		_column(s * 17.0, 48.5, 44.0, 2.5)
+	_entablature(Vector2(-17.0, 48.5), Vector2(17.0, 48.5), 44.0, 2.5)
 
 	_temple(-32.0, -50.0, 8.0, 11.0, 11, 14.0, 0.85)
 	_temple(32.0, -50.0, -8.0, 13.0, 7, 19.0, 1.1)
