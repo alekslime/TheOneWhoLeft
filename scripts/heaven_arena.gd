@@ -188,6 +188,8 @@ var _shadow_mesh: PlaneMesh
 static var _choir: AudioStreamWAV    # kept, so a restart does not make it again
 
 @onready var _spawner: Node = $WaveSpawner
+@onready var _player: CharacterBody3D = $Player
+@onready var _grade: ShaderMaterial = $CanvasLayer/Grade.material
 
 
 # Runs before the HUD builds itself.
@@ -540,6 +542,22 @@ func _process(_delta: float) -> void:
 		var at: Vector3 = enemy.global_position
 		_shadows[enemy].visible = not enemy.is_dead
 		_shadows[enemy].global_position = Vector3(at.x, 0.03, at.z)
+	_update_rays()
+
+
+# ── Light rays ───────────────────────────────────────────────────────────────
+
+# Tells the screen shader where the sun is. The rays fade as you turn away from it.
+func _update_rays() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var facing: float = (-cam.global_basis.z).dot(sun_dir)
+	var strength := smoothstep(0.45, 0.85, facing)
+	_grade.set_shader_parameter("rays", strength)
+	if strength > 0.0:
+		var at := cam.unproject_position(cam.global_position + sun_dir * 100.0)
+		_grade.set_shader_parameter("sun_uv", at / get_viewport().get_visible_rect().size)
 
 
 # ── Sound ────────────────────────────────────────────────────────────────────
