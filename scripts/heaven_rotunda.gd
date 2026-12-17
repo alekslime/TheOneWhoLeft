@@ -84,6 +84,7 @@ var _inside_mirror: Node3D
 var _gates: Array = []             # [z, left leaf, right leaf, their reflections, the blocking shape]
 var _rings: Array = []             # [ring, its reflection, axis, speed]
 var _eye_mats: Array = []
+var _anger: float = 0.0
 var _open: float = 0.0             # 0 = closed .. 1 = open
 var _target: float = 0.0
 
@@ -110,6 +111,7 @@ func build(arena: Node3D) -> void:
 	_build_dome()
 	_build_light()
 	_build_wheel()
+	_a._spawner.wave_started.connect(func(_wave, _count): _anger = 1.0)
 	show_inside(false)
 	_place_leaves()
 
@@ -401,11 +403,13 @@ func _process(delta: float) -> void:
 		_place_leaves()
 	if not _inside.visible:
 		return
+	_anger = move_toward(_anger, 0.0, delta * 0.12)
 	var player: Vector3 = _a._player.global_position
 	for m in _eye_mats:
+		m.set_shader_parameter("anger", smoothstep(0.0, 0.5, _anger))
 		m.set_shader_parameter("player", player)
 	for r in _rings:
-		r[0].rotate(r[2], r[3] * delta)
+		r[0].rotate(r[2], r[3] * delta * (1.0 + _anger * 5.0))
 		r[1].basis = r[0].basis
 		var bob := Vector3.UP * sin(_a._time * 0.6) * 0.35
 		r[0].position = CENTRE + Vector3.UP * WHEEL_Y + bob
