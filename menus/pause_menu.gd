@@ -6,6 +6,8 @@ var is_paused := false
 const GameSettings := preload("res://scripts/game_settings.gd")
 const FONT := preload("res://assets/font/DeadSecretary.ttf")
 const BONE := Color(0.92, 0.89, 0.82)
+const HELL := "res://scenes/player/test_level.tscn"
+const HEAVEN := "res://scenes/levels/heaven.tscn"
 const BLOOD := Color(0.9, 0.12, 0.08)
 
 # --- NODES ---
@@ -102,6 +104,14 @@ func _apply_style() -> void:
 	for i in buttons.size():
 		buttons[i].text = labels[i]
 		_style_button(buttons[i])
+	var travel := Button.new()       # to the other realm, until the story decides how you get there
+	var in_heaven: bool = get_tree().current_scene != null and get_tree().current_scene.scene_file_path == HEAVEN
+	travel.name = "Travel"
+	travel.text = "GO TO HELL" if in_heaven else "GO TO HEAVEN"
+	travel.pressed.connect(_travel.bind(HELL if in_heaven else HEAVEN))
+	_style_button(travel)
+	button_list.add_child(travel)
+	button_list.move_child(travel, btn_settings.get_index())
 	btn_settings_back.text = "BACK"
 	_style_button(btn_settings_back)
 
@@ -252,6 +262,13 @@ func _on_restart() -> void:
 	Engine.time_scale = 1.0
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	get_tree().reload_current_scene()
+
+
+func _travel(scene: String) -> void:
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	get_tree().change_scene_to_file(scene)
 
 
 func _on_settings() -> void:
