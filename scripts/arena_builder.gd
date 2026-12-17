@@ -594,7 +594,7 @@ func _pick_direction(start: Vector2) -> Vector2:
 		if score < best_score:
 			best_score = score
 			best = d
-	print("[ArenaBuilder] halls run toward %s (scenery score %d)" % [best, best_score])
+	print_verbose("[ArenaBuilder] halls run toward %s (scenery score %d)" % [best, best_score])
 	return best
 
 
@@ -614,7 +614,7 @@ func _clear_scenery(start: Vector2, d: Vector2) -> void:
 			body.shape_owner_set_disabled(owner_id, true)
 			cleared += 1
 	if cleared > 0:
-		print("[ArenaBuilder] switched off %d scenery colliders inside the halls" % cleared)
+		print_verbose("[ArenaBuilder] switched off %d scenery colliders inside the halls" % cleared)
 
 
 # Puts the player on the first hall's floor a couple of physics frames after the hall's
