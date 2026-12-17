@@ -4,6 +4,7 @@ extends Node3D
 #  - Only the eyes of the outermost ring are awake. Shoot them all out and the ring shatters,
 #    the wheel sinks and reels for a moment, and the next ring wakes.
 #  - It attacks with beams (a thin line follows you, stops, then fires: move or take cover),
+#    a wave along the floor (jump)
 
 const HOVER_Y := 15.0              # where it hangs while it only watches
 const FIGHT_Y := 8.5
@@ -24,6 +25,9 @@ const BEAM_LOCK := 0.4             # seconds it stands still before it fires
 const BEAM_FIRE := 0.3
 const BEAM_DAMAGE := 22.0
 const BEAM_RADIUS := 0.85
+const WAVE_SPEED := 13.0
+const WAVE_REACH := 29.0
+const WAVE_DAMAGE := 18.0
 
 # One band of the wheel: pale metal with a row of eyes on the outer face.
 const BAND_SHADER := """
@@ -117,6 +121,16 @@ void fragment() {
 }
 """
 
+const WAVE_SHADER := """
+shader_type spatial;
+render_mode unshaded, shadows_disabled, fog_disabled, cull_disabled;
+void fragment() {
+	float spikes = 0.45 + 0.35 * abs(sin(UV.x * 180.0 + TIME * 9.0)) * abs(sin(UV.x * 71.0));
+	if (UV.y > spikes) discard;
+	ALBEDO = mix(vec3(1.5, 1.2, 1.0), vec3(1.0, 0.05, 0.02), UV.y / spikes);
+}
+"""
+
 
 # One of the large eyes. Weapons, melee and parried shots treat it like any enemy.
 class Eye extends StaticBody3D:
@@ -161,6 +175,9 @@ var _beams: Array = []             # running beams, see _start_beam
 var _attack_timer: float = 2.0
 var _attack_count: int = 0
 var _beam_mat: ShaderMaterial
+var _waves: Array = []             # [mesh, radius, has hit]
+var _wave_mat: ShaderMaterial
+var _wave_mesh: ArrayMesh
 
 
 func build(mirror: Node3D, layers: int) -> void:
@@ -204,6 +221,8 @@ func build(mirror: Node3D, layers: int) -> void:
 	core.rings = 12
 	_heart = _mesh(core, _material(HEART_SHADER), self, layers)
 	_beam_mat = _material(BEAM_SHADER)
+	_wave_mat = _material(WAVE_SHADER)
+	_wave_mesh = _band(1.0, 0.5)
 
 
 func _material(code: String) -> ShaderMaterial:
@@ -284,6 +303,7 @@ func _physics_process(delta: float) -> void:
 		State.FIGHTING:
 			_attack(delta)
 	_update_beams(delta)
+	_update_waves(delta)
 	_move(delta)
 
 
@@ -324,6 +344,9 @@ func reset() -> void:
 	for b in _beams:
 		_end_beam(b)
 	_beams.clear()
+	for w in _waves:
+		_drop_mesh(w[0])
+	_waves.clear()
 	_heart.visible = true
 	for r in _rings:
 		r[3].visible = true
@@ -467,6 +490,9 @@ func _attack(delta: float) -> void:
 	_attack_count += 1
 	# The fewer rings, the angrier. The heart alone counts as a fourth stage.
 	_attack_timer = [2.7, 2.5, 2.3, 2.0][_ring]
+	if _ring >= 1 and _attack_count % 3 == 0:
+		_start_wave()
+		return
 	var from: Array = []
 	from = _rings[_ring][4].filter(func(e): return not e.is_dead)
 	from.shuffle()
@@ -551,3 +577,29 @@ func _lay_beam(mi: MeshInstance3D, from: Vector3, to: Vector3, width: float) -> 
 	var x := y.cross(Vector3.FORWARD if absf(y.z) < 0.9 else Vector3.RIGHT).normalized()
 	mi.visible = along.length() > 0.1
 	mi.global_transform = Transform3D(Basis(x * width, along, x.cross(y) * width), (from + to) / 2.0)
+
+
+# A ring of fire that runs outward along the floor. Jump over it.
+func _start_wave() -> void:
+	_sound("tell", -2.0, 0.5)
+	_sound("boom", -6.0, 0.7)
+	_shake(0.15)
+	var mi := _mesh(_wave_mesh, _wave_mat, get_parent())
+	_waves.append([mi, 1.5, false])
+
+
+func _update_waves(delta: float) -> void:
+	for w in _waves.duplicate():
+		w[1] += WAVE_SPEED * delta
+		if w[1] > WAVE_REACH:
+			_drop_mesh(w[0])
+			_waves.erase(w)
+			continue
+		w[0].global_transform = Transform3D(Basis.from_scale(Vector3(w[1], 1.0, w[1])), Vector3(global_position.x, 0.5, global_position.z))
+		if w[2]:
+			continue
+		var at := player.global_position
+		var away := Vector2(at.x - global_position.x, at.z - global_position.z).length()
+		if absf(away - w[1]) < 0.5 and at.y - 0.9 < 0.5:      # feet
+			w[2] = true
+			player.take_damage(WAVE_DAMAGE)
