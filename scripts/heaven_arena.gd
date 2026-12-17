@@ -81,6 +81,7 @@ render_mode specular_disabled, ambient_light_disabled, depth_draw_never, fog_dis
 uniform vec3 sun_dir;
 uniform float water = 0.0;         // 0 = polished slabs, 1 = the flood around them
 uniform float now = 0.0;
+uniform vec4 drops[8];             // rings on the wet floor: x, z, start time, strength
 uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
 //NOISE//
 varying vec3 wp;
@@ -96,6 +97,7 @@ void fragment() {
 	float cloud = fbm(p * 0.3);
 	float puddle = smoothstep(0.35, 0.7, vnoise(p * 0.17 + cloud));
 	vec2 bend;                     // how far the surface pushes the reflection aside
+	float crest = 0.0;
 	vec3 col;
 	float a;
 
@@ -119,18 +121,29 @@ void fragment() {
 		float s1 = vnoise(p * 1.7 + now * 0.35);
 		float s2 = vnoise(p * 1.7 + vec2(40.0 - now * 0.3, 7.0));
 		bend = (vec2(s1, s2) - 0.5) * (0.12 + 0.4 * puddle);
+		for (int i = 0; i < 8; i++) {
+			float age = now - drops[i].z;
+			if (age < 1.6) {
+				vec2 to = p - drops[i].xy;
+				float d = length(to);
+				float x = d - age * 2.4;
+				float ring = sin(x * 13.0) * exp(-x * x * 9.0) * (1.0 - age / 1.6) * drops[i].w;
+				bend += to / max(d, 0.05) * ring * 1.2;
+				crest += ring;
+			}
+		}
 	}
 	// The path of light toward the sun, broken up by the surface.
 	vec3 r = vec3(v.x, -v.y, v.z);
 	float s = max(dot(normalize(r * vec3(1.0, 0.45, 1.0)), normalize(sun_dir * vec3(1.0, 0.45, 1.0))), 0.0);
 	float glint = pow(s, 60.0) * (0.55 + 0.6 * vnoise(vec2(p.x * 1.3, p.y * 4.0 + now * 0.6)));
-	col += vec3(1.0, 0.94, 0.84) * glint * 0.5;
+	col += vec3(1.0, 0.94, 0.84) * (glint * 0.5 + crest * 0.22);
 	col = mix(col, vec3(0.85, 0.79, 0.69), 1.0 - exp(-dist * 0.0035));      // the level's fog
 
 	// What is mirrored under the floor is already on screen: look it up, pushed aside by the surface.
 	vec3 below = textureLod(screen, SCREEN_UV + bend * 0.09 / (1.0 + dist * 0.12), 0.0).rgb;
 	ALBEDO = vec3(0.3);
-	EMISSION = mix(below, col, clamp(a, 0.0, 1.0));
+	EMISSION = mix(below, col, clamp(a - crest * 0.2, 0.0, 1.0));
 }
 """
 
@@ -226,7 +239,12 @@ var _friezes: Array = []
 var _gables: Array = []
 var _obelisks: Array = []
 var _shadows: Dictionary = {}      # enemy -> its long shadow
-var _floors: Array = []            # floor materials, they need the time
+var _floors: Array = []            # floor materials, they need the time and the rings
+var _drops: Array = []
+var _next_drop: int = 0
+var _step_timer: float = 0.0
+var _enemy_step_timer: float = 0.0
+var _was_on_floor: bool = true
 var _time: float = 0.0
 var _shadow_mesh: PlaneMesh
 static var _choir: AudioStreamWAV    # kept, so a restart does not make it again
@@ -403,6 +421,8 @@ func _build_floor() -> void:
 	var flood := _material(FLOOR_SHADER)
 	flood.set_shader_parameter("water", 1.0)
 	_floors = [slabs, flood]
+	for i in 8:
+		_drops.append(Vector4(0.0, 0.0, -10.0, 0.0))
 	_sheet(Rect2(-HALF, HALF * 2.0), slabs, 2.0)      # fine enough for muzzle flashes to light it
 	var far := 900.0
 	_sheet(Rect2(-far, -far, far * 2.0, far - HALF.y), flood, far)
@@ -589,15 +609,39 @@ func _process(delta: float) -> void:
 		var at: Vector3 = enemy.global_position
 		_shadows[enemy].visible = not enemy.is_dead
 		_shadows[enemy].global_position = Vector3(at.x, 0.03, at.z)
-	_update_water()
+	_update_rings(delta)
 	_update_rays()
 
 
-# ── Moving water, light rays, feathers ───────────────────────────────────────
+# ── Rings on the water, light rays, feathers ─────────────────────────────────
 
-func _update_water() -> void:
+func _update_rings(delta: float) -> void:
+	var on_floor := _player.is_on_floor()
+	var moving := Vector2(_player.velocity.x, _player.velocity.z).length()
+	_step_timer -= delta
+	if on_floor and not _was_on_floor:
+		_ring(_player.global_position, 1.0)
+	elif on_floor and moving > 2.0 and _step_timer <= 0.0:
+		_step_timer = clampf(3.2 / moving, 0.2, 0.5)
+		_ring(_player.global_position, 0.5)
+	_was_on_floor = on_floor
+
+	_enemy_step_timer -= delta
+	if _enemy_step_timer <= 0.0 and not _shadows.is_empty():
+		_enemy_step_timer = 0.16
+		var enemy: Node3D = _shadows.keys().pick_random()
+		if not enemy.is_dead and enemy.is_on_floor() and enemy.velocity.length() > 1.0 \
+				and enemy.global_position.distance_to(_player.global_position) < 22.0:
+			_ring(enemy.global_position, 0.6)
+
 	for m in _floors:
 		m.set_shader_parameter("now", _time)
+		m.set_shader_parameter("drops", _drops)
+
+
+func _ring(at: Vector3, strength: float) -> void:
+	_drops[_next_drop] = Vector4(at.x, at.z, _time, strength)
+	_next_drop = (_next_drop + 1) % _drops.size()
 
 
 # Tells the screen shader where the sun is. The rays fade as you turn away from it.
