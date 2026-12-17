@@ -235,6 +235,7 @@ var _columns: Array = []           # Transform3D lists, one multimesh each
 var _stumps: Array = []
 var _shafts: Array = []
 var _blocks: Array = []            # unit boxes
+var _drums: Array = []             # round bases, radius 1 and height 1
 var _friezes: Array = []
 var _gables: Array = []
 var _obelisks: Array = []
@@ -377,6 +378,12 @@ func _flush() -> void:
 	needle.top_radius = 0.28
 	needle.height = 1.0
 	_multimesh(white.call(needle), _obelisks, _marble)
+	var drum := CylinderMesh.new()
+	drum.top_radius = 1.0
+	drum.bottom_radius = 1.0
+	drum.height = 1.0
+	drum.radial_segments = 24
+	_multimesh(white.call(drum), _drums, _marble)
 
 
 # Meshes without vertex colours read as white in a shader, which would flute and carve them.
@@ -416,6 +423,18 @@ func _collider(size: Vector3, pos: Vector3, yaw := 0.0) -> void:
 	body.rotation.y = yaw
 
 
+func _round_collider(radius: float, height: float, pos: Vector3) -> void:
+	var body := StaticBody3D.new()
+	var node := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	node.shape = shape
+	body.add_child(node)
+	add_child(body)
+	body.position = pos
+
+
 # ── The plaza ────────────────────────────────────────────────────────────────
 
 func _build_floor() -> void:
@@ -453,12 +472,19 @@ func _sheet(rect: Rect2, material: ShaderMaterial, cell: float) -> void:
 func _column(x: float, z: float, h: float, r: float) -> void:
 	var plinth := r * 0.7
 	var shaft := h - plinth - r * 0.45
-	_box(_blocks, Vector3(r * 3.3, plinth, r * 3.3), Vector3(x, plinth / 2.0, z))
+	var giant := r > 2.0      # round base: enemies walk straight at you and would stop at a wide flat one
+	if giant:
+		_drums.append(Transform3D(Basis.from_scale(Vector3(r * 1.75, plinth, r * 1.75)), Vector3(x, plinth / 2.0, z)))
+	else:
+		_box(_blocks, Vector3(r * 3.3, plinth, r * 3.3), Vector3(x, plinth / 2.0, z))
 	_box(_blocks, Vector3(r * 3.2, r * 0.45, r * 3.2), Vector3(x, h - r * 0.225, z))
 	var turn := Basis(Vector3.UP, _rng.randf() * TAU)
 	_columns.append(Transform3D(Basis.from_scale(Vector3(r, shaft / COLUMN_H, r)) * turn, Vector3(x, plinth, z)))
 	if absf(x) < HALF.x and absf(z) < HALF.y:
-		_collider(Vector3(r * 2.9, h, r * 2.9), Vector3(x, h / 2.0, z))
+		if giant:
+			_round_collider(r * 1.7, h, Vector3(x, h / 2.0, z))
+		else:
+			_collider(Vector3(r * 2.9, h, r * 2.9), Vector3(x, h / 2.0, z))
 		_pillar_shadows.append(Transform3D(Basis.from_scale(Vector3(r * 1.9, 1.0, r * 2.4)), Vector3(x, 0.015, z + r * 1.4)))
 
 
