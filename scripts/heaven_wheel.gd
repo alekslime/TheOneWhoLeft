@@ -404,6 +404,18 @@ func reset() -> void:
 			_sleep(eye)
 
 
+# Draws every effect once, tiny and inside the heart, so the first real one doesn't hitch.
+func warm_up() -> void:
+	var line := CylinderMesh.new()
+	var tiny: Array = [_mesh(line, _beam_mat, self), _mesh(_wave_mesh, _wave_mat, self)]
+	for mi in tiny:
+		mi.scale = Vector3.ONE * 0.01
+	_splash(global_position, 1, Color.WHITE, 0.01)
+	await get_tree().create_timer(0.5).timeout
+	for mi in tiny:
+		_drop_mesh(mi)
+
+
 # The boss wave begins. `strength` multiplies its health.
 func wake(strength: float) -> void:
 	reset()

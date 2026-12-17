@@ -378,6 +378,7 @@ func _enter_room(room: int) -> void:
 	_room = room
 	if room == 1:
 		_rotunda.wheel.reset()
+		_rotunda.wheel.warm_up.call_deferred()
 	_way_open = false
 	_rotunda.set_way(false)
 	_spawner.arena_rect = _rotunda.rect() if room == 1 else Rect2(-HALF, HALF * 2.0)
