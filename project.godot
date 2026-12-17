@@ -534,3 +534,4 @@ textures/canvas_textures/default_texture_filter=0
 rendering_device/driver.windows="d3d12"
 shading/overrides/force_vertex_shading=true
 environment/glow/upscale_mode=0
+scaling_3d/scale=0.5
