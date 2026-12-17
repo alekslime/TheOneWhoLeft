@@ -8,6 +8,8 @@ extends Node3D
 #    a wave along the floor (jump)
 #    and bursts of shots (knock them back into its eyes)
 
+signal touched_floor(at: Vector3, strength: float)      # for rings in the water
+
 const HOVER_Y := 15.0              # where it hangs while it only watches
 const FIGHT_Y := 8.5
 const STAGGER_Y := 5.0
@@ -130,6 +132,20 @@ render_mode unshaded, shadows_disabled, fog_disabled;
 void fragment() {
 	float face = clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
 	ALBEDO = mix(vec3(1.1, 0.06, 0.03), vec3(1.6, 1.4, 1.25), smoothstep(0.45, 0.85, face));
+}
+"""
+
+const SCORCH_SHADER := """
+shader_type spatial;
+render_mode unshaded, shadows_disabled, depth_draw_never;
+uniform float age = 0.0;           // 0 = just burnt, 1 = gone
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float a = atan(p.y, p.x);
+	float edge = 0.62 + 0.16 * sin(a * 7.0) * sin(a * 3.0 + 1.0) + 0.1 * sin(a * 17.0);
+	float burn = 1.0 - smoothstep(edge * 0.35, edge, length(p));
+	ALBEDO = mix(vec3(1.4, 0.35, 0.08), vec3(0.03, 0.025, 0.02), smoothstep(0.0, 0.16, age));
+	ALPHA = burn * 0.85 * (1.0 - smoothstep(0.55, 1.0, age));
 }
 """
 
@@ -634,12 +650,33 @@ func _update_beams(delta: float) -> void:
 				_sound("revolver", -6.0, 0.45)
 				_shake(0.12)
 				_splash(to, 8, Color(1.0, 0.75, 0.6), 0.08)
+				if to.y < 0.2:
+					_scorch(to)
+					touched_floor.emit(to, 1.0)
 			if not b["hit"]:
 				var near := Geometry3D.get_closest_point_to_segment(player.global_position, from, to)
 				if near.distance_to(player.global_position) < BEAM_RADIUS:
 					b["hit"] = true
 					player.take_damage(BEAM_DAMAGE)
 		_lay_beam(b["mesh"], from, to, width)
+
+
+# A burn that glows, darkens and fades.
+func _scorch(at: Vector3) -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE * randf_range(2.2, 3.0)
+	var m := _material(SCORCH_SHADER)
+	m.render_priority = -10
+	var mi := MeshInstance3D.new()
+	mi.mesh = plane
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_parent().add_child(mi)
+	mi.global_position = Vector3(at.x, 0.025, at.z)
+	mi.rotation.y = randf() * TAU
+	var fade := mi.create_tween()
+	fade.tween_method(func(x: float): m.set_shader_parameter("age", x), 0.0, 1.0, 7.0)
+	fade.tween_callback(mi.queue_free)
 
 
 func _end_beam(b: Dictionary) -> void:

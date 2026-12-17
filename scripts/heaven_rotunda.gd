@@ -311,6 +311,7 @@ func _build_wheel() -> void:
 	wheel.position = CENTRE
 	_inside.add_child(wheel)
 	wheel.build(_inside_mirror, _a.MARBLE_LAYER)
+	wheel.touched_floor.connect(_a._ring)
 
 
 func _process(delta: float) -> void:
