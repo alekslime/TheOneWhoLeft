@@ -153,7 +153,7 @@ func _make_label(parent: Control, size: int, preset: int, align: int) -> Label:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", TEXT_COLOR)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+	l.add_theme_color_override("font_outline_color", UI.outline())
 	l.add_theme_constant_override("outline_size", 5)
 	l.add_theme_font_override("font", UI.font())
 	parent.add_child(l)

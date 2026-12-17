@@ -37,6 +37,7 @@ var was_on_floor := true
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
+	material = load("res://ui/hud/occult_ui.gd").art_material()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	for i in range(1, 6):

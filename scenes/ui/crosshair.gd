@@ -6,6 +6,8 @@ const LINE_THICKNESS := 2.0
 const GAP := 5.0
 const COLOR_DEFAULT := Color(1.0, 1.0, 1.0, 0.85)
 const COLOR_ENEMY := Color(1.0, 0.27, 0.0, 0.95)  # ember orange on enemy
+const COLOR_LIGHT := Color(0.08, 0.06, 0.05, 0.9)  # in Heaven, where white would vanish
+const UI := preload("res://ui/hud/occult_ui.gd")
 const COLOR_CRIT := Color(1.0, 1.0, 1.0, 1.0)
 
 var spread := 0.0          # 0 = tight, 1 = fully spread
@@ -59,7 +61,7 @@ func trigger_shoot() -> void:
 func _draw() -> void:
 	var center := size / 2.0
 	var current_gap = GAP + spread * 8.0
-	var color := COLOR_ENEMY if on_enemy else COLOR_DEFAULT
+	var color := COLOR_ENEMY if on_enemy else (COLOR_LIGHT if UI.light else COLOR_DEFAULT)
 	if crit_flash > 0.0:
 		color = color.lerp(COLOR_CRIT, crit_flash)
 

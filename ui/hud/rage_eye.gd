@@ -3,6 +3,7 @@ extends Control
 # The rage meter. Opens as rage builds, blinks, watches the nearest enemy,
 # flinches when you're hit and stares red when rage is ready.
 
+const UI := preload("res://ui/hud/occult_ui.gd")
 const SCALE := 0.5
 const CENTRE := Vector2(112, 330)        # from the top-left corner of the screen
 const PUPILS := [Vector2(170, 160), Vector2(171, 166), Vector2(169, 153), Vector2(171, 159), Vector2(170, 154)]
@@ -38,6 +39,7 @@ func _ready() -> void:
 	eye.texture = frames[0]
 	mat = ShaderMaterial.new()
 	mat.shader = load("res://ui/hud/rage_eye.gdshader")
+	mat.set_shader_parameter("light", 1.0 if UI.light else 0.0)
 	eye.material = mat
 	add_child(eye)
 	eye.size = eye.texture.get_size()
@@ -47,7 +49,7 @@ func _ready() -> void:
 	prompt.text = "PRESS G"
 	prompt.add_theme_font_override("font", load("res://assets/font/OldStandard-Bold.ttf"))
 	prompt.add_theme_font_size_override("font_size", 34)
-	prompt.add_theme_color_override("font_outline_color", Color.BLACK)
+	prompt.add_theme_color_override("font_outline_color", UI.outline() if UI.light else Color.BLACK)
 	prompt.add_theme_constant_override("outline_size", 8)
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.position = CENTRE + Vector2(-120, 78)
@@ -154,4 +156,4 @@ func _draw() -> void:
 	if eye == null or not (was_raging or prompt.visible):
 		return
 	for i in 5:     # soft red glow behind the open eye
-		draw_circle(CENTRE, 100.0 + i * 9.0 + sin(t * 7.0) * 5.0, Color(1.0, 0.05, 0.0, 0.07))
+		draw_circle(CENTRE, 100.0 + i * 9.0 + sin(t * 7.0) * 5.0, Color(1.0, 1.0, 1.0, 0.05) if UI.light else Color(1.0, 0.05, 0.0, 0.07))

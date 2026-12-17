@@ -7,6 +7,7 @@ uniform vec2 shift = vec2(0.0);
 uniform float rage_iris : hint_range(0.0, 1.0) = 0.0;
 uniform float iris_radius = 50.0;
 uniform float iris_glow = 1.0;
+uniform float light = 0.0;          // 1 in Heaven: white line work instead of black ink
 varying vec4 tint;
 
 void vertex() {
@@ -29,4 +30,8 @@ void fragment() {
 	col.rgb = mix(col.rgb, col.rgb * vec3(1.25, 0.9, 0.9), m * already_red);
 
 	COLOR = col * tint;
+	if (light > 0.5) {
+		float line = max(smoothstep(0.15, 0.75, lum), m);
+		COLOR = vec4(mix(vec3(0.3, 0.26, 0.23), mix(vec3(1.0), col.rgb, m), line), col.a * tint.a * mix(0.22, 1.0, line));
+	}
 }
