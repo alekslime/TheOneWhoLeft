@@ -10,6 +10,7 @@ extends Node3D
 
 signal touched_floor(at: Vector3, strength: float)      # for rings in the water
 
+const Sounds := preload("res://scripts/heaven_sounds.gd")
 const HOVER_Y := 15.0              # where it hangs while it only watches
 const FIGHT_Y := 8.5
 const STAGGER_Y := 5.0
@@ -237,6 +238,7 @@ var _beams: Array = []             # running beams, see _start_beam
 var _attack_timer: float = 2.0
 var _attack_count: int = 0
 var _windup: float = 0.0
+var _voices: Dictionary = {}       # sound -> its player
 var _beam_mat: ShaderMaterial
 var _waves: Array = []             # [mesh, radius, has hit]
 var _wave_mat: ShaderMaterial
@@ -295,6 +297,13 @@ func build(mirror: Node3D, layers: int) -> void:
 	add_child(_heart_body)
 	_heart = _mesh(core, _heart_mat, _heart_body, layers)
 	_beam_mat = _material(BEAM_SHADER)
+	for kind in ["groan", "charge", "beam", "shatter", "heart"]:
+		var voice := AudioStreamPlayer3D.new()
+		voice.stream = Sounds.get_sound(kind)
+		voice.unit_size = 28.0
+		voice.max_polyphony = 3
+		add_child(voice)
+		_voices[kind] = voice
 	_wave_mat = _material(WAVE_SHADER)
 	_wave_mesh = _band(1.0, 0.5)
 
@@ -474,6 +483,7 @@ func wake(strength: float) -> void:
 	_count_health()
 	max_health = current_health
 	_sound("boom", -2.0, 0.35)
+	_say("groan", 2.0)
 	_shake(0.25)
 
 
@@ -542,6 +552,7 @@ func _break_ring() -> void:
 		_splash(r[0].to_global(Vector3(cos(a), 0.0, sin(a)) * radius), 5, Color(0.72, 0.65, 0.55), 0.3)
 	_shatter(r[0], r[3], radius, RINGS[_ring][1])
 	r[3].visible = false
+	_say("shatter", 1.0)
 	if GameManager.juice:
 		GameManager.juice.boom(global_position)
 	_shake(0.45)
@@ -631,6 +642,13 @@ func _sound(kind: String, db: float, pitch: float) -> void:
 		GameManager.juice.play(kind, db, pitch, 0.04)
 
 
+func _say(kind: String, db: float = 0.0, pitch: float = 1.0) -> void:
+	var voice: AudioStreamPlayer3D = _voices[kind]
+	voice.volume_db = db
+	voice.pitch_scale = pitch * randf_range(0.96, 1.04)
+	voice.play()
+
+
 func _shake(amount: float) -> void:
 	if player.has_method("shake"):
 		player.shake(amount)
@@ -677,7 +695,7 @@ func _start_beam(eye: Node3D, delay: float) -> void:
 	line.rings = 1
 	var mi := _mesh(line, _beam_mat, get_parent())
 	mi.visible = false
-	_beams.append({"eye": eye, "mesh": mi, "t": -delay, "aim": _feet(), "hit": false, "fired": false})
+	_beams.append({"eye": eye, "mesh": mi, "t": -delay, "aim": _feet(), "hit": false, "fired": false, "charging": false})
 
 
 # Beams strike the floor under you, so they don't blind you.
@@ -696,6 +714,9 @@ func _update_beams(delta: float) -> void:
 			continue
 		if t < 0.0:
 			continue
+		if not b["charging"]:
+			b["charging"] = true
+			_say("charge", -5.0)
 		if eye is Eye:
 			eye.mat.set_shader_parameter("glare", smoothstep(0.0, BEAM_AIM + BEAM_LOCK, t))
 		if t < BEAM_AIM:
@@ -709,7 +730,7 @@ func _update_beams(delta: float) -> void:
 			width = 0.42 * (1.0 - (t - BEAM_AIM - BEAM_LOCK) / BEAM_FIRE * 0.6)
 			if not b["fired"]:
 				b["fired"] = true
-				_sound("revolver", -6.0, 0.45)
+				_say("beam", -1.0)
 				_shake(0.12)
 				_splash(to, 8, Color(1.0, 0.75, 0.6), 0.08)
 				if to.y < 0.2:
@@ -828,6 +849,7 @@ func _die() -> void:
 	_heart_body.set_deferred("collision_layer", 0)
 	_heart_body.remove_from_group.call_deferred("enemies")
 	_sound("boom", 0.0, 0.3)
+	_say("groan", 4.0, 0.7)
 	_shake(0.3)
 	var swell := create_tween()
 	swell.tween_property(_heart, "scale", Vector3.ONE * 2.6, 1.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
