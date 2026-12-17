@@ -97,6 +97,14 @@ const BOSS: Dictionary = {"name": "warden", "path": "res://enemies/TheBound.tscn
 const BOSS_CALLS: Array = [0.66, 0.33]   # health left when it calls for help
 const BOSS_CALL_COUNT: int = 4
 
+# A level can bring its own boss: set these before the first wave. `boss_make` returns a node
+# with max_health, current_health and is_dead. While it is not set, the Warden comes.
+var boss_first: int = BOSS_FIRST
+var boss_every: int = BOSS_EVERY
+var boss_title: String = "THE WARDEN"
+var boss_subtitle: String = "It kept the others in."
+var boss_make: Callable
+
 enum State { WAITING, ACTIVE, STOPPED }
 
 # Read by the HUD.
@@ -281,7 +289,7 @@ func get_budget(n: int) -> int:
 
 
 func is_boss_wave(n: int) -> bool:
-	return n >= BOSS_FIRST and (n - BOSS_FIRST) % BOSS_EVERY == 0
+	return n >= boss_first and (n - boss_first) % boss_every == 0
 
 
 func _pick_theme(n: int) -> Dictionary:
@@ -324,8 +332,8 @@ func _build_wave(n: int) -> Array:
 		return _build_themed_wave(theme, int(budget * float(theme["budget"])))
 	var boss_wave: bool = is_boss_wave(n) and _boss_entry["scene"] is PackedScene
 	if boss_wave:
-		wave_title = "THE WARDEN"
-		wave_subtitle = "It kept the others in."
+		wave_title = boss_title
+		wave_subtitle = boss_subtitle
 		budget /= 2
 	var available: Array = _types.filter(func(t): return t["min_wave"] <= n)
 	if available.is_empty():
@@ -371,6 +379,14 @@ func _pick_weighted(options: Array) -> Dictionary:
 # ── Spawning ─────────────────────────────────────────────────────────────────
 
 func _spawn_enemy(entry: Dictionary) -> bool:
+	if entry["name"] == BOSS["name"] and boss_make.is_valid():
+		boss = boss_make.call()
+		boss.set_meta("wave_cost", entry["cost"])
+		_boss_calls = 0
+		_alive.append(boss)
+		spawned_this_wave += 1
+		return true
+
 	var pos = _find_spawn_position()
 	if pos == null:
 		spawn_failures += 1
