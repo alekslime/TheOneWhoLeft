@@ -15,9 +15,12 @@ var crit_flash := 0.0      # 0-1, decays quickly
 @onready var player = get_tree().current_scene.get_node_or_null("Player")
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	size = Vector2(80, 80)
-	position -= size / 2.0
+	# An 80 px box exactly around the middle of the screen, which is where the shots go.
+	set_anchors_preset(Control.PRESET_CENTER)
+	offset_left = -40.0
+	offset_top = -40.0
+	offset_right = 40.0
+	offset_bottom = 40.0
 	mouse_filter = MOUSE_FILTER_IGNORE
 
 func _process(delta: float) -> void:
