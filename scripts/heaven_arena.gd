@@ -21,6 +21,8 @@ shader_type spatial;
 render_mode specular_disabled, ambient_light_disabled;
 uniform vec3 sun_dir;
 uniform float carve = 0.0;         // 1 = relief all over (friezes)
+uniform float indoor = 0.0;        // 1 = lit by the pool of light in the rotunda instead of the sun
+uniform vec3 room;                 // centre of the rotunda
 //NOISE//
 varying vec3 wp;
 varying vec3 lp;
@@ -36,6 +38,14 @@ void fragment() {
 
 	float lit = smoothstep(-0.35, 0.9, dot(n, sun_dir));
 	vec3 col = mix(vec3(0.46, 0.425, 0.39), vec3(1.0, 0.95, 0.87), lit);
+	if (indoor > 0.5) {
+		vec3 at = vec3(wp.x, abs(wp.y), wp.z);
+		vec3 up = room + vec3(0.0, 1.0, 0.0) - at;          // bounced off the bright floor
+		vec3 high = room + vec3(0.0, 15.0, 0.0) - at;       // the wheel
+		float l = max(dot(n, normalize(up)), 0.0) * 1.0 / (1.0 + dot(up, up) / 230.0);
+		l += max(dot(n, normalize(high)), 0.0) * 0.75 / (1.0 + dot(high, high) / 170.0);
+		col = vec3(0.085, 0.077, 0.07) + vec3(1.0, 0.91, 0.77) * l * 0.8;
+	}
 	col *= 0.93 + 0.1 * n.y;
 
 	// Stone: soft clouds, thin veins, rain streaks.
@@ -67,7 +77,7 @@ void fragment() {
 	v /= dist;
 	v.y *= side;
 	float s = max(dot(v, sun_dir), 0.0);
-	float veil = (pow(s, 5.0) * 0.26 + pow(s, 40.0) * 0.4) * clamp(dist / 45.0, 0.0, 1.0);
+	float veil = (pow(s, 5.0) * 0.26 + pow(s, 40.0) * 0.4) * clamp(dist / 45.0, 0.0, 1.0) * (1.0 - indoor);
 	col = mix(col, vec3(1.08, 0.99, 0.87), clamp(veil, 0.0, 0.9));
 
 	ALBEDO = vec3(0.35);               // what muzzle flashes and explosions can light
