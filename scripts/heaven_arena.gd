@@ -99,6 +99,8 @@ shader_type spatial;
 render_mode specular_disabled, ambient_light_disabled, depth_draw_never, fog_disabled;
 uniform vec3 sun_dir;
 uniform float water = 0.0;         // 0 = polished slabs, 1 = the flood around them
+uniform float indoor = 0.0;        // 1 = the rotunda's round floor
+uniform vec3 room;
 uniform float now = 0.0;
 uniform vec4 drops[8];             // rings on the wet floor: x, z, start time, strength
 uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
@@ -130,11 +132,16 @@ void fragment() {
 	} else {
 		float vein = 1.0 - smoothstep(0.0, 0.045, abs(vnoise(p * 0.45 + cloud * 3.5) - 0.5));
 		col = vec3(0.66, 0.62, 0.565) * (0.8 + 0.36 * cloud) * (1.0 - vein * 0.16);
-		vec2 cell = abs(fract(p / 4.0) - 0.5);
-		float w = fwidth(p.y / 4.0) + 0.004;
+		vec2 slab = p / 4.0;
+		if (indoor > 0.5) {            // rings and spokes instead of squares
+			vec2 q = p - room.xz;
+			slab = vec2(length(q) / 4.0, atan(q.y, q.x) * 2.5465);
+		}
+		vec2 cell = abs(fract(slab) - 0.5);
+		float w = fwidth(slab.x) + 0.004;
 		float seam = smoothstep(0.5 - w - 0.004, 0.5, max(cell.x, cell.y)) * clamp(0.02 / w, 0.15, 1.0);
 		col *= 1.0 - seam * 0.36;
-		col *= 0.95 + 0.08 * hash21(floor(p / 4.0 + 0.5));
+		col *= 0.95 + 0.08 * hash21(floor(slab + 0.5));
 		a = mix(0.9, 0.34, graze) - puddle * 0.16 * graze;
 		// Standing water shivers, dry stone only smears a little.
 		float s1 = vnoise(p * 1.7 + now * 0.35);
@@ -155,9 +162,16 @@ void fragment() {
 	// The path of light toward the sun, broken up by the surface.
 	vec3 r = vec3(v.x, -v.y, v.z);
 	float s = max(dot(normalize(r * vec3(1.0, 0.45, 1.0)), normalize(sun_dir * vec3(1.0, 0.45, 1.0))), 0.0);
-	float glint = pow(s, 60.0) * (0.55 + 0.6 * vnoise(vec2(p.x * 1.3, p.y * 4.0 + now * 0.6)));
+	if (indoor > 0.5) {
+		float q = length(p - room.xz);
+		float pool = 1.0 - smoothstep(4.6, 6.4, q + (bend.x + bend.y) * 2.0);       // where the shaft of light lands
+		col *= 0.2 + 0.75 * exp(-q * q / 150.0);
+		col += vec3(1.0, 0.93, 0.82) * pool * 0.75;
+		a = mix(a * 0.85, 0.9, pool * 0.7);
+	}
+	float glint = (1.0 - indoor) * pow(s, 60.0) * (0.55 + 0.6 * vnoise(vec2(p.x * 1.3, p.y * 4.0 + now * 0.6)));
 	col += vec3(1.0, 0.94, 0.84) * (glint * 0.5 + crest * 0.22);
-	col = mix(col, vec3(0.85, 0.79, 0.69), 1.0 - exp(-dist * 0.0035));      // the level's fog
+	col = mix(col, vec3(0.85, 0.79, 0.69), 1.0 - exp(-dist * 0.0035 * (1.0 - 0.6 * indoor)));      // the level's fog
 
 	// What is mirrored under the floor is already on screen: look it up, pushed aside by the surface.
 	vec3 below = textureLod(screen, SCREEN_UV + bend * 0.09 / (1.0 + dist * 0.12), 0.0).rgb;
