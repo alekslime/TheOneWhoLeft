@@ -39,6 +39,7 @@ var hell_quality: int = 1                # 0 = lean (integrated GPUs), 1 = full
 var hell_glow: bool = true               # bloom on the Breach's emissives. Off is a bit cheaper
 var cellar_upgrade: bool = true          # the first hall: vaulted brick, real timber, candlelit table (scripts/cellar_arena.gd)
 var hooks_upgrade: bool = true           # the second hall: butcher's tile, wall hooks, swaying carcasses (scripts/hooks_arena.gd)
+var abattoir_upgrade: bool = true        # the third hall: disassembly line, machinery, steel walls (scripts/abattoir_arena.gd)
 
 # ── Layout ───────────────────────────────────────────────────────────────────
 const DOOR_W := 6.0              # doorway and corridor width (a double gate, three people abreast)
@@ -67,7 +68,7 @@ const STAGES: Array = [
 		"flesh": 1.0, "blood": 1.0, "top": 6.5, "patch": 0.38, "crack": 1.2, "hell": 0.65, "ritual": 0.0,
 		"ambient": Color(0.44, 0.28, 0.25), "ambient_e": 1.9, "fog": Color(0.07, 0.02, 0.016), "fog_d": 0.01, "sun_e": 0.0,
 		"light": Color(1.0, 0.36, 0.2), "light_e": 6.5, "lights": 10, "light_y": 4.2, "light_range": 20.0,
-		"rails": true, "growths": 14, "gibs": 14, "fixture": "lamp", "slab": 0.0, "pitch": 12.0,
+		"rails": true, "growths": 14, "gibs": 14, "fixture": "lamp", "slab": 2.4, "pitch": 12.0,
 	},
 	{
 		"name": "THE BREACH", "sub": "It was watching the whole time.", "kind": "breach", "w": 0.42, "l": 0.5, "last_wave": -1, "cover": 6, "ceiling": 0.0,
@@ -91,6 +92,7 @@ const TEX_DIR := "res://assets/arena/"
 const HellArena := preload("res://scripts/hell_arena.gd")
 const CellarArena := preload("res://scripts/cellar_arena.gd")
 const HooksArena := preload("res://scripts/hooks_arena.gd")
+const AbattoirArena := preload("res://scripts/abattoir_arena.gd")
 
 # Shared noise used by all three shaders.
 # Faint additive beam of coloured light from a window to the floor. Soft at the edges, fades out.
@@ -424,6 +426,7 @@ var _look_tween: Tween
 var _audio: Node
 var _cellar: Node3D              # the first hall's dressing, null when cellar_upgrade is off
 var _hooks: Node3D               # the Hall of Hooks' dressing, null when hooks_upgrade is off
+var _abattoir: Node3D            # the Abattoir's dressing, null when abattoir_upgrade is off
 var _cathedral: Node3D           # the Breach's cathedral, null when hell_upgrade is off
 
 
@@ -1396,6 +1399,10 @@ func _kind_abattoir(c: Dictionary) -> void:
 	var l: float = c["l"]
 	var v0: float = c["v0"]
 	var vm: float = (v0 + float(c["v1"])) / 2.0
+	if atmosphere and abattoir_upgrade:
+		_abattoir = AbattoirArena.new()
+		_abattoir.setup(arena_root, w, v0, float(c["v1"]), float(st["ceiling"]), ground_y, seed_value,
+			[_flesh_mat(0.3, 0.0), _flesh_mat(0.3, 1.7), _flesh_mat(0.3, 3.1), _flesh_mat(0.3, 4.6)])
 
 	# Platform with a ramp on each side. 2.4m up: you can't jump it (jump is ~1.2m), you take the ramps.
 	var pu: float = w * 0.2
@@ -1419,6 +1426,8 @@ func _kind_abattoir(c: Dictionary) -> void:
 		ramp.rotation.z = -side * angle
 	# A low rim around the platform edge so it reads as a stage, not a block.
 	_add_visual_box(Vector3(plat.x + 0.6, 0.3, plat.z + 0.6), Vector3(pu, plat.y - 0.05, pv), _m["wall_ew"], "PlatformRim")
+	if _abattoir != null:
+		_abattoir.dress_platform(pu, pv, plat)
 
 	# Sandbag crescents in the four corners, facing the middle. Real height ~1.2m.
 	var seg_w: float = 2.0
@@ -1433,14 +1442,23 @@ func _kind_abattoir(c: Dictionary) -> void:
 			var phi: float = face + deg_to_rad(-50.0 + i * 25.0)
 			var px: float = c2.x + cos(phi) * 4.5
 			var pz: float = c2.y + sin(phi) * 4.5
-			_add_box(Vector3(seg_w, h, 1.0), Vector3(px, h / 2.0 - 0.1, pz), atan2(-cos(phi), -sin(phi)), _m["brick"], "Nest%d_%d" % [k, i])
+			var nest_yaw: float = atan2(-cos(phi), -sin(phi))
+			var nest := _add_box(Vector3(seg_w, h, 1.0), Vector3(px, h / 2.0 - 0.1, pz), nest_yaw, _m["brick"], "Nest%d_%d" % [k, i])
+			if _abattoir != null:
+				for child in nest.get_children():
+					if child is MeshInstance3D:
+						child.visible = false      # keep the collider, show real bags
+				_abattoir.add_sandbags(Vector3(px, 0.0, pz), nest_yaw, seg_w, h)
 
 	_scatter(c, _scaled(int(st["cover"])), [
-		{"name": "LowWall", "w": Vector2(4, 7), "h": Vector2(1.1, 1.4), "d": Vector2(0.8, 1.3), "weight": 4, "mat": "brick"},
-		{"name": "Block", "w": Vector2(3.5, 5), "h": Vector2(2.2, 2.6), "d": Vector2(3.5, 5), "weight": 3, "mat": "rust"},
-		{"name": "Pillar", "w": Vector2(1.4, 2.0), "h": Vector2(5.5, 6.3), "d": Vector2(1.4, 2.0), "weight": 3, "mat": "wall_ew"},
-		{"name": "HighBlock", "w": Vector2(5, 7), "h": Vector2(3.0, 3.6), "d": Vector2(5, 7), "weight": 2, "mat": "corrugated"},
+		{"name": "LowWall", "dress": "trough", "w": Vector2(4, 7), "h": Vector2(1.1, 1.4), "d": Vector2(0.8, 1.3), "weight": 4, "mat": "brick"},
+		{"name": "Block", "dress": "grinder", "w": Vector2(3.5, 5), "h": Vector2(2.2, 2.6), "d": Vector2(3.5, 5), "weight": 3, "mat": "rust"},
+		{"name": "Pillar", "dress": "column", "w": Vector2(1.4, 2.0), "h": Vector2(5.5, 6.3), "d": Vector2(1.4, 2.0), "weight": 3, "mat": "wall_ew"},
+		{"name": "HighBlock", "dress": "vat", "w": Vector2(5, 7), "h": Vector2(3.0, 3.6), "d": Vector2(5, 7), "weight": 2, "mat": "corrugated"},
 	], 5.5)
+	if _abattoir != null:
+		_abattoir.build_hall(pu, pv)
+		_abattoir.finish()
 
 
 # ── Hall 4: the breach ───────────────────────────────────────────────────────
@@ -1522,6 +1540,8 @@ func _scatter(c: Dictionary, count: int, kinds: Array, sep: float) -> void:
 		var yaw: float = deg_to_rad(_rng.randi_range(0, 11) * 15.0)
 		if k.has("gothic") and _cathedral != null:
 			_cathedral.add_cover(String(k["gothic"]), Vector3(p.x, 0.0, p.y), Vector3(w, h, d), yaw)
+		elif k.has("dress") and _abattoir != null:
+			_abattoir.add_cover(String(k["dress"]), Vector3(p.x, 0.0, p.y), Vector3(w, h, d), yaw)
 		else:
 			_add_box(Vector3(w, h, d), Vector3(p.x, h / 2.0 - 0.1, p.y), yaw, _m[k["mat"]], "%s%d" % [k["name"], placed])
 		_cover_pos.append(p)
@@ -1898,6 +1918,9 @@ func _fixture(kind: String, side: float, pos: Vector2, w: float) -> MeshInstance
 # Only the hall you are in (and the next one once its door is open) and the corridor out of
 # it are lit. Cheaper, and light doesn't bleed through the walls from the other halls.
 func _refresh_lights() -> void:
+	if _abattoir != null:
+		# drawn only while you can see it: from the door opening until you leave for the Breach
+		_abattoir.set_active(_stage == 2 or (_gate_open and _stage == 1))
 	for c in _chambers:
 		var on: bool = int(c["i"]) == _stage or (_gate_open and int(c["i"]) == _stage + 1)
 		for l in c["lights"]:
@@ -1974,6 +1997,9 @@ func _build_rails(c: Dictionary) -> void:
 				_rng.randf_range(0.9, 1.15)        # keep the random sequence the same as without the upgrade
 			else:
 				var carcass := _add_mesh(carcass_mesh, anchor - Vector3(0, chain_len + 1.0, 0), _flesh_mat(0.3, ph), "Carcass%d_%d" % [idx, i])
+				if _abattoir != null and String(st["kind"]) == "abattoir":
+					carcass.mesh = _abattoir.body_mesh(idx + i)
+					carcass.position = anchor - Vector3(0, chain_len, 0)     # these hang from their origin
 				carcass.scale = Vector3(1.0, _rng.randf_range(0.9, 1.15), 0.8)
 				carcass.set_meta("ph", ph)
 				_carcasses.append(carcass)
