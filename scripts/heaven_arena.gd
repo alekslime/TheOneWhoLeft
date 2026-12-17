@@ -1,6 +1,9 @@
 extends Node3D
 # Heaven: a drowned marble city under a huge low sun. Root of scenes/levels/heaven.tscn.
 #
+# Two rooms: the plaza, and the rotunda behind the giant gate (heaven_rotunda.gd). Every
+# WAVES_PER_ROOM waves the way between them opens and the fight moves to the other one.
+#
 # Everything is generated in code (no new assets). Two tricks keep it cheap on integrated GPUs:
 #  - The marble is lit inside its own shader (bleached stone, sun haze), not by the engine. The
 #    real sun and ambient light are weak and only reach guns and enemies, so those read dark.
@@ -11,6 +14,8 @@ const ArenaNoise := preload("res://scripts/arena_noise.gd")
 const UI := preload("res://ui/hud/occult_ui.gd")
 
 const HALF := Vector2(42.0, 58.0)             # the plaza, metres from the centre. The sun is toward -z.
+const WAVES_PER_ROOM := 5
+const Rotunda := preload("res://scripts/heaven_rotunda.gd")
 const SUN_ELEVATION := 19.0                   # degrees
 const MARBLE_LAYER := 2                       # visual layer the sun light skips
 
@@ -284,6 +289,9 @@ var _enemy_step_timer: float = 0.0
 var _was_on_floor: bool = true
 var _time: float = 0.0
 var _into: Array = []              # the two parents new geometry goes to: [upright, mirrored]
+var _rotunda: Node3D
+var _room: int = 0                 # 0 = plaza, 1 = rotunda
+var _way_open: bool = false
 var _shadow_mesh: PlaneMesh
 static var _choir: AudioStreamWAV    # kept, so a restart does not make it again
 
@@ -322,16 +330,71 @@ func _ready() -> void:
 	_build_edge()
 	_build_horizon()
 	_flush(_marble, _frieze)
+	_rotunda = Rotunda.new()
+	_rotunda.name = "Rotunda"
+	add_child(_rotunda)
+	_rotunda.build(self)
 	_build_shadows()
 	_build_feathers()
 	_build_sound()
 
 	_spawner.arena_rect = Rect2(-HALF, HALF * 2.0)
+	_spawner.full_clear_wave = WAVES_PER_ROOM
+	_spawner.wave_cleared.connect(_on_wave_cleared)
 	_announce.call_deferred()
 
 
 func _announce() -> void:
 	_spawner.get_node("WaveHUD").announce("HEAVEN", "Nobody came to meet you.")
+
+
+# ── Moving between the rooms ─────────────────────────────────────────────────
+
+func _on_wave_cleared(wave: int) -> void:
+	if wave < _spawner.full_clear_wave or _way_open:
+		return
+	_way_open = true
+	_spawner.hold_waves = true
+	_spawner.hold_message = "THE WAY FORWARD IS OPEN"
+	_rotunda.set_way(true)
+	_show_rooms(true, true)
+	_spawner.get_node("WaveHUD").announce("THE GATE OPENS", "Behind you." if _room == 0 and _player.global_position.z < 40.0 else "")
+
+
+func _enter_room(room: int) -> void:
+	_room = room
+	_way_open = false
+	_rotunda.set_way(false)
+	_spawner.arena_rect = _rotunda.rect() if room == 1 else Rect2(-HALF, HALF * 2.0)
+	_spawner.hold_waves = false
+	_spawner.hold_message = ""
+	_spawner.time_left = 3.5
+	_spawner.full_clear_wave = _spawner.wave + WAVES_PER_ROOM
+	if room == 1:
+		_spawner.get_node("WaveHUD").announce("THE ROTUNDA", "It has been watching the whole time.")
+	else:
+		_spawner.get_node("WaveHUD").announce("HEAVEN", "The sun has not moved.")
+	await get_tree().create_timer(1.6).timeout      # once the doors have met
+	if _room == room and not _way_open:
+		_show_rooms(room == 0, room == 1)
+
+
+# What lies behind a closed door is not drawn.
+func _show_rooms(plaza: bool, rotunda: bool) -> void:
+	_world.visible = plaza
+	_mirror.visible = plaza
+	_rotunda.show_inside(rotunda)
+
+
+func _track_rooms() -> void:
+	var at := _player.global_position
+	$Sun.light_energy = move_toward($Sun.light_energy, 0.12 if _rotunda.is_inside(at) else 0.8, 0.02)
+	if not _way_open:
+		return
+	if _room == 0 and _rotunda.is_inside(at):
+		_enter_room(1)
+	elif _room == 1 and at.z < HALF.y - 3.0:
+		_enter_room(0)
 
 
 # ── Light and sky ────────────────────────────────────────────────────────────
@@ -609,11 +672,14 @@ func _fallen(at: Vector2, yaw: float) -> void:
 
 # A low parapet shows where the plaza ends; the wall above it is invisible.
 func _build_edge() -> void:
+	var gap: float = Rotunda.DOOR / 2.0 + Rotunda.LEAF_POCKET      # the gate's own walls fill this
 	for s in [-1.0, 1.0]:
 		_parapet(Vector2(s * HALF.x, -HALF.y), Vector2(s * HALF.x, HALF.y))
+		_parapet(Vector2(s * HALF.x, HALF.y), Vector2(s * gap, HALF.y))
+		_collider(Vector3(HALF.x - gap + 2.0, 60.0, 2.0), Vector3(s * (HALF.x + gap + 2.0) / 2.0, 30.0, HALF.y + 0.6))
 		_collider(Vector3(2.0, 60.0, HALF.y * 2.0 + 4.0), Vector3(s * (HALF.x + 0.6), 30.0, 0.0))
-		_parapet(Vector2(-HALF.x, s * HALF.y), Vector2(HALF.x, s * HALF.y))
-		_collider(Vector3(HALF.x * 2.0 + 4.0, 60.0, 2.0), Vector3(0.0, 30.0, s * (HALF.y + 0.6)))
+	_parapet(Vector2(-HALF.x, -HALF.y), Vector2(HALF.x, -HALF.y))
+	_collider(Vector3(HALF.x * 2.0 + 4.0, 60.0, 2.0), Vector3(0.0, 30.0, -HALF.y - 0.6))
 
 
 func _parapet(a: Vector2, b: Vector2) -> void:
@@ -755,6 +821,7 @@ func _process(delta: float) -> void:
 				pair[1].material_override = pair[0].material_override      # the white hit flash
 	_update_rings(delta)
 	_update_rays()
+	_track_rooms()
 
 
 # ── Rings on the water, light rays, feathers ─────────────────────────────────
@@ -794,7 +861,7 @@ func _update_rays() -> void:
 	if cam == null:
 		return
 	var facing: float = (-cam.global_basis.z).dot(sun_dir)
-	var strength := smoothstep(0.45, 0.85, facing)
+	var strength := 0.0 if _rotunda.is_inside(cam.global_position) else smoothstep(0.45, 0.85, facing)
 	_grade.set_shader_parameter("rays", strength)
 	if strength > 0.0:
 		var at := cam.unproject_position(cam.global_position + sun_dir * 100.0)
