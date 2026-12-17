@@ -30,6 +30,7 @@ var progress_fill: ColorRect
 var bonus_plate: Panel
 var dagger: TextureRect
 var _wave_total := 0
+var _boss_marks: Array = []      # notches on the bar, for bosses with phases
 var _progress := 0.0
 var _dagger_y := 186.0
 var style_meter = null
@@ -200,6 +201,8 @@ func _process(delta: float) -> void:
 			enemies_label.add_theme_font_size_override("font_size", 21)
 			enemies_label.text = spawner.wave_title
 			target = clampf(spawner.boss.current_health / spawner.boss.max_health, 0.0, 1.0)
+			if _boss_marks.is_empty() and "marks" in spawner.boss:
+				_mark_bar(spawner.boss.marks)
 	else:
 		countdown_label.text = ""
 
@@ -221,8 +224,22 @@ func _on_kills_changed(kills: int) -> void:
 		tw.tween_property(kills_label, "scale", Vector2.ONE, 0.2)
 
 
+func _mark_bar(at: Array) -> void:
+	for x in at:
+		var notch := ColorRect.new()
+		notch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		notch.color = UI.BONE
+		notch.position = Vector2(progress_clip.size.x * x - 1.5, 0)
+		notch.size = Vector2(3, progress_clip.size.y)
+		progress_clip.add_child(notch)
+		_boss_marks.append(notch)
+
+
 func _on_wave_started(wave: int, count: int) -> void:
 	_wave_total = count
+	for notch in _boss_marks:
+		notch.queue_free()
+	_boss_marks.clear()
 	if spawner.wave_title != "":
 		_show_banner(spawner.wave_title, ACCENT_COLOR, spawner.wave_subtitle)
 	else:

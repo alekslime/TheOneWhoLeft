@@ -351,6 +351,7 @@ func _ready() -> void:
 	_spawner.boss_title = "THE WHEEL"
 	_spawner.boss_subtitle = "Put out its eyes."
 	_spawner.boss_make = _wake_wheel
+	_rotunda.wheel.ring_broken.connect(_on_ring_broken)
 	_announce.call_deferred()
 
 
@@ -369,6 +370,10 @@ func _on_wave_cleared(wave: int) -> void:
 	_rotunda.set_way(true)
 	_show_rooms(true, true)
 	_spawner.get_node("WaveHUD").announce("THE GATE OPENS", "Behind you." if _room == 0 and _player.global_position.z < 40.0 else "")
+
+
+func _on_ring_broken(left: int) -> void:
+	_spawner.get_node("WaveHUD").announce("", ["Its heart is open.", "One ring left. It is angry now.", "The second ring opens its eyes."][left])
 
 
 # The spawner asks for its boss. Every return it has more health.

@@ -8,6 +8,7 @@ extends Node3D
 #    a wave along the floor (jump)
 #    and bursts of shots (knock them back into its eyes)
 
+signal ring_broken(left: int)      # how many rings are still whole
 signal touched_floor(at: Vector3, strength: float)      # for rings in the water
 
 const Sounds := preload("res://scripts/heaven_sounds.gd")
@@ -216,6 +217,7 @@ enum State { WATCHING, WAKING, FIGHTING, REELING, DYING, GONE }
 var max_health: float = 1.0
 var current_health: float = 1.0
 var is_dead: bool = false
+var marks: Array = []              # where the boss bar gets a notch: health left when each ring breaks
 var state: State = State.WATCHING
 
 var player: Node3D
@@ -484,6 +486,11 @@ func wake(strength: float) -> void:
 	_timer = 2.6
 	_count_health()
 	max_health = current_health
+	marks.clear()
+	var left := max_health
+	for r in _rings:
+		left -= r[4].size() * EYE_HEALTH * strength
+		marks.append(left / max_health)
 	_sound("boom", -2.0, 0.35)
 	_say("groan", 2.0)
 	_shake(0.25)
@@ -561,6 +568,7 @@ func _break_ring() -> void:
 	state = State.REELING
 	_timer = STAGGER_TIME
 	_windup = 0.0
+	ring_broken.emit(_rings.size() - 1 - _ring)
 	for b in _beams:
 		_end_beam(b)
 	_beams.clear()
