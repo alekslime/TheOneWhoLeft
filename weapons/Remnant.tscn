@@ -12,10 +12,10 @@ bullet_trace_scene = ExtResource("2_my7me")
 [node name="WeaponMesh" type="Node3D" parent="." unique_id=1848214949]
 
 [node name="Model" parent="WeaponMesh" instance=ExtResource("2_v7avc")]
-transform = Transform3D(-0.028, 0, 0, 0, 0.028, 0, 0, 0, -0.028, 0, 0.0448, -0.0224)
+transform = Transform3D(-0.021, 0, 0, 0, 0.021, 0, 0, 0, -0.021, 0, 0.0336, -0.0168)
 
 [node name="FirePoint" type="Node3D" parent="." unique_id=1989877710]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1148, -0.42588)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0861, -0.31941)
 
 [node name="FireTimer" type="Timer" parent="." unique_id=1076593880]
 
