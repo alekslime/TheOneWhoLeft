@@ -2,6 +2,8 @@ extends Node3D
 # The wheel of eyes in Heaven's rotunda: three turning rings around a burning heart.
 
 const HOVER_Y := 15.0              # where it hangs while it only watches
+const EYE_LAYER := 16              # its own physics layer: shots hit it, bodies pass through
+const EYE_HEALTH := 90.0
 
 # radius, half width, engraved eyes, turning axis, turning speed, large eyes
 const RINGS: Array = [
@@ -49,11 +51,66 @@ void fragment() {
 }
 """
 
+# A large eye. It always faces the player.
+const EYE_SHADER := """
+shader_type spatial;
+render_mode unshaded, shadows_disabled;
+uniform vec3 player;
+uniform float open = 0.0;          // 0 = a stone lid, 1 = wide open
+uniform float glare = 0.0;         // 1 = about to fire
+uniform float seed = 0.0;
+varying vec3 wp;
+varying vec3 centre;
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	centre = MODEL_MATRIX[3].xyz;
+}
+void fragment() {
+	vec3 n = normalize(wp - centre);
+	vec3 to = normalize(player - centre);
+	vec3 side = normalize(cross(to, vec3(0.0, 1.0, 0.0)) + vec3(1e-4));
+	vec3 up = cross(side, to);
+	float c = dot(n, to);
+	float blink = 1.0 - smoothstep(0.0, 0.05, abs(fract(TIME * 0.21 + seed) - 0.5));
+	float lid = open * (1.0 - blink * (1.0 - glare)) * 0.82;
+	vec3 stone = mix(vec3(0.2, 0.17, 0.14), vec3(0.9, 0.82, 0.7), 0.5 + 0.5 * n.y);
+	vec3 col = vec3(1.0, 0.95, 0.88);
+	float a = atan(dot(n, up), dot(n, side));
+	float vein = smoothstep(0.86, 1.0, sin(a * 9.0 + sin(c * 14.0 + seed * 9.0) * 1.4)) * smoothstep(0.95, 0.2, c);
+	col = mix(col, vec3(0.6, 0.02, 0.01), vein * 0.8);
+	vec3 iris = mix(vec3(0.65, 0.01, 0.005), vec3(1.5, 0.35, 0.12), glare) * (0.75 + 0.35 * sin(a * 24.0));
+	col = mix(col, iris, smoothstep(0.72, 0.74, c));
+	col = mix(col, mix(vec3(0.005), vec3(2.0, 1.5, 1.2), glare), smoothstep(0.915 - glare * 0.02, 0.925 - glare * 0.02, c));
+	float edge = abs(dot(n, up)) - lid;
+	col = mix(col, stone * (0.55 + 0.45 * smoothstep(0.0, 0.15, edge)), step(0.0, edge));
+	col = mix(col, stone, step(c, -0.1));
+	ALBEDO = col;
+}
+"""
+
 const HEART_SHADER := """
 shader_type spatial;
 render_mode unshaded, shadows_disabled, fog_disabled;
 void fragment() { ALBEDO = vec3(1.3, 1.24, 1.12); }
 """
+
+
+# One of the large eyes. Weapons, melee and parried shots treat it like any enemy.
+class Eye extends StaticBody3D:
+	signal burst(eye: Eye)
+	var max_health: float = EYE_HEALTH
+	var current_health: float = EYE_HEALTH
+	var is_dead: bool = false
+	var awake: bool = false
+	var mat: ShaderMaterial
+
+	func take_damage(amount: float) -> void:
+		if is_dead or not awake:
+			return
+		current_health = maxf(current_health - amount, 0.0)
+		if current_health <= 0.0:
+			is_dead = true
+			burst.emit(self)
 
 
 var player: Node3D
@@ -70,6 +127,11 @@ var _time: float = 0.0
 
 func build(mirror: Node3D, layers: int) -> void:
 	_mirror = mirror
+	var ball := SphereMesh.new()
+	ball.radius = 1.0
+	ball.height = 2.0
+	ball.radial_segments = 20
+	ball.rings = 10
 	for i in RINGS.size():
 		var c: Array = RINGS[i]
 		var pivot := Node3D.new()
@@ -80,6 +142,22 @@ func build(mirror: Node3D, layers: int) -> void:
 		_band_mats.append(m)
 		var band := _mesh(_band(c[0], c[1]), m, pivot, layers)
 		var eyes: Array = []
+		for k in c[5]:
+			var a: float = TAU * k / c[5]
+			var eye := Eye.new()
+			eye.mat = _material(EYE_SHADER)
+			eye.mat.set_shader_parameter("seed", randf())
+			eye.collision_layer = 0
+			eye.collision_mask = 0
+			eye.burst.connect(_on_eye_burst)
+			var shape := CollisionShape3D.new()
+			shape.shape = SphereShape3D.new()
+			shape.shape.radius = 1.1
+			eye.add_child(shape)
+			pivot.add_child(eye)
+			eye.position = Vector3(cos(a), 0.0, sin(a)) * float(c[0])
+			_mesh(ball, eye.mat, eye, layers)
+			eyes.append(eye)
 		_rings.append([pivot, (c[3] as Vector3).normalized(), c[4], band, eyes])
 	var core := SphereMesh.new()
 	core.radius = 1.2
@@ -159,7 +237,53 @@ func _move(delta: float) -> void:
 	for m in _band_mats:
 		m.set_shader_parameter("anger", smoothstep(0.0, 0.5, anger))
 		m.set_shader_parameter("player", player.global_position)
+	for r in _rings:
+		for eye in r[4]:
+			eye.mat.set_shader_parameter("player", player.global_position + Vector3.UP * 0.5)
 	var flip := Transform3D(Basis.from_scale(Vector3(1.0, -1.0, 1.0)), Vector3.ZERO)
 	for pair in _pairs:
 		pair[1].visible = pair[0].is_visible_in_tree()
 		pair[1].global_transform = flip * pair[0].global_transform
+
+
+func _on_eye_burst(eye: Eye) -> void:
+	GameManager.register_kill()        # counts for style, healing and rage like any kill
+	if player.has_method("add_rage"):
+		player.add_rage(8.0)
+	eye.visible = false
+	eye.set_deferred("collision_layer", 0)
+	_sound("gib", 0.0, 0.8)
+	_splash(eye.global_position, 26, Color(0.6, 0.01, 0.01), 0.14)
+
+
+# Bits of `color` thrown out from a point.
+func _splash(at: Vector3, amount: int, color: Color, bit: float) -> void:
+	var p := CPUParticles3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE * bit
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = color
+	box.material = m
+	p.mesh = box
+	p.amount = amount
+	p.lifetime = 1.3
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.direction = Vector3.UP
+	p.spread = 100.0
+	p.initial_velocity_min = 2.0
+	p.initial_velocity_max = 9.0
+	p.angular_velocity_max = 400.0
+	p.gravity = Vector3(0.0, -16.0, 0.0)
+	p.scale_amount_min = 0.4
+	p.scale_amount_max = 1.3
+	get_parent().add_child(p)
+	p.global_position = at
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+
+
+func _sound(kind: String, db: float, pitch: float) -> void:
+	if GameManager.juice:
+		GameManager.juice.play(kind, db, pitch, 0.04)
