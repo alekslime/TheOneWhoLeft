@@ -10,6 +10,7 @@ const PLACES := {
 	"THE HOUSE": "res://scenes/levels/house.tscn",
 	"HELL": "res://scenes/player/test_level.tscn",
 	"HEAVEN": "res://scenes/levels/heaven.tscn",
+	"THE TITLE": "res://menus/TitleMenu.tscn",
 }
 const BLOOD := Color(0.9, 0.12, 0.08)
 
