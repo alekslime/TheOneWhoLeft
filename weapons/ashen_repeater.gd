@@ -26,6 +26,9 @@ func _ready() -> void:
 	magazine_size = 40
 	reload_time = 1.4
 	super()
+	sight_rear = Vector3(0.001, 0.2035, -0.045)
+	sight_front = Vector3(0.001, 0.2035, -0.62)
+	ads_distance = 0.16
 	buffer_shots = false     # holding the button already fires at full rate
 	if has_node("FirePoint"): fire_point = $FirePoint
 	if has_node("FirePoint/MuzzleFlash"): muzzle_flash = $FirePoint/MuzzleFlash

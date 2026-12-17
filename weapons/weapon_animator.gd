@@ -53,6 +53,8 @@ const EMPTY_DROOP_ROT: float = 0.08
 # ── State ──────────────────────────────────────────────────────────────────────
 var is_reloading: bool = false
 var is_sprinting: bool = false
+var ads: float = 0.0                # 0..1, set by the weapon: steadies the gun while aiming
+const ADS_STEADY: float = 0.9       # how much of the sway and bob aiming removes
 var current_tween: Tween = null
 
 # ── Player reference ───────────────────────────────────────────────────────────
@@ -124,7 +126,7 @@ func _handle_sprint_bob(delta: float) -> void:
 		var bob_y = abs(sin(bob_timer * 0.5)) * BOB_AMOUNT_Y * (1.5 if is_sprinting else 0.6)
 		var bob_tilt = sin(bob_timer) * BOB_TILT * (1.2 if is_sprinting else 0.5)
 		bob_pos = bob_pos.lerp(Vector3(bob_x, -bob_y, 0.0), minf(delta * 10.0, 1.0))
-		weapon_mesh.rotation.z = lerp(weapon_mesh.rotation.z, origin_rot.z + bob_tilt, minf(delta * 8.0, 1.0))
+		weapon_mesh.rotation.z = lerp(weapon_mesh.rotation.z, origin_rot.z + bob_tilt * (1.0 - ads * ADS_STEADY), minf(delta * 8.0, 1.0))
 	else:
 		bob_pos = bob_pos.lerp(Vector3.ZERO, minf(delta * 8.0, 1.0))
 
@@ -171,15 +173,14 @@ func _apply_all(delta: float) -> void:
 	var idle_y = sin(idle_timer * IDLE_SPEED * 0.617) * IDLE_POS_AMOUNT * 0.6
 	var idle_rot_z = sin(idle_timer * IDLE_SPEED * 0.8) * IDLE_ROT_AMOUNT
 
+	var loose: float = 1.0 - ads * ADS_STEADY
 	var target_pos = origin_pos \
-		+ sway_pos \
-		+ bob_pos \
-		+ Vector3(idle_x, idle_y, 0.0) \
+		+ (sway_pos + bob_pos + Vector3(idle_x, idle_y, 0.0)) * loose \
 		+ Vector3(0.0, -land_impact, 0.0) \
 		+ Vector3(0.0, -empty_droop * EMPTY_DROOP_AMOUNT, 0.0)
 
 	var target_rot = origin_rot \
-		+ sway_rot \
+		+ sway_rot * loose \
 		+ damage_tilt \
 		+ Vector3(0.0, 0.0, idle_rot_z) \
 		+ Vector3(empty_droop * EMPTY_DROOP_ROT, 0.0, 0.0)

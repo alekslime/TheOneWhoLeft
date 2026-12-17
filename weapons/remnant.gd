@@ -16,6 +16,9 @@ func _ready() -> void:
 	magazine_size = 6
 	reload_time = 1.6
 	super()
+	sight_rear = Vector3(0.0, 0.094, -0.05)
+	sight_front = Vector3(0.0, 0.109, -0.265)
+	ads_distance = 0.38
 	if has_node("FirePoint"): fire_point = $FirePoint
 	if has_node("FirePoint/MuzzleFlash"): muzzle_flash = $FirePoint/MuzzleFlash
 	if has_node("FireSound"): fire_sound = $FireSound

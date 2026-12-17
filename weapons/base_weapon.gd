@@ -13,6 +13,14 @@ extends Node3D
 # ── ADS ───────────────────────────────────────────────────────────────────────
 @export var ads_fov_multiplier: float = 0.65
 var is_ads: bool = false
+# The sight line in this weapon's own space. Aiming puts sight_rear ads_distance in front of the
+# eye and sight_front straight behind it, so the sights sit on the point the shots go to.
+var sight_rear: Vector3 = Vector3(0.0, 0.1, 0.0)
+var sight_front: Vector3 = Vector3(0.0, 0.1, -0.5)
+var ads_distance: float = 0.25
+const ADS_TIME: float = 0.16            # seconds to raise or lower the gun
+var ads_amount: float = 0.0             # 0 = at the hip, 1 = aiming
+var _hip: Transform3D
 
 # ── Crit ──────────────────────────────────────────────────────────────────────
 const CRIT_CHANCE: float = 0.15
@@ -58,6 +66,7 @@ func _ready() -> void:
 	fire_timer.timeout.connect(_on_fire_timer_timeout)
 	reload_timer.timeout.connect(_on_reload_timer_timeout)
 	player = get_tree().get_first_node_in_group("player")
+	_hip = transform
 	_soften_metal()
 	# These sit right at the ear, where distance falloff pins every one at its +3 dB cap and
 	# volume_db does nothing. Without falloff the volumes set in each weapon count.
@@ -126,11 +135,34 @@ func start_ads() -> void:
 func stop_ads() -> void:
 	is_ads = false
 
+# Called every frame by the weapon manager, for the gun in your hands.
+func update_ads(delta: float) -> void:
+	var aiming: bool = player != null and player.is_ads and not player.gore_ads and not is_reloading
+	ads_amount = move_toward(ads_amount, 1.0 if aiming else 0.0, delta / ADS_TIME)
+	var t: float = smoothstep(0.0, 1.0, ads_amount)
+	var animator_node := get_node_or_null("WeaponAnimator")
+	if animator_node:
+		animator_node.ads = t
+	if t <= 0.0:
+		transform = _hip
+		return
+	var line: Vector3 = sight_front - sight_rear
+	var level := Basis(Vector3.RIGHT, -atan2(line.y, -line.z)) * Basis(Vector3.UP, atan2(line.x, -line.z))
+	var in_view := Transform3D(level, Vector3(0.0, 0.0, -ads_distance) - level * sight_rear)
+	# The gun is right at your eye now: take half the recoil out so it doesn't fill the screen.
+	var mesh := get_node_or_null("WeaponMesh") as Node3D
+	if mesh:
+		in_view *= Transform3D.IDENTITY.interpolate_with(mesh.transform.affine_inverse(), 0.5)
+	# relative to the holder, which cancels its bob: the sights stay on target while you walk
+	transform = _hip.interpolate_with((get_parent() as Node3D).transform.affine_inverse() * in_view, t)
+
 # Called by the weapon manager when switching to and away from this gun.
 func on_draw() -> void:
 	pass
 
 func on_holster() -> void:
+	ads_amount = 0.0
+	transform = _hip
 	if _reload_tween:
 		_reload_tween.kill()
 	if reload_sound:

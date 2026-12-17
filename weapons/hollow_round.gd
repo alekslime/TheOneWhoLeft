@@ -17,6 +17,10 @@ func _ready() -> void:
 	magazine_size = 4
 	reload_time = 2.2
 	super()
+	# The scope is a solid model, so look over the top of it.
+	sight_rear = Vector3(0.0, 0.272, -0.2)
+	sight_front = Vector3(0.0, 0.272, -0.39)
+	ads_distance = 0.3
 	if has_node("FirePoint"): fire_point = $FirePoint
 	if has_node("FireSound"): fire_sound = $FireSound
 	if has_node("ReloadSound"): reload_sound = $ReloadSound

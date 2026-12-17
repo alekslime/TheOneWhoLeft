@@ -40,6 +40,10 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("reload") and current_weapon:
 		current_weapon.start_reload()
 
+func _process(delta: float) -> void:
+	if current_weapon:
+		current_weapon.update_ads(delta)
+
 func handle_input(_delta: float) -> void:
 	pass  # Input is handled in _input() — this exists so player.gd doesn't error
 
