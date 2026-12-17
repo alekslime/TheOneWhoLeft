@@ -518,6 +518,7 @@ func _ground_at(candidate: Vector3) -> Variant:
 		if is_instance_valid(e) and e is CollisionObject3D:
 			exclude.append((e as CollisionObject3D).get_rid())
 	query.exclude = exclude
+	query.hit_from_inside = true      # starting inside a pillar reports a zero normal, rejected below
 
 	var hit: Dictionary = space.intersect_ray(query)
 	if hit.is_empty():
