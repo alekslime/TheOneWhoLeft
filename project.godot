@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="GodsBlood"
-run/main_scene="res://scenes/player/test_level.tscn"
+run/main_scene="res://menus/TitleMenu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [audio]
