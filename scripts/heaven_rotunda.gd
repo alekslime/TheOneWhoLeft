@@ -1,0 +1,226 @@
+extends Node3D
+# Heaven's second room: a great domed rotunda behind the giant gate, reached over a causeway.
+# Built with the helpers of heaven_arena.gd (`_a`), which also decides when the way opens.
+
+const DOOR := 10.0                 # width of both doorways
+const DOOR_H := 11.0
+const LEAF_POCKET := 6.0           # wall on each side that a door leaf slides into
+const GATE_Z := 58.0               # the plaza's edge
+const ENTRY_Z := 82.0              # the rotunda's doorway
+const RADIUS := 30.0
+const CENTRE := Vector3(0.0, 0.0, ENTRY_Z + RADIUS)
+const WALL_H := 20.0
+const SIDES := 32
+const DOME: Array = [[30.0, 20.0], [29.4, 24.0], [27.6, 28.5], [24.6, 33.0], [20.4, 37.0], [15.4, 40.0], [10.0, 42.0], [5.2, 43.0]]
+
+var _a: Node3D                     # heaven_arena.gd
+var _inside: Node3D                # everything only seen from within, and its reflection
+var _inside_mirror: Node3D
+var _gates: Array = []             # [z, left leaf, right leaf, their reflections, the blocking shape]
+var _open: float = 0.0             # 0 = closed .. 1 = open
+var _target: float = 0.0
+
+
+func build(arena: Node3D) -> void:
+	_a = arena
+	var outside: Array = [_group("Shell", false), _group("ShellReflection", true)]
+	_inside = _group("Inside", false)
+	_inside_mirror = _group("InsideReflection", true)
+
+	_a._into = outside
+	_build_causeway()
+	_build_gate(GATE_Z, outside, _a._frieze)
+	_build_shell()
+	_a._flush(_a._marble, _a._frieze)
+
+	_a._into = [_inside, _inside_mirror]
+	var stone: ShaderMaterial = _indoor(_a.MARBLE_SHADER)
+	var carved: ShaderMaterial = _indoor(_a.MARBLE_SHADER)
+	carved.set_shader_parameter("carve", 1.0)
+	_build_gate(ENTRY_Z, _a._into, carved)
+	_build_inside()
+	_a._flush(stone, carved)
+	_build_dome()
+	show_inside(false)
+	_place_leaves()
+
+
+func rect() -> Rect2:
+	return Rect2(CENTRE.x - RADIUS, CENTRE.z - RADIUS, RADIUS * 2.0, RADIUS * 2.0)
+
+
+func is_inside(at: Vector3) -> bool:
+	return Vector2(at.x - CENTRE.x, at.z - CENTRE.z).length() < RADIUS - 2.0
+
+
+func show_inside(on: bool) -> void:
+	_inside.visible = on
+	_inside_mirror.visible = on
+
+
+# Both doorways open and close together.
+func set_way(open: bool) -> void:
+	_target = 1.0 if open else 0.0
+	for g in _gates:
+		g[5].set_deferred("disabled", open)
+	if GameManager.juice:
+		GameManager.juice.play("boom", -10.0, 0.5, 0.0)
+
+
+func _group(title: String, mirrored: bool) -> Node3D:
+	var n := Node3D.new()
+	n.name = title
+	if mirrored:
+		n.scale = Vector3(1.0, -1.0, 1.0)
+	add_child(n)
+	return n
+
+
+func _indoor(code: String) -> ShaderMaterial:
+	var m: ShaderMaterial = _a._material(code)
+	m.set_shader_parameter("indoor", 1.0)
+	m.set_shader_parameter("room", CENTRE)
+	return m
+
+
+# ── Building ─────────────────────────────────────────────────────────────────
+
+func _build_causeway() -> void:
+	var length := ENTRY_Z - GATE_Z
+	var half := DOOR / 2.0 + 1.0
+	_a._collider(Vector3(half * 2.0 + 4.0, 2.0, length + 8.0), Vector3(0.0, -1.0, (GATE_Z + ENTRY_Z) / 2.0))
+	for s in [-1.0, 1.0]:
+		_a._parapet(Vector2(s * half, GATE_Z + 1.0), Vector2(s * half, ENTRY_Z - 1.0))
+		_a._collider(Vector3(2.0, 60.0, length), Vector3(s * (half + 0.6), 30.0, (GATE_Z + ENTRY_Z) / 2.0))
+		for i in 3:
+			_a._column(s * (half + 2.6), GATE_Z + 5.0 + i * 7.0, 13.0, 0.9)
+
+
+# A wall with a doorway, and two stone leaves that slide into it.
+func _build_gate(z: float, parents: Array, material: Material) -> void:
+	for s in [-1.0, 1.0]:
+		var x: float = s * (DOOR + LEAF_POCKET) / 2.0
+		for side in [-0.75, 0.75]:         # hollow, the leaf slides in between
+			_a._box(_a._blocks, Vector3(LEAF_POCKET, DOOR_H, 0.5), Vector3(x, DOOR_H / 2.0, z + side))
+		_a._box(_a._blocks, Vector3(0.5, DOOR_H, 2.0), Vector3(s * (DOOR / 2.0 + LEAF_POCKET), DOOR_H / 2.0, z))
+		_a._collider(Vector3(LEAF_POCKET, 60.0, 2.0), Vector3(x, 30.0, z))
+	var full := DOOR + LEAF_POCKET * 2.0
+	_a._box(_a._blocks, Vector3(full + 0.6, 1.4, 2.6), Vector3(0.0, DOOR_H + 0.7, z))
+	_a._box(_a._friezes, Vector3(full + 0.2, 1.8, 2.3), Vector3(0.0, DOOR_H + 2.3, z))
+	_a._box(_a._blocks, Vector3(full + 1.6, 0.6, 3.4), Vector3(0.0, DOOR_H + 3.5, z))
+
+	var leaves: Array = []
+	for parent in parents:
+		for s in [-1.0, 1.0]:
+			var mi := MeshInstance3D.new()
+			var box := BoxMesh.new()
+			box.size = Vector3(DOOR / 2.0, DOOR_H, 0.7)
+			mi.mesh = _a._uncoloured(box)
+			mi.material_override = material
+			mi.layers = _a.MARBLE_LAYER
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.position = Vector3(s * DOOR / 4.0, DOOR_H / 2.0, z)
+			parent.add_child(mi)
+			leaves.append(mi)
+	var body := StaticBody3D.new()
+	var node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(DOOR, 60.0, 1.4)
+	node.shape = shape
+	body.add_child(node)
+	add_child(body)
+	body.position = Vector3(0.0, 30.0, z)
+	_gates.append([leaves[0], leaves[1], leaves[2], leaves[3], z, node])
+
+
+# Wall segments around the circle, leaving the doorway open.
+func _wall(radius: float, thick: float, list: Array, solid: bool) -> void:
+	var width := 2.0 * (radius + thick) * tan(PI / SIDES) + 0.05
+	for i in SIDES:
+		var a: float = TAU * (i + 0.5) / SIDES
+		var at := CENTRE + Vector3(sin(a), 0.0, cos(a)) * (radius + thick / 2.0)
+		var low: float = 0.0
+		if at.z < CENTRE.z and absf(at.x) < DOOR / 2.0 + 2.0:
+			low = DOOR_H + 1.0
+		_a._box(list, Vector3(width, WALL_H - low, thick), at + Vector3.UP * (low + WALL_H) / 2.0, a)
+		if solid and low == 0.0:
+			_a._collider(Vector3(width, 60.0, 2.0), CENTRE + Vector3(sin(a), 0.0, cos(a)) * (radius + 1.0) + Vector3.UP * 30.0, a)
+
+
+func _build_shell() -> void:
+	_wall(RADIUS + 1.0, 1.0, _a._blocks, false)
+	for i in SIDES:
+		var a: float = TAU * i / SIDES
+		var at := CENTRE + Vector3(sin(a), 0.0, cos(a)) * (RADIUS + 2.2)
+		if not (at.z < CENTRE.z and absf(at.x) < DOOR / 2.0 + LEAF_POCKET):
+			_a._box(_a._blocks, Vector3(1.6, WALL_H, 1.0), at + Vector3.UP * WALL_H / 2.0, a)
+	var top: Array = DOME.map(func(p): return [p[0] + 2.0, p[1] + 1.2, 0, 0])
+	top.push_front([RADIUS + 3.4, WALL_H, 0, 0])
+	top.push_front([RADIUS + 3.4, WALL_H - 0.8, 0, 0])
+	top.push_front([RADIUS + 2.0, WALL_H - 1.6, 0, 1])
+	_a._multimesh(_a._lathe(top, 48), [Transform3D(Basis(), CENTRE)], _a._marble)
+
+
+func _build_inside() -> void:
+	_wall(RADIUS, 0.8, _a._blocks, true)
+	# The floor everyone stands on is round, so nothing can spawn outside the walls.
+	_a._round_collider(RADIUS + 0.5, 2.0, CENTRE + Vector3.DOWN)
+
+	const COLUMNS := 16
+	for i in COLUMNS:
+		var a: float = TAU * (i + 0.5) / COLUMNS
+		var b: float = TAU * (i + 1.5) / COLUMNS
+		var at := CENTRE + Vector3(sin(a), 0.0, cos(a)) * 24.5
+		var next := CENTRE + Vector3(sin(b), 0.0, cos(b)) * 24.5
+		_a._column(at.x, at.z, 15.0, 0.95, true)
+		_a._entablature(Vector2(at.x, at.z), Vector2(next.x, next.z), 15.0, 0.95)
+	# Broken things around the light.
+	for i in 6:
+		var a: float = TAU * i / 6.0 + 0.5
+		var at := CENTRE + Vector3(sin(a), 0.0, cos(a)) * (14.0 if i % 2 == 0 else 11.5)
+		if i % 2 == 0:
+			_a._stump(Vector2(at.x, at.z), 1.0)
+		else:
+			_a._fallen(Vector2(at.x, at.z), a + 0.4)
+
+
+func _build_dome() -> void:
+	var panels := _indoor(_a.MARBLE_SHADER)
+	panels.set_shader_parameter("coffers", 1.0)
+	var inner: Array = DOME.map(func(p): return [p[0], p[1], 0, 0])
+	inner.reverse()                 # top to bottom turns the faces inward
+	_a._multimesh(_a._lathe(inner, 48), [Transform3D(Basis(), CENTRE)], panels)
+
+	var floor_mat: ShaderMaterial = _indoor(_a.FLOOR_SHADER)
+	_a._floors.append(floor_mat)
+	var disc := CylinderMesh.new()
+	disc.top_radius = RADIUS + 0.4
+	disc.bottom_radius = RADIUS + 0.4
+	disc.height = 0.01
+	disc.radial_segments = 48
+	disc.cap_bottom = false
+	floor_mat.render_priority = -19       # over the flood
+	var mi := MeshInstance3D.new()
+	mi.mesh = disc
+	mi.material_override = floor_mat
+	mi.layers = _a.MARBLE_LAYER
+	mi.position = CENTRE
+	_inside.add_child(mi)
+
+	var way: ShaderMaterial = _a._material(_a.FLOOR_SHADER)
+	_a._floors.append(way)
+	_a._sheet(Rect2(-DOOR / 2.0 - 1.0, GATE_Z, DOOR + 2.0, ENTRY_Z - GATE_Z + 1.2), way, 2.0)
+	way.render_priority = -19
+
+
+func _process(delta: float) -> void:
+	if _open != _target:
+		_open = move_toward(_open, _target, delta / 1.4)
+		_place_leaves()
+
+
+func _place_leaves() -> void:
+	var x := DOOR / 4.0 + DOOR / 2.0 * smoothstep(0.0, 1.0, _open)
+	for g in _gates:
+		for i in 4:
+			g[i].position.x = x if i % 2 == 1 else -x
