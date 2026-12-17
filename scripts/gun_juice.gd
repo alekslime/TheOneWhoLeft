@@ -253,7 +253,13 @@ func _shove(enemy: Node3D, dir: Vector3, dist: float) -> void:
 	_shoves[id] = {"node": enemy, "vel": vel}
 
 
-func _pulse(n: Node3D) -> void:
+# A quick squash on hit. Only the visible model: the physics engine can't stretch a body.
+func _pulse(enemy: Node3D) -> void:
+	var n := enemy.get_node_or_null("Model") as Node3D
+	if n == null:
+		n = enemy.get_node_or_null("MeshInstance3D") as Node3D
+	if n == null:
+		return
 	if not n.has_meta("gj_scale"):
 		n.set_meta("gj_scale", n.scale)
 	var base: Vector3 = n.get_meta("gj_scale")
