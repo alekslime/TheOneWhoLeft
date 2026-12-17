@@ -399,6 +399,15 @@ Status:
 
 - In development
 
+Checks:
+
+- `GODOT=/path/to/godot tools/check.sh` compiles every script, loads every scene and fails on any engine error.
+
+Third-party assets:
+
+- Each asset folder has a `CREDITS.txt` with sources and licenses.
+- Not cleared for a public release yet: three weapon models (the revolver, AR-15 and M32) are under the Sketchfab Standard license, and the revolver is fan art of a model from *Team Fortress 2*. They need replacing, or permission, before the game is distributed. See `assets/gun/CREDITS.txt`.
+
 ---
 
 <h1 align="center">
