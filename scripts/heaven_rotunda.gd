@@ -1,6 +1,6 @@
 extends Node3D
 # Heaven's second room: a great domed rotunda behind the giant gate, reached over a causeway.
-# One shaft of light falls through the hole in the dome.
+# One shaft of light falls through the hole in the dome, and a wheel of eyes hangs in it.
 # Built with the helpers of heaven_arena.gd (`_a`), which also decides when the way opens.
 
 const ArenaNoise := preload("res://scripts/arena_noise.gd")
@@ -16,6 +16,7 @@ const WALL_H := 20.0
 const SIDES := 32
 const DOME: Array = [[30.0, 20.0], [29.4, 24.0], [27.6, 28.5], [24.6, 33.0], [20.4, 37.0], [15.4, 40.0], [10.0, 42.0], [5.2, 43.0]]
 const OCULUS := 5.2
+const WHEEL_Y := 15.0
 
 const BEAM_SHADER := """
 shader_type spatial;
@@ -32,6 +33,45 @@ void fragment() {
 }
 """
 
+# One band of the wheel: pale metal with a row of eyes on the outer face.
+const EYE_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+uniform float count = 18.0;
+uniform float anger = 0.0;         // 0 = calm, 1 = a wave has just begun
+uniform vec3 player;
+varying vec3 wp;
+varying vec3 centre;
+float rnd(float x) { return fract(sin(x * 91.7) * 4375.5); }
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	centre = MODEL_MATRIX[3].xyz;
+}
+void fragment() {
+	vec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	float light = 0.5 + 0.5 * n.y;
+	vec3 col = mix(vec3(0.2, 0.17, 0.14), vec3(0.95, 0.87, 0.74), light * light);
+	float x = UV.x * count;
+	float id = floor(x);
+	vec2 p = vec2(fract(x) - 0.5, (fract(UV.y) - 0.5) * 1.5) * 2.0;
+	float blink = 1.0 - smoothstep(0.0, 0.12, abs(fract(TIME * 0.13 + rnd(id)) - 0.5));
+	float open = (0.62 - 0.12 * (1.0 - anger)) * (1.0 - blink);
+	float lid = open * (1.0 - p.x * p.x * 1.5);
+	float d = abs(p.y) - lid;
+	col *= 0.55 + 0.45 * smoothstep(0.0, 0.14, abs(d));                     // engraved lids
+	if (d < 0.0) {
+		col = vec3(1.0, 0.97, 0.92);
+		vec3 to = normalize(player - wp);
+		vec3 tx = normalize(dFdx(wp) * dFdy(UV.y) - dFdy(wp) * dFdx(UV.y) + vec3(1e-5));
+		vec2 look = vec2(dot(to, tx) * sign(dFdx(UV.x) * dFdy(UV.y) - dFdy(UV.x) * dFdx(UV.y)), 0.0) * 0.2;
+		float r = length(p - look);
+		col = mix(col, mix(vec3(0.3, 0.27, 0.24), vec3(0.75, 0.02, 0.01), anger), 1.0 - smoothstep(0.3, 0.34, r));
+		col = mix(col, vec3(0.01), 1.0 - smoothstep(0.14, 0.17, r));
+	}
+	ALBEDO = col;
+}
+"""
+
 const CORE_SHADER := """
 shader_type spatial;
 render_mode unshaded, shadows_disabled, fog_disabled;
@@ -42,6 +82,8 @@ var _a: Node3D                     # heaven_arena.gd
 var _inside: Node3D                # everything only seen from within, and its reflection
 var _inside_mirror: Node3D
 var _gates: Array = []             # [z, left leaf, right leaf, their reflections, the blocking shape]
+var _rings: Array = []             # [ring, its reflection, axis, speed]
+var _eye_mats: Array = []
 var _open: float = 0.0             # 0 = closed .. 1 = open
 var _target: float = 0.0
 
@@ -67,6 +109,7 @@ func build(arena: Node3D) -> void:
 	_a._flush(stone, carved)
 	_build_dome()
 	_build_light()
+	_build_wheel()
 	show_inside(false)
 	_place_leaves()
 
@@ -291,10 +334,82 @@ func _both(mesh: Mesh, material: Material, at: Vector3) -> Array:
 	return out
 
 
+# ── The wheel ────────────────────────────────────────────────────────────────
+
+func _build_wheel() -> void:
+	var at := CENTRE + Vector3.UP * WHEEL_Y
+	var setups: Array = [
+		[5.6, 1.05, 22.0, Vector3(0.25, 1.0, 0.1), 0.16],
+		[4.2, 0.85, 18.0, Vector3(1.0, 0.2, 0.3), -0.24],
+		[2.9, 0.7, 14.0, Vector3(0.2, 0.3, 1.0), 0.34],
+	]
+	for i in setups.size():
+		var c: Array = setups[i]
+		var m := ShaderMaterial.new()
+		m.shader = Shader.new()
+		m.shader.code = EYE_SHADER
+		m.set_shader_parameter("count", c[2])
+		_eye_mats.append(m)
+		var pair := _both(_band(c[0], c[1]), m, at)
+		var tilt := Basis(Vector3(0.3, 0.0, 1.0).normalized(), PI * (0.5 if i == 0 else 0.2 * i))
+		for mi in pair:
+			mi.basis = tilt
+		_rings.append([pair[0], pair[1], (c[3] as Vector3).normalized(), c[4]])
+	var core := SphereMesh.new()
+	core.radius = 1.2
+	core.height = 2.4
+	core.radial_segments = 24
+	core.rings = 12
+	var glow := ShaderMaterial.new()
+	glow.shader = Shader.new()
+	glow.shader.code = CORE_SHADER
+	_both(core, glow, at)
+
+
+# A hoop: outside, inside and both rims. UV.x runs around it, UV.y across the face.
+func _band(radius: float, width: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const STEPS := 56
+	var thick := 0.16
+	var corners: Array = [
+		[Vector2(radius, -width), Vector2(radius, width), Vector2(1, 0), 0.0, 1.0],
+		[Vector2(radius - thick, width), Vector2(radius - thick, -width), Vector2(-1, 0), 0.0, 1.0],
+		[Vector2(radius, width), Vector2(radius - thick, width), Vector2(0, 1), 0.0, 0.0],
+		[Vector2(radius - thick, -width), Vector2(radius, -width), Vector2(0, -1), 0.0, 0.0],
+	]
+	var v := 0
+	for c in corners:
+		for i in STEPS + 1:
+			var a: float = TAU * i / STEPS
+			for k in 2:
+				var p: Vector2 = c[k]
+				st.set_normal(Vector3(cos(a) * c[2].x, c[2].y, sin(a) * c[2].x))
+				st.set_uv(Vector2(float(i) / STEPS, lerpf(0.0, 0.999, c[3 + k])))
+				st.add_vertex(Vector3(cos(a) * p.x, p.y, sin(a) * p.x))
+		for i in STEPS:
+			var k := v + i * 2
+			for idx in [k, k + 2, k + 1, k + 1, k + 2, k + 3]:
+				st.add_index(idx)
+		v += (STEPS + 1) * 2
+	return st.commit()
+
+
 func _process(delta: float) -> void:
 	if _open != _target:
 		_open = move_toward(_open, _target, delta / 1.4)
 		_place_leaves()
+	if not _inside.visible:
+		return
+	var player: Vector3 = _a._player.global_position
+	for m in _eye_mats:
+		m.set_shader_parameter("player", player)
+	for r in _rings:
+		r[0].rotate(r[2], r[3] * delta)
+		r[1].basis = r[0].basis
+		var bob := Vector3.UP * sin(_a._time * 0.6) * 0.35
+		r[0].position = CENTRE + Vector3.UP * WHEEL_Y + bob
+		r[1].position = r[0].position
 
 
 func _place_leaves() -> void:
