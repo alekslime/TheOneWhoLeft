@@ -77,6 +77,26 @@ arena/whisper.ogg
     "Creepy Whispering" by RaspberryTickle, CC0
     https://freesound.org/people/RaspberryTickle/sounds/234044/
 
+heaven/beam.ogg
+    "Tesla Coil Sparks" by Why_O, CC BY 4.0
+    https://freesound.org/people/Why_O/sounds/633171/
+
+heaven/charge.ogg
+    "Singing bowl" by SuzyFox, CC0
+    https://freesound.org/people/SuzyFox/sounds/280206/
+
+heaven/groan.ogg
+    "elephant growls" by mokasza, CC BY 4.0
+    https://freesound.org/people/mokasza/sounds/810176/
+
+heaven/heart.ogg
+    "Heavy Heartbeat" by MickBoere, CC0
+    https://freesound.org/people/MickBoere/sounds/276578/
+
+heaven/shatter.ogg
+    "Glass Break" by unfa, CC0
+    https://freesound.org/people/unfa/sounds/221528/
+
 house/evening.ogg
     "atmosphere-evening-birds.wav" by radwoc, CC0
     https://freesound.org/people/radwoc/sounds/256784/

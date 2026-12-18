@@ -502,7 +502,7 @@ func wake(strength: float) -> void:
 		left -= r[4].size() * EYE_HEALTH * strength
 		marks.append(left / max_health)
 	_sound("boom", -2.0, 0.35)
-	_say("groan", 2.0)
+	_say("groan", 2.0, 0.7)
 	_shake(0.25)
 
 
@@ -885,7 +885,7 @@ func _die() -> void:
 	_heart_body.set_deferred("collision_layer", 0)
 	_heart_body.remove_from_group.call_deferred("enemies")
 	_sound("boom", 0.0, 0.3)
-	_say("groan", 4.0, 0.7)
+	_say("groan", 4.0, 0.5)
 	_shake(0.3)
 	_break_open()
 	var swell := create_tween()
