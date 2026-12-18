@@ -1,7 +1,8 @@
 extends Node
 # Pictures of the story levels from fixed spots, to check them by eye after an edit.
 #   godot --path . res://tools/story_tour.tscn -- out=/some/dir cellar hooks ...
-# With `portals` it takes the difficult angles on the portals instead.
+# With `portals` it takes the difficult angles on the portals instead. `clean` hides the HUD, for
+# pictures to show, and `fight` lets every encounter in the level begin. `view=mansion:0,1.7,8:0,1.6,-12` adds a spot of your own (camera, looking at).
 
 const VIEWS := {        # [camera, looking at]
 	"cellar": [[Vector3(0, 1.7, 4.5), Vector3(0, 1.4, -6)], [Vector3(0, 1.7, -3), Vector3(0, 2.2, 9)], [Vector3(-2, 1.7, -8), Vector3(2, 1, -20)],
@@ -34,13 +35,20 @@ const PORTALS := {
 func _ready() -> void:
 	var out := "user://shots"
 	var ids: Array = []
+	var own := {}
+	var clean := "clean" in OS.get_cmdline_user_args()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("out="):
 			out = a.substr(4)
+		elif a.begins_with("view="):
+			var v := a.substr(5).split(":")
+			own.get_or_add(v[0], []).append([_vec(v[1]), _vec(v[2])])
 		elif VIEWS.has(a):
 			ids.append(a)
 	DirAccess.make_dir_recursive_absolute(out)
 	var views: Dictionary = PORTALS if "portals" in OS.get_cmdline_user_args() else VIEWS
+	if not own.is_empty():
+		views = own
 	if ids.is_empty():
 		ids = views.keys()
 	for id in ids:
@@ -50,6 +58,14 @@ func _ready() -> void:
 		level.player.set_calm(true)
 		level.ui.hush()
 		level.ui.visible = false
+		if clean:
+			for hud in get_tree().get_nodes_in_group("hud"):
+				hud.hide()
+		if "fight" in OS.get_cmdline_user_args():
+			for e in level.find_children("*", "Encounter", true, false):
+				e.start()
+			for k in 200:
+				await get_tree().process_frame
 		var cam := Camera3D.new()
 		cam.fov = 75
 		cam.cull_mask = level.player.camera.cull_mask
@@ -59,6 +75,7 @@ func _ready() -> void:
 			var v: Array = views[id][i]
 			cam.look_at_from_position(v[0], v[1])
 			level.player.global_position = v[0] - Vector3.UP
+			level.player.rotation.y = cam.rotation.y
 			for k in 25:
 				await get_tree().process_frame
 			var t0 := Time.get_ticks_usec()
@@ -70,3 +87,8 @@ func _ready() -> void:
 		cam.queue_free()
 		level.free()
 	get_tree().quit()
+
+
+func _vec(text: String) -> Vector3:
+	var f := text.split_floats(",")
+	return Vector3(f[0], f[1], f[2])
