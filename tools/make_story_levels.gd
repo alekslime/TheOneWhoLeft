@@ -777,12 +777,16 @@ func _plaza() -> void:
 	_block(e, "Roof", c + Vector3(-36, 5.2, 0), Vector3(12, 0.4, 5.8), "marble")
 	_block(e, "Light", c + Vector3(-42.1, 2.5, 0), Vector3(0.2, 5, 5), "light")
 	_lamp(e, c + Vector3(-40, 3, 0), Color(1, 0.95, 0.85), 2.5, 9.0)
-	for who in [["Wife", 1.65, 0.75], ["Daughter", 1.1, -0.6]]:
+	# Everybody who was ever kept here, with the kid in front.
+	var crowd := [["Kid", 1.1, Vector3(-38.2, 0, 0.1)]]
+	for i in 11:
+		crowd.append(["Freed%d" % i, 1.5 + 0.11 * float(i * 5 % 4), Vector3(-39.1 - 0.28 * i, 0, (-1.0 if i % 2 else 1.0) * (0.45 + 0.42 * float(i * 3 % 4)))])
+	for who in crowd:
 		var ghost := Ghost.new()
 		_own(e, ghost, who[0])
 		ghost.height = who[1]
 		ghost.solid = 0.8
-		ghost.position = c + Vector3(-38.8, 0, who[2])
+		ghost.position = c + who[2]
 	_gaze(e, "Them", c + Vector3(-38.8, 1.2, 0.1), ["They are coming up the stairs. All of them.", "The kid is in front."], 0.9, 8.0)
 	_exit(e, c + Vector3(-40.6, 1.6, 0), Vector3(1.5, 3, 4.6), "", ["You hold the door."]).next_scene = "res://scenes/levels/ending.tscn"
 
