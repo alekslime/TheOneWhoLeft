@@ -1,6 +1,6 @@
 class_name DaughterStairs
 extends Node
-# The Stairway climbs forever until you look down. The daughter stands one floor below, always
+# The Stairway climbs forever until you look down. The kid stands one floor below, always
 # (the loop brings you back over her). Seeing her ends the loop.
 
 @export var loop: LoopTrigger

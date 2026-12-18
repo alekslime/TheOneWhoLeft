@@ -1,6 +1,6 @@
 class_name WifeScene
 extends Node3D
-# The scene at the centre of the mansion, and a fight with one verb. She cannot be shot. Keep your
+# The Hostess: the scene at the centre of the mansion, and a fight with one verb. She cannot be shot. Keep your
 # eyes on her and she stands still and becomes real; look away too long and she comes for you. Her
 # guests do their best to make you look away. Three times, and then she only wants to be seen.
 #
