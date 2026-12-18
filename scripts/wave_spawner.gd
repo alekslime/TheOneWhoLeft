@@ -445,7 +445,7 @@ func _update_boss() -> void:
 			for i in BOSS_CALL_COUNT:
 				_queue.append(helpers[0])
 		if GameManager.juice:
-			GameManager.juice.play("tell", -2.0, 0.45, 0.0)
+			GameManager.juice.play("roar", -2.0, 0.8, 0.0)
 
 
 func _prune_alive() -> void:

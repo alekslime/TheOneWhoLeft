@@ -185,7 +185,7 @@ func _start_windup() -> void:
 	leap_cooldown_timer = randf_range(LEAP_COOLDOWN_MIN, LEAP_COOLDOWN_MAX)
 	_set_look(windup_material)
 	if GameManager.juice and global_position.distance_to(player.global_position) < 20.0:
-		GameManager.juice.play("tell", -8.0, 1.0, 0.08)
+		GameManager.juice.play("snarl", -6.0, 1.0, 0.08)
 
 
 func _commit_lunge() -> void:

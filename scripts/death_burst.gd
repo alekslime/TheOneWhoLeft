@@ -18,7 +18,7 @@ func _physics_process(delta: float) -> void:
 			if model:
 				model.create_tween().tween_property(model, "scale", model.scale * Vector3(1.5, 1.1, 1.5), FUSE).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 			if GameManager.juice:
-				GameManager.juice.play("tell", -6.0, 0.6, 0.05)
+				GameManager.juice.play("gurgle", -4.0, 1.0, 0.08)
 		return
 	_fuse -= delta
 	if _fuse <= 0.0:
