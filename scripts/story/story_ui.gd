@@ -94,7 +94,11 @@ func _run() -> void:
 
 
 # 1 = black, 0 = clear.
+# Hidden while fully clear: a transparent full-screen rect still costs a blend every frame.
 func curtain(to: float, seconds: float) -> Tween:
+	_curtain.visible = true
 	var t := create_tween()
 	t.tween_property(_curtain, "color:a", to, seconds)
+	if to <= 0.0:
+		t.tween_callback(func(): _curtain.visible = false)
 	return t
