@@ -1,3 +1,4 @@
+@tool
 extends Node3D
 
 # The Hall of Hooks, dressed as the place where they hung their offerings: a butcher's hall
@@ -31,7 +32,8 @@ void vertex() {
 	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 void fragment() {
-	vec2 p = (abs(wn.x) > abs(wn.z)) ? vec2(wp.z, wp.y - ground_y) : vec2(wp.x, wp.y - ground_y);
+	bool on_floor = abs(wn.y) > 0.7;
+	vec2 p = on_floor ? wp.xz + 500.0 : (abs(wn.x) > abs(wn.z)) ? vec2(wp.z, wp.y - ground_y) : vec2(wp.x, wp.y - ground_y);
 	vec2 ts = vec2(0.24, 0.24);
 	float row = floor(p.y / ts.y);
 	float off = 0.0;

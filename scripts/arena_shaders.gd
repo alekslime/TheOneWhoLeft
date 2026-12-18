@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 # The shaders of the Hell halls, as source text. arena_builder.gd compiles them
 # (some through ArenaNoise.make_shader, which adds the noise functions).

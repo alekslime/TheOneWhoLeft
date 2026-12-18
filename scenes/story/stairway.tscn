@@ -1,0 +1,849 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_level.gd" id="1_i5n2s"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_h8bal"]
+[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="3_fsc5l"]
+[ext_resource type="PackedScene" path="res://scenes/story/grade.tscn" id="4_b6uyh"]
+[ext_resource type="PackedScene" path="res://menus/PauseMenu.tscn" id="5_3i7jo"]
+[ext_resource type="Script" path="res://menus/pause_menu.gd" id="6_algpd"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="7_klct8"]
+[ext_resource type="Script" path="res://scenes/player/player.gd" id="8_0k1l3"]
+[ext_resource type="PackedScene" path="res://assets/ui/DeathScreenOverlay.tscn" id="9_h05ft"]
+[ext_resource type="Script" path="res://shaders/death_screen_overlay.gd" id="10_f1cvf"]
+[ext_resource type="Script" path="res://scripts/kit/kit_block.gd" id="11_7jjbk"]
+[ext_resource type="Script" path="res://scripts/kit/eye_swarm.gd" id="12_iykom"]
+[ext_resource type="Script" path="res://scripts/kit/kit_stairs.gd" id="13_522iv"]
+[ext_resource type="Script" path="res://scripts/story/level_exit.gd" id="14_wxej2"]
+[ext_resource type="Script" path="res://scripts/space/loop_trigger.gd" id="15_6x260"]
+[ext_resource type="Script" path="res://scripts/story/ghost.gd" id="16_84kc6"]
+[ext_resource type="Script" path="res://scripts/story/gaze_point.gd" id="17_r8vnm"]
+[ext_resource type="Script" path="res://scripts/story/daughter_stairs.gd" id="18_hkhfd"]
+
+[sub_resource type="Environment" id="Environment_u1cte"]
+background_mode = 1
+background_color = Color(0.03, 0.03, 0.045, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.6, 0.68, 1)
+ambient_light_energy = 0.5
+fog_enabled = true
+fog_light_color = Color(0.03, 0.03, 0.045, 1)
+fog_density = 0.012
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ym3rh"]
+size = Vector3(3.2, 3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4lpfs"]
+size = Vector3(3.5, 4, 0.3)
+
+[node name="Level" type="Node3D" unique_id=100506042]
+script = ExtResource("1_i5n2s")
+title = "THE STAIRWAY"
+opening = PackedStringArray("A place that should not exist. It goes up.")
+ambience = -1
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=464664150 groups=["hud"] instance=ExtResource("2_h8bal")]
+script = ExtResource("3_fsc5l")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=944084923 instance=ExtResource("4_b6uyh")]
+layer = 0
+
+[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=252563126 instance=ExtResource("5_3i7jo")]
+layer = 5
+visible = false
+script = ExtResource("6_algpd")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=2004408079 groups=["player"] instance=ExtResource("7_klct8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 13)
+script = ExtResource("8_0k1l3")
+
+[node name="DeathScreenOverlay" type="CanvasLayer" parent="." unique_id=2101101841 groups=["death_overlay"] instance=ExtResource("9_h05ft")]
+script = ExtResource("10_f1cvf")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1605510961]
+environment = SubResource("Environment_u1cte")
+
+[node name="Foot" type="Node3D" parent="." unique_id=2136425009]
+
+[node name="Floor" type="StaticBody3D" parent="Foot" unique_id=1746890143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 12.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(8.8, 0.5, 10.400001)
+surface = "marble"
+
+[node name="Ceiling" type="StaticBody3D" parent="Foot" unique_id=1878983861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 12.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(8.8, 0.4, 10.400001)
+surface = "marble"
+
+[node name="WallNa" type="StaticBody3D" parent="Foot" unique_id=687628742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 2.5, 7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(2.9, 5, 0.4)
+surface = "marble"
+
+[node name="WallNb" type="StaticBody3D" parent="Foot" unique_id=2120412954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.95, 2.5, 7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(2.9, 5, 0.4)
+surface = "marble"
+
+[node name="WallNtop" type="StaticBody3D" parent="Foot" unique_id=508023995]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(3, 1, 0.4)
+surface = "marble"
+
+[node name="WallS" type="StaticBody3D" parent="Foot" unique_id=1665866534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 17.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(8.8, 5, 0.4)
+surface = "marble"
+
+[node name="WallE" type="StaticBody3D" parent="Foot" unique_id=234770498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 2.5, 12.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(0.4, 5, 9.6)
+surface = "marble"
+
+[node name="WallW" type="StaticBody3D" parent="Foot" unique_id=844336664]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 2.5, 12.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(0.4, 5, 9.6)
+surface = "marble"
+
+[node name="Eyes" type="MultiMeshInstance3D" parent="Foot" unique_id=25000927]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.95, 2.6, 12)
+script = ExtResource("12_iykom")
+size = Vector2(8, 4)
+count = 26
+eye_size = 0.7
+pattern = 2
+
+[node name="Eyes2" type="MultiMeshInstance3D" parent="Foot" unique_id=1666793698]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.95, 2.6, 12)
+script = ExtResource("12_iykom")
+size = Vector2(8, 4)
+count = 26
+eye_size = 0.7
+pattern = 3
+
+[node name="Light" type="OmniLight3D" parent="Foot" unique_id=1572703808]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 12)
+light_color = Color(0.85, 0.88, 1, 1)
+light_energy = 2.2
+omni_range = 11.0
+
+[node name="WellFloor" type="StaticBody3D" parent="Foot" unique_id=1217097888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+script = ExtResource("11_7jjbk")
+size = Vector3(14, 0.5, 14)
+surface = "marble"
+
+[node name="Turn0" type="Node3D" parent="." unique_id=1517380164]
+
+[node name="Stairs" type="StaticBody3D" parent="Turn0" unique_id=342189198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0, 3.5)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing1" type="StaticBody3D" parent="Turn0" unique_id=626739757]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 1.3, -5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs2" type="StaticBody3D" parent="Turn0" unique_id=1514975312]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.5, 1.5, -5.25)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing2" type="StaticBody3D" parent="Turn0" unique_id=94712882]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 2.8, -5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs3" type="StaticBody3D" parent="Turn0" unique_id=1040866206]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.25, 3, -3.5)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing3" type="StaticBody3D" parent="Turn0" unique_id=1594865390]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 4.3, 5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs4" type="StaticBody3D" parent="Turn0" unique_id=1471474564]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.5, 4.5, 5.25)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="WallS1" type="StaticBody3D" parent="Turn0" unique_id=452655636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 3, 7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(5.5, 6, 0.4)
+surface = "marble"
+
+[node name="WallS2" type="StaticBody3D" parent="Turn0" unique_id=1611565589]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 3, 7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(5.5, 6, 0.4)
+surface = "marble"
+
+[node name="WallS3" type="StaticBody3D" parent="Turn0" unique_id=2010088109]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(3, 2, 0.4)
+surface = "marble"
+
+[node name="Wall1" type="StaticBody3D" parent="Turn0" unique_id=2041028007]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.2, 3, -3.14722e-07)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes" type="MultiMeshInstance3D" parent="Turn0" unique_id=930873944]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 6.97, 3, -3.0466836e-07)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 5
+
+[node name="Wall2" type="StaticBody3D" parent="Turn0" unique_id=684100366]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.29444e-07, 3, -7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes2" type="MultiMeshInstance3D" parent="Turn0" unique_id=1623991592]
+transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, -6.093367e-07, 3, -6.97)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 6
+
+[node name="Wall3" type="StaticBody3D" parent="Turn0" unique_id=1655227067]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -7.2, 3, 8.5859135e-08)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes3" type="MultiMeshInstance3D" parent="Turn0" unique_id=2087976025]
+transform = Transform3D(1.3907092e-07, 0, 1, 0, 1, 0, -1, 0, 1.3907092e-07, -6.97, 3, 8.311642e-08)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 7
+
+[node name="Light" type="OmniLight3D" parent="Turn0" unique_id=2073542219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+light_color = Color(0.8, 0.85, 1, 1)
+light_energy = 2.4
+omni_range = 12.0
+
+[node name="Turn1" type="Node3D" parent="." unique_id=357129684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
+
+[node name="Landing0" type="StaticBody3D" parent="Turn1" unique_id=1821584450]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, -0.2, 5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs" type="StaticBody3D" parent="Turn1" unique_id=1839352644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0, 3.5)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing1" type="StaticBody3D" parent="Turn1" unique_id=460157203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 1.3, -5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs2" type="StaticBody3D" parent="Turn1" unique_id=887959288]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.5, 1.5, -5.25)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing2" type="StaticBody3D" parent="Turn1" unique_id=989426691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 2.8, -5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs3" type="StaticBody3D" parent="Turn1" unique_id=100465356]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.25, 3, -3.5)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing3" type="StaticBody3D" parent="Turn1" unique_id=436234541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 4.3, 5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs4" type="StaticBody3D" parent="Turn1" unique_id=397636258]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.5, 4.5, 5.25)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Wall0" type="StaticBody3D" parent="Turn1" unique_id=1080699858]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes" type="MultiMeshInstance3D" parent="Turn1" unique_id=2031458167]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 3, 6.97)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 4
+
+[node name="Wall1" type="StaticBody3D" parent="Turn1" unique_id=906753962]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.2, 3, -3.14722e-07)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes2" type="MultiMeshInstance3D" parent="Turn1" unique_id=1509986748]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 6.97, 3, -3.0466836e-07)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 5
+
+[node name="Wall2" type="StaticBody3D" parent="Turn1" unique_id=1091835152]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.29444e-07, 3, -7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes3" type="MultiMeshInstance3D" parent="Turn1" unique_id=180233107]
+transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, -6.093367e-07, 3, -6.97)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 6
+
+[node name="Wall3" type="StaticBody3D" parent="Turn1" unique_id=372495423]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -7.2, 3, 8.5859135e-08)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes4" type="MultiMeshInstance3D" parent="Turn1" unique_id=1760837457]
+transform = Transform3D(1.3907092e-07, 0, 1, 0, 1, 0, -1, 0, 1.3907092e-07, -6.97, 3, 8.311642e-08)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 7
+
+[node name="Light" type="OmniLight3D" parent="Turn1" unique_id=141359860]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+light_color = Color(0.8, 0.85, 1, 1)
+light_energy = 2.4
+omni_range = 12.0
+
+[node name="Turn2" type="Node3D" parent="." unique_id=1572754307]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, 0)
+
+[node name="Landing0" type="StaticBody3D" parent="Turn2" unique_id=1110879587]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, -0.2, 5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs" type="StaticBody3D" parent="Turn2" unique_id=1228525955]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0, 3.5)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing1" type="StaticBody3D" parent="Turn2" unique_id=114266128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 1.3, -5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs2" type="StaticBody3D" parent="Turn2" unique_id=760056752]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.5, 1.5, -5.25)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing2" type="StaticBody3D" parent="Turn2" unique_id=1110575669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 2.8, -5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs3" type="StaticBody3D" parent="Turn2" unique_id=2122787306]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.25, 3, -3.5)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing3" type="StaticBody3D" parent="Turn2" unique_id=1235036653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 4.3, 5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs4" type="StaticBody3D" parent="Turn2" unique_id=1598481460]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.5, 4.5, 5.25)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Wall0" type="StaticBody3D" parent="Turn2" unique_id=398898285]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes" type="MultiMeshInstance3D" parent="Turn2" unique_id=1750607536]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 3, 6.97)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 4
+
+[node name="Wall1" type="StaticBody3D" parent="Turn2" unique_id=988925699]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.2, 3, -3.14722e-07)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes2" type="MultiMeshInstance3D" parent="Turn2" unique_id=93722769]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 6.97, 3, -3.0466836e-07)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 5
+
+[node name="Wall2" type="StaticBody3D" parent="Turn2" unique_id=557413063]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.29444e-07, 3, -7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes3" type="MultiMeshInstance3D" parent="Turn2" unique_id=294990182]
+transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, -6.093367e-07, 3, -6.97)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 6
+
+[node name="Wall3" type="StaticBody3D" parent="Turn2" unique_id=2003849550]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -7.2, 3, 8.5859135e-08)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes4" type="MultiMeshInstance3D" parent="Turn2" unique_id=1132396649]
+transform = Transform3D(1.3907092e-07, 0, 1, 0, 1, 0, -1, 0, 1.3907092e-07, -6.97, 3, 8.311642e-08)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 7
+
+[node name="Light" type="OmniLight3D" parent="Turn2" unique_id=1491869910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+light_color = Color(0.8, 0.85, 1, 1)
+light_energy = 2.4
+omni_range = 12.0
+
+[node name="Turn3" type="Node3D" parent="." unique_id=539831211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, 0)
+
+[node name="Landing0" type="StaticBody3D" parent="Turn3" unique_id=1145485866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, -0.2, 5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs" type="StaticBody3D" parent="Turn3" unique_id=400317211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0, 3.5)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing1" type="StaticBody3D" parent="Turn3" unique_id=677225626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 1.3, -5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs2" type="StaticBody3D" parent="Turn3" unique_id=461256195]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.5, 1.5, -5.25)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing2" type="StaticBody3D" parent="Turn3" unique_id=544749790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 2.8, -5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs3" type="StaticBody3D" parent="Turn3" unique_id=504578234]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.25, 3, -3.5)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing3" type="StaticBody3D" parent="Turn3" unique_id=176082313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 4.3, 5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs4" type="StaticBody3D" parent="Turn3" unique_id=1965547316]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.5, 4.5, 5.25)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Wall0" type="StaticBody3D" parent="Turn3" unique_id=1546293131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes" type="MultiMeshInstance3D" parent="Turn3" unique_id=942809959]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 3, 6.97)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 4
+
+[node name="Wall1" type="StaticBody3D" parent="Turn3" unique_id=1260947726]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.2, 3, -3.14722e-07)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes2" type="MultiMeshInstance3D" parent="Turn3" unique_id=1813526722]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 6.97, 3, -3.0466836e-07)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 5
+
+[node name="Wall2" type="StaticBody3D" parent="Turn3" unique_id=1308349107]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.29444e-07, 3, -7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes3" type="MultiMeshInstance3D" parent="Turn3" unique_id=733122385]
+transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, -6.093367e-07, 3, -6.97)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 6
+
+[node name="Wall3" type="StaticBody3D" parent="Turn3" unique_id=110129506]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -7.2, 3, 8.5859135e-08)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes4" type="MultiMeshInstance3D" parent="Turn3" unique_id=1496914658]
+transform = Transform3D(1.3907092e-07, 0, 1, 0, 1, 0, -1, 0, 1.3907092e-07, -6.97, 3, 8.311642e-08)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 7
+
+[node name="Light" type="OmniLight3D" parent="Turn3" unique_id=1441508290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+light_color = Color(0.8, 0.85, 1, 1)
+light_energy = 2.4
+omni_range = 12.0
+
+[node name="Turn4" type="Node3D" parent="." unique_id=973739283]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24, 0)
+
+[node name="Landing0" type="StaticBody3D" parent="Turn4" unique_id=856526098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, -0.2, 5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs" type="StaticBody3D" parent="Turn4" unique_id=1718826866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0, 3.5)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing1" type="StaticBody3D" parent="Turn4" unique_id=1541418992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 1.3, -5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs2" type="StaticBody3D" parent="Turn4" unique_id=1442929485]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.5, 1.5, -5.25)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing2" type="StaticBody3D" parent="Turn4" unique_id=1482295652]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 2.8, -5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs3" type="StaticBody3D" parent="Turn4" unique_id=986329379]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.25, 3, -3.5)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Landing3" type="StaticBody3D" parent="Turn4" unique_id=726986542]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 4.3, 5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Stairs4" type="StaticBody3D" parent="Turn4" unique_id=5746343]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.5, 4.5, 5.25)
+script = ExtResource("13_522iv")
+run = 7.0
+rise = 1.5
+width = 3.5
+surface = "marble"
+
+[node name="Wall0" type="StaticBody3D" parent="Turn4" unique_id=419425091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes" type="MultiMeshInstance3D" parent="Turn4" unique_id=438114078]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 3, 6.97)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 16
+
+[node name="Wall1" type="StaticBody3D" parent="Turn4" unique_id=1288583902]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.2, 3, -3.14722e-07)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes2" type="MultiMeshInstance3D" parent="Turn4" unique_id=1097430150]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 6.97, 3, -3.0466836e-07)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 17
+
+[node name="Wall2" type="StaticBody3D" parent="Turn4" unique_id=975970740]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.29444e-07, 3, -7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes3" type="MultiMeshInstance3D" parent="Turn4" unique_id=260483194]
+transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, -6.093367e-07, 3, -6.97)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 18
+
+[node name="Wall3" type="StaticBody3D" parent="Turn4" unique_id=1082368737]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -7.2, 3, 8.5859135e-08)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 6, 0.4)
+surface = "marble"
+
+[node name="Eyes4" type="MultiMeshInstance3D" parent="Turn4" unique_id=1210581662]
+transform = Transform3D(1.3907092e-07, 0, 1, 0, 1, 0, -1, 0, 1.3907092e-07, -6.97, 3, 8.311642e-08)
+script = ExtResource("12_iykom")
+size = Vector2(12, 4.6)
+count = 22
+eye_size = 0.9
+pattern = 19
+
+[node name="Light" type="OmniLight3D" parent="Turn4" unique_id=604598975]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+light_color = Color(0.8, 0.85, 1, 1)
+light_energy = 2.4
+omni_range = 12.0
+
+[node name="Top" type="Node3D" parent="." unique_id=193094593]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
+
+[node name="Landing" type="StaticBody3D" parent="Top" unique_id=1283892132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, -0.2, 5.25)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 3.5)
+surface = "marble"
+
+[node name="Bridge" type="StaticBody3D" parent="Top" unique_id=333762586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, -0.2, -0.5)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 0.4, 8)
+surface = "marble"
+
+[node name="Ceiling" type="StaticBody3D" parent="Top" unique_id=899581267]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+script = ExtResource("11_7jjbk")
+size = Vector3(15, 0.4, 15)
+surface = "marble"
+
+[node name="Wall0" type="StaticBody3D" parent="Top" unique_id=1823276031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 5, 0.4)
+surface = "marble"
+
+[node name="Wall1" type="StaticBody3D" parent="Top" unique_id=955297504]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.2, 2.5, -3.14722e-07)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 5, 0.4)
+surface = "marble"
+
+[node name="Wall2" type="StaticBody3D" parent="Top" unique_id=1000333593]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.29444e-07, 2.5, -7.2)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 5, 0.4)
+surface = "marble"
+
+[node name="Wall3" type="StaticBody3D" parent="Top" unique_id=1437616826]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -7.2, 2.5, 8.5859135e-08)
+script = ExtResource("11_7jjbk")
+size = Vector3(14.8, 5, 0.4)
+surface = "marble"
+
+[node name="Door" type="StaticBody3D" parent="Top" unique_id=1272330525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 1.6, -4.6)
+script = ExtResource("11_7jjbk")
+size = Vector3(3.5, 3.2, 0.2)
+surface = "light"
+
+[node name="Light" type="OmniLight3D" parent="Top" unique_id=1323143209]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 2.6, -2.5)
+light_color = Color(1, 0.95, 0.82, 1)
+light_energy = 4.0
+omni_range = 12.0
+
+[node name="Exit" type="Area3D" parent="Top" unique_id=1251521199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 1.5, -3.9)
+script = ExtResource("14_wxej2")
+next_scene = "res://scenes/story/plaza.tscn"
+lines = PackedStringArray("Nobody is at the gate. You hold it open behind you, out of habit.")
+
+[node name="Shape" type="CollisionShape3D" parent="Top/Exit" unique_id=1664123638]
+shape = SubResource("BoxShape3D_ym3rh")
+
+[node name="Loop" type="Area3D" parent="." unique_id=58415554 node_paths=PackedStringArray("target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 20.2, 1)
+script = ExtResource("15_6x260")
+target = NodePath("../LoopTarget")
+lines = PackedStringArray("Another turn. The same turn.", "The eyes are not on you. They are looking past you, down.", "Look down.", "Look down the middle. She is right there.")
+
+[node name="Shape" type="CollisionShape3D" parent="Loop" unique_id=699906346]
+shape = SubResource("BoxShape3D_4lpfs")
+
+[node name="LoopTarget" type="Marker3D" parent="." unique_id=460587120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 14.2, 1)
+
+[node name="Daughter" type="Node3D" parent="." unique_id=1740360713]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0)
+script = ExtResource("16_84kc6")
+height = 1.1
+solid = 1.0
+
+[node name="HerStone" type="StaticBody3D" parent="." unique_id=1927963389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.95, 0)
+script = ExtResource("11_7jjbk")
+size = Vector3(1.6, 0.3, 1.6)
+surface = "carpet"
+
+[node name="Her" type="Marker3D" parent="." unique_id=2079451018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 0)
+script = ExtResource("17_r8vnm")
+lines = PackedStringArray()
+size = 1.3
+reach = 24.0
+hold = 1.6
+urgent = true
+
+[node name="DaughterStairs" type="Node" parent="." unique_id=305094895 node_paths=PackedStringArray("loop", "ghost", "point")]
+script = ExtResource("18_hkhfd")
+loop = NodePath("../Loop")
+ghost = NodePath("../Daughter")
+point = NodePath("../Her")
+lines = PackedStringArray("She waves.", "She has a face after all. She has yours.")

@@ -1,20 +1,18 @@
 extends Control
 # The title screen: the butterfly, and the way in. Everything is built here in code.
-# BEGIN starts the story in the House; CHAPTERS jumps straight to one of the three places.
+# BEGIN starts the story in the House, CHAPTERS jumps to any place in it (story/chapters.gd) and
+# ENDLESS is the wave arenas.
 
 const FONT := preload("res://assets/font/DeadSecretary.ttf")
 const LOGO := preload("res://docs/branding/Logo1-negative.png")
 const BONE := Color(0.92, 0.89, 0.82)
 const BLOOD := Color(0.9, 0.12, 0.08)
 const INK := Color8(13, 14, 18)          # the logo's own background
-const CHAPTERS := {
-	"THE HOUSE": "res://scenes/levels/house.tscn",
-	"HELL": "res://scenes/player/test_level.tscn",
-	"HEAVEN": "res://scenes/levels/heaven.tscn",
-}
+const Places := preload("res://scripts/story/chapters.gd")
 
 var _main: VBoxContainer
 var _chapters: VBoxContainer
+var _endless: VBoxContainer
 var _curtain: ColorRect
 
 
@@ -48,13 +46,17 @@ func _ready() -> void:
 	row.add_child(menus)
 	_main = _column(menus)
 	_chapters = _column(menus)
+	_endless = _column(menus)
 
-	_button(_main, "BEGIN", _go.bind(CHAPTERS["THE HOUSE"]))
-	_button(_main, "CHAPTERS", _show.bind(true))
+	_button(_main, "BEGIN", _go.bind(Places.STORY["THE HOUSE"]))
+	_button(_main, "CHAPTERS", _show.bind(_chapters))
+	_button(_main, "ENDLESS", _show.bind(_endless))
 	_button(_main, "QUIT", get_tree().quit)
-	for chapter in CHAPTERS:
-		_button(_chapters, chapter, _go.bind(CHAPTERS[chapter]))
-	_button(_chapters, "BACK", _show.bind(false))
+	for page in [[_chapters, Places.STORY, 42], [_endless, Places.ENDLESS, 64]]:
+		for place in page[1]:
+			_button(page[0], place, _go.bind(page[1][place]), page[2])
+		_button(page[0], "BACK", _show.bind(_main), page[2])
+	_chapters.add_theme_constant_override("separation", 8)
 
 	_curtain = ColorRect.new()
 	_curtain.color = Color.BLACK
@@ -62,25 +64,25 @@ func _ready() -> void:
 	_curtain.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(_curtain)
 	create_tween().tween_property(_curtain, "color:a", 0.0, 1.6)
-	_show(false)
+	_show(_main)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and _chapters.visible:
-		_show(false)
+	if event.is_action_pressed("ui_cancel") and (_chapters.visible or _endless.visible):
+		_show(_main)
 		get_viewport().set_input_as_handled()
 
 
-func _show(chapters: bool) -> void:
-	_main.visible = not chapters
-	_chapters.visible = chapters
-	var first: Button = (_chapters if chapters else _main).get_child(0)
+func _show(page: VBoxContainer) -> void:
+	for p in [_main, _chapters, _endless]:
+		p.visible = p == page
+	var first: Button = page.get_child(0)
 	first.grab_focus.call_deferred()
 
 
 func _go(scene: String) -> void:
-	_main.visible = false
-	_chapters.visible = false
+	for page in [_main, _chapters, _endless]:
+		page.visible = false
 	_curtain.mouse_filter = MOUSE_FILTER_STOP
 	await create_tween().tween_property(_curtain, "color:a", 1.0, 0.8).finished
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -96,12 +98,12 @@ func _column(parent: Control) -> VBoxContainer:
 	return col
 
 
-func _button(parent: Control, text: String, action: Callable) -> Button:
+func _button(parent: Control, text: String, action: Callable, size := 64) -> Button:
 	var btn := Button.new()
 	btn.text = text
 	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	btn.add_theme_font_override("font", FONT)
-	btn.add_theme_font_size_override("font_size", 64)
+	btn.add_theme_font_size_override("font_size", size)
 	btn.add_theme_color_override("font_color", BONE)
 	btn.add_theme_color_override("font_outline_color", Color.BLACK)
 	btn.add_theme_constant_override("outline_size", 10)

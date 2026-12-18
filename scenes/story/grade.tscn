@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scenes/player/crt.gdshader" id="1_yllog"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fvyvt"]
+shader = ExtResource("1_yllog")
+shader_parameter/resolution_x = 793
+shader_parameter/resolution_y = 484
+shader_parameter/color_bit_depth = 5
+shader_parameter/dither_strength = 0.0
+shader_parameter/jitter_amount = 0.002
+shader_parameter/jitter_speed = 0.11
+shader_parameter/jitter_frequency = 13.41
+shader_parameter/chromatic_aberration_strength = 0.0
+shader_parameter/vignette_strength = 0.3
+shader_parameter/vignette_radius = 1.0
+shader_parameter/saturation = 1.0
+shader_parameter/red_keep = 1.2
+shader_parameter/exposure = 1.04
+shader_parameter/black_crush = 0.015
+shader_parameter/gamma = 1.0
+shader_parameter/shadow_tint = Color(0.95, 0.9, 0.86, 1)
+shader_parameter/shadow_tint_hell = Color(0.92, 0.88, 0.85, 1)
+shader_parameter/highlight_tint = Color(1, 0.985, 0.965, 1)
+shader_parameter/hell = 0.0
+shader_parameter/grain_amount = 0.04
+shader_parameter/sharpen = 1.2
+shader_parameter/scratch_amount = 0.0015
+shader_parameter/speck_amount = 0.0005
+shader_parameter/rays = null
+shader_parameter/sun_uv = null
+
+[node name="CanvasLayer" type="CanvasLayer" unique_id=944084923]
+layer = 0
+
+[node name="Grade" type="ColorRect" parent="." unique_id=693996317]
+material = SubResource("ShaderMaterial_fvyvt")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
