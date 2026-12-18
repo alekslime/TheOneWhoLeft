@@ -3,6 +3,10 @@ extends Node3D
 # The root of a story level. Everything in it is placed in the editor; this only runs the parts they
 # share: the curtain and spoken lines, looking at GazePoints, the hall's ambience, and a
 # navigation mesh baked from the level's own walls when it loads.
+#
+# CHECKPOINTS. save_checkpoint() writes down where the player is and asks every node that has
+# checkpoint_state() what it wants remembered. Dying reloads the scene as always; the level then
+# finds the checkpoint and gives each node its own answer back through restore_checkpoint().
 
 const StoryUI := preload("res://scripts/story/story_ui.gd")
 const Gaze := preload("res://scripts/story/gaze.gd")
@@ -16,6 +20,9 @@ const ArenaAudio := preload("res://scripts/arena_audio.gd")
 ## No weapons, walking pace: for places with nothing to fight.
 @export var calm := false
 @export var bake_navigation := true
+
+# Outlives the scene. Empty = begin at the beginning.
+static var checkpoint := {}
 
 var ui: Node
 var gaze: Node
@@ -53,7 +60,11 @@ func _ready() -> void:
 		player.set_calm(true)
 	if bake_navigation:
 		_bake.call_deferred()
-	_open()
+	if has_checkpoint():
+		_restore()
+		ui.curtain(0.0, 0.9)
+	else:
+		_open()
 
 
 func say(lines: PackedStringArray, god := false) -> void:
@@ -70,6 +81,7 @@ func leave(scene: String, lines: PackedStringArray = []) -> void:
 	if leaving or player.is_dead:
 		return
 	leaving = true
+	checkpoint = {}
 	player.set_calm(true)
 	ui.hush()
 	ui.curtain(0.0, 0.0)
@@ -80,6 +92,52 @@ func leave(scene: String, lines: PackedStringArray = []) -> void:
 	await get_tree().create_timer(0.4).timeout
 	if scene != "":
 		get_tree().change_scene_to_file(scene)
+
+
+func has_checkpoint() -> bool:
+	return checkpoint.get("scene", "") == scene_file_path and scene_file_path != ""
+
+
+func save_checkpoint() -> void:
+	if leaving or player.is_dead or calm:
+		return
+	var nodes := {}
+	for n in find_children("*", "", true, false):
+		if n.has_method("checkpoint_state"):
+			nodes[get_path_to(n)] = n.checkpoint_state()
+	var looks := {}
+	for p: GazePoint in find_children("*", "GazePoint", true, false):
+		var id := String(get_path_to(p))
+		looks[id] = gaze.is_on(id)
+	checkpoint = {
+		"scene": scene_file_path,
+		"nodes": nodes,
+		"looks": looks,
+		"at": player.global_transform,
+		"grav_frame": player.grav_frame,
+		"default_up": player.default_up,
+		"pitch": player.pitch,
+		"weapon": player.weapon_manager.current_index,
+	}
+	ui.note("CHECKPOINT")
+
+
+# Health and ammunition are not kept: you come back with all of both.
+func _restore() -> void:
+	for path: NodePath in checkpoint["nodes"]:
+		var n := get_node_or_null(path)
+		if n:
+			n.restore_checkpoint(checkpoint["nodes"][path])
+	for id in checkpoint["looks"]:
+		if has_node(id):
+			gaze.enable(id, checkpoint["looks"][id])
+	player.global_transform = checkpoint["at"]
+	player.grav_frame = checkpoint["grav_frame"]
+	player.default_up = checkpoint["default_up"]
+	player.pitch = checkpoint["pitch"]
+	player.head.rotation.x = player.pitch
+	player.weapon_manager._equip(checkpoint["weapon"])
+	player.reset_physics_interpolation()
 
 
 func _open() -> void:
