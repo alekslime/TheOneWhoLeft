@@ -606,7 +606,7 @@ func _breach() -> void:
 
 
 func _stairway() -> void:
-	_level("THE STAIRWAY", ["Fourteen steps, from the kitchen to your study. She counted them."], -1,
+	_level("THE STAIRWAY", ["The stairs to the guard tower. This is as far as the kid got."], -1,
 		Vector3(0, 1, 13), Color(0.6, 0.6, 0.68), 0.5, Color(0.03, 0.03, 0.045), 0.012)
 	# A square well, 14 m across, with a stair round the inside: four flights, six metres a turn.
 	var base := _group("Foot")
@@ -652,7 +652,7 @@ func _stairway() -> void:
 		_block(top, "Wall%d" % k, d * 7.2 + Vector3(0, 2.5, 0), Vector3(14.8, 5, 0.4), "marble").rotation.y = k * PI * 0.5
 	_block(top, "Door", Vector3(5.25, 1.6, -4.6), Vector3(3.5, 3.2, 0.2), "light")
 	_lamp(top, Vector3(5.25, 2.6, -2.5), Color(1.0, 0.95, 0.82), 4.0, 12.0)
-	_exit(top, Vector3(5.25, 1.5, -3.9), Vector3(3.2, 3, 1.0), "stairway", ["She sat on this step and talked to your door. You heard every word."])
+	_exit(top, Vector3(5.25, 1.5, -3.9), Vector3(3.2, 3, 1.0), "stairway", ["The kid stays on the stairs. She says she will hold the door this time."])
 
 	# Past the third turn you are put back on the second, until you look down and see her.
 	var loop := _loop(root, "Loop", Vector3(5.25, turn * 3 + 2.2, 1.0), Vector3(5.25, turn * 2 + 2.2, 1.0), Vector3(3.5, 4.0, 0.3), -1,

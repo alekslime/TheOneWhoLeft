@@ -6,7 +6,7 @@ extends Node
 @export var loop: LoopTrigger
 @export var ghost: Ghost
 @export var point: GazePoint
-@export var lines: PackedStringArray = ["She waves.", "She has a face after all. She has yours."]
+@export var lines: PackedStringArray = ["The kid. She followed you out, and you never looked back to check.", "She points up. She has known the way for nine years."]
 
 
 func _ready() -> void:
