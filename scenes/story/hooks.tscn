@@ -47,7 +47,7 @@ size = Vector3(26, 3, 2)
 [node name="Level" type="Node3D" unique_id=1183283120]
 script = ExtResource("1_f5lw6")
 title = "THE HALL OF HOOKS"
-opening = PackedStringArray("This is where the broken ones go.")
+opening = PackedStringArray("The ones who tried to follow you.")
 ambience = 1
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=464664150 groups=["hud"] instance=ExtResource("2_e15bf")]
@@ -258,7 +258,7 @@ kind = "table"
 [node name="Block" type="Marker3D" parent="BackRoom" unique_id=1035237754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.9, 6.5)
 script = ExtResource("14_hb871")
-lines = PackedStringArray("A child\'s shoe. A button. Thread.", "She made them out of what there was.")
+lines = PackedStringArray("A shovel. A rope. A copy of your map.", "They got further than most.")
 size = 0.6
 
 [node name="Larder" type="Marker3D" parent="BackRoom" unique_id=1736279125]
@@ -271,7 +271,7 @@ reach = 4.5
 [node name="Smaller" type="Area3D" parent="BackRoom" unique_id=152994098]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -4.2)
 script = ExtResource("15_x3mva")
-lines = PackedStringArray("All of that was inside a cupboard.", "It is a small cupboard. Think about how small you are.")
+lines = PackedStringArray("All of that was inside a cupboard.", "They can put anything inside anything. It is how they hide the doors.")
 
 [node name="Shape" type="CollisionShape3D" parent="BackRoom/Smaller" unique_id=442866555]
 shape = SubResource("BoxShape3D_3gryj")
@@ -292,7 +292,7 @@ surface = "wood"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -10.2)
 script = ExtResource("16_d7k2p")
 next_scene = "res://scenes/story/corridor.tscn"
-lines = PackedStringArray("All the letters had to go somewhere.")
+lines = PackedStringArray("Your name is on the other side of that wall. Thousands of times.")
 
 [node name="Shape" type="CollisionShape3D" parent="BackRoom/Exit" unique_id=366108482]
 shape = SubResource("BoxShape3D_15vn7")
@@ -801,6 +801,6 @@ shape = SubResource("BoxShape3D_o8i26")
 [node name="HungOne" type="Marker3D" parent="GreatHall" unique_id=613339455]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 5, 18)
 script = ExtResource("14_hb871")
-lines = PackedStringArray("Each of them has the same word sewn into the collar.", "Papa. She kept getting you wrong.")
+lines = PackedStringArray("Four words cut into every one of them.", "NOT THE ONE WHO LEFT.")
 size = 1.4
 reach = 14.0

@@ -119,7 +119,7 @@ func _cellar() -> void:
 
 
 func _hooks() -> void:
-	_level("THE HALL OF HOOKS", ["This is where the broken ones go."], 1,
+	_level("THE HALL OF HOOKS", ["The ones who tried to follow you."], 1,
 		Vector3(0, 1, 6), Color(0.5, 0.38, 0.34), 0.8, Color(0.05, 0.02, 0.018), 0.012)
 	# A butcher's back room, cut in two by a wall with a larder in it. The larder is two metres deep.
 	var a := _group("BackRoom")
@@ -138,12 +138,12 @@ func _hooks() -> void:
 	for x in [-4.5, -3.0, 3.0, 4.5]:
 		_prop(a, "side" if absf(x) > 4 else "hog", Vector3(x, 4, 3.0), x, {"length": 0.8})
 	_prop(a, "table", Vector3(-4.2, 0, 6.5), FACE_E)
-	_gaze(a, "Block", Vector3(-4.2, 0.9, 6.5), ["A child's shoe. A button. Thread.", "She made them out of what there was."], 0.6, 3.5)
+	_gaze(a, "Block", Vector3(-4.2, 0.9, 6.5), ["A shovel. A rope. A copy of your map.", "They got further than most."], 0.6, 3.5)
 	_gaze(a, "Larder", Vector3(0, 1.5, 0.4), ["A larder. Two steps deep. You can hear it echo."], 1.0, 4.5)
-	_say(a, "Smaller", Vector3(0, 1.5, -4.2), Vector3(4, 3, 1.0), ["All of that was inside a cupboard.", "It is a small cupboard. Think about how small you are."])
+	_say(a, "Smaller", Vector3(0, 1.5, -4.2), Vector3(4, 3, 1.0), ["All of that was inside a cupboard.", "They can put anything inside anything. It is how they hide the doors."])
 	_block(a, "Dark", Vector3(0, 1.4, -11.2), Vector3(2.8, 3.0, 0.3), "black")
 	_block(a, "Sill", Vector3(0, -0.25, -10.2), Vector3(2.8, 0.5, 1.8), "wood")
-	_exit(a, Vector3(0, 1.4, -10.2), Vector3(2.2, 2.8, 0.8), "hooks", ["All the letters had to go somewhere."])
+	_exit(a, Vector3(0, 1.4, -10.2), Vector3(2.2, 2.8, 0.8), "hooks", ["Your name is on the other side of that wall. Thousands of times."])
 
 	# Inside it.
 	var h := _group("GreatHall")
@@ -172,7 +172,7 @@ func _hooks() -> void:
 	_fight(h, "Ambush3", ["bound", "frenzied", "frenzied", "ranged", "ranged", "believer"], [Vector3(ox, 0, -26), Vector3(ox - 8, 0, -27), Vector3(ox + 8, 0, -27)],
 		Vector3(ox, 1.5, -13), Vector3(26, 3, 2), [], [out], 2)
 	f1.first_delay = 0.2
-	_gaze(h, "HungOne", Vector3(ox, 5.0, 18), ["Each of them has the same word sewn into the collar.", "Papa. She kept getting you wrong."], 1.4, 14.0)
+	_gaze(h, "HungOne", Vector3(ox, 5.0, 18), ["Four words cut into every one of them.", "NOT THE ONE WHO LEFT."], 1.4, 14.0)
 
 
 func _corridor() -> void:
