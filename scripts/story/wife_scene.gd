@@ -14,12 +14,12 @@ signal finished
 @export var patience := 4.0               # seconds she waits, unlooked at
 @export var damage := 14.0
 @export var round_lines: PackedStringArray = [
-	"You used to look past me like that at dinner.",
-	"I talked to your chair. It answered more than you did.",
-	"I was not angry that you went. I was angry that you had already gone.",
+	"Sit down. Everybody sits down in the end.",
+	"I have a room for you. It has been ready for nine years.",
+	"He only blinked because I distracted him. You owe me, guest.",
 ]
-@export var last_lines: PackedStringArray = ["Do not say anything.", "Just look."]
-@export var after_lines: PackedStringArray = ["She was smaller than you remembered.", "She goes on ahead, upstairs, to tell the little one you are coming."]
+@export var last_lines: PackedStringArray = ["Stop looking at me.", "STOP LOOKING AT ME."]
+@export var after_lines: PackedStringArray = ["Nobody had ever looked at her for that long.", "The Guest House has no hostess. You can check out."]
 
 enum State { WAITING, HAUNT, RUSH, LAST, GONE }
 

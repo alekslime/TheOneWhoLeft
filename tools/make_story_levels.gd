@@ -453,7 +453,7 @@ func _nursery(g: Node, at: Vector3, k: float, doors: Dictionary) -> void:
 
 
 func _mansion() -> void:
-	_level("THE GUEST HOUSE", ["The best house. She saved it for when you would play."], -1,
+	_level("THE GUEST HOUSE", ["The Guest House. Nobody who sits down here ever gets up again."], -1,
 		Vector3(0, 1, 9), Color(0.62, 0.5, 0.4), 0.7, Color(0.04, 0.025, 0.02), 0.012)
 	var doll := Vector2(1.38, 0.96)          # the front of the dollhouse
 	# Gallery: it has no ends. That is you, down there.
@@ -485,8 +485,8 @@ func _mansion() -> void:
 			_block(a, "MirrorFrame", Vector3(sx * 3.42, 1.9, -4 + s * 0.98), Vector3(0.16, 3.0, 0.16), "gold", 0, 0, false)
 		for y in [0.42, 3.38]:
 			_block(a, "MirrorFrame", Vector3(sx * 3.42, y, -4), Vector3(0.16, 0.16, 2.1), "gold", 0, 0, false)
-	_gaze(a, "Faceless", Vector3(-3.4, 2.0, 3.5), ["A family. She asked what colour your eyes were. Nobody could say."], 0.6, 4.0)
-	_gaze(a, "Mirror", Vector3(-3.4, 1.9, -4), ["You have no face. She couldn't remember it."], 0.9, 4.5)
+	_gaze(a, "Faceless", Vector3(-3.4, 2.0, 3.5), ["A family. They left a space in the middle for you."], 0.6, 4.0)
+	_gaze(a, "Mirror", Vector3(-3.4, 1.9, -4), ["Even the mirrors are only guessing at your face."], 0.9, 4.5)
 	# The nursery, and the nursery from inside the wardrobe.
 	var b := _group("Nursery")
 	var bc := Vector3(8.82, 0, 7)
@@ -507,14 +507,14 @@ func _mansion() -> void:
 	_pocket(g, sill_g, wardrobe, "wood")
 	var go_small := _door_at(b, "Wardrobe", sill_b, wardrobe)
 	_pair(go_small, _door_at(g, "MouseHole", sill_g, wardrobe))
-	go_small.lines = PackedStringArray(["It was never the wardrobe that was deep. You are about as tall as a candle."])
+	go_small.lines = PackedStringArray(["That was the trap. You are about as tall as a candle now."])
 	for x in [-13, 13]:
 		_lamp(g, gc + Vector3(x, 12, 0), Color(1.0, 0.7, 0.42), 4.0, 42.0)
 	_lamp(b, bc + Vector3(-2.5, 1.8, -3.6), Color(0.7, 0.8, 1.0), 1.6, 4.0)
-	_gaze(b, "DollhousePoint", bc + Vector3(2.5, 0.5, 1.6), ["A doll's house. You built it before the war, with your own hands.", "There is someone standing in the big room."], 0.8, 3.6)
-	_gaze(b, "Bed", bc + Vector3(3.2, 0.7, -2.6), ["Her bed. It is made. It has been made for a long time."], 0.8, 3.0)
-	_gaze(b, "WardrobeSays", bc + Vector3(-2.5, 1.2, -4.5), ["She used to hide in here. She said it was bigger inside."], 0.7, 3.5)
-	_gaze(g, "EyeSays", gc + Vector3(-26.7, 9, 0), ["There she is. She only wants to see if you are moving."], 4.0, 60.0)
+	_gaze(b, "DollhousePoint", bc + Vector3(2.5, 0.5, 1.6), ["A doll's house. Her guests are kept in it.", "That is her, standing in the big room."], 0.8, 3.6)
+	_gaze(b, "Bed", bc + Vector3(3.2, 0.7, -2.6), ["The bed is made. There is a name on the pillow: the one who left."], 0.8, 3.0)
+	_gaze(b, "WardrobeSays", bc + Vector3(-2.5, 1.2, -4.5), ["There is a draught coming out of the wardrobe."], 0.7, 3.5)
+	_gaze(g, "EyeSays", gc + Vector3(-26.7, 9, 0), ["The Wheel. It has found you. It does not blink any more."], 4.0, 60.0)
 	# The ballroom, laid for guests who never came, until you did.
 	var c := _group("Ballroom")
 	c.position.z = -30
@@ -533,7 +533,7 @@ func _mansion() -> void:
 	_pocket(c, _at(Vector3(0, 0, -13.9), Vector3.FORWARD), doll * k, "marble", 2.4)
 	var front := _door_at(c, "DollFront", _at(Vector3(0, 0, -13.9), Vector3.FORWARD), doll * k)
 	_pair(front, _door_at(g, "GiantDollhouse", _at(gc + Vector3(2.45, 0, 1.6) * k, Vector3.LEFT), doll * k))
-	front.lines = PackedStringArray(["", "Your wife is in here. She has been put by the window, to wait."])
+	front.lines = PackedStringArray(["", "The Hostess. She has never lost a guest."])
 	var view := Marker3D.new()
 	view.transform = Transform3D(Basis.from_scale(Vector3.ONE * k), Vector3(0, doll.y * k * 0.5, -13.9))
 	_own(c, view, "DollhouseView")
@@ -553,11 +553,11 @@ func _mansion() -> void:
 		e.first_delay = 2.0
 	w.reward.append(out)
 	w.reward.append(way_in)
-	var start := _say(c, "SheTurns", Vector3(0, 1.5, -20), Vector3(20, 3, 2), ["She was put here to wait for you. She was good at it.", "Do not look away from her."])
+	var start := _say(c, "SheTurns", Vector3(0, 1.5, -20), Vector3(20, 3, 2), ["She cannot be shot, and she only moves when you look away.", "So do not look away."])
 	start.entered.connect(w.start, CONNECT_PERSIST)
 	_block(c, "Dark", Vector3(0, 1.6, -48.4), Vector3(3.2, 3.4, 0.3), "hellfire")
 	_block(c, "Sill", Vector3(0, -0.25, -47.5), Vector3(3.2, 0.5, 1.8), "marble")
-	_exit(c, Vector3(0, 1.6, -47.4), Vector3(2.6, 3, 0.8), "mansion", ["Behind the last door there is no more house. Only the room it stands in."])
+	_exit(c, Vector3(0, 1.6, -47.4), Vector3(2.6, 3, 0.8), "mansion", ["Past the back door there is only the yard. The Warden is in it."])
 
 
 func _breach() -> void:

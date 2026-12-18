@@ -41,7 +41,7 @@ size = Vector3(2.6, 3, 0.8)
 [node name="Level" type="Node3D" unique_id=1998341397]
 script = ExtResource("1_rdfgl")
 title = "THE GUEST HOUSE"
-opening = PackedStringArray("The best house. She saved it for when you would play.")
+opening = PackedStringArray("The Guest House. Nobody who sits down here ever gets up again.")
 ambience = -1
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=464664150 groups=["hud"] instance=ExtResource("2_w0g03")]
@@ -332,14 +332,14 @@ solid = false
 [node name="Faceless" type="Marker3D" parent="Gallery" unique_id=166321528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 2, 3.5)
 script = ExtResource("14_6l1m5")
-lines = PackedStringArray("A family. She asked what colour your eyes were. Nobody could say.")
+lines = PackedStringArray("A family. They left a space in the middle for you.")
 size = 0.6
 reach = 4.0
 
 [node name="Mirror" type="Marker3D" parent="Gallery" unique_id=1226776069]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1.9, -4)
 script = ExtResource("14_6l1m5")
-lines = PackedStringArray("You have no face. She couldn't remember it.")
+lines = PackedStringArray("Even the mirrors are only guessing at your face.")
 size = 0.9
 reach = 4.5
 
@@ -539,7 +539,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3199997, 1.1, 2.4)
 script = ExtResource("13_3e5wx")
 target = NodePath("../../GiantNursery/MouseHole")
 size = Vector2(1.2, 2.2)
-lines = PackedStringArray("It was never the wardrobe that was deep. You are about as tall as a candle.")
+lines = PackedStringArray("That was the trap. You are about as tall as a candle now.")
 
 [node name="Light" type="OmniLight3D" parent="Nursery" unique_id=862754504]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3199997, 1.8, 3.4)
@@ -550,21 +550,21 @@ omni_range = 4.0
 [node name="DollhousePoint" type="Marker3D" parent="Nursery" unique_id=807105457]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.32, 0.5, 8.6)
 script = ExtResource("14_6l1m5")
-lines = PackedStringArray("A doll\'s house. You built it before the war, with your own hands.", "There is someone standing in the big room.")
+lines = PackedStringArray("A doll\'s house. Her guests are kept in it.", "That is her, standing in the big room.")
 size = 0.8
 reach = 3.6
 
 [node name="Bed2" type="Marker3D" parent="Nursery" unique_id=250978911]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0199995, 0.7, 4.4)
 script = ExtResource("14_6l1m5")
-lines = PackedStringArray("Her bed. It is made. It has been made for a long time.")
+lines = PackedStringArray("The bed is made. There is a name on the pillow: the one who left.")
 size = 0.8
 reach = 3.0
 
 [node name="WardrobeSays" type="Marker3D" parent="Nursery" unique_id=1939565137]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3199997, 1.2, 2.5)
 script = ExtResource("14_6l1m5")
-lines = PackedStringArray("She used to hide in here. She said it was bigger inside.")
+lines = PackedStringArray("There is a draught coming out of the wardrobe.")
 size = 0.7
 
 [node name="GiantNursery" type="Node3D" parent="." unique_id=1111661599]
@@ -776,7 +776,7 @@ omni_range = 42.0
 [node name="EyeSays" type="Marker3D" parent="GiantNursery" unique_id=1207340993]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 273.3, 9, 0)
 script = ExtResource("14_6l1m5")
-lines = PackedStringArray("There she is. She only wants to see if you are moving.")
+lines = PackedStringArray("The Wheel. It has found you. It does not blink any more.")
 size = 4.0
 reach = 60.0
 
@@ -1052,7 +1052,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.8799999, -13.9)
 script = ExtResource("13_3e5wx")
 target = NodePath("../../GiantNursery/GiantDollhouse")
 size = Vector2(8.28, 5.7599998)
-lines = PackedStringArray("", "Your wife is in here. She has been put by the window, to wait.")
+lines = PackedStringArray("", "The Hostess. She has never lost a guest.")
 
 [node name="DollhouseView" type="Marker3D" parent="Ballroom" unique_id=1293168988]
 transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 2.8799999, -13.9)
@@ -1060,7 +1060,7 @@ transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 2.8799999, -13.9)
 [node name="SheTurns" type="Area3D" parent="Ballroom" unique_id=61266052]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -20)
 script = ExtResource("17_d1o35")
-lines = PackedStringArray("She was put here to wait for you. She was good at it.", "Do not look away from her.")
+lines = PackedStringArray("She cannot be shot, and she only moves when you look away.", "So do not look away.")
 
 [node name="Shape" type="CollisionShape3D" parent="Ballroom/SheTurns" unique_id=658843309]
 shape = SubResource("BoxShape3D_0g4ra")
@@ -1081,7 +1081,7 @@ surface = "marble"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -47.4)
 script = ExtResource("18_n77fx")
 next_scene = "res://scenes/story/breach.tscn"
-lines = PackedStringArray("Behind the last door there is no more house. Only the room it stands in.")
+lines = PackedStringArray("Past the back door there is only the yard. The Warden is in it.")
 
 [node name="Shape" type="CollisionShape3D" parent="Ballroom/Exit" unique_id=1283124379]
 shape = SubResource("BoxShape3D_rifh8")
@@ -1091,9 +1091,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -62)
 script = ExtResource("19_ehw3s")
 ghost = NodePath("Wife")
 reward = [NodePath("../Ballroom/WayOut"), NodePath("../Ballroom/WayIn")]
-round_lines = PackedStringArray("You used to look past me like that at dinner.", "I talked to your chair. It answered more than you did.", "I was not angry that you went. I was angry that you had already gone.")
-last_lines = PackedStringArray("Do not say anything.", "Just look.")
-after_lines = PackedStringArray("She was smaller than you remembered.", "She goes on ahead, upstairs, to tell the little one you are coming.")
+round_lines = PackedStringArray("Sit down. Everybody sits down in the end.", "I have a room for you. It has been ready for nine years.", "He only blinked because I distracted him. You owe me, guest.")
+last_lines = PackedStringArray("Stop looking at me.", "STOP LOOKING AT ME.")
+after_lines = PackedStringArray("Nobody had ever looked at her for that long.", "The Guest House has no hostess. You can check out.")
 
 [node name="Wife" type="Node3D" parent="WifeScene" unique_id=1728691749]
 script = ExtResource("20_t7sdp")
