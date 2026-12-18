@@ -107,7 +107,7 @@ size = Vector3(1.5, 3, 4.6)
 [node name="Level" type="Node3D" unique_id=51280679]
 script = ExtResource("1_10xaj")
 title = "HEAVEN"
-opening = PackedStringArray("There was no gate. Nobody came to meet you.")
+opening = PackedStringArray("This is where you sent her, when she asked where you had gone.")
 ambience = -1
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=464664150 groups=["hud"] instance=ExtResource("2_bvd8u")]
@@ -406,7 +406,7 @@ shape = SubResource("BoxShape3D_covdb")
 [node name="SameAvenue" type="Area3D" parent="Avenue" unique_id=706111998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -27)
 script = ExtResource("16_31cbg")
-lines = PackedStringArray("The avenue goes on. It is the same avenue.")
+lines = PackedStringArray("The avenue goes on. It is the same avenue. She only drew one.")
 
 [node name="Shape" type="CollisionShape3D" parent="Avenue/SameAvenue" unique_id=393017642]
 shape = SubResource("BoxShape3D_awhca")
@@ -476,7 +476,7 @@ surface = "marble"
 [node name="ShrineSign" type="Marker3D" parent="Shrine" unique_id=1905671036]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 4.4, 0)
 script = ExtResource("18_yekw6")
-lines = PackedStringArray("A shrine with room for one. Something very large is breathing in it.")
+lines = PackedStringArray("A room with a desk, and a lock. Something very large is crying in it.")
 size = 1.0
 reach = 9.0
 
@@ -870,7 +870,7 @@ trigger = NodePath("Trigger")
 lock = [NodePath("../Rotunda/GateIn")]
 reward = [NodePath("../Rotunda/GateOn")]
 ring_lines = PackedStringArray("Its heart is open.", "One ring left. It is angry now.", "The second ring opens its eyes.")
-after_lines = PackedStringArray("The wheel is blind.", "Nothing is watching now. You could stop pretending.")
+after_lines = PackedStringArray("The wheel is blind.", "She has put her hands over her eyes. She is counting. Go on. Be found.")
 
 [node name="Trigger" type="Area3D" parent="WheelFight" unique_id=1077846982]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.5, 0)
@@ -957,7 +957,7 @@ solid = 0.8
 [node name="Them" type="Marker3D" parent="TheWayOn" unique_id=375458833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.2, 1.2, 0.1)
 script = ExtResource("18_yekw6")
-lines = PackedStringArray("They are not angry. That is the worst of it.", "They kept a place.")
+lines = PackedStringArray("The war ended four years ago. You came home. You went upstairs.", "They were on the other side of the door. The whole time.")
 size = 0.9
 reach = 8.0
 
@@ -965,7 +965,7 @@ reach = 8.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.4, 1.6, 0)
 script = ExtResource("21_qop2c")
 next_scene = "res://scenes/levels/ending.tscn"
-lines = PackedStringArray("You look at them for as long as it takes.")
+lines = PackedStringArray("You turn the key.")
 
 [node name="Shape" type="CollisionShape3D" parent="TheWayOn/Exit" unique_id=2077311688]
 shape = SubResource("BoxShape3D_uwvwc")

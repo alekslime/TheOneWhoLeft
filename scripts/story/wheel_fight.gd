@@ -13,7 +13,7 @@ const Wheel := preload("res://scripts/heaven_wheel.gd")
 @export var reward: Array[KitDoor] = []
 @export var strength := 1.0
 @export var ring_lines: PackedStringArray = ["Its heart is open.", "One ring left. It is angry now.", "The second ring opens its eyes."]
-@export var after_lines: PackedStringArray = ["The wheel is blind.", "Nothing is watching now. You could stop pretending."]
+@export var after_lines: PackedStringArray = ["The wheel is blind.", "She has put her hands over her eyes. She is counting. Go on. Be found."]
 
 var wheel: Node3D
 var _calls: Array = []
