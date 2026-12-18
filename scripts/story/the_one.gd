@@ -11,6 +11,8 @@ var _walk := 0.0
 
 func _ready() -> void:
 	position.y = -0.9                    # the player's origin is at the hip
+	# In a level without portals nothing else keeps the body out of your own sight.
+	get_parent().get_node("Head/Camera3D").cull_mask &= ~Portals.BODY_BIT
 	var coat := _mat(Color(0.24, 0.19, 0.15))
 	var skin := _mat(Color(0.5, 0.42, 0.34))
 	_part(Cellar._lathe([Vector2(0.27, 0.42), Vector2(0.23, 0.8), Vector2(0.19, 1.05), Vector2(0.24, 1.35), Vector2(0.23, 1.46), Vector2(0.08, 1.54), Vector2(0.0, 1.55)], 10, []), coat, Vector3.ZERO, Vector3(1, 1, 0.7))
