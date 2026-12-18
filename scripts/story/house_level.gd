@@ -9,7 +9,7 @@ const StoryUI := preload("res://scripts/story/story_ui.gd")
 const Gaze := preload("res://scripts/story/gaze.gd")
 const Air := preload("res://scripts/story/house_air.gd")
 
-const NEXT := "res://scenes/player/test_level.tscn"       # Hell
+const NEXT := "res://scenes/story/cellar.tscn"
 
 # id: [where, size, reach, seconds, lines]
 const THINGS := {
