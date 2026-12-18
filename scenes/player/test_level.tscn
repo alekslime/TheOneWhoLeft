@@ -6,16 +6,11 @@
 [ext_resource type="Script" uid="uid://cf66vaypto2ba" path="res://scenes/ui/hud.gd" id="4_acnbp"]
 [ext_resource type="PackedScene" uid="uid://brrfftrnv42ls" path="res://pickupable/Medkit.tscn" id="12_0ajne"]
 [ext_resource type="Shader" uid="uid://d0de685sshyn4" path="res://scenes/player/crt.gdshader" id="15_aapoj"]
-[ext_resource type="Shader" uid="uid://cfsunswhajpkq" path="res://scenes/player/test_level.gdshader" id="15_e14y5"]
 [ext_resource type="PackedScene" uid="uid://ce3a8r7qy4f8k" path="res://assets/gald/hell_arena.glb" id="15_kdquw"]
 [ext_resource type="PackedScene" uid="uid://qbux8phgwvb4" path="res://assets/ui/DeathScreenOverlay.tscn" id="21_cddy5"]
 [ext_resource type="Script" uid="uid://dvpch85am6lj8" path="res://scripts/wave_spawner.gd" id="40_wspawn"]
 [ext_resource type="Script" uid="uid://dvpsucyy8v3ak" path="res://scenes/ui/wave_hud.gd" id="41_whud"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_kdquw"]
-shader = ExtResource("15_e14y5")
-shader_parameter/grain_strength = 0.0
-shader_parameter/grain_scale = 1.0
+[ext_resource type="Script" path="res://scripts/story/chapter_exit.gd" id="42_cexit"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4v5r2"]
 shader = ExtResource("15_aapoj")
@@ -66,15 +61,6 @@ script = ExtResource("4_acnbp")
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=764981364]
 layer = 0
 
-[node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=825763280]
-material = SubResource("ShaderMaterial_kdquw")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
 [node name="ColorRect2" type="ColorRect" parent="CanvasLayer" unique_id=441651354]
 material = SubResource("ShaderMaterial_4v5r2")
 anchors_preset = 15
@@ -99,6 +85,10 @@ script = ExtResource("40_wspawn")
 [node name="WaveHUD" type="CanvasLayer" parent="WaveSpawner" unique_id=323344814]
 script = ExtResource("41_whud")
 
+[node name="ChapterExit" type="Node" parent="."]
+script = ExtResource("42_cexit")
+next_scene = "res://scenes/levels/heaven.tscn"
+
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1462321222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 343.45135, 0, 0)
 navigation_mesh = SubResource("NavigationMesh_nweu1")
@@ -121,55 +111,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.70444, 2.9429126, 22.99129
 
 [node name="Medkit2" parent="Medkits" unique_id=725636732 instance=ExtResource("12_0ajne")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.446915, 2.9429126, 19.96429)
-
-[node name="Chapel" parent="." unique_id=1544220290]
-transform = Transform3D(-8.653962e-08, 0.28356484, 1.9797957, 0.07872892, 1.9782611, -0.28334504, -1.9984498, 0.07793357, -0.011162463, 20.16505, -4.929695, 39.822083)
-
-[node name="OmniLight3D2" type="OmniLight3D" parent="Chapel" unique_id=1710544918]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 49.800964, 6.82244, -27.750242)
-light_color = Color(0.7515759, 0.30485228, 0, 1)
-light_energy = 3.413
-omni_range = 19.887
-omni_attenuation = -0.046
-
-[node name="OmniLight3D4" type="OmniLight3D" parent="Chapel" unique_id=1799227412]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 50.75186, 4.088373, -27.711288)
-light_color = Color(0.56028485, 0.24683918, 0.20021337, 1)
-light_energy = 9.582
-light_indirect_energy = 7.982
-light_volumetric_fog_energy = 11.704
-omni_range = 19.887
-omni_attenuation = -0.046
-
-[node name="OmniLight3D3" type="OmniLight3D" parent="Chapel" unique_id=1598044093]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 46.312576, 6.4556456, -27.765879)
-light_color = Color(0.7515759, 0.30485228, 0, 1)
-light_energy = 3.413
-omni_range = 19.887
-omni_attenuation = -0.046
-
-[node name="Chapel2" parent="." unique_id=2136877242]
-transform = Transform3D(3.2509305, -0.23304395, 2.3188663, 0.1897247, 3.9932055, 0.13532932, -2.3228118, 0, 3.256462, -29.241402, 5.8020515, 158.38206)
-
-[node name="OmniLight3D2" type="OmniLight3D" parent="Chapel2" unique_id=1702648681]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 49.800964, 6.82244, -27.750242)
-light_color = Color(0.7515759, 0.30485228, 0, 1)
-light_energy = 3.413
-omni_range = 21.125116
-
-[node name="OmniLight3D4" type="OmniLight3D" parent="Chapel2" unique_id=586850780]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 50.75186, 4.088373, -27.711288)
-light_color = Color(0.56028485, 0.24683918, 0.20021337, 1)
-light_energy = 9.582
-light_indirect_energy = 7.982
-light_volumetric_fog_energy = 11.704
-omni_range = 11.694
-
-[node name="OmniLight3D3" type="OmniLight3D" parent="Chapel2" unique_id=835844823]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 46.312576, 6.4556456, -27.765879)
-light_color = Color(0.7515759, 0.30485228, 0, 1)
-light_energy = 3.413
-omni_range = 21.125116
 
 [node name="DeathScreenOverlay" parent="." unique_id=2101101841 instance=ExtResource("21_cddy5")]
 
