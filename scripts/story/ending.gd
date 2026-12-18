@@ -1,6 +1,5 @@
 extends Control
 # The end of the road: black, the last words, the butterfly, then back to the title screen.
-# The words are the ones that close the README.
 
 const SERIF := preload("res://assets/font/OldStandard-Bold.ttf")
 const LOGO := preload("res://docs/branding/Logo1-negative.png")
@@ -8,12 +7,10 @@ const BONE := Color(0.95, 0.91, 0.84)
 const INK := Color8(13, 14, 18)
 const TITLE := "res://menus/TitleMenu.tscn"
 const LINES := [
-	"You did come home. You locked your door, and they lived behind it.",
-	"Then it was winter, and they were quiet, and you were glad of the quiet.",
-	"She is still playing. She has you walk up the path, and open the door.",
-	"You always leave. She always starts again.",
-	"You were not blind because you could not see.",
-	"You were blind because you chose not to look.",
+	"Every door in Hell opened at once.",
+	"They walked out past you. It took nine days.",
+	"Not one of them ever learned your name.",
+	"This time, you were the last to leave.",
 ]
 
 var _line: Label
