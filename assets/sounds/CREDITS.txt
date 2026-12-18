@@ -77,6 +77,10 @@ arena/whisper.ogg
     "Creepy Whispering" by RaspberryTickle, CC0
     https://freesound.org/people/RaspberryTickle/sounds/234044/
 
+house/evening.ogg
+    "atmosphere-evening-birds.wav" by radwoc, CC0
+    https://freesound.org/people/radwoc/sounds/256784/
+
 house/unlock.ogg
     "Unlocking Security Door.wav" by digifishmusic, CC BY 4.0
     https://freesound.org/people/digifishmusic/sounds/43707/
