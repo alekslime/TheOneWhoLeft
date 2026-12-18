@@ -1,3 +1,4 @@
+@tool
 extends Node3D
 
 # The Cellar, dressed as a home that was lived in: shallow brick arches joining the piers,

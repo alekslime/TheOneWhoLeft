@@ -59,13 +59,13 @@ func _fire() -> void:
 		var end: Vector3 = from + forward * range
 		var query := PhysicsRayQueryParameters3D.create(from, end)
 		query.exclude = [get_tree().get_first_node_in_group("player")]
-		var result: Dictionary = cam.get_world_3d().direct_space_state.intersect_ray(query)
-		if result:
+		var result: Dictionary = Portal.cast(cam.get_world_3d().direct_space_state, query)
+		if result.has("collider"):
 			end = result["position"]
-			var dealt: float = _apply_hit(result["collider"], end, result["normal"], forward)
+			var dealt: float = _apply_hit(result["collider"], end, result["normal"], result["dir"])
 			if dealt > 0.0:
 				do_shake(0.16)    # the hit lands with a little extra thump
-		_tracer(end)
+		_tracer(end, result["path"])
 	if muzzle_flash:
 		muzzle_flash.restart()
 		muzzle_flash.emitting = true

@@ -1,0 +1,507 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_level.gd" id="1_pqldo"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_tyv41"]
+[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="3_lo20n"]
+[ext_resource type="PackedScene" path="res://scenes/story/grade.tscn" id="4_rj6q7"]
+[ext_resource type="PackedScene" path="res://menus/PauseMenu.tscn" id="5_0htb5"]
+[ext_resource type="Script" path="res://menus/pause_menu.gd" id="6_6rnmc"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="7_8wemx"]
+[ext_resource type="Script" path="res://scenes/player/player.gd" id="8_ey0sk"]
+[ext_resource type="PackedScene" path="res://assets/ui/DeathScreenOverlay.tscn" id="9_ur8jx"]
+[ext_resource type="Script" path="res://shaders/death_screen_overlay.gd" id="10_a18v3"]
+[ext_resource type="Script" path="res://scripts/kit/kit_block.gd" id="11_3gdms"]
+[ext_resource type="Script" path="res://scripts/kit/kit_prop.gd" id="12_p6x0o"]
+[ext_resource type="Script" path="res://scripts/story/encounter.gd" id="13_oyfut"]
+[ext_resource type="Script" path="res://scripts/space/gravity_zone.gd" id="14_7xdo8"]
+[ext_resource type="Script" path="res://scripts/story/story_trigger.gd" id="15_et7cd"]
+[ext_resource type="Script" path="res://scripts/story/level_exit.gd" id="16_mwbt7"]
+
+[sub_resource type="Environment" id="Environment_yf2rg"]
+background_mode = 1
+background_color = Color(0.07, 0.02, 0.016, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.36, 0.32, 1)
+ambient_light_energy = 1.3
+fog_enabled = true
+fog_light_color = Color(0.07, 0.02, 0.016, 1)
+fog_density = 0.012
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l0ksh"]
+size = Vector3(26, 3, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vivk1"]
+size = Vector3(6, 2.2, 14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uelwj"]
+size = Vector3(26, 2.6, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2varb"]
+size = Vector3(8, 3, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q8c74"]
+size = Vector3(26, 2.4, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mmj4m"]
+size = Vector3(26, 2.4, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t72cb"]
+size = Vector3(3, 2.6, 2.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pyq0c"]
+size = Vector3(2.8, 2.6, 0.8)
+
+[node name="Level" type="Node3D" unique_id=707047089]
+script = ExtResource("1_pqldo")
+title = "THE ABATTOIR"
+opening = PackedStringArray("Prisoners go in. Guards come out.")
+ambience = 2
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=464664150 groups=["hud"] instance=ExtResource("2_tyv41")]
+script = ExtResource("3_lo20n")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=944084923 instance=ExtResource("4_rj6q7")]
+layer = 0
+
+[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=252563126 instance=ExtResource("5_0htb5")]
+layer = 5
+visible = false
+script = ExtResource("6_6rnmc")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=2004408079 groups=["player"] instance=ExtResource("7_8wemx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 17)
+script = ExtResource("8_ey0sk")
+
+[node name="DeathScreenOverlay" type="CanvasLayer" parent="." unique_id=2101101841 groups=["death_overlay"] instance=ExtResource("9_ur8jx")]
+script = ExtResource("10_a18v3")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=71481686]
+environment = SubResource("Environment_yf2rg")
+
+[node name="KillingFloor" type="Node3D" parent="." unique_id=949488569]
+
+[node name="Floor" type="StaticBody3D" parent="KillingFloor" unique_id=2095645529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+script = ExtResource("11_3gdms")
+size = Vector3(26.8, 0.5, 40.8)
+surface = "floor"
+blood = 1.0
+
+[node name="Ceiling" type="StaticBody3D" parent="KillingFloor" unique_id=1448584703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.2, 0)
+script = ExtResource("11_3gdms")
+size = Vector3(26.8, 0.4, 40.8)
+surface = "plate"
+flesh = 0.6
+blood = 1.0
+
+[node name="WallN" type="StaticBody3D" parent="KillingFloor" unique_id=739872752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -20.2)
+script = ExtResource("11_3gdms")
+size = Vector3(26.8, 14, 0.4)
+surface = "plate"
+flesh = 0.6
+blood = 1.0
+wall_height = 14.0
+
+[node name="WallSa" type="StaticBody3D" parent="KillingFloor" unique_id=901251683]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.45, 7, 20.2)
+script = ExtResource("11_3gdms")
+size = Vector3(11.9, 14, 0.4)
+surface = "plate"
+flesh = 0.6
+blood = 1.0
+wall_height = 14.0
+
+[node name="WallSb" type="StaticBody3D" parent="KillingFloor" unique_id=158155142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.45, 7, 20.2)
+script = ExtResource("11_3gdms")
+size = Vector3(11.9, 14, 0.4)
+surface = "plate"
+flesh = 0.6
+blood = 1.0
+wall_height = 14.0
+
+[node name="WallSsill" type="StaticBody3D" parent="KillingFloor" unique_id=1190214167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 20.2)
+script = ExtResource("11_3gdms")
+size = Vector3(3, 11, 0.4)
+surface = "plate"
+flesh = 0.6
+blood = 1.0
+wall_height = 14.0
+
+[node name="WallE" type="StaticBody3D" parent="KillingFloor" unique_id=1580166049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 7, 0)
+script = ExtResource("11_3gdms")
+size = Vector3(0.4, 14, 40)
+surface = "plate"
+flesh = 0.6
+blood = 1.0
+wall_height = 14.0
+
+[node name="WallW" type="StaticBody3D" parent="KillingFloor" unique_id=913717753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 7, 0)
+script = ExtResource("11_3gdms")
+size = Vector3(0.4, 14, 40)
+surface = "plate"
+flesh = 0.6
+blood = 1.0
+wall_height = 14.0
+
+[node name="Machine" type="StaticBody3D" parent="KillingFloor" unique_id=1176331901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1, 6)
+script = ExtResource("11_3gdms")
+size = Vector3(3.2, 2, 1.8)
+surface = "rust"
+flesh = 0.3
+blood = 1.0
+
+[node name="Roller" type="StaticBody3D" parent="KillingFloor" unique_id=139743476]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.2, 6)
+script = ExtResource("11_3gdms")
+size = Vector3(3.6, 0.35, 0.8)
+surface = "steel"
+
+[node name="Machine2" type="StaticBody3D" parent="KillingFloor" unique_id=760421167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1, 2)
+script = ExtResource("11_3gdms")
+size = Vector3(3.2, 2, 1.8)
+surface = "rust"
+flesh = 0.3
+blood = 1.0
+
+[node name="Roller2" type="StaticBody3D" parent="KillingFloor" unique_id=424634918]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.2, 2)
+script = ExtResource("11_3gdms")
+size = Vector3(3.6, 0.35, 0.8)
+surface = "steel"
+
+[node name="Machine3" type="StaticBody3D" parent="KillingFloor" unique_id=295309674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1, -6)
+script = ExtResource("11_3gdms")
+size = Vector3(3.2, 2, 1.8)
+surface = "rust"
+flesh = 0.3
+blood = 1.0
+
+[node name="Roller3" type="StaticBody3D" parent="KillingFloor" unique_id=236566248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.2, -6)
+script = ExtResource("11_3gdms")
+size = Vector3(3.6, 0.35, 0.8)
+surface = "steel"
+
+[node name="Machine4" type="StaticBody3D" parent="KillingFloor" unique_id=736801514]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1, -9)
+script = ExtResource("11_3gdms")
+size = Vector3(3.2, 2, 1.8)
+surface = "rust"
+flesh = 0.3
+blood = 1.0
+
+[node name="Roller4" type="StaticBody3D" parent="KillingFloor" unique_id=1699715912]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.2, -9)
+script = ExtResource("11_3gdms")
+size = Vector3(3.6, 0.35, 0.8)
+surface = "steel"
+
+[node name="Machine5" type="StaticBody3D" parent="KillingFloor" unique_id=460844222]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1)
+script = ExtResource("11_3gdms")
+size = Vector3(3.2, 2, 1.8)
+surface = "rust"
+flesh = 0.3
+blood = 1.0
+
+[node name="Roller5" type="StaticBody3D" parent="KillingFloor" unique_id=1205788570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -1)
+script = ExtResource("11_3gdms")
+size = Vector3(3.6, 0.35, 0.8)
+surface = "steel"
+
+[node name="Catwalk-1" type="StaticBody3D" parent="KillingFloor" unique_id=613458719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4, 4.2, 2)
+script = ExtResource("11_3gdms")
+size = Vector3(3, 0.25, 24)
+surface = "plate"
+
+[node name="Post" type="StaticBody3D" parent="KillingFloor" unique_id=835857649]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1, 2.1, -9)
+script = ExtResource("11_3gdms")
+size = Vector3(0.25, 4.2, 0.25)
+surface = "steel"
+
+[node name="Post2" type="StaticBody3D" parent="KillingFloor" unique_id=730350016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1, 2.1, 2)
+script = ExtResource("11_3gdms")
+size = Vector3(0.25, 4.2, 0.25)
+surface = "steel"
+
+[node name="Post3" type="StaticBody3D" parent="KillingFloor" unique_id=454699568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1, 2.1, 13)
+script = ExtResource("11_3gdms")
+size = Vector3(0.25, 4.2, 0.25)
+surface = "steel"
+
+[node name="Catwalk1" type="StaticBody3D" parent="KillingFloor" unique_id=260242161]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 4.2, 2)
+script = ExtResource("11_3gdms")
+size = Vector3(3, 0.25, 24)
+surface = "plate"
+
+[node name="Post4" type="StaticBody3D" parent="KillingFloor" unique_id=568975555]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 2.1, -9)
+script = ExtResource("11_3gdms")
+size = Vector3(0.25, 4.2, 0.25)
+surface = "steel"
+
+[node name="Post5" type="StaticBody3D" parent="KillingFloor" unique_id=1915022443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 2.1, 2)
+script = ExtResource("11_3gdms")
+size = Vector3(0.25, 4.2, 0.25)
+surface = "steel"
+
+[node name="Post6" type="StaticBody3D" parent="KillingFloor" unique_id=1930552689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 2.1, 13)
+script = ExtResource("11_3gdms")
+size = Vector3(0.25, 4.2, 0.25)
+surface = "steel"
+
+[node name="Lamp" type="Node3D" parent="KillingFloor" unique_id=1358612970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 14, 10)
+script = ExtResource("12_p6x0o")
+kind = "lamp"
+light_energy = 8.0
+light_range = 18.0
+length = 6.0
+
+[node name="Lamp2" type="Node3D" parent="KillingFloor" unique_id=42845059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 14, 10)
+script = ExtResource("12_p6x0o")
+kind = "lamp"
+light_energy = 8.0
+light_range = 18.0
+length = 6.0
+
+[node name="Lamp3" type="Node3D" parent="KillingFloor" unique_id=106996505]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 14, -4)
+script = ExtResource("12_p6x0o")
+kind = "lamp"
+light_energy = 8.0
+light_range = 18.0
+length = 6.0
+
+[node name="Lamp4" type="Node3D" parent="KillingFloor" unique_id=40496844]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 14, -4)
+script = ExtResource("12_p6x0o")
+kind = "lamp"
+light_energy = 8.0
+light_range = 18.0
+length = 6.0
+
+[node name="BeltFloor" type="StaticBody3D" parent="KillingFloor" unique_id=1940468048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -17)
+script = ExtResource("11_3gdms")
+size = Vector3(5, 0.06, 6)
+surface = "flesh"
+solid = false
+
+[node name="BeltWall" type="StaticBody3D" parent="KillingFloor" unique_id=2042302258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -19.97)
+script = ExtResource("11_3gdms")
+size = Vector3(5, 14, 0.06)
+surface = "flesh"
+solid = false
+
+[node name="BeltCeiling" type="StaticBody3D" parent="KillingFloor" unique_id=1266195405]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.97, 0)
+script = ExtResource("11_3gdms")
+size = Vector3(5, 0.06, 40)
+surface = "flesh"
+solid = false
+
+[node name="Hog" type="Node3D" parent="KillingFloor" unique_id=2131738879]
+transform = Transform3D(0.84385395, 0, 0.53657293, 0, 1, 0, -0.53657293, 0, 0.84385395, -4.2, 14, -12)
+script = ExtResource("12_p6x0o")
+kind = "hog"
+length = 2.4
+
+[node name="Side" type="Node3D" parent="KillingFloor" unique_id=116906285]
+transform = Transform3D(0.84385395, 0, 0.53657293, 0, 1, 0, -0.53657293, 0, 0.84385395, 4.2, 14, -12)
+script = ExtResource("12_p6x0o")
+kind = "side"
+length = 2.4
+
+[node name="Hog2" type="Node3D" parent="KillingFloor" unique_id=54913240]
+transform = Transform3D(0.2836622, 0, 0.9589243, 0, 1, 0, -0.9589243, 0, 0.2836622, -4.2, 14, -5)
+script = ExtResource("12_p6x0o")
+kind = "hog"
+length = 2.4
+
+[node name="Side2" type="Node3D" parent="KillingFloor" unique_id=1499972656]
+transform = Transform3D(0.2836622, 0, 0.9589243, 0, 1, 0, -0.9589243, 0, 0.2836622, 4.2, 14, -5)
+script = ExtResource("12_p6x0o")
+kind = "side"
+length = 2.4
+
+[node name="Hog3" type="Node3D" parent="KillingFloor" unique_id=1087315429]
+transform = Transform3D(-0.9899925, 0, 0.14112, 0, 1, 0, -0.14112, 0, -0.9899925, -4.2, 14, 3)
+script = ExtResource("12_p6x0o")
+kind = "hog"
+length = 2.4
+
+[node name="Side3" type="Node3D" parent="KillingFloor" unique_id=1812877649]
+transform = Transform3D(-0.9899925, 0, 0.14112, 0, 1, 0, -0.14112, 0, -0.9899925, 4.2, 14, 3)
+script = ExtResource("12_p6x0o")
+kind = "side"
+length = 2.4
+
+[node name="Hog4" type="Node3D" parent="KillingFloor" unique_id=1507233671]
+transform = Transform3D(-0.8390715, 0, -0.5440211, 0, 1, 0, 0.5440211, 0, -0.8390715, -4.2, 14, 10)
+script = ExtResource("12_p6x0o")
+kind = "hog"
+length = 2.4
+
+[node name="Side4" type="Node3D" parent="KillingFloor" unique_id=1637668717]
+transform = Transform3D(-0.8390715, 0, -0.5440211, 0, 1, 0, 0.5440211, 0, -0.8390715, 4.2, 14, 10)
+script = ExtResource("12_p6x0o")
+kind = "side"
+length = 2.4
+
+[node name="Light" type="OmniLight3D" parent="KillingFloor" unique_id=1704390978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -17)
+light_color = Color(1, 0.25, 0.12, 1)
+light_energy = 3.5
+omni_range = 11.0
+
+[node name="FloorFight" type="Node3D" parent="KillingFloor" unique_id=1205499781 node_paths=PackedStringArray("trigger")]
+script = ExtResource("13_oyfut")
+enemies = PackedStringArray("believer", "bloated", "fast", "ranged", "believer", "bloated", "frenzied", "fast")
+trigger = NodePath("Trigger")
+health_drop = 2
+
+[node name="Spot" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=139990268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -14)
+
+[node name="Spot2" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=2138314399]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -14)
+
+[node name="Spot3" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=1578046607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+
+[node name="Spot4" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=405366202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)
+
+[node name="Spot5" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=899773456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -3)
+
+[node name="Trigger" type="Area3D" parent="KillingFloor/FloorFight" unique_id=1922607764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 12)
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="KillingFloor/FloorFight/Trigger" unique_id=1367789781]
+shape = SubResource("BoxShape3D_l0ksh")
+
+[node name="UpTheWall" type="Area3D" parent="KillingFloor" unique_id=898536834 node_paths=PackedStringArray("after")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 7, -18.9)
+script = ExtResource("14_7xdo8")
+after = NodePath("../FloorFight")
+
+[node name="Shape" type="CollisionShape3D" parent="KillingFloor/UpTheWall" unique_id=317922286]
+shape = SubResource("BoxShape3D_vivk1")
+
+[node name="OverTheCeiling" type="Area3D" parent="KillingFloor" unique_id=438190414 node_paths=PackedStringArray("after")]
+transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, 0, 12.7, 0)
+script = ExtResource("14_7xdo8")
+after = NodePath("../FloorFight")
+
+[node name="Shape" type="CollisionShape3D" parent="KillingFloor/OverTheCeiling" unique_id=2101692446]
+shape = SubResource("BoxShape3D_uelwj")
+
+[node name="Invite" type="Area3D" parent="KillingFloor" unique_id=1226217121]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -15)
+script = ExtResource("15_et7cd")
+lines = PackedStringArray("The line runs up the wall.", "Follow the meat. The way out is on the ceiling.")
+
+[node name="Shape" type="CollisionShape3D" parent="KillingFloor/Invite" unique_id=555930223]
+shape = SubResource("BoxShape3D_2varb")
+
+[node name="FromBelow" type="Node3D" parent="KillingFloor" unique_id=608239974 node_paths=PackedStringArray("trigger")]
+script = ExtResource("13_oyfut")
+enemies = PackedStringArray("ranged", "ranged", "choirmaster", "ranged")
+trigger = NodePath("Trigger")
+first_delay = 0.2
+
+[node name="Spot" type="Marker3D" parent="KillingFloor/FromBelow" unique_id=1505254417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 12)
+
+[node name="Spot2" type="Marker3D" parent="KillingFloor/FromBelow" unique_id=23001560]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 12)
+
+[node name="Spot3" type="Marker3D" parent="KillingFloor/FromBelow" unique_id=1576299895]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="Spot4" type="Marker3D" parent="KillingFloor/FromBelow" unique_id=806443949]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -8)
+
+[node name="Trigger" type="Area3D" parent="KillingFloor/FromBelow" unique_id=1589336392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.7, -13)
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="KillingFloor/FromBelow/Trigger" unique_id=1869702987]
+shape = SubResource("BoxShape3D_q8c74")
+
+[node name="Upside" type="Area3D" parent="KillingFloor" unique_id=316639825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.7, -10)
+script = ExtResource("15_et7cd")
+lines = PackedStringArray("Now they are the ones hanging upside down.")
+
+[node name="Shape" type="CollisionShape3D" parent="KillingFloor/Upside" unique_id=174273246]
+shape = SubResource("BoxShape3D_mmj4m")
+
+[node name="DoorFloor" type="StaticBody3D" parent="KillingFloor" unique_id=716514809]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.25, 21.2)
+script = ExtResource("11_3gdms")
+size = Vector3(3.4, 0.5, 2.6)
+surface = "wood"
+
+[node name="DoorDark" type="StaticBody3D" parent="KillingFloor" unique_id=987711644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.5, 22.3)
+script = ExtResource("11_3gdms")
+size = Vector3(3.4, 3.4, 0.3)
+surface = "black"
+
+[node name="DoorSide-1" type="StaticBody3D" parent="KillingFloor" unique_id=284044951]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 12.5, 21.3)
+script = ExtResource("11_3gdms")
+size = Vector3(0.4, 3.4, 1.8)
+surface = "wood"
+
+[node name="DoorSide1" type="StaticBody3D" parent="KillingFloor" unique_id=1615733335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 12.5, 21.3)
+script = ExtResource("11_3gdms")
+size = Vector3(0.4, 3.4, 1.8)
+surface = "wood"
+
+[node name="Light2" type="OmniLight3D" parent="KillingFloor" unique_id=23917793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.4, 19.2)
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 3.0
+omni_range = 8.0
+
+[node name="DoorCeiling" type="Area3D" parent="KillingFloor" unique_id=1800479079 node_paths=PackedStringArray("after")]
+transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, 0, 12.7, 21)
+script = ExtResource("14_7xdo8")
+after = NodePath("../FloorFight")
+
+[node name="Shape" type="CollisionShape3D" parent="KillingFloor/DoorCeiling" unique_id=736538498]
+shape = SubResource("BoxShape3D_t72cb")
+
+[node name="Exit" type="Area3D" parent="KillingFloor" unique_id=1027312347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.6, 21.4)
+script = ExtResource("16_mwbt7")
+next_scene = "res://scenes/story/mansion.tscn"
+lines = PackedStringArray("Above the slaughterhouse there is a house. Clean windows. A fire in the grate.", "You are expected.")
+
+[node name="Shape" type="CollisionShape3D" parent="KillingFloor/Exit" unique_id=1588024740]
+shape = SubResource("BoxShape3D_pyq0c")

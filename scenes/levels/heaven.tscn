@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://assets/ui/DeathScreenOverlay.tscn" id="7"]
 [ext_resource type="Script" path="res://scripts/wave_spawner.gd" id="8"]
 [ext_resource type="Script" path="res://scenes/ui/wave_hud.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/story/chapter_exit.gd" id="cexit"]
 
 [sub_resource type="ShaderMaterial" id="Grade"]
 shader = ExtResource("6")
@@ -78,6 +79,9 @@ arena_enabled = false
 
 [node name="WaveHUD" type="CanvasLayer" parent="WaveSpawner"]
 script = ExtResource("9")
+
+[node name="ChapterExit" type="Node" parent="."]
+script = ExtResource("cexit")
 
 [node name="DeathScreenOverlay" parent="." instance=ExtResource("7")]
 

@@ -502,7 +502,7 @@ func wake(strength: float) -> void:
 		left -= r[4].size() * EYE_HEALTH * strength
 		marks.append(left / max_health)
 	_sound("boom", -2.0, 0.35)
-	_say("groan", 2.0)
+	_say("groan", 2.0, 0.7)
 	_shake(0.25)
 
 
@@ -514,7 +514,7 @@ func _start_ring(i: int) -> void:
 		_heart_body.add_to_group("enemies")
 		_heart_body.collision_layer = EYE_LAYER
 		_heart_mat.set_shader_parameter("hurt", 0.25)
-		_sound("tell", -4.0, 0.4)
+		_sound("bell", -2.0, 0.7)
 		return
 	for eye in _rings[i][4]:
 		eye.awake = true
@@ -522,7 +522,7 @@ func _start_ring(i: int) -> void:
 		eye.add_to_group("enemies")
 		var m: ShaderMaterial = eye.mat
 		create_tween().tween_method(func(x): m.set_shader_parameter("open", x), 0.0, 1.0, randf_range(0.2, 0.5))
-	_sound("tell", -6.0, 0.6)
+	_sound("bell", -6.0, 0.85)
 
 
 func _sleep(eye: Eye) -> void:
@@ -691,7 +691,7 @@ func _attack(delta: float) -> void:
 	_attack_timer = [2.7, 2.5, 2.3, 2.0][_ring]
 	if _ring >= 1 and _attack_count % 3 == 0:
 		_windup = WAVE_WINDUP
-		_sound("tell", -2.0, 0.5)
+		_sound("bell", -2.0, 0.75)
 		return
 	if _ring >= 2 and _attack_count % 3 == 1:
 		_volley(5 if _ring == 2 else 7)
@@ -836,7 +836,7 @@ func _update_waves(delta: float) -> void:
 
 # A fan of slow shots. Parried ones fly back at the eye you are looking at.
 func _volley(count: int) -> void:
-	_sound("tell", -6.0, 0.9)
+	_sound("bell", -10.0, 1.0)
 	var from := global_position
 	var aim := from.direction_to(player.global_position)
 	for i in count:
@@ -885,7 +885,7 @@ func _die() -> void:
 	_heart_body.set_deferred("collision_layer", 0)
 	_heart_body.remove_from_group.call_deferred("enemies")
 	_sound("boom", 0.0, 0.3)
-	_say("groan", 4.0, 0.7)
+	_say("groan", 4.0, 0.5)
 	_shake(0.3)
 	_break_open()
 	var swell := create_tween()

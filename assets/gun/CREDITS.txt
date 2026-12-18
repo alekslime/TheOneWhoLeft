@@ -16,3 +16,13 @@ ar-15.glb                       "AR-15" by Elisei (https://sketchfab.com/elisei_
 m32_mgl_old_version.glb         "M32 MGL (old version)" by ardickasaretas (https://sketchfab.com/ardickasaretas)
                                 https://sketchfab.com/3d-models/m32-mgl-old-version-7e8cf6e624ed4b4ebeea8eff77a105dd
                                 License: SKETCHFAB Standard (https://sketchfab.com/licenses)
+
+------------------------------------------------------------------------------------------
+BEFORE ANY PUBLIC RELEASE
+- The Sketchfab Standard license lets you use a model inside a finished product, but not
+  share the source model file itself. The .glb files above are in this public repository,
+  so the three Standard-licensed models (revolver, AR-15, M32) are a problem as they are.
+- tf2_hd_revolver.glb is a remake of a weapon from Team Fortress 2 (Valve). Whatever the
+  Sketchfab license says, the design belongs to Valve.
+Fix: replace these three with CC0 / CC-BY models or your own, or get the authors' permission.
+The stylized shotgun (CC-BY-4.0) is fine as long as this credit stays.

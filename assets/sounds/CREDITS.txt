@@ -1,0 +1,175 @@
+Sound credits
+
+Every sound in sfx/, arena/, heaven/ and house/ is a real recording from freesound.org,
+trimmed, levelled and converted to Ogg Vorbis (the ambience beds are also cut to loop).
+CC BY sounds need this credit kept with the game. The Breach fire is CC BY-NC: fine for a free
+game, replace it before selling anything.
+
+arena/amb_abattoir.ogg
+    "Machine Steampunk Factory" by szegvari, CC0
+    https://freesound.org/people/szegvari/sounds/580633/
+
+arena/amb_breach.ogg (fire)
+    "Fire1.wav" by acclivity, CC BY-NC 4.0
+    https://freesound.org/people/acclivity/sounds/29939/
+
+arena/amb_breach.ogg (wind)
+    "Wind_blowing_gusting_through_french_castle_tower.wav" by Astounded, CC BY 4.0
+    https://freesound.org/people/Astounded/sounds/483479/
+
+arena/amb_corridor.ogg
+    " Ventilation shaft" by xxyxroad, CC0
+    https://freesound.org/people/xxyxroad/sounds/149486/
+
+arena/amb_hall.ogg
+    "Industrial ambience" by Lewente, CC0
+    https://freesound.org/people/Lewente/sounds/393398/
+
+arena/amb_nave.ogg
+    "room tone large room church basement heavy deep ventilation or furnace hum.flac" by kyles, CC0
+    https://freesound.org/people/kyles/sounds/451924/
+
+arena/chain.ogg
+    "ChainRattle.wav" by mikaelfernstrom, CC BY 4.0
+    https://freesound.org/people/mikaelfernstrom/sounds/68666/
+
+arena/choir_b.ogg
+    "choral.wav" by ERH, CC BY-NC 4.0
+    https://freesound.org/people/ERH/sounds/32591/
+
+arena/choir_c.ogg
+    "Angelic Choir.wav" by BuytheField, CC0
+    https://freesound.org/people/BuytheField/sounds/434700/
+
+arena/creak.ogg
+    "Wooden Creak" by Mafon2, CC0
+    https://freesound.org/people/Mafon2/sounds/377552/
+
+arena/debris.ogg
+    "Stones Falling" by iwanPlays, CC0
+    https://freesound.org/people/iwanPlays/sounds/567251/
+
+arena/door_open.ogg
+    "gate big rusty metal door garage open heavy creak rattle.flac" by kyles, CC0
+    https://freesound.org/people/kyles/sounds/637583/
+
+arena/door_seal.ogg
+    "door metal big heavy close kinda slam thud echo offmic.wav" by kyles, CC0
+    https://freesound.org/people/kyles/sounds/406197/
+
+arena/drip.ogg
+    "Water Drop 01" by LilMati, CC0
+    https://freesound.org/people/LilMati/sounds/348022/
+
+arena/groan.ogg
+    "groans.wav" by iggy1345, CC0
+    https://freesound.org/people/iggy1345/sounds/103072/
+
+arena/rumble_far.ogg
+    "Distant Thunder 3" by Fission9, CC0
+    https://freesound.org/people/Fission9/sounds/581124/
+
+arena/thud_far.ogg
+    "massive wooden door shut.aif" by Tomlija, CC BY 3.0
+    https://freesound.org/people/Tomlija/sounds/110104/
+
+arena/wail.ogg
+    "Fox, Vocal Cry, Distant, 01.wav" by InspectorJ, CC BY 4.0
+    https://freesound.org/people/InspectorJ/sounds/485009/
+
+arena/wet.ogg
+    "Squelchy squirt" by DrMinky, CC BY 4.0
+    https://freesound.org/people/DrMinky/sounds/167073/
+
+arena/whisper.ogg
+    "Creepy Whispering" by RaspberryTickle, CC0
+    https://freesound.org/people/RaspberryTickle/sounds/234044/
+
+heaven/beam.ogg
+    "Tesla Coil Sparks" by Why_O, CC BY 4.0
+    https://freesound.org/people/Why_O/sounds/633171/
+
+heaven/charge.ogg
+    "Singing bowl" by SuzyFox, CC0
+    https://freesound.org/people/SuzyFox/sounds/280206/
+
+heaven/choir.ogg
+    "01 Ohm 3 voices.wav" by ellenmentor, CC BY 4.0
+    https://freesound.org/people/ellenmentor/sounds/395402/
+
+heaven/groan.ogg
+    "elephant growls" by mokasza, CC BY 4.0
+    https://freesound.org/people/mokasza/sounds/810176/
+
+heaven/heart.ogg
+    "Heavy Heartbeat" by MickBoere, CC0
+    https://freesound.org/people/MickBoere/sounds/276578/
+
+heaven/shatter.ogg
+    "Glass Break" by unfa, CC0
+    https://freesound.org/people/unfa/sounds/221528/
+
+house/evening.ogg
+    "atmosphere-evening-birds.wav" by radwoc, CC0
+    https://freesound.org/people/radwoc/sounds/256784/
+
+house/unlock.ogg
+    "Unlocking Security Door.wav" by digifishmusic, CC BY 4.0
+    https://freesound.org/people/digifishmusic/sounds/43707/
+
+sfx/bell.ogg
+    "Church Bell" by CosmicEmbers, CC BY 3.0
+    https://freesound.org/people/CosmicEmbers/sounds/160689/
+
+sfx/boom.ogg
+    "grenade.wav" by ljudman, CC Sampling+ 1.0
+    https://freesound.org/people/ljudman/sounds/33245/
+
+sfx/crit.ogg
+    "Bone Crunch Fast.wav" by BrassKnucklesFilms, CC0
+    https://freesound.org/people/BrassKnucklesFilms/sounds/192146/
+
+sfx/gib.ogg
+    "Gore Impact - "LOT OF HEART"" by magnuswaker, CC0
+    https://freesound.org/people/magnuswaker/sounds/641046/
+
+sfx/gun_launcher.ogg
+    "M203 Grenade Launcher 1" by qubodup, CC0
+    https://freesound.org/people/qubodup/sounds/162402/
+
+sfx/gun_revolver.ogg
+    "357 Magnum Revolver Gunshot with Tail" by Shark_Anthony, CC0
+    https://freesound.org/people/Shark_Anthony/sounds/683175/
+
+sfx/gun_shotgun.ogg
+    "20 gauge shotgun gunshot" by michorvath, CC0
+    https://freesound.org/people/michorvath/sounds/427595/
+
+sfx/gun_smg.ogg
+    "9mm pistol shot" by michorvath, CC0
+    https://freesound.org/people/michorvath/sounds/427592/
+
+sfx/gurgle.ogg
+    "Stomach Gurgle 5.wav" by sribubba, CC0
+    https://freesound.org/people/sribubba/sounds/202949/
+
+sfx/hit.ogg
+    "Meat Slime Hit Layer 1" by qubodup, CC0
+    https://freesound.org/people/qubodup/sounds/877025/
+
+sfx/kill.ogg
+    "Wet Splat 1.mp3" by nebulasnails, CC0
+    https://freesound.org/people/nebulasnails/sounds/495118/
+
+sfx/roar.ogg
+    "lion.wav" by SGAK, CC0
+    https://freesound.org/people/SGAK/sounds/467762/
+
+sfx/snarl.ogg
+    "Wolf & Dog Aggressive" by EminYILDIRIM, CC BY 4.0
+    https://freesound.org/people/EminYILDIRIM/sounds/547368/
+
+sfx/thud.ogg
+    "Meat Slime Hit Layer 3" by qubodup, CC0
+    https://freesound.org/people/qubodup/sounds/877027/
+

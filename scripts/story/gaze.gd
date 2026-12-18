@@ -24,6 +24,10 @@ func enable(id: String, on: bool) -> void:
 	_things[id]["look"] = 0.0
 
 
+func is_on(id: String) -> bool:
+	return _things[id]["on"]
+
+
 # 0..1: how much of `id` you have taken in.
 func progress(id: String) -> float:
 	return _things[id]["look"] / _things[id]["hold"]

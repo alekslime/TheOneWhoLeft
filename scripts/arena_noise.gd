@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 # Shared noise for the arena shaders. The random values sit in a small texture instead of being
 # hashed per pixel: one lookup replaces four sin() calls, which integrated GPUs need.

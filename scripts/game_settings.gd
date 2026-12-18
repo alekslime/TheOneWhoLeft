@@ -9,6 +9,7 @@ const DEFAULTS := {
 	"resolution": 0.5,      # 3D render scale; the CRT effect hides most of the difference
 	"shake": 1.0,           # 0..1
 	"fullscreen": true,
+	"low_graphics": false,  # cheaper look for integrated GPUs (see _apply_low_graphics)
 }
 
 static var values: Dictionary = {}
@@ -69,3 +70,55 @@ static func apply(key: String, tree: SceneTree) -> void:
 		"shake":
 			if player:
 				player.shake_scale = v
+		"low_graphics":
+			_apply_low_graphics(tree, v)
+
+
+# LOW GRAPHICS, for integrated GPUs. Each change remembers the original value, so switching
+# back restores the level exactly. Measured on an Intel HD 530 (see tools/bench.gd).
+#  - omni/spot lights fade out beyond ~25 m instead of all lighting every pixel
+#  - the screen shader skips its sharpen pass (four extra full-screen reads)
+#  - the Breach's bloom stays off
+#  - particle systems emit half as much
+const LOW_LIGHT_FADE_BEGIN := 22.0
+const LOW_LIGHT_FADE_LENGTH := 6.0
+
+
+static func _apply_low_graphics(tree: SceneTree, low: bool) -> void:
+	var level: Node = tree.current_scene
+	if level == null:
+		return
+	for node in level.find_children("*", "", true, false):
+		if node is OmniLight3D or node is SpotLight3D:
+			_swap(node, "distance_fade_enabled", true, low)
+			_swap(node, "distance_fade_begin", LOW_LIGHT_FADE_BEGIN, low)
+			_swap(node, "distance_fade_length", LOW_LIGHT_FADE_LENGTH, low)
+		elif node is CPUParticles3D or node is GPUParticles3D:
+			_swap(node, "amount_ratio", 0.5, low)
+		elif node is CanvasItem and node.material is ShaderMaterial \
+				and (node.material as ShaderMaterial).shader != null \
+				and (node.material as ShaderMaterial).shader.resource_path.ends_with("crt.gdshader"):
+			var mat := node.material as ShaderMaterial
+			var key := "_low_sharpen"
+			if low and not mat.has_meta(key):
+				mat.set_meta(key, mat.get_shader_parameter("sharpen"))
+				mat.set_shader_parameter("sharpen", 0.0)
+			elif not low and mat.has_meta(key):
+				mat.set_shader_parameter("sharpen", mat.get_meta(key))
+				mat.remove_meta(key)
+		elif node.get("hell_glow") != null and node.has_method("_apply_look"):
+			_swap(node, "hell_glow", false, low)
+			var env: Environment = node.get("_env")
+			if env != null:      # the same rule as the builder's _apply_look
+				env.glow_enabled = node.get("hell_glow") and node.get("_cathedral") != null and float(node.get("_hell")) >= 0.99
+
+
+# Sets `prop` to `value` while `on`, and puts the original back when not.
+static func _swap(node: Object, prop: String, value: Variant, on: bool) -> void:
+	var key := "_low_" + prop
+	if on and not node.has_meta(key):
+		node.set_meta(key, node.get(prop))
+		node.set(prop, value)
+	elif not on and node.has_meta(key):
+		node.set(prop, node.get_meta(key))
+		node.remove_meta(key)

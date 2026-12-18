@@ -1,0 +1,370 @@
+extends Node
+# Plays the story levels from start to exit with a walking player and real physics: every door,
+# loop, portal, gravity change and fight on the way has to work. Enemies are killed as they come.
+#   godot --path . res://tools/story_test.tscn -- [cellar hooks ...]
+# With `die` the player also dies after every fight and before every boss, and goes on from the
+# checkpoint.
+# Prints PASS/FAIL per check and "RESULT n failed".
+
+const ALL := ["cellar", "hooks", "corridor", "rooms", "abattoir", "mansion", "breach", "stairway", "plaza"]
+
+var level: StoryLevel
+var player: CharacterBody3D
+var fails := 0
+var killing := true
+var dying := false
+var met := {}                        # encounter -> most enemies alive at once
+
+
+func _ready() -> void:
+	var ids := Array(OS.get_cmdline_user_args())
+	dying = ids.has("die")
+	ids.erase("die")
+	for id in ids if not ids.is_empty() else ALL:
+		print("== " + id)
+		StoryLevel.checkpoint = {}
+		_load("res://scenes/story/%s.tscn" % id)
+		met.clear()
+		await _frames(20)
+		_static_checks()
+		await call("_" + id)
+		_check("the exit was taken", level.leaving, str(player.global_position))
+		_check("the next scene exists", _next_ok())
+		level.free()
+		await _frames(3)
+	print("RESULT %d failed" % fails)
+	get_tree().quit(1 if fails else 0)
+
+
+func _load(path: String) -> void:
+	level = load(path).instantiate()
+	add_child(level)
+	player = level.player
+	player.set_process_input(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+# What dying does: the scene again from the file, and then whatever the checkpoint says.
+func _die(where: String) -> void:
+	if not dying:
+		return
+	var saved := StoryLevel.checkpoint.duplicate()
+	_check("%s: there is a checkpoint" % where, level.has_checkpoint())
+	if not level.has_checkpoint():
+		return
+	var path := level.scene_file_path
+	level.free()
+	await _frames(3)
+	_load(path)
+	await _frames(30)
+	var at: Vector3 = (saved["at"] as Transform3D).origin
+	_check("%s: back where it was" % where, player.global_position.distance_to(at) < 2.0, "%s, not %s" % [player.global_position, at])
+	_check("%s: the same way up" % where, player.grav_frame.y.dot((saved["grav_frame"] as Basis).y) > 0.99, str(player.grav_frame.y))
+	var wrong := ""
+	for n in saved["nodes"]:
+		var node := level.get_node(n)
+		if not node is Checkpoint and not node is Portal and str(node.checkpoint_state()) != str(saved["nodes"][n]):
+			wrong += " %s %s, was %s" % [n, node.checkpoint_state(), saved["nodes"][n]]
+	_check("%s: nothing forgotten" % where, wrong == "", wrong)
+
+
+func _check(what: String, ok: bool, info := "") -> void:
+	print(("PASS " if ok else "FAIL ") + what + ("  " + info if info and not ok else ""))
+	if not ok:
+		fails += 1
+
+
+func _next_ok() -> bool:
+	for x: LevelExit in level.find_children("*", "LevelExit", true, false):
+		if not ResourceLoader.exists(x.next_scene):
+			return false
+	return true
+
+
+func _static_checks() -> void:
+	var space := level.get_world_3d().direct_space_state
+	for e: Encounter in level.find_children("*", "Encounter", true, false):
+		for id in e.enemies:
+			if Encounter.entry(id).is_empty():
+				_check("%s knows '%s'" % [e.name, id], false)
+		for m: Node3D in e.find_children("*", "Marker3D", false, false):
+			var q := PhysicsRayQueryParameters3D.create(m.global_position + Vector3.UP * 1.2, m.global_position + Vector3.DOWN)
+			_check("%s: %s stands on a floor, not in a wall" % [e.name, m.name], space.intersect_ray(q).get("position", Vector3.INF).distance_to(m.global_position) < 0.3, str(m.global_position))
+
+
+func _physics_process(_delta: float) -> void:
+	if level == null or not is_instance_valid(level) or not killing:
+		return
+	player.current_health = player.max_health
+	for e: Encounter in level.find_children("*", "Encounter", true, false):
+		met[e.name] = maxi(met.get(e.name, 0), e.alive.size())
+		for enemy in e.alive:
+			if is_instance_valid(enemy) and enemy.is_inside_tree() and not enemy.get("is_dead"):
+				enemy.take_damage(100000.0)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+func _face(at: Vector3) -> void:
+	var to: Vector3 = player.grav_frame.inverse() * (at - player.camera.global_position)
+	player.global_basis = player.grav_frame * Basis(Vector3.UP, atan2(-to.x, -to.z))
+	player.pitch = atan2(to.y, Vector2(to.x, to.z).length())
+	player.head.rotation.x = player.pitch
+
+
+# Walk to `at`; gives up after `secs`.
+func _go(at: Vector3, secs := 12.0, stop := func(): return false) -> bool:
+	var t := 0.0
+	while t < secs:
+		var inv: Basis = player.grav_frame.inverse()
+		var to: Vector3 = inv * (at - player.global_position)
+		to.y = 0.0
+		if stop.call():
+			for i in 12:                     # a step clear of the doorway
+				var on: Vector3 = -player.global_basis.z * 5.0
+				player.velocity = on + player.grav_frame.y * player.velocity.dot(player.grav_frame.y)
+				await get_tree().physics_frame
+			return true
+		if to.length() < 0.6:
+			return true
+		var d := to.normalized() * 6.0
+		player.global_basis = player.grav_frame * Basis(Vector3.UP, atan2(-d.x, -d.z))
+		player.velocity = player.grav_frame * Vector3(d.x, (inv * player.velocity).y, d.z)
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	return false
+
+
+func _route(points: Array) -> void:
+	for p in points:
+		if not await _go(p):
+			_check("reached %s" % p, false, "stuck at %s" % player.global_position)
+			return
+
+
+func _won(nm: String, secs := 20.0) -> void:
+	var e: Encounter = level.find_child(nm, true, false)
+	var t := 0.0
+	while not e.done and t < secs:
+		await _frames(10)
+		t += 10.0 / Engine.physics_ticks_per_second
+	_check("%s won (%d enemies)" % [nm, e.enemies.size()], e.done and met.get(nm, 0) > 0, "started %s, alive %s" % [e.running, e.alive])
+	await _frames(80)                       # doors
+	await _die(nm)
+
+
+func _stare(at: Vector3, secs: float) -> void:
+	for i in int(secs * Engine.physics_ticks_per_second):
+		_face(at)
+		await get_tree().physics_frame
+
+
+func _cellar() -> void:
+	await _route([Vector3(0, 1, 4)])
+	await _go(Vector3(0, 4, 14), 6.0, func(): return player.global_position.z < -10)
+	_check("the stairs up lead back into the cellar", player.global_position.z < -10 and player.global_position.y < 2.0, str(player.global_position))
+	await _go(Vector3(-6, 1, -19.8))
+	await _route([Vector3(-6.3, 1, -8.5), Vector3(2, 1, -9)])
+	await _won("FirstBelievers")
+	await _route([Vector3(2, 1, -23.5), Vector3(5, 1, -24), Vector3(5, 1, -29), Vector3(2, 1, -30)])
+	await _won("Guests")
+	await _route([Vector3(2, 1, -37), Vector3(5, 1, -38.5)])
+	var loop: LoopTrigger = level.find_child("Loop", true, false)
+	await _go(Vector3(5, 1, -76), 30.0)
+	_check("the stairs down loop three times", loop.count == 3, str(loop.count))
+	await _go(Vector3(5, 1, -80), 4.0, func(): return level.leaving)
+
+
+func _hooks() -> void:
+	await _go(Vector3(0, 1, -2), 4.0, func(): return player.global_position.x > 30)
+	_check("the larder opens into the great hall", player.global_position.x > 30, str(player.global_position))
+	await _route([Vector3(60, 1, 25)])
+	await _die("the great hall")
+	await _route([Vector3(60, 1, 17)])
+	await _won("Ambush1")
+	await _route([Vector3(60, 1, 1)])
+	await _won("Ambush2")
+	await _route([Vector3(60, 1, -14)])
+	await _won("Ambush3")
+	await _go(Vector3(60, 1, -33), 6.0, func(): return player.global_position.x < 30)
+	_check("and out of the other side of the larder", player.global_position.x < 30, str(player.global_position))
+	await _go(Vector3(0, 1, -10.5), 4.0, func(): return level.leaving)
+
+
+func _corridor() -> void:
+	var loop: LoopTrigger = level.find_child("Loop", true, false)
+	await _go(Vector3(0, 1, -300), 60.0, func(): return loop.count >= 2 and player.global_position.z < -20)
+	_check("the corridor goes on", loop.count >= 2, str(loop.count))
+	await _frames(5)
+	var door: BehindYou = level.get_node("BehindYou")
+	var gap := door.global_position.z - player.global_position.z
+	_check("the door is behind you", gap > 4.0 and gap < 9.0, str(gap))
+	await _stare(door.global_position + Vector3.UP * 1.5, 0.5)
+	_check("it stays when you turn round", not loop.enabled)
+	await _go(door.global_position + Vector3(0, 0, 2), 12.0, func(): return level.leaving)
+
+
+func _abattoir() -> void:
+	await _route([Vector3(2.5, 1, 11.5)])
+	await _won("FloorFight")
+	await _route([Vector3(3.5, 1, 4), Vector3(3.5, 1, -8), Vector3(0, 1, -14)])
+	await _go(Vector3(0, 1, -19.4), 4.0, func(): return player.grav_frame.y.z > 0.9)
+	await _frames(40)
+	_check("the wall is a floor", player.grav_frame.y.z > 0.9, str(player.grav_frame.y))
+	await _go(Vector3(0, 20, -19), 6.0, func(): return player.grav_frame.y.y < -0.9)
+	_check("then the ceiling is", player.grav_frame.y.y < -0.9, "%s %s" % [player.grav_frame.y, player.global_position])
+	await _frames(60)
+	await _go(Vector3(1, 13, -12))
+	await _won("FromBelow")
+	_check("standing on the ceiling", player.global_position.y > 11.5, str(player.global_position))
+	await _route([Vector3(0, 13, 17)])
+	await _go(Vector3(0, 13, 21.5), 4.0, func(): return level.leaving)
+
+
+func _mansion() -> void:
+	await _go(Vector3(0, 1, -40), 10.0, func(): return player.global_position.z > 9.0 and level.get_node("Gallery/NorthEnd").count > 0)
+	_check("the hall goes on", player.global_position.z > 5.0, str(player.global_position))
+	await _route([Vector3(0, 1, 7), Vector3(6.3, 1, 7), Vector3(6.3, 1, 4.5)])
+	await _go(Vector3(6.3, 1, 0), 4.0, func(): return player.global_position.x > 200)
+	_check("the wardrobe makes you small", player.global_position.x > 200, str(player.global_position))
+	await _route([Vector3(306, 1, 9.6)])
+	await _go(Vector3(320, 1, 9.6), 5.0, func(): return player.global_position.x < 200)
+	_check("the dollhouse is the ballroom", player.global_position.z < -40, str(player.global_position))
+	await _route([Vector3(0, 1, -47)])
+	await _die("the Hostess")
+	await _route([Vector3(0, 1, -50.5)])
+	var w: WifeScene = level.get_node("WifeScene")
+	await _frames(5)
+	_check("the scene starts", w.state == WifeScene.State.HAUNT, str(w.state))
+	player.current_health = 60.0
+	killing = false
+	var t := 0.0
+	while w.state != WifeScene.State.RUSH and t < 10.0:     # ignore her
+		_face(player.global_position + Vector3(0, 0, 50))
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	_check("ignored, she comes for you", w.state == WifeScene.State.RUSH)
+	killing = true
+	t = 0.0
+	while w.state != WifeScene.State.GONE and t < 60.0:
+		_face(w.ghost.global_position + Vector3.UP * 1.2)
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	_check("looked at, she lets go (%.0f s)" % t, w.state == WifeScene.State.GONE, "round %d" % w.round_no)
+	await _frames(330)
+	await _route([Vector3(0, 1, -74)])
+	await _go(Vector3(0, 1, -78), 5.0, func(): return level.leaving)
+
+
+func _breach() -> void:
+	await _route([Vector3(0, 1, 17)])
+	await _won("Keepers")
+	await _won("Warden", 30.0)
+	await _route([Vector3(0, 1, -10)])
+	await _go(Vector3(0, 1, -27), 5.0, func(): return level.leaving)
+
+
+func _stairway() -> void:
+	var loop: LoopTrigger = level.get_node("Loop")
+	await _route([Vector3(0, 1, 5.5), Vector3(5.2, 1, 5.2)])
+	var turn := [Vector3(5.2, 0, -5.2), Vector3(-5.2, 0, -5.2), Vector3(-5.2, 0, 5.2), Vector3(5.2, 0, 5.2)]
+	for i in 4:
+		await _route(turn)
+	_check("the stair loops", loop.count >= 1, str(loop.count))
+	_check("between the second turn and the third", absf(player.global_position.y - 16.0) < 5.0, str(player.global_position))
+	await _go(Vector3(3.4, 0, 3.4), 3.0)
+	var kid: Ghost = level.get_node("Daughter")
+	await _stare(kid.global_position + Vector3.UP * 0.8, 12.0)
+	_check("she is seen from above", not loop.enabled, str(player.global_position))
+	await _route([Vector3(5.2, 0, 5.2)])
+	for i in 3:
+		if player.global_position.y < 29.0:
+			await _route(turn)
+	await _go(Vector3(5.2, 0, -5), 6.0, func(): return level.leaving)
+
+
+func _plaza() -> void:
+	await _route([Vector3(2, 1, 11)])
+	await _won("Choir")
+	await _route([Vector3(0, 1, 2), Vector3(0, 1, -24)])
+	await _go(Vector3(0, 1, -34), 4.0, func(): return player.global_position.z > 0)
+	_check("the far arch is the near arch", player.global_position.z > 15.0, str(player.global_position))
+	await _route([Vector3(0, 1, 21)])
+	await _won("ChoirAgain")
+	await _route([Vector3(-1, 1, 4), Vector3(-12, 1, 3), Vector3(-12, 1, 0)])
+	await _go(Vector3(-17, 1, 0), 4.0, func(): return player.global_position.x > 100)
+	_check("the rotunda is inside the shrine", player.global_position.x > 100, str(player.global_position))
+	await _route([Vector3(226, 1, 0)])
+	await _die("the Wheel")
+	await _route([Vector3(219, 1, 0)])
+	var w: WheelFight = level.get_node("WheelFight")
+	var t := 0.0
+	while not w.wheel.is_dead and t < 60.0:
+		for r in w.wheel._rings:
+			for eye in r[4]:
+				if eye.awake and not eye.is_dead:
+					eye.take_damage(1000.0)
+		if w.wheel._heart_body.collision_layer:
+			w.wheel._heart_body.take_damage(1000.0)
+		await _frames(5)
+		t += 5.0 / Engine.physics_ticks_per_second
+	_check("the wheel goes blind (%.0f s)" % t, w.wheel.is_dead, str(w.wheel.state))
+	await _frames(400)
+	await _route([Vector3(212, 1, 14), Vector3(186, 1, 14), Vector3(178, 1, 0), Vector3(166, 1, 0)])
+	await _go(Vector3(159.5, 1, 0), 5.0, func(): return level.leaving)
+
+
+func _rooms() -> void:
+	# Round the pillar: the first time there is no door, two sheets on there is.
+	await _route([Vector3(4.5, 1, 5), Vector3(4.5, 1, 1.2)])
+	var q := PhysicsRayQueryParameters3D.create(player.camera.global_position, player.camera.global_position + Vector3(0, 0, -20))
+	q.exclude = [player]
+	var shot := Portal.cast(player.get_world_3d().direct_space_state, q)
+	_check("shots go through", shot["path"].size() == 2 and shot["position"].x > 50, str(shot))
+	await _go(Vector3(4.5, 1, -20), 3.0, func(): return player.global_position.x > 50)
+	_check("the pillar's other side is another room", absf(player.global_position.x - 64.5) < 1.0, str(player.global_position))
+	var o := Vector3(60, 0, 0)
+	await _route([o + Vector3(4.5, 1, -4.5), o + Vector3(-3.4, 1, -4.5), o + Vector3(-3.4, 1, 4.5), o + Vector3(4.5, 1, 4.5)])
+	await _go(o + Vector3(4.5, 1, -20), 4.0, func(): return player.global_position.x > 110)
+	await _route([Vector3(124, 1, -4.5), Vector3(120, 1, -5)])
+	await _go(Vector3(120, 1, -9), 4.0, func(): return player.global_position.z > 100)
+	_check("the third room has a door", player.global_position.z > 100, str(player.global_position))
+	var a := Engine.get_physics_frames()
+	await _route([Vector3(-5, 1, 208)])
+	await _go(Vector3(-5, 1, 100), 3.0, func(): return player.global_position.x > 30)
+	await _go(player.global_position + Vector3(0, 0, -30), 4.0, func(): return player.global_position.x < 30)
+	_check("the long tunnel is short", player.global_position.z < 195.5 and player.global_position.x < 0, str(player.global_position))
+	await _route([Vector3(5, 1, 190), Vector3(5, 1, 196.5)])
+	await _go(Vector3(5, 1, 300), 2.0, func(): return player.global_position.x > 30)
+	a = Engine.get_physics_frames()
+	await _go(player.global_position + Vector3(0, 0, 60), 12.0, func(): return player.global_position.x < 30)
+	_check("the short tunnel is long", player.global_position.z > 200 and Engine.get_physics_frames() - a > 200, "%s %d" % [player.global_position, Engine.get_physics_frames() - a])
+	await _go(Vector3(5, 1, 100), 3.0, func(): return player.global_position.x > 30)
+	await _go(player.global_position + Vector3(0, 0, -60), 12.0, func(): return player.global_position.x < 30)
+	await _route([Vector3(5, 1, 192), Vector3(0, 1, 190)])
+	await _go(Vector3(0, 1, 180), 3.0, func(): return player.global_position.z < 0)
+	_check("into the cube", player.global_position.z < -190, str(player.global_position))
+	await _route([Vector3(1, 1, -203)])
+	await _go(Vector3(0, 1, -210), 3.0, func(): return player.grav_frame.y.x > 0.9)
+	_check("the west wall is the floor", player.grav_frame.y.x > 0.9, str(player.grav_frame.y))
+	await _route([Vector3(-4, 5, -199)])
+	await _frames(20)
+	_check("standing on it", player.is_on_floor() and player.global_position.x < -3.5, str(player.global_position))
+	await _route([Vector3(-4, 5, -203)])
+	await _go(Vector3(-4, 5, -210), 3.0, func(): return player.grav_frame.y.y < -0.9)
+	await _frames(20)
+	_check("then the ceiling", player.is_on_floor() and player.global_position.y > 8.0, str(player.global_position))
+	await _route([Vector3(4.2, 9, -202), Vector3(3, 9, -203.5)])
+	await _go(Vector3(3, 9, -210), 3.0, func(): return player.global_position.z < -300)
+	_check("and upright again in the box room", player.global_position.z < -300 and player.grav_frame.y.y > 0.99, "%s %s" % [player.global_position, player.grav_frame.y])
+	await _route([Vector3(2.6, 1, -398), Vector3(2.6, 1, -403), Vector3(0, 1, -403.5)])
+	await _go(Vector3(0, 1, -410), 3.0, func(): return player.global_position.z < -500)
+	await _go(Vector3(0, 1, -600), 10.0)
+	for i in 900:
+		if not level.leaving:
+			await get_tree().physics_frame
+	var well: Portal = level.get_node("Well/Down")
+	_check("you fall for a while (%d times)" % well.count, well.count == 14)

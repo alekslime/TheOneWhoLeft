@@ -262,7 +262,7 @@ func _woods(bark: Material) -> void:
 		_scatter(tree[1], leaves, places)
 
 
-# The old tree beside the house, with the swing you made.
+# The old tree beside the house, with a swing on it.
 func _swing_tree(m: Material) -> void:
 	var tree := _tree(6.4, 0.42)
 	var at := Transform3D(Basis.IDENTITY, Vector3(-7.6, 0, 8.2))

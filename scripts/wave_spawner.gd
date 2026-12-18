@@ -16,6 +16,7 @@ signal wave_started(wave: int, enemy_count: int)
 signal wave_cleared(wave: int)
 signal intermission_started(next_wave: int, seconds: float)
 signal run_ended(wave: int)
+signal boss_defeated(wave: int)       # the wave's boss is dead (its helpers may still be alive)
 
 # --- TIMING ---
 @export var first_wave_delay: float = 2.0
@@ -47,7 +48,7 @@ signal run_ended(wave: int)
 @export var arena_cover_count: int = 12
 
 # --- DEBUG ---
-@export var debug_log: bool = true           # prints spawn info to the Output panel
+@export var debug_log: bool = false          # prints spawn info to the Output panel
 
 # --- REWARDS / DROPS ---
 @export var clear_heal: float = 5.0          # HP restored instantly when a wave is cleared (kills heal you too)
@@ -102,7 +103,7 @@ const BOSS_CALL_COUNT: int = 4
 var boss_first: int = BOSS_FIRST
 var boss_every: int = BOSS_EVERY
 var boss_title: String = "THE WARDEN"
-var boss_subtitle: String = "It kept the others in."
+var boss_subtitle: String = "He was on duty the night you left."
 var boss_make: Callable
 
 enum State { WAITING, ACTIVE, STOPPED }
@@ -435,6 +436,7 @@ func _update_boss() -> void:
 		return
 	if not is_instance_valid(boss) or boss.is_dead:
 		boss = null
+		boss_defeated.emit(wave)
 		return
 	if _boss_calls < BOSS_CALLS.size() and boss.current_health / boss.max_health <= float(BOSS_CALLS[_boss_calls]):
 		_boss_calls += 1
@@ -443,7 +445,7 @@ func _update_boss() -> void:
 			for i in BOSS_CALL_COUNT:
 				_queue.append(helpers[0])
 		if GameManager.juice:
-			GameManager.juice.play("tell", -2.0, 0.45, 0.0)
+			GameManager.juice.play("roar", -2.0, 0.8, 0.0)
 
 
 func _prune_alive() -> void:

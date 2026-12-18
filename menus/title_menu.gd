@@ -1,0 +1,118 @@
+extends Control
+# The title screen: the butterfly, and the way in. Everything is built here in code.
+# BEGIN starts the story in the House, CHAPTERS jumps to any place in it (story/chapters.gd) and
+# ENDLESS is the wave arenas.
+
+const FONT := preload("res://assets/font/DeadSecretary.ttf")
+const LOGO := preload("res://docs/branding/Logo1-negative.png")
+const BONE := Color(0.92, 0.89, 0.82)
+const BLOOD := Color(0.9, 0.12, 0.08)
+const INK := Color8(13, 14, 18)          # the logo's own background
+const Places := preload("res://scripts/story/chapters.gd")
+
+var _main: VBoxContainer
+var _chapters: VBoxContainer
+var _endless: VBoxContainer
+var _curtain: ColorRect
+
+
+func _ready() -> void:
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+
+	var bg := ColorRect.new()
+	bg.color = INK
+	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(bg)
+
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 120)
+	add_child(row)
+
+	var logo := TextureRect.new()
+	logo.texture = LOGO
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = Vector2(760, 760)
+	logo.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(logo)
+
+	var menus := Control.new()
+	menus.custom_minimum_size = Vector2(460, 0)
+	row.add_child(menus)
+	_main = _column(menus)
+	_chapters = _column(menus)
+	_endless = _column(menus)
+
+	_button(_main, "BEGIN", _go.bind(Places.STORY["THE HOUSE"]))
+	_button(_main, "CHAPTERS", _show.bind(_chapters))
+	_button(_main, "ENDLESS", _show.bind(_endless))
+	_button(_main, "QUIT", get_tree().quit)
+	for page in [[_chapters, Places.STORY, 42], [_endless, Places.ENDLESS, 64]]:
+		for place in page[1]:
+			_button(page[0], place, _go.bind(page[1][place]), page[2])
+		_button(page[0], "BACK", _show.bind(_main), page[2])
+	_chapters.add_theme_constant_override("separation", 8)
+
+	_curtain = ColorRect.new()
+	_curtain.color = Color.BLACK
+	_curtain.mouse_filter = MOUSE_FILTER_IGNORE
+	_curtain.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(_curtain)
+	create_tween().tween_property(_curtain, "color:a", 0.0, 1.6)
+	_show(_main)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and (_chapters.visible or _endless.visible):
+		_show(_main)
+		get_viewport().set_input_as_handled()
+
+
+func _show(page: VBoxContainer) -> void:
+	for p in [_main, _chapters, _endless]:
+		p.visible = p == page
+	var first: Button = page.get_child(0)
+	first.grab_focus.call_deferred()
+
+
+func _go(scene: String) -> void:
+	StoryLevel.checkpoint = {}
+	for page in [_main, _chapters, _endless]:
+		page.visible = false
+	_curtain.mouse_filter = MOUSE_FILTER_STOP
+	await create_tween().tween_property(_curtain, "color:a", 1.0, 0.8).finished
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	get_tree().change_scene_to_file(scene)
+
+
+func _column(parent: Control) -> VBoxContainer:
+	var col := VBoxContainer.new()
+	col.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 18)
+	parent.add_child(col)
+	return col
+
+
+func _button(parent: Control, text: String, action: Callable, size := 64) -> Button:
+	var btn := Button.new()
+	btn.text = text
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn.add_theme_font_override("font", FONT)
+	btn.add_theme_font_size_override("font_size", size)
+	btn.add_theme_color_override("font_color", BONE)
+	btn.add_theme_color_override("font_outline_color", Color.BLACK)
+	btn.add_theme_constant_override("outline_size", 10)
+	for state in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		btn.add_theme_color_override(state, BLOOD)
+	for state in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		btn.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	btn.mouse_entered.connect(btn.grab_focus)
+	btn.pressed.connect(action)
+	parent.add_child(btn)
+	return btn

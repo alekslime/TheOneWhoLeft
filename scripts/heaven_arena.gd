@@ -297,7 +297,6 @@ var _rotunda: Node3D
 var _room: int = 0                 # 0 = plaza, 1 = rotunda
 var _way_open: bool = false
 var _shadow_mesh: PlaneMesh
-static var _choir: AudioStreamWAV    # kept, so a restart does not make it again
 
 @onready var _spawner: Node = $WaveSpawner
 @onready var _player: CharacterBody3D = $Player
@@ -357,7 +356,7 @@ func _ready() -> void:
 
 
 func _announce() -> void:
-	_spawner.get_node("WaveHUD").announce("HEAVEN", "Nobody came to meet you.")
+	_spawner.get_node("WaveHUD").announce("HEAVEN", "It was only ever the guard tower.")
 
 
 # ── Moving between the rooms ─────────────────────────────────────────────────
@@ -374,7 +373,7 @@ func _on_wave_cleared(wave: int) -> void:
 
 
 func _on_ring_broken(left: int) -> void:
-	_spawner.get_node("WaveHUD").announce("", ["Its heart is open.", "One ring left. It is angry now.", "The second ring opens its eyes."][left])
+	_spawner.get_node("WaveHUD").announce("", ["It cannot see you. Shoot the heart.", "One ring left. Now it is afraid.", "One ring blind. It opens the next."][left])
 
 
 func _on_wheel_died() -> void:
@@ -403,7 +402,7 @@ func _enter_room(room: int) -> void:
 	_spawner.time_left = 3.5
 	_spawner.full_clear_wave = _spawner.wave + WAVES_PER_ROOM
 	if room == 1:
-		_spawner.get_node("WaveHUD").announce("THE ROTUNDA", "It has been watching the whole time.")
+		_spawner.get_node("WaveHUD").announce("THE ROTUNDA", "It has not blinked since you left.")
 	else:
 		_spawner.get_node("WaveHUD").announce("HEAVEN", "The sun has not moved.")
 	await get_tree().create_timer(1.6).timeout      # once the doors have met
@@ -917,39 +916,19 @@ func _build_feathers() -> void:
 
 
 # ── Sound ────────────────────────────────────────────────────────────────────
-# A far-off choir: one held chord that swells slowly. Made at load, so there is no file for it.
+# A far-off choir: three real voices holding a chord (assets/sounds/heaven/choir.ogg, two takes
+# offset so it never breathes out), looped.
 
 func _build_sound() -> void:
-	if _choir == null:
-		_choir = _make_choir()
+	var path := "res://assets/sounds/heaven/choir.ogg"
+	if not ResourceLoader.exists(path):
+		return
+	var choir: AudioStreamOggVorbis = (load(path) as AudioStreamOggVorbis).duplicate()
+	choir.loop = true
 	var player := AudioStreamPlayer.new()
 	player.name = "Choir"
-	player.stream = _choir
-	player.volume_db = -20.0
+	player.stream = choir
+	player.volume_db = -22.0
 	player.autoplay = true
 	add_child(player)
 
-
-func _make_choir() -> AudioStreamWAV:
-	const RATE := 4000               # plenty for notes below 500 Hz, and quick to make
-	const SECONDS := 8
-	var voices: Array = []
-	for note in [110.0, 164.75, 220.0, 277.25, 329.75, 493.875]:
-		for detune in [-0.25, 0.25]:
-			# Every voice and swell fits the loop a whole number of times, so it has no seam.
-			voices.append([note + detune, _rng.randi_range(1, 3) / float(SECONDS), _rng.randf() * TAU, 0.5 / sqrt(note / 110.0)])
-	var data := PackedByteArray()
-	data.resize(RATE * SECONDS * 2)
-	for i in RATE * SECONDS:
-		var t := float(i) / RATE
-		var x := 0.0
-		for v in voices:
-			x += sin(TAU * v[0] * t) * v[3] * (0.55 + 0.45 * sin(TAU * v[1] * t + v[2]))
-		data.encode_s16(i * 2, int(clampf(x * 0.16, -1.0, 1.0) * 32000.0))
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = RATE
-	wav.data = data
-	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	wav.loop_end = RATE * SECONDS
-	return wav

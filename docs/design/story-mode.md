@@ -1,0 +1,99 @@
+# Story mode
+
+Status: **first playable version of every level is built** (`scenes/story/`, in the order below).
+Waves stay in the game as their own menu entry (ENDLESS).
+
+Decided by the owner: all four space tricks; enemies placed at points, not waves; levels that can be
+edited in the editor; a loud, simple myth in the manner of DOOM, DUSK and ULTRAKILL, told clearly.
+
+## Nobody leaves Hell. One man did.
+
+- **He** is the only soul who ever walked out of Hell. Nobody there knows his name, so they call him
+  The One Who Left. He has hidden in a farmhouse for nine years, with the hole he climbed out of behind
+  a locked door.
+- **The Wheel** built Hell as a prison and watches every soul in it. It blinked once, when the Hostess
+  drew its eye, and that is when he got out. It has not closed an eye since.
+- **Why he goes back:** they have found him. He goes down to put out every eye the Wheel has, so that
+  everybody can walk out.
+- **Why the rooms are wrong:** after he escaped, Hell was rebuilt so that no road leads out.
+
+Rules for new lines: short and mean. Nobody knows his name or his face. The Wheel is "it". Say plainly
+where he is and who is in the way. No family, no war, no guilt.
+
+## Story outline
+
+| Level | What it is | Space | Fight |
+|---|---|---|---|
+| **The House** | His hiding place. Somebody has been in it, and something is lying in his bed | | none |
+| **The Cellar** | The believers dig toward his house from here. They were promised freedom for him | loop: the stairs up lead back down | believers, one at a time |
+| **The Hall of Hooks** | Those who tried to follow him | bigger inside: a cupboard holds it | ambushes at three points |
+| **The Corridor** | The letters they sent him | loop and gaze: the way out is behind you | none |
+| **The Rooms** | The part of Hell that was rebuilt | a pillar round into another room, two tunnels, a cube walked on all sides, a room in a box, a floor that keeps giving way | none |
+| **The Abattoir** | Prisoners go in, guards come out | gravity: up the wall, onto the ceiling | the biggest of Hell |
+| **The Guest House** | A trap in the shape of a home | recursive: a hall with no ends; the wardrobe makes you small, the dollhouse is the ballroom | the Hostess: cannot be shot, only moves when you look away |
+| **The Breach** | The prison yard | open sky | the Warden, who was on duty that night and was punished for it |
+| **The Stairway** | The kid who climbed out behind him got this far. She knows the way up | loop: it climbs until you look down the middle | none |
+| **Heaven** | Nobody is in it. It was only ever the guard tower | the avenue's far arch is its near arch; a guard post for one holds the rotunda | two groups, then the Wheel |
+| **Ending** | Every door in Hell opens. They walk out past him, and he is the last to leave | | |
+
+Names in the code are older than the story: `WifeScene` is the Hostess, `DaughterStairs` the kid.
+
+## How each space trick works (and what it costs)
+
+| Trick | How | Cost on integrated GPUs |
+|---|---|---|
+| Impossible loop | Invisible trigger plus an instant teleport between two identical-looking spots. No rendering trick. | Free |
+| Bigger on the inside | A portal: a second camera looks straight through the opening (off-axis, its near plane is the opening), plus a seamless teleport when you cross. | One extra render per portal in sight, 5 at most per frame (2 with LOW GRAPHICS). |
+| Recursive | The same, for the portals those cameras see, up to four deep; beyond that last frame's picture. | Takes from the same 5. |
+| Invisible portal | A portal as large as the whole cross-section, with the room built the same on both sides. No frame, so nobody sees it. | As above. |
+| Gravity shift | Rotate the player's up direction (and the camera) along authored surfaces. | Free to render. It needs changes to `player.gd` movement, which today assumes up is +Y. |
+
+All of them are built as **reusable nodes** (`Portal`, `LoopTrigger`, `GravityZone`) that you drop
+into a scene in the editor and wire with exported properties.
+
+## Editing the levels
+
+Open a scene in `scenes/story/` and move things. All of it is made of these nodes, with their settings in
+the inspector (add one with "Add Child Node" and its name):
+
+| Node | What it is |
+|---|---|
+| `KitBlock` | a wall, floor or box: size, surface, flesh, blood, solid |
+| `KitStairs` | a flight of stairs with a smooth ramp under it |
+| `KitDoor` | a block that slides up; fights open and close it |
+| `KitProp` | barrel, sack, bottle rack, table, chair, bed, portrait, torch, lamp, candle, brazier, carcasses, column, arch |
+| `EyeSwarm` | eyes on a wall that follow you |
+| `Encounter` | a fight: who (`enemies`), where (its Marker3D children), what starts it (`trigger`), which doors shut (`lock`) and open (`reward`), which fight must come first (`after`), what is said when it begins (`lines`) |
+| `Checkpoint` | walk in and the level is saved: for the last steps before a boss |
+| `GazePoint` | something to look at, and what is said |
+| `StoryTrigger` | lines said when you walk in |
+| `LevelExit` | the way to the next scene |
+| `Portal`, `LoopTrigger`, `GravityZone` | the space tricks |
+| `Ghost`, `WifeScene`, `WheelFight`, `BehindYou`, `DaughterStairs` | one-off pieces of the story |
+
+The root is a `StoryLevel` (title, opening lines, ambience). The retro screen of all of them is
+`scenes/story/grade.tscn`.
+
+**Checkpoints.** Every `Encounter` won is one (switch it off with its `checkpoint` setting), and so is every
+`Checkpoint` area. Dying brings you back there with full health and ammunition; fights already won stay won.
+A new node whose state matters after a respawn needs `checkpoint_state()` and `restore_checkpoint()`.
+
+- `tools/story_test.tscn -- die` dies after every fight and goes on from the checkpoint; `tools/death_test.tscn`
+  does it once for real, through the death screen.
+- `tools/story_test.tscn` plays every level from start to exit. Run it after an edit. Its walking routes are
+  fixed, so moving a wall into one needs a new route.
+- `tools/house_test.tscn` does the same for the House, and `tools/body_test.tscn` checks that your own body never blocks your view.
+- `tools/story_tour.tscn -- out=<dir>` takes pictures of them (`clean` hides the HUD, `fight` starts the fights); `tools/house_tour.tscn` does the House.
+- `tools/make_story_levels.tscn -- cellar` laid the levels out the first time. Running it again
+  **overwrites** that level, edits included.
+
+## Menu
+
+`BEGIN` (story from the House) · `CHAPTERS` (every level above, all open) · `ENDLESS` (today's
+wave mode, Hell or Heaven) · `QUIT`.
+
+## Still open
+
+- No boss bar for the Warden, the Hostess or the Wheel in story mode (the bar belongs to the wave HUD).
+- Checkpoints last until you quit the game; the title screen has no CONTINUE.
+- Difficulty is a first guess. It has only been tested by a script that cannot die.
