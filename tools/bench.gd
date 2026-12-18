@@ -7,7 +7,7 @@ extends Node
 
 const GameSettings := preload("res://scripts/game_settings.gd")
 
-var _args := {"scene": "", "stage": "-1", "warm": "4", "secs": "10", "shot": "", "set": "", "tag": ""}
+var _args := {"scene": "", "stage": "-1", "warm": "4", "secs": "10", "shot": "", "set": "", "tag": "", "exp": ""}
 
 
 func _ready() -> void:
@@ -31,6 +31,7 @@ func _run() -> void:
 	get_tree().current_scene = scene
 	await get_tree().process_frame
 	await get_tree().process_frame
+	_freeze_input(scene)
 	var spawner: Node = scene.get_node_or_null("WaveSpawner")
 	if spawner != null:
 		spawner.set_process(false)
@@ -39,7 +40,16 @@ func _run() -> void:
 		await get_tree().create_timer(0.5).timeout
 		_jump(spawner, stage)
 
+	if _args["exp"] != "":
+		await get_tree().create_timer(1.0).timeout
+		for e in _args["exp"].split(",", false):
+			_experiment(scene, e)
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
 	await get_tree().create_timer(float(_args["warm"])).timeout
+	_freeze_input(scene)
+	var gpu := 0.0
+	var cpu := 0.0
 	var times: PackedFloat32Array = []
 	var draws := 0.0
 	var prims := 0.0
@@ -53,6 +63,8 @@ func _run() -> void:
 		last = now
 		draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 		prims += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
+		cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
 	times.remove_at(0)
 	var n := times.size()
 	var sorted := times.duplicate()
@@ -62,8 +74,8 @@ func _run() -> void:
 		total += t
 	var avg := total / n
 	var p99: float = sorted[mini(n - 1, int(n * 0.99))]
-	print("RESULT %s stage=%s frames=%d avg_ms=%.2f fps=%.1f p99_ms=%.2f draws=%d prims=%dk vram=%dMB" % [
-		_args["tag"] if _args["tag"] != "" else _args["scene"].get_file(), _args["stage"], n, avg, 1000.0 / avg, p99,
+	print("RESULT %s stage=%s frames=%d avg_ms=%.2f fps=%.1f p99_ms=%.2f gpu_ms=%.2f cpu_ms=%.2f draws=%d prims=%dk vram=%dMB" % [
+		_args["tag"] if _args["tag"] != "" else _args["scene"].get_file(), _args["stage"], n, avg, 1000.0 / avg, p99, gpu / n, cpu / n,
 		int(draws / n), int(prims / n / 1000.0),
 		int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)])
 	if _args["shot"] != "":
@@ -89,3 +101,71 @@ func _jump(spawner: Node, k: int) -> void:
 	player.look_at(at + root.global_basis.z, Vector3.UP)
 	player.rotation.x = 0.0
 	player.rotation.z = 0.0
+
+
+# Switches one suspect off, to see what it costs. Not used by the game.
+func _experiment(scene: Node, e: String) -> void:
+	var all := scene.find_children("*", "", true, false)
+	match e:
+		"nocrt":
+			for n in all:
+				if n is ColorRect and n.material is ShaderMaterial:
+					n.visible = false
+		"noshadow":
+			for n in all:
+				if n is Light3D:
+					n.shadow_enabled = false
+		"noomni":
+			for n in all:
+				if n is OmniLight3D or n is SpotLight3D:
+					n.visible = false
+		"nosun":
+			for n in all:
+				if n is DirectionalLight3D:
+					n.visible = false
+		"noparticles":
+			for n in all:
+				if n is CPUParticles3D or n is GPUParticles3D:
+					n.visible = false
+		"nofog", "nosky", "noglow", "nossr", "noenv":
+			var we: WorldEnvironment = scene.find_children("*", "WorldEnvironment", true, false)[0]
+			var env := we.environment
+			if e == "nofog": env.fog_enabled = false
+			if e == "nosky": env.background_mode = Environment.BG_COLOR
+			if e == "noglow": env.glow_enabled = false
+			if e == "nossr": env.ssr_enabled = false
+			if e == "noenv": we.environment = null
+		"nograin":
+			var g := scene.get_node_or_null("CanvasLayer/ColorRect")
+			if g != null:
+				g.visible = false
+		"nohud":
+			for n in all:
+				if n is CanvasLayer:
+					n.visible = false
+		"nomesh":
+			for n in all:
+				if n is GeometryInstance3D and not n is Light3D:
+					n.visible = false
+		_:
+			if e.begins_with("scale:"):
+				get_viewport().scaling_3d_scale = float(e.split(":")[1])
+			else:
+				push_warning("bench: unknown experiment " + e)
+
+
+# The window would otherwise take real mouse and keyboard input: same view every run.
+func _freeze_input(scene: Node) -> void:
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	for n in scene.find_children("*", "", true, false):
+		n.set_process_input(false)
+		n.set_process_unhandled_input(false)
+		n.set_process_unhandled_key_input(false)
+	var player: Node3D = get_tree().get_first_node_in_group("player")
+	if player != null:
+		var head: Node3D = player.get_node_or_null("Head")
+		if head != null:
+			head.rotation.x = 0.0
+		var cam: Node3D = player.get_node_or_null("Head/Camera3D")
+		if cam != null:
+			cam.rotation.x = 0.0
