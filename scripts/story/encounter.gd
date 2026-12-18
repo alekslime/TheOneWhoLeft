@@ -22,6 +22,8 @@ const PICKUP := preload("res://pickupable/HealthPickup.tscn")
 @export var reward: Array[KitDoor] = []
 @export var delay := 0.35                    # seconds between arrivals
 @export var first_delay := 0.5
+## Winning it is a checkpoint. Off for the waves inside a boss fight.
+@export var checkpoint := true
 ## Said when it begins.
 @export var lines: PackedStringArray = []
 @export_enum("none:-1", "small:0", "medium:1", "large:2") var health_drop := 1
@@ -116,3 +118,17 @@ func _finish() -> void:
 		p.setup(health_drop, _last_at)
 		get_parent().add_child(p)
 	cleared.emit()
+	var level := StoryLevel.of(self)
+	if level and checkpoint:
+		level.save_checkpoint.call_deferred()      # after whatever `cleared` has started
+
+
+# For checkpoints (story_level.gd). A fight that was going on begins again.
+func checkpoint_state() -> Variant:
+	return [done, running]
+
+
+func restore_checkpoint(was: Variant) -> void:
+	done = was[0]
+	if was[1]:
+		start.call_deferred()

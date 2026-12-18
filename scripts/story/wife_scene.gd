@@ -38,6 +38,8 @@ func _ready() -> void:
 	_level = StoryLevel.of(self)
 	_spots = find_children("*", "Marker3D", false)
 	_fights = find_children("*", "Encounter", false)
+	for f: Encounter in _fights:
+		f.checkpoint = false
 
 
 func start() -> void:
