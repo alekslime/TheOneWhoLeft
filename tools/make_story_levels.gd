@@ -674,7 +674,7 @@ func _stairway() -> void:
 
 
 func _plaza() -> void:
-	_level("HEAVEN", ["This is where you sent her, when she asked where you had gone."], -1,
+	_level("HEAVEN", ["Heaven. There is nobody in it. There never was."], -1,
 		Vector3(0, 1, 24), Color(0.8, 0.74, 0.7), 0.42, Color(0.86, 0.82, 0.76), 0.004, true)
 	var Arena := preload("res://scripts/heaven_arena.gd")
 	var sun: DirectionalLight3D = root.get_node("Sun")
@@ -714,7 +714,7 @@ func _plaza() -> void:
 		_block(g, "Fallen", p + Vector3(0, 0.6, 0), Vector3(4.5, 1.2, 1.4), "marble").rotation.y = p.z * 0.3
 	var f1 := _fight(g, "Choir", ["ranged", "believer", "ranged", "believer", "fast"],
 		[Vector3(-6, 0, -12), Vector3(6, 0, -12), Vector3(0, 0, -20)], Vector3(0, 1.5, 12), Vector3(32, 3, 2), [], [], 1)
-	_say(g, "SameAvenue", Vector3(0, 1.5, -27), Vector3(16, 3, 1.5), ["The avenue goes on. It is the same avenue. She only drew one."])
+	_say(g, "SameAvenue", Vector3(0, 1.5, -27), Vector3(16, 3, 1.5), ["They promised people this place. It is one street, and it goes round."])
 	var f2 := _fight(g, "ChoirAgain", ["choirmaster", "ranged", "bound", "fast", "fast", "ranged", "frenzied"],
 		[Vector3(0, 0, -8), Vector3(-6, 0, -3), Vector3(6, 0, -3), Vector3(-12, 0, -14), Vector3(12, 0, -14)], Vector3(0, 1.5, 22), Vector3(32, 3, 2), [], [], 2)
 	f2.after = f1
@@ -726,7 +726,7 @@ func _plaza() -> void:
 		_block(h, "Side%d" % s, Vector3(-15.6, 2.5, s * 2.1), Vector3(4.0, 5.0, 1.0), "marble")
 	_block(h, "Roof", Vector3(-15.6, 4.6, 0), Vector3(4.4, 1.6, 5.6), "marble")
 	_block(h, "Back", Vector3(-17.5, 2.5, 0), Vector3(0.4, 5, 4), "marble")
-	_gaze(h, "ShrineSign", Vector3(-13.5, 4.4, 0), ["A room with a desk, and a lock. Something very large is crying in it."], 1.0, 9.0)
+	_gaze(h, "ShrineSign", Vector3(-13.5, 4.4, 0), ["A guard post with room for one. Something very large is turning inside it."], 1.0, 9.0)
 	var small := _portal(h, "ShrinePortal", Vector3(-14.2, 0, 0), FACE_E, Vector2(3.0, 3.8))
 	# The rotunda inside it.
 	var r := _group("Rotunda")
@@ -782,8 +782,8 @@ func _plaza() -> void:
 		ghost.height = who[1]
 		ghost.solid = 0.8
 		ghost.position = c + Vector3(-38.8, 0, who[2])
-	_gaze(e, "Them", c + Vector3(-38.8, 1.2, 0.1), ["The war ended four years ago. You came home. You went upstairs.", "They were on the other side of the door. The whole time."], 0.9, 8.0)
-	_exit(e, c + Vector3(-40.6, 1.6, 0), Vector3(1.5, 3, 4.6), "", ["You turn the key."]).next_scene = "res://scenes/levels/ending.tscn"
+	_gaze(e, "Them", c + Vector3(-38.8, 1.2, 0.1), ["They are coming up the stairs. All of them.", "The kid is in front."], 0.9, 8.0)
+	_exit(e, c + Vector3(-40.6, 1.6, 0), Vector3(1.5, 3, 4.6), "", ["You hold the door."]).next_scene = "res://scenes/levels/ending.tscn"
 
 
 # ── Pieces ───────────────────────────────────────────────────────────────────

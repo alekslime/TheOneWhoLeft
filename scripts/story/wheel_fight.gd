@@ -12,8 +12,8 @@ const Wheel := preload("res://scripts/heaven_wheel.gd")
 @export var lock: Array[KitDoor] = []
 @export var reward: Array[KitDoor] = []
 @export var strength := 1.0
-@export var ring_lines: PackedStringArray = ["Its heart is open.", "One ring left. It is angry now.", "The second ring opens its eyes."]
-@export var after_lines: PackedStringArray = ["The wheel is blind.", "She has put her hands over her eyes. She is counting. Go on. Be found."]
+@export var ring_lines: PackedStringArray = ["It cannot see you. Shoot the heart.", "One ring left. Now it is afraid.", "One ring blind. It opens the next."]
+@export var after_lines: PackedStringArray = ["The Wheel is blind.", "Listen. Every door in Hell is opening."]
 
 var wheel: Node3D
 var _calls: Array = []
