@@ -52,3 +52,14 @@ func _slide(to: Vector3, sound: String) -> void:
 	add_child(p)
 	p.play()
 	p.finished.connect(p.queue_free)
+
+
+# For checkpoints (story_level.gd).
+func checkpoint_state() -> Variant:
+	return is_open
+
+
+func restore_checkpoint(was_open: Variant) -> void:
+	is_open = was_open
+	position = _up() if is_open else _home
+	_shape.disabled = is_open
