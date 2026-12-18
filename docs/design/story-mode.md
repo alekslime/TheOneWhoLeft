@@ -64,6 +64,7 @@ the inspector (add one with "Add Child Node" and its name):
 | `KitProp` | barrel, sack, bottle rack, table, chair, bed, portrait, torch, lamp, candle, brazier, carcasses, column, arch |
 | `EyeSwarm` | eyes on a wall that follow you |
 | `Encounter` | a fight: who (`enemies`), where (its Marker3D children), what starts it (`trigger`), which doors shut (`lock`) and open (`reward`), which fight must come first (`after`), what is said when it begins (`lines`) |
+| `Checkpoint` | walk in and the level is saved: for the last steps before a boss |
 | `GazePoint` | something to look at, and what is said |
 | `StoryTrigger` | lines said when you walk in |
 | `LevelExit` | the way to the next scene |
@@ -73,6 +74,12 @@ the inspector (add one with "Add Child Node" and its name):
 The root is a `StoryLevel` (title, opening lines, ambience). The retro screen of all of them is
 `scenes/story/grade.tscn`.
 
+**Checkpoints.** Every `Encounter` won is one (switch it off with its `checkpoint` setting), and so is every
+`Checkpoint` area. Dying brings you back there with full health and ammunition; fights already won stay won.
+A new node whose state matters after a respawn needs `checkpoint_state()` and `restore_checkpoint()`.
+
+- `tools/story_test.tscn -- die` dies after every fight and goes on from the checkpoint; `tools/death_test.tscn`
+  does it once for real, through the death screen.
 - `tools/story_test.tscn` plays every level from start to exit. Run it after an edit. Its walking routes are
   fixed, so moving a wall into one needs a new route.
 - `tools/house_test.tscn` does the same for the House, and `tools/body_test.tscn` checks that your own body never blocks your view.
@@ -88,5 +95,5 @@ wave mode, Hell or Heaven) · `QUIT`.
 ## Still open
 
 - No boss bar for the Warden, the Hostess or the Wheel in story mode (the bar belongs to the wave HUD).
-- No checkpoints: dying restarts the level.
+- Checkpoints last until you quit the game; the title screen has no CONTINUE.
 - Difficulty is a first guess. It has only been tested by a script that cannot die.
