@@ -2,6 +2,8 @@ extends Node
 # Plays the story levels from start to exit with a walking player and real physics: every door,
 # loop, portal, gravity change and fight on the way has to work. Enemies are killed as they come.
 #   godot --path . res://tools/story_test.tscn -- [cellar hooks ...]
+# With `die` the player also dies after every fight and before every boss, and goes on from the
+# checkpoint.
 # Prints PASS/FAIL per check and "RESULT n failed".
 
 const ALL := ["cellar", "hooks", "corridor", "rooms", "abattoir", "mansion", "breach", "stairway", "plaza"]
@@ -10,18 +12,18 @@ var level: StoryLevel
 var player: CharacterBody3D
 var fails := 0
 var killing := true
+var dying := false
 var met := {}                        # encounter -> most enemies alive at once
 
 
 func _ready() -> void:
-	var ids := OS.get_cmdline_user_args()
-	for id in ids if not ids.is_empty() else PackedStringArray(ALL):
+	var ids := Array(OS.get_cmdline_user_args())
+	dying = ids.has("die")
+	ids.erase("die")
+	for id in ids if not ids.is_empty() else ALL:
 		print("== " + id)
-		level = load("res://scenes/story/%s.tscn" % id).instantiate()
-		add_child(level)
-		player = level.player
-		player.set_process_input(false)
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		StoryLevel.checkpoint = {}
+		_load("res://scenes/story/%s.tscn" % id)
 		met.clear()
 		await _frames(20)
 		_static_checks()
@@ -32,6 +34,38 @@ func _ready() -> void:
 		await _frames(3)
 	print("RESULT %d failed" % fails)
 	get_tree().quit(1 if fails else 0)
+
+
+func _load(path: String) -> void:
+	level = load(path).instantiate()
+	add_child(level)
+	player = level.player
+	player.set_process_input(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+# What dying does: the scene again from the file, and then whatever the checkpoint says.
+func _die(where: String) -> void:
+	if not dying:
+		return
+	var saved := StoryLevel.checkpoint.duplicate()
+	_check("%s: there is a checkpoint" % where, level.has_checkpoint())
+	if not level.has_checkpoint():
+		return
+	var path := level.scene_file_path
+	level.free()
+	await _frames(3)
+	_load(path)
+	await _frames(30)
+	var at: Vector3 = (saved["at"] as Transform3D).origin
+	_check("%s: back where it was" % where, player.global_position.distance_to(at) < 2.0, "%s, not %s" % [player.global_position, at])
+	_check("%s: the same way up" % where, player.grav_frame.y.dot((saved["grav_frame"] as Basis).y) > 0.99, str(player.grav_frame.y))
+	var wrong := ""
+	for n in saved["nodes"]:
+		var node := level.get_node(n)
+		if not node is Checkpoint and not node is Portal and str(node.checkpoint_state()) != str(saved["nodes"][n]):
+			wrong += " %s %s, was %s" % [n, node.checkpoint_state(), saved["nodes"][n]]
+	_check("%s: nothing forgotten" % where, wrong == "", wrong)
 
 
 func _check(what: String, ok: bool, info := "") -> void:
@@ -119,6 +153,7 @@ func _won(nm: String, secs := 20.0) -> void:
 		t += 10.0 / Engine.physics_ticks_per_second
 	_check("%s won (%d enemies)" % [nm, e.enemies.size()], e.done and met.get(nm, 0) > 0, "started %s, alive %s" % [e.running, e.alive])
 	await _frames(80)                       # doors
+	await _die(nm)
 
 
 func _stare(at: Vector3, secs: float) -> void:
@@ -146,6 +181,8 @@ func _cellar() -> void:
 func _hooks() -> void:
 	await _go(Vector3(0, 1, -2), 4.0, func(): return player.global_position.x > 30)
 	_check("the larder opens into the great hall", player.global_position.x > 30, str(player.global_position))
+	await _route([Vector3(60, 1, 25)])
+	await _die("the great hall")
 	await _route([Vector3(60, 1, 17)])
 	await _won("Ambush1")
 	await _route([Vector3(60, 1, 1)])
@@ -196,6 +233,8 @@ func _mansion() -> void:
 	await _route([Vector3(306, 1, 9.6)])
 	await _go(Vector3(320, 1, 9.6), 5.0, func(): return player.global_position.x < 200)
 	_check("the dollhouse is the ballroom", player.global_position.z < -40, str(player.global_position))
+	await _route([Vector3(0, 1, -47)])
+	await _die("the Hostess")
 	await _route([Vector3(0, 1, -50.5)])
 	var w: WifeScene = level.get_node("WifeScene")
 	await _frames(5)
@@ -258,6 +297,8 @@ func _plaza() -> void:
 	await _route([Vector3(-1, 1, 4), Vector3(-12, 1, 3), Vector3(-12, 1, 0)])
 	await _go(Vector3(-17, 1, 0), 4.0, func(): return player.global_position.x > 100)
 	_check("the rotunda is inside the shrine", player.global_position.x > 100, str(player.global_position))
+	await _route([Vector3(226, 1, 0)])
+	await _die("the Wheel")
 	await _route([Vector3(219, 1, 0)])
 	var w: WheelFight = level.get_node("WheelFight")
 	var t := 0.0
