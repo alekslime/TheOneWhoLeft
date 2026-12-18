@@ -1,0 +1,83 @@
+Sound credits
+
+Every sound in sfx/, arena/, heaven/ and house/ is a real recording from freesound.org,
+trimmed, levelled and converted to Ogg Vorbis (the ambience beds are also cut to loop).
+CC BY sounds need this credit kept with the game. The Breach fire is CC BY-NC: fine for a free
+game, replace it before selling anything.
+
+arena/amb_abattoir.ogg
+    "Machine Steampunk Factory" by szegvari, CC0
+    https://freesound.org/people/szegvari/sounds/580633/
+
+arena/amb_breach.ogg (fire)
+    "Fire1.wav" by acclivity, CC BY-NC 4.0
+    https://freesound.org/people/acclivity/sounds/29939/
+
+arena/amb_breach.ogg (wind)
+    "Wind_blowing_gusting_through_french_castle_tower.wav" by Astounded, CC BY 4.0
+    https://freesound.org/people/Astounded/sounds/483479/
+
+arena/amb_corridor.ogg
+    " Ventilation shaft" by xxyxroad, CC0
+    https://freesound.org/people/xxyxroad/sounds/149486/
+
+arena/amb_hall.ogg
+    "Industrial ambience" by Lewente, CC0
+    https://freesound.org/people/Lewente/sounds/393398/
+
+arena/amb_nave.ogg
+    "room tone large room church basement heavy deep ventilation or furnace hum.flac" by kyles, CC0
+    https://freesound.org/people/kyles/sounds/451924/
+
+arena/chain.ogg
+    "ChainRattle.wav" by mikaelfernstrom, CC BY 4.0
+    https://freesound.org/people/mikaelfernstrom/sounds/68666/
+
+arena/creak.ogg
+    "Wooden Creak" by Mafon2, CC0
+    https://freesound.org/people/Mafon2/sounds/377552/
+
+arena/debris.ogg
+    "Stones Falling" by iwanPlays, CC0
+    https://freesound.org/people/iwanPlays/sounds/567251/
+
+arena/door_open.ogg
+    "gate big rusty metal door garage open heavy creak rattle.flac" by kyles, CC0
+    https://freesound.org/people/kyles/sounds/637583/
+
+arena/door_seal.ogg
+    "door metal big heavy close kinda slam thud echo offmic.wav" by kyles, CC0
+    https://freesound.org/people/kyles/sounds/406197/
+
+arena/drip.ogg
+    "Water Drop 01" by LilMati, CC0
+    https://freesound.org/people/LilMati/sounds/348022/
+
+arena/groan.ogg
+    "groans.wav" by iggy1345, CC0
+    https://freesound.org/people/iggy1345/sounds/103072/
+
+arena/rumble_far.ogg
+    "Distant Thunder 3" by Fission9, CC0
+    https://freesound.org/people/Fission9/sounds/581124/
+
+arena/thud_far.ogg
+    "massive wooden door shut.aif" by Tomlija, CC BY 3.0
+    https://freesound.org/people/Tomlija/sounds/110104/
+
+arena/wail.ogg
+    "Fox, Vocal Cry, Distant, 01.wav" by InspectorJ, CC BY 4.0
+    https://freesound.org/people/InspectorJ/sounds/485009/
+
+arena/wet.ogg
+    "Squelchy squirt" by DrMinky, CC BY 4.0
+    https://freesound.org/people/DrMinky/sounds/167073/
+
+arena/whisper.ogg
+    "Creepy Whispering" by RaspberryTickle, CC0
+    https://freesound.org/people/RaspberryTickle/sounds/234044/
+
+house/unlock.ogg
+    "Unlocking Security Door.wav" by digifishmusic, CC BY 4.0
+    https://freesound.org/people/digifishmusic/sounds/43707/
+

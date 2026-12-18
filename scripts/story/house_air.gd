@@ -4,12 +4,12 @@ extends Node3D
 
 const RATE := 11025
 const SOUNDS := {
-	"creak": ["creak", 0.0, 0.9],
-	"slam": ["door_seal", 2.0, 1.25],
-	"whisper": ["whisper", 2.0, 0.9],
-	"groan": ["groan", 4.0, 0.6],
-	"unlock": ["door_open", 0.0, 1.1],
-	"rumble": ["rumble_far", 4.0, 0.8],
+	"creak": ["arena/creak", 0.0, 0.9],
+	"slam": ["arena/door_seal", 2.0, 1.25],
+	"whisper": ["arena/whisper", 2.0, 0.9],
+	"groan": ["arena/groan", 4.0, 0.6],
+	"unlock": ["house/unlock", 6.0, 1.0],
+	"rumble": ["arena/rumble_far", 4.0, 0.8],
 }
 
 static var _evening: AudioStreamWAV
@@ -22,7 +22,7 @@ func _ready() -> void:
 	if _evening == null:
 		_evening = _make_evening()
 	_outside = _loop(_evening, -8.0)
-	_house = _loop(load("res://assets/sounds/arena/amb_corridor.wav"), -60.0)
+	_house = _loop(load("res://assets/sounds/arena/amb_corridor.ogg"), -60.0)
 
 
 func _loop(stream: AudioStream, db: float) -> AudioStreamPlayer:
@@ -38,13 +38,13 @@ func _loop(stream: AudioStream, db: float) -> AudioStreamPlayer:
 # The door is shut: no more birds.
 func go_quiet() -> void:
 	create_tween().tween_property(_outside, "volume_db", -70.0, 0.5)
-	create_tween().tween_property(_house, "volume_db", -16.0, 7.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
+	create_tween().tween_property(_house, "volume_db", -10.0, 7.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
 
 
 func play(id: String, at: Vector3) -> void:
 	var s: Array = SOUNDS[id]
 	var p := AudioStreamPlayer3D.new()
-	p.stream = load("res://assets/sounds/arena/%s.wav" % s[0])
+	p.stream = load("res://assets/sounds/%s.ogg" % s[0])
 	p.volume_db = s[1]
 	p.pitch_scale = s[2]
 	p.unit_size = 8.0
