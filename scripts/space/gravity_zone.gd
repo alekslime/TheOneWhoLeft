@@ -53,3 +53,12 @@ func _on_enter(body: Node3D) -> void:
 func _on_exit(body: Node3D) -> void:
 	if body.has_method("exit_gravity_zone"):
 		body.exit_gravity_zone(self)
+
+
+# For checkpoints (story_level.gd).
+func checkpoint_state() -> Variant:
+	return monitoring
+
+
+func restore_checkpoint(was_on: Variant) -> void:
+	monitoring = was_on
