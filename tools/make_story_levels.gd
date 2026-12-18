@@ -219,7 +219,7 @@ func _corridor() -> void:
 
 
 func _abattoir() -> void:
-	_level("THE ABATTOIR", ["She has seen how things are mended. Not closely."], 2,
+	_level("THE ABATTOIR", ["Prisoners go in. Guards come out."], 2,
 		Vector3(0, 1, 17), Color(0.5, 0.36, 0.32), 1.3, Color(0.07, 0.02, 0.016), 0.012)
 	var g := _group("KillingFloor")
 	var h := 14.0
@@ -248,12 +248,12 @@ func _abattoir() -> void:
 	var ceiling := _gravity(g, "OverTheCeiling", Vector3(0, h - 1.3, 0), Vector3(26, 2.6, 40), Vector3(0, 0, PI))
 	wall.after = floor_fight
 	ceiling.after = floor_fight
-	_say(g, "Invite", Vector3(0, 1.5, -15), Vector3(8, 3, 2), ["The string runs up the wall.", "You go where you are carried. You always said so, about the war."])
+	_say(g, "Invite", Vector3(0, 1.5, -15), Vector3(8, 3, 2), ["The line runs up the wall.", "Follow the meat. The way out is on the ceiling."])
 	var below := _fight(g, "FromBelow", ["ranged", "ranged", "choirmaster", "ranged"],
 		[Vector3(-8, 0, 12), Vector3(8, 0, 12), Vector3(0, 0, 4), Vector3(-9, 0, -8)],
 		Vector3(0, h - 1.3, -13), Vector3(26, 2.4, 2), [], [], 1)
 	below.first_delay = 0.2
-	_say(g, "Upside", Vector3(0, h - 1.3, -10), Vector3(26, 2.4, 1), ["From up here it looks like they are the ones hanging."])
+	_say(g, "Upside", Vector3(0, h - 1.3, -10), Vector3(26, 2.4, 1), ["Now they are the ones hanging upside down."])
 	# The door only someone upside down can use.
 	_block(g, "DoorFloor", Vector3(0, h + 0.25, 21.2), Vector3(3.4, 0.5, 2.6), "wood")
 	_block(g, "DoorDark", Vector3(0, h - 1.5, 22.3), Vector3(3.4, 3.4, 0.3), "black")
@@ -262,7 +262,7 @@ func _abattoir() -> void:
 	_lamp(g, Vector3(0, h - 1.6, 19.2), Color(1.0, 0.85, 0.6), 3.0, 8.0)
 	var up_zone := _gravity(g, "DoorCeiling", Vector3(0, h - 1.3, 21.0), Vector3(3, 2.6, 2.4), Vector3(0, 0, PI))
 	up_zone.after = floor_fight
-	_exit(g, Vector3(0, h - 1.4, 21.4), Vector3(2.8, 2.6, 0.8), "abattoir", ["The floor was a ceiling. The house above it has been dusted, with a very small brush.", "You are expected."])
+	_exit(g, Vector3(0, h - 1.4, 21.4), Vector3(2.8, 2.6, 0.8), "abattoir", ["Above the slaughterhouse there is a house. Clean windows. A fire in the grate.", "You are expected."])
 
 
 # Nothing to fight. Every room is wrong in its own way.
