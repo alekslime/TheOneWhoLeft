@@ -295,7 +295,7 @@ func _hall() -> void:
 	_frame(true, -7.5, [-0.48, 0.48, 0.0, 2.1], 1.0, false)
 	_picture(3, Vector2(1.15, 4.6), Vector3(0, 0.014, -3.6), Vector3.UP, Color(0.5, 0.42, 0.34))
 
-	# The small table with the candle, and the photograph over it.
+	# The small table with the candle, and the wanted drawing over it.
 	_table(Vector3(-1.07, 0, -4.15), Vector3(0.4, 0.8, 0.9), DARK_OAK)
 	_candle(Vector3(-1.05, 0.8, -4.42), 0.2, "hall")
 	_kit.box(Vector3(0.03, 0.52, 0.66), Vector3(-1.285, 1.52, -4.15), DARK_OAK * 0.8, Kit.WOOD)
