@@ -33,6 +33,14 @@ arena/chain.ogg
     "ChainRattle.wav" by mikaelfernstrom, CC BY 4.0
     https://freesound.org/people/mikaelfernstrom/sounds/68666/
 
+arena/choir_b.ogg
+    "choral.wav" by ERH, CC BY-NC 4.0
+    https://freesound.org/people/ERH/sounds/32591/
+
+arena/choir_c.ogg
+    "Angelic Choir.wav" by BuytheField, CC0
+    https://freesound.org/people/BuytheField/sounds/434700/
+
 arena/creak.ogg
     "Wooden Creak" by Mafon2, CC0
     https://freesound.org/people/Mafon2/sounds/377552/
@@ -84,6 +92,10 @@ heaven/beam.ogg
 heaven/charge.ogg
     "Singing bowl" by SuzyFox, CC0
     https://freesound.org/people/SuzyFox/sounds/280206/
+
+heaven/choir.ogg
+    "01 Ohm 3 voices.wav" by ellenmentor, CC BY 4.0
+    https://freesound.org/people/ellenmentor/sounds/395402/
 
 heaven/groan.ogg
     "elephant growls" by mokasza, CC BY 4.0
