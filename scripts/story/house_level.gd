@@ -1,6 +1,6 @@
 extends Node3D
-# The House: the story begins here. You walk home through an evening field, go inside, and have to
-# look at what you find. There is nothing to press; looking is enough (see gaze.gd).
+# The House: the story begins here. Nine years after he walked out of Hell, he comes home to his
+# hiding place and somebody has been in it. You have to look at what you find. There is nothing to press; looking is enough (see gaze.gd).
 
 const Rooms := preload("res://scripts/story/house_rooms.gd")
 const Field := preload("res://scripts/story/house_field.gd")
@@ -13,14 +13,14 @@ const NEXT := "res://scenes/story/cellar.tscn"
 
 # id: [where, size, reach, seconds, lines]
 const THINGS := {
-	"photo": [Vector3(-1.27, 1.52, -4.15), 0.35, 2.6, 0.9, ["The three of you, the summer before you left.", "Someone has scratched out your face."]],
-	"plates": [Vector3(-3.7, 0.8, -3.0), 0.6, 2.9, 0.9, ["Three plates. She laid yours every evening.", "It is the only one without dust."]],
-	"drawing": [Vector3(3.05, 1.5, -4.68), 0.35, 3.0, 0.9, ["She drew all of you.", "She gave the tall one no face. She couldn't remember it."]],
-	"heights": [Vector3(1.56, 0.95, -2.65), 0.3, 2.3, 0.9, ["How tall she was, every spring.", "You have never seen the last four."]],
-	"coats": [Vector3(1.2, 1.35, -0.7), 0.45, 2.4, 0.9, ["Her coat. The small one. And an empty hook."]],
-	"soldier": [Vector3(5.94, 1.12, -2.75), 0.2, 2.2, 0.9, ["You sent her this. There was no letter with it."]],
-	"hearth": [Vector3(-4.0, 0.5, -5.9), 0.6, 2.6, 0.9, ["The ashes have been cold for a long time."]],
-	"study": [Vector3(1.3, 1.1, -6.12), 0.45, 2.2, 0.9, ["Your room. You kept it locked, even when you were home."]],
+	"photo": [Vector3(-1.27, 1.52, -4.15), 0.35, 2.6, 0.9, ["Wanted. Every soul in Hell has one of these.", "Nobody down there ever got a good look at your face."]],
+	"plates": [Vector3(-3.7, 0.8, -3.0), 0.6, 2.9, 0.9, ["You live alone. Somebody has laid the table for three.", "Two of them have already eaten."]],
+	"drawing": [Vector3(3.05, 1.5, -4.68), 0.35, 3.0, 0.9, ["The way out of Hell. You drew it the day you got here.", "It is the only map there is."]],
+	"heights": [Vector3(1.56, 0.95, -2.65), 0.3, 2.3, 0.9, ["One mark for every year they have not found you.", "Nine."]],
+	"coats": [Vector3(1.2, 1.35, -0.85), 0.45, 2.4, 0.9, ["The coat you walked out in. It still smells of smoke."]],
+	"soldier": [Vector3(5.94, 1.12, -2.75), 0.2, 2.2, 0.9, ["There was a kid who climbed out behind you.", "You kept a room ready. She never reached the top."]],
+	"hearth": [Vector3(-4.0, 0.5, -5.9), 0.6, 2.6, 0.9, ["You never light it. You have had enough of fire."]],
+	"study": [Vector3(1.3, 1.1, -6.12), 0.45, 2.2, 0.9, ["The hole you climbed out of is behind this door.", "Nine years, and you have never once turned the key."]],
 }
 const NEEDED: Array = ["photo", "plates", "drawing", "heights"]
 const LOOK_HOLD := 5.0               # how long you have to look at the bed
@@ -95,8 +95,8 @@ func _exit_tree() -> void:
 
 
 func _begin() -> void:
-	_ui.say("You said you would be home before the harvest.", 2.6)
-	_ui.say("That was four harvests ago.", 2.4)
+	_ui.say("Nobody leaves Hell.", 2.4)
+	_ui.say("You did. Nine years ago.", 2.6)
 	await get_tree().create_timer(5.2).timeout
 	_ui.curtain(0.0, 3.5)
 
@@ -111,7 +111,7 @@ func _process(delta: float) -> void:
 			_idle += delta
 			if _idle > 50.0 and not _ui.is_talking():
 				_idle = 0.0
-				_ui.say("There is something here you have not looked at.")
+				_ui.say("There is something here you have not looked at yet.")
 		Part.OPEN:
 			# The longer you look, the more the rest of the room falls away.
 			var p: float = _gaze.progress("bed")
@@ -122,7 +122,7 @@ func _process(delta: float) -> void:
 				_go_down()
 
 
-# 1 = the colours you remember, 0 = almost none. Red always stays.
+# 1 = the colours of the evening, 0 = almost none. Red always stays.
 func _set_grade(color: float) -> void:
 	_grade.set_shader_parameter("saturation", lerpf(0.12, 1.0, color))
 	_grade.set_shader_parameter("gamma", lerpf(1.12, 1.0, color))
@@ -133,16 +133,16 @@ func _set_grade(color: float) -> void:
 func _on_seen(id: String) -> void:
 	match id:
 		"letters":
-			_ui.say("Her letters to you. All sent back, unopened.")
-			_ui.say("The handwriting on them is yours.")
+			_ui.say("No stamps. Nobody knows you live here.")
+			_ui.say("Every one of them says the same thing. COME BACK.")
 		"swing":
-			_ui.say("You were going to fix the rope.")
+			_ui.say("The rope has been cut. It was fine this morning.")
 		"door":
-			_ui.say("She never locked it. In case you came at night.", 2.6)
+			_ui.say("You locked this when you went out.", 2.6)
 			_air.play("creak", Vector3(0, 1, 0))
 			_rooms.swing(_rooms.front_door, 100.0, 2.2)
 		"bed":
-			_they_waited()
+			_found_you()
 		_:
 			for line in THINGS[id][4]:
 				_ui.say(line, 2.3)
@@ -161,14 +161,14 @@ func _come_in() -> void:
 	_air.go_quiet()
 	_player.shake(0.12)
 	_rooms.door_light = 0.0
-	# What you remembered leaves the place.
+	# The quiet he had here is over.
 	var fade := create_tween()
 	fade.tween_method(func(x: float):
 		_rooms.day = x
 		_field.set_wither(1.0 - x)
 		_set_grade(x), 1.0, 0.0, 5.0)
 	await get_tree().create_timer(4.0).timeout
-	_ui.say("Nobody answers.", 2.4)
+	_ui.say("Somebody has been in the house.", 2.4)
 	for id in THINGS:
 		_gaze.enable(id, true)
 
@@ -192,15 +192,15 @@ func _on_looked_away(id: String) -> void:
 	if id != "bed" or part != Part.OPEN or _ui.is_talking():
 		return
 	_turned_away += 1
-	_ui.say(["You look away.", "You look away again.", "Look at them."][mini(_turned_away, 3) - 1], 1.6)
+	_ui.say(["You look away.", "You look away again.", "Look at it."][mini(_turned_away, 3) - 1], 1.6)
 
 
-func _they_waited() -> void:
+func _found_you() -> void:
 	part = Part.SEEN
 	_ui.hush()
 	_grade.set_shader_parameter("vignette_strength", 0.45)
 	_grade.set_shader_parameter("vignette_radius", 1.0)
-	_ui.say("They waited for you.", 3.2)
+	_ui.say("Something climbed up after you. It lay down in your bed to wait.", 3.2)
 	await get_tree().create_timer(5.0).timeout
 	_rooms.set_candles("bed", 0.12, 0.3)
 	_air.play("groan", Vector3(0, 2, -13.0))
@@ -211,12 +211,12 @@ func _they_waited() -> void:
 	_rooms.open_eyes(3.6)
 	_player.shake(0.1)
 	await get_tree().create_timer(2.0).timeout
-	_ui.say("YOU CAME BACK", 2.2, true)
-	_ui.say("NOW YOU WANT TO SEE", 2.4, true)
+	_ui.say("FOUND YOU", 2.2, true)
+	_ui.say("NOBODY LEAVES", 2.4, true)
 	await get_tree().create_timer(6.0).timeout
 	_air.play("unlock", Vector3(1.4, 1, -6.1))
 	_rooms.swing(_rooms.study_door, -105.0, 2.6)
-	_ui.say("Your room is open.", 2.6)
+	_ui.say("The locked door is open.", 2.6)
 
 
 func _go_down() -> void:
@@ -225,6 +225,6 @@ func _go_down() -> void:
 	_ui.hush()
 	_air.play("rumble", _player.global_position)
 	await _ui.curtain(1.0, 1.6).finished
-	_ui.say("The war was the one thing you never talked about.", 3.0)
+	_ui.say("You take your gun, and you go back down.", 3.0)
 	await get_tree().create_timer(4.4).timeout
 	get_tree().change_scene_to_file(NEXT)
