@@ -341,12 +341,16 @@ func _apply_hit(hit: Object, pos: Vector3, normal: Vector3, dir: Vector3,
 		report_hit(hit, pos, normal, 0.0)
 	return dmg
 
-func _tracer(to: Vector3) -> void:
+# `path`: the pieces the shot flew if it went through portals (Portal.cast).
+func _tracer(to: Vector3, path: Array = []) -> void:
 	var f: Dictionary = _feel_profile()
 	var fp := get_node_or_null("FirePoint")
 	var j = GameManager.juice
 	if j and fp and float(f["tracer_w"]) > 0.0:
-		j.tracer(fp.global_position, to, f["tracer_color"], float(f["tracer_w"]), float(f["tracer_life"]))
+		if path.is_empty():
+			path = [[fp.global_position, to]]
+		for i in path.size():
+			j.tracer(fp.global_position if i == 0 else path[i][0], path[i][1], f["tracer_color"], float(f["tracer_w"]), float(f["tracer_life"]))
 
 # ── Hit reporting (drives hit markers, hit sounds, enemy flash, wall sparks) ──
 func report_hit(hit: Object, pos: Vector3, normal: Vector3, dmg: float, crit: bool = false) -> void:
