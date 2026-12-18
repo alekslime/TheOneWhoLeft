@@ -38,7 +38,6 @@ func _ready() -> void:
 	root.visible = false
 	btn_checkpoint = Button.new()
 	btn_checkpoint.name = "Checkpoint"
-	btn_checkpoint.text = "LAST CHECKPOINT"
 	btn_restart.add_sibling(btn_checkpoint)
 	button_list.move_child(btn_checkpoint, btn_restart.get_index())
 	btn_checkpoint.pressed.connect(_reload)
@@ -108,7 +107,7 @@ func _apply_style() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.text = "PAUSED"
 
-	var labels := ["RESUME", "RESTART", "SETTINGS", "QUIT"]
+	var labels := ["RESUME", "LAST CHECKPOINT", "RESTART", "SETTINGS", "QUIT"]
 	var buttons := [btn_resume, btn_checkpoint, btn_restart, btn_settings, btn_quit]
 	for i in buttons.size():
 		buttons[i].text = labels[i]
