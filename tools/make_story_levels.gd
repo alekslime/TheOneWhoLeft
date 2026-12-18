@@ -489,7 +489,7 @@ func _mansion() -> void:
 	_gaze(a, "Mirror", Vector3(-3.4, 1.9, -4), ["You, and you, and you. None of them turns round."], 0.9, 4.5)
 	# The nursery, and the nursery from inside the wardrobe.
 	var b := _group("Nursery")
-	var bc := Vector3(8.4, 0, 7)
+	var bc := Vector3(8.82, 0, 7)
 	var wardrobe := Vector2(1.2, 2.2)
 	_nursery(b, bc, 1.0, {"w": [0, 1.6, 2.6], "n": [-2.5, wardrobe.x, wardrobe.y]})
 	var small := _portal(b, "Dollhouse", bc + Vector3(2.45, 0.0, 1.6), FACE_W, doll)

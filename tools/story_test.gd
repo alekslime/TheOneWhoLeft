@@ -190,8 +190,8 @@ func _abattoir() -> void:
 func _mansion() -> void:
 	await _go(Vector3(0, 1, -40), 10.0, func(): return player.global_position.z > 9.0 and level.get_node("Gallery/NorthEnd").count > 0)
 	_check("the hall goes on", player.global_position.z > 5.0, str(player.global_position))
-	await _route([Vector3(0, 1, 7), Vector3(5.9, 1, 7), Vector3(5.9, 1, 4.5)])
-	await _go(Vector3(5.9, 1, 0), 4.0, func(): return player.global_position.x > 200)
+	await _route([Vector3(0, 1, 7), Vector3(6.3, 1, 7), Vector3(6.3, 1, 4.5)])
+	await _go(Vector3(6.3, 1, 0), 4.0, func(): return player.global_position.x > 200)
 	_check("the wardrobe makes you small", player.global_position.x > 200, str(player.global_position))
 	await _route([Vector3(306, 1, 9.6)])
 	await _go(Vector3(320, 1, 9.6), 5.0, func(): return player.global_position.x < 200)
