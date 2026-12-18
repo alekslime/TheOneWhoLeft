@@ -301,16 +301,15 @@ func _hall() -> void:
 	_kit.box(Vector3(0.03, 0.52, 0.66), Vector3(-1.285, 1.52, -4.15), DARK_OAK * 0.8, Kit.WOOD)
 	_picture(0, Vector2(0.56, 0.42), Vector3(-1.266, 1.52, -4.15), Vector3.RIGHT, Color(1.0, 0.82, 0.6))
 
-	# Hooks: her coat, the small one, and an empty one.
+	# Hooks: the coat he walked out in, and two with nothing on them.
 	_kit.box(Vector3(0.03, 0.1, 1.3), Vector3(1.285, 1.68, -0.85), DARK_OAK, Kit.WOOD)
 	for z in [-0.45, -0.85, -1.25]:
 		_kit.tube(Vector3(1.28, 1.68, z), Vector3(1.19, 1.71, z), 0.012, 0.01, 6, IRON)
-	var flat := func(z: float, top: float) -> Transform3D: return Transform3D(Basis.from_scale(Vector3(0.42, 1, 1)), Vector3(1.2, top, z))
-	_kit.lathe([[0.2, -1.0], [0.19, -0.95], [0.15, -0.5], [0.16, -0.16], [0.12, -0.05], [0.03, 0.0]], flat.call(-0.45, 1.7), Color(0.62, 0.13, 0.11), Kit.CLOTH, 14)
-	_kit.lathe([[0.14, -0.58], [0.13, -0.55], [0.1, -0.28], [0.115, -0.1], [0.08, -0.03], [0.02, 0.0]], flat.call(-0.85, 1.7), Color(0.36, 0.5, 0.74), Kit.CLOTH, 14)
-	for x in [1.06, 1.2]:     # small boots under it
-		_kit.lathe([[0.04, 0.0], [0.045, 0.04], [0.035, 0.08], [0.038, 0.17], [0.0, 0.15]], Transform3D(Basis.IDENTITY, Vector3(x, 0, -0.86)), Color(0.1, 0.06, 0.04), Kit.PLAIN, 10)
-		_kit.box(Vector3(0.06, 0.05, 0.1), Vector3(x, 0.025, -0.93), Color(0.1, 0.06, 0.04))
+	var flat := Transform3D(Basis.from_scale(Vector3(0.42, 1, 1)), Vector3(1.2, 1.7, -0.85))
+	_kit.lathe([[0.24, -1.15], [0.22, -1.1], [0.17, -0.5], [0.19, -0.16], [0.14, -0.05], [0.03, 0.0]], flat, Color(0.12, 0.095, 0.075), Kit.CLOTH, 14)
+	for z in [-0.75, -0.93]:     # his boots under it
+		_kit.lathe([[0.05, 0.0], [0.055, 0.05], [0.045, 0.1], [0.055, 0.3], [0.0, 0.28]], Transform3D(Basis.IDENTITY, Vector3(1.18, 0, z)), Color(0.08, 0.05, 0.035), Kit.PLAIN, 10)
+		_kit.box(Vector3(0.16, 0.06, 0.08), Vector3(1.09, 0.03, z), Color(0.08, 0.05, 0.035))
 	_kit.finish(m)
 
 	front_door = _door(Vector3(-0.55, 0.0, 0.1), Vector3.RIGHT, 1.1, 2.14, m, Color(0.26, 0.13, 0.08))
