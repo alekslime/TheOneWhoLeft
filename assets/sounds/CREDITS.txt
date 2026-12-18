@@ -93,6 +93,10 @@ sfx/boom.ogg
     "grenade.wav" by ljudman, CC Sampling+ 1.0
     https://freesound.org/people/ljudman/sounds/33245/
 
+sfx/crit.ogg
+    "Bone Crunch Fast.wav" by BrassKnucklesFilms, CC0
+    https://freesound.org/people/BrassKnucklesFilms/sounds/192146/
+
 sfx/gib.ogg
     "Gore Impact - "LOT OF HEART"" by magnuswaker, CC0
     https://freesound.org/people/magnuswaker/sounds/641046/
@@ -116,6 +120,14 @@ sfx/gun_smg.ogg
 sfx/gurgle.ogg
     "Stomach Gurgle 5.wav" by sribubba, CC0
     https://freesound.org/people/sribubba/sounds/202949/
+
+sfx/hit.ogg
+    "Meat Slime Hit Layer 1" by qubodup, CC0
+    https://freesound.org/people/qubodup/sounds/877025/
+
+sfx/kill.ogg
+    "Wet Splat 1.mp3" by nebulasnails, CC0
+    https://freesound.org/people/nebulasnails/sounds/495118/
 
 sfx/roar.ogg
     "lion.wav" by SGAK, CC0
