@@ -29,7 +29,7 @@ func _ready() -> void:
 # ── The levels ───────────────────────────────────────────────────────────────
 
 func _cellar() -> void:
-	_level("THE CELLAR", ["The floor of your study was never very thick.", "Home. It was never empty."], 0,
+	_level("THE CELLAR", ["Nobody leaves Hell. They rebuilt the place to make sure of it.", "So make them open it."], 0,
 		Vector3(0, 1, 1), Color(0.5, 0.4, 0.36), 1.1, Color(0.05, 0.025, 0.02), 0.02)
 	var f := 0.35
 	# The first room: stairs up behind you, the cellar ahead.
@@ -41,7 +41,7 @@ func _cellar() -> void:
 	_prop(a, "barrel", Vector3(3.1, 0, -5.2))
 	_prop(a, "sack", Vector3(-3.2, 0, -5.0))
 	_prop(a, "bottle_rack", Vector3(-4.6, 0, 3.2), FACE_E)
-	_gaze(a, "Jars", Vector3(-4.6, 1.2, 3.2), ["She labelled every jar. Plums, the first autumn. Plums, the second.", "The last label says: he is back. He will not come out."], 0.9, 4.0)
+	_gaze(a, "Jars", Vector3(-4.6, 1.2, 3.2), ["Jars, and a date on every one. The day each of them died.", "One has no date. They have been saving it for you."], 0.9, 4.0)
 	# Up the stairs, through the door, and back into the cellar.
 	_stairs(a, Vector3(0, 0, 6.4), FACE_N, 5.6, 3.0, 2.4)
 	for s in [-1, 1]:
@@ -68,7 +68,7 @@ func _cellar() -> void:
 	_niche(b, Vector3(-8.4, 0, -19.8), FACE_E, Vector2(2.4, 3.0))
 	var cup := _portal(b, "CupboardDoor", Vector3(-8.1, 0, -19.8), FACE_E, Vector2(2.4, 3.0))
 	_pair(up, cup)
-	_say(b, "BackAgain", Vector3(-6.6, 1.5, -19.8), Vector3(1.0, 3, 2.4), ["You climbed the stairs. This is still the cellar.", "Up has never been the way out of anything."])
+	_say(b, "BackAgain", Vector3(-6.6, 1.5, -19.8), Vector3(1.0, 3, 2.4), ["You climbed the stairs. This is still the cellar.", "They have moved the way out. The only road left goes down."])
 	var to_table := _door(b, "TableDoor", Vector3(5, 1.4, -25.2), Vector3(2.4, 2.8, 0.3))
 	_fight(b, "FirstBelievers", ["believer", "believer", "believer", "frenzied"], [Vector3(-2, 0, -23), Vector3(2, 0, -23), Vector3(-6.5, 0, -13), Vector3(6.5, 0, -17)],
 		Vector3(0, 1.5, -9.2), Vector3(15, 3, 2), [], [to_table], 1)
@@ -82,7 +82,7 @@ func _cellar() -> void:
 	for x in [4.2, 5.0, 5.8]:
 		_block(c, "Plate", Vector3(x, 0.88, -32), Vector3(0.3, 0.03, 0.3), "bone", 0, 0, false)
 	_prop(c, "candle", Vector3(5, 0.86, -31.7), 0, {"light_energy": 1.8, "light_range": 7.0})
-	_gaze(c, "Plates", Vector3(5, 0.95, -32), ["Three plates, down here too.", "Yours was carried up to a door, and carried down again."], 0.8, 3.6)
+	_gaze(c, "Plates", Vector3(5, 0.95, -32), ["They eat here, while they dig toward your house.", "They were close."], 0.8, 3.6)
 	for s in [-1, 1]:
 		_prop(c, "torch", Vector3(5 + s * 5.95, 2.4, -36), FACE_E if s < 0 else FACE_W, {"light_energy": 4.5})
 		_prop(c, "barrel", Vector3(5 + s * 5.2, 0, -26.6))
@@ -105,7 +105,7 @@ func _cellar() -> void:
 	var roof := _block(d, "Roof", mid + Vector3(0, 3.6, 0), Vector3(3.4, 0.4, run * 5 / cos(tilt) + 0.4), "ceiling")
 	roof.rotation.x = -tilt
 	var loop := _loop(d, "Loop", Vector3(5, -drop * 3 + 1.2, -40.4 - run * 3), Vector3(5, -drop + 1.2, -40.4 - run), Vector3(3, 6, 0.3), 3,
-		["The same step, worn in the same place.", "Up goes to a door. It is locked from the inside.", "Keep going. You have walked away from worse."])
+		["The same step, worn in the same place.", "You could go back up and hide. You have tried hiding.", "Keep going. The Wheel is at the far end of this."])
 	loop.max_loops = 3
 	var e := _group("Bottom")
 	var by := -drop * 5
@@ -115,7 +115,7 @@ func _cellar() -> void:
 	_block(e, "Sill", Vector3(5, by - 0.25, bz - 9.6), Vector3(2.4, 0.5, 1.6), "tiles")
 	_prop(e, "figure", Vector3(3.2, by + 3.4, bz - 6.5), 0.3, {"length": 0.6})
 	_lamp(e, Vector3(5, by + 2.6, bz - 7.2), Color(1.0, 0.25, 0.15), 2.5, 8.0)
-	_exit(e, Vector3(5, by + 1.3, bz - 9.4), Vector3(2, 2.6, 0.8), "cellar", ["Below the cellar there is another house. The walls are thin as card.", "Somebody has put you in it."])
+	_exit(e, Vector3(5, by + 1.3, bz - 9.4), Vector3(2, 2.6, 0.8), "cellar", ["The believers get one promise: bring him back, and you can go.", "It is a lie. They will still shoot."])
 
 
 func _hooks() -> void:
