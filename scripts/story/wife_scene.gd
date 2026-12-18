@@ -19,7 +19,7 @@ signal finished
 	"I was not angry that you went. I was angry that you had already gone.",
 ]
 @export var last_lines: PackedStringArray = ["Do not say anything.", "Just look."]
-@export var after_lines: PackedStringArray = ["She was smaller than you remembered.", "She goes on ahead, upstairs, to see to the little one."]
+@export var after_lines: PackedStringArray = ["She was smaller than you remembered.", "She goes on ahead, upstairs, to tell the little one you are coming."]
 
 enum State { WAITING, HAUNT, RUSH, LAST, GONE }
 
