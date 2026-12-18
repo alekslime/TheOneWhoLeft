@@ -6,17 +6,11 @@
 [ext_resource type="Script" uid="uid://cf66vaypto2ba" path="res://scenes/ui/hud.gd" id="4_acnbp"]
 [ext_resource type="PackedScene" uid="uid://brrfftrnv42ls" path="res://pickupable/Medkit.tscn" id="12_0ajne"]
 [ext_resource type="Shader" uid="uid://d0de685sshyn4" path="res://scenes/player/crt.gdshader" id="15_aapoj"]
-[ext_resource type="Shader" uid="uid://cfsunswhajpkq" path="res://scenes/player/test_level.gdshader" id="15_e14y5"]
 [ext_resource type="PackedScene" uid="uid://ce3a8r7qy4f8k" path="res://assets/gald/hell_arena.glb" id="15_kdquw"]
 [ext_resource type="PackedScene" uid="uid://qbux8phgwvb4" path="res://assets/ui/DeathScreenOverlay.tscn" id="21_cddy5"]
 [ext_resource type="Script" uid="uid://dvpch85am6lj8" path="res://scripts/wave_spawner.gd" id="40_wspawn"]
 [ext_resource type="Script" uid="uid://dvpsucyy8v3ak" path="res://scenes/ui/wave_hud.gd" id="41_whud"]
 [ext_resource type="Script" path="res://scripts/story/chapter_exit.gd" id="42_cexit"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_kdquw"]
-shader = ExtResource("15_e14y5")
-shader_parameter/grain_strength = 0.0
-shader_parameter/grain_scale = 1.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4v5r2"]
 shader = ExtResource("15_aapoj")
@@ -66,15 +60,6 @@ script = ExtResource("4_acnbp")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=764981364]
 layer = 0
-
-[node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=825763280]
-material = SubResource("ShaderMaterial_kdquw")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 
 [node name="ColorRect2" type="ColorRect" parent="CanvasLayer" unique_id=441651354]
 material = SubResource("ShaderMaterial_4v5r2")
