@@ -54,6 +54,7 @@ func _load_settings() -> void:
 	_add_slider("resolution", 0.4, 1.0, 0.1, func(v): return "3D RESOLUTION: %d%%%s" % [roundi(v * 100.0), "  (SLOWER)" if v > 0.55 else ""])
 	_add_slider("shake", 0.0, 1.0, 0.1, func(v): return "SCREEN SHAKE: %d%%" % roundi(v * 100.0))
 	_add_toggle("fullscreen", "FULLSCREEN")
+	_add_toggle("low_graphics", "LOW GRAPHICS")
 
 
 # A label and a slider for one setting, placed above BACK. `text` turns the value into the label.

@@ -78,6 +78,14 @@ func _run() -> void:
 		_args["tag"] if _args["tag"] != "" else _args["scene"].get_file(), _args["stage"], n, avg, 1000.0 / avg, p99, gpu / n, cpu / n,
 		int(draws / n), int(prims / n / 1000.0),
 		int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)])
+	var lights := {"omni": 0, "spot": 0, "dir": 0, "shadowed": 0}
+	for light: Light3D in scene.find_children("*", "Light3D", true, false):
+		if light.is_visible_in_tree():
+			var kind := "omni" if light is OmniLight3D else ("spot" if light is SpotLight3D else "dir")
+			lights[kind] += 1
+			if light.shadow_enabled:
+				lights["shadowed"] += 1
+	print("LIGHTS ", lights)
 	if _args["shot"] != "":
 		get_viewport().get_texture().get_image().save_png(_args["shot"])
 	get_tree().quit()
