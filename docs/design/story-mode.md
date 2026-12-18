@@ -1,7 +1,12 @@
-# Story mode: draft
+# Story mode
 
-Status: **draft for the owner to correct.** Nothing here is built yet. Change anything: names,
-beats, order. Waves stay in the game as their own menu entry (ENDLESS).
+Status: **first playable version of every level is built** (`scenes/story/`, in the order below).
+Waves stay in the game as their own menu entry (ENDLESS).
+
+Decided by the owner: all four space tricks; enemies placed at points, not waves; the wife is a
+scene and a fight at once; the daughter is a dead ghost; the old halls are reworked into levels that
+can be edited in the editor. The Forest from the README is left out: the fall through the study floor
+is a stronger way into Hell than a walk would be.
 
 ## The idea in one line
 
@@ -28,10 +33,9 @@ The study floor gives way.
    hung like meat.
    - Space, *bigger on the inside*: a small door in a cupboard opens onto a cathedral-sized hall.
    - Fight: set ambushes at three points, with runners dropping from the hooks.
-3. **The Long Corridor.** The "letters sent back" made into a place. A corridor that grows longer
-   as you walk away from the end you don't want to reach, and shorter as you face it.
-   - Space, *impossible loop + gaze*: it reuses the House's look-to-trigger system. Turning your
-     back on the door at the end adds corridor.
+3. **The Long Corridor.** The letters, made into a place. Walking on goes nowhere.
+   - Space, *impossible loop + gaze*: the way out is always a few steps behind your back, and it
+     stays put only when you turn round.
    - Fight: none. Breather and story.
 4. **The Abattoir.** "Salvation through suffering." The cult's machine.
    - Space, *gravity shift*: the conveyor carries you up the wall and onto the ceiling, and you
@@ -39,32 +43,32 @@ The study floor gives way.
    - Fight: the biggest placed battle of Hell. Bloated enemies on the line.
 5. **The Mansion (from the README).** A beautiful house with rooms prepared for guests, and
    portraits with no faces. Every hallway is a copy of the family house, rearranged.
-   - Space, *recursive*: a dollhouse in the nursery is a live view of the room you stand in.
-     Reach into it to move things in the real room.
-   - Fight: few, but frightening. The wife waits at the centre: "not alive, not entirely gone."
-     She is not a boss fight. She makes him *watch* (a gaze scene, like the House ending).
+   - Space, *recursive*: two mirrors that go on forever, and a dollhouse in the nursery whose big
+     room is the live ballroom, with her standing in it.
+   - Scene fight: the wife. She cannot be shot. Look at her and she stands still and becomes real;
+     look away too long and she comes for you. Her guests are there to make you look away. After
+     three rounds she only wants to be seen.
 6. **The Breach / The Warden.** The open-sky hell. The Warden "kept the others in," and he
    is the guard of this place. Boss fight, then the sky opens upward.
 
 ### Act III: Heaven, what was watching
 
 7. **The Stairway (from the README).** A spiral staircase covered in eyes, the way up.
-   - Space, *impossible loop + recursion*: each turn of the spiral shows the floor below, and it
-     is always the room you just left, smaller. Looking down is how you climb.
-   - Fight: choir enemies on the landings.
+   - Space, *impossible loop*: the stair climbs forever until you look down the middle. The
+     daughter's ghost stands there, always below you.
+   - Fight: none. The quiet before Heaven.
 8. **The Plaza (exists, reworked).** Heaven without anyone in it. "Nobody came to meet you."
-   - Space, *bigger on the inside*: the rotunda is small from outside and vast inside (this
-     is partly there already with its mirror trick).
-   - Fight: placed groups per district of the plaza instead of waves.
-9. **The Wheel (exists).** The god that sees everything. Put out its eyes. When it is blind:
+   - Space: the avenue's far arch is its near arch (*loop + recursion*), and a shrine with room for
+     one holds the rotunda (*bigger on the inside*).
+   - Fight: two placed groups, one on each walk down the same avenue.
+9. **The Wheel (same level).** The god that sees everything. Put out its eyes. When it is blind:
    "Nothing is watching now," and then he has to look at himself.
 10. **Ending (exists).** "You were not blind because you could not see. You were blind because
     you chose not to look."
 
 ### The daughter
-She is in the House but missing from Hell. Proposal: she is the one face the cult could not
-take. She appears only in the Stairway's smallest reflection, always one floor below,
-and is the last thing seen before the ending. **Owner's call.**
+She died waiting. A ghost, seen from above on the Stairway, and once more beside her mother in the
+light behind the Wheel, just before the ending.
 
 ## How each space trick works (and what it costs)
 
@@ -78,33 +82,41 @@ and is the last thing seen before the ending. **Owner's call.**
 All of them are built as **reusable nodes** (`Portal`, `LoopTrigger`, `GravityZone`) that you drop
 into a scene in the editor and wire with exported properties.
 
-## Encounters (no waves in story mode)
+## Editing the levels
 
-- `EncounterPoint`: a node placed in the editor with a list of enemies and spawn markers.
-- `EncounterTrigger`: an area that starts one or more points when you walk in. It can lock doors
-  until the group is dead.
-- It reuses the current enemy scenes and variants (believer, fast, ranged, bound, frenzied,
-  bloated, choirmaster, warden), so enemy behaviour is unchanged.
-- The `WaveSpawner` stays as it is for ENDLESS.
+Open a scene in `scenes/story/` and move things. All of it is made of these nodes, with their settings in
+the inspector (add one with "Add Child Node" and its name):
+
+| Node | What it is |
+|---|---|
+| `KitBlock` | a wall, floor or box: size, surface, flesh, blood, solid |
+| `KitStairs` | a flight of stairs with a smooth ramp under it |
+| `KitDoor` | a block that slides up; fights open and close it |
+| `KitProp` | barrel, sack, bottle rack, table, chair, bed, portrait, torch, lamp, candle, brazier, carcasses, column, arch |
+| `EyeSwarm` | eyes on a wall that follow you |
+| `Encounter` | a fight: who (`enemies`), where (its Marker3D children), what starts it (`trigger`), which doors shut (`lock`) and open (`reward`), which fight must come first (`after`) |
+| `GazePoint` | something to look at, and what is said |
+| `StoryTrigger` | lines said when you walk in |
+| `LevelExit` | the way to the next scene |
+| `Portal`, `LoopTrigger`, `GravityZone` | the space tricks |
+| `Ghost`, `WifeScene`, `WheelFight`, `BehindYou`, `DaughterStairs` | one-off pieces of the story |
+
+The root is a `StoryLevel` (title, opening lines, ambience). The retro screen of all of them is
+`scenes/story/grade.tscn`.
+
+- `tools/story_test.tscn` plays every level from start to exit. Run it after an edit. Its walking routes are
+  fixed, so moving a wall into one needs a new route.
+- `tools/story_tour.tscn -- out=<dir>` takes pictures of them.
+- `tools/make_story_levels.tscn -- cellar` laid the levels out the first time. Running it again
+  **overwrites** that level, edits included.
 
 ## Menu
 
-`BEGIN` (story from the House) · `CHAPTERS` (each level above, once reached) · `ENDLESS` (today's
+`BEGIN` (story from the House) · `CHAPTERS` (every level above, all open) · `ENDLESS` (today's
 wave mode, Hell or Heaven) · `QUIT`.
 
-## Build order
+## Still open
 
-1. **Tech room.** One test scene with a working portal, a loop, a gravity zone and a recursive
-   view. Benchmark it on the HD 530 before building anything on top of it.
-2. **Encounter nodes** plus the ENDLESS menu entry (waves keep working).
-3. **Editor kit.** The builder's walls, flesh, hooks, lights and props as placeable scenes
-   (step B of `editable-arena.md`).
-4. Levels in story order, one at a time, each its own PR with screenshots.
-
-## Questions for the owner
-
-1. Is the outline right? Especially the wife (a gaze scene, not a fight) and the daughter.
-2. Should the Forest from the README be in the game, between the House and Hell? It is left out above.
-3. Gravity shifts change player movement. Is it OK to touch `player.gd` for that?
-4. Today's four Hell halls and the Heaven plaza: rework them into the story levels above, or
-   keep them only for ENDLESS and build the story levels fresh?
+- No boss bar for the Warden, the wife or the Wheel in story mode (the bar belongs to the wave HUD).
+- No checkpoints: dying restarts the level.
+- Difficulty is a first guess. It has only been tested by a script that cannot die.
