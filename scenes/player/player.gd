@@ -134,6 +134,14 @@ var gore_ads := false
 
 const STEP_HEIGHT := 0.4
 
+# --- GRAVITY FRAME ---
+# Which way is up for the player. Identity = normal (+Y). GravityZones and Portals change it; all the
+# movement code below runs in this frame, so jumping, dashing, sliding and slamming work on any wall.
+const GRAVITY_TURN_SPEED := 5.0           # radians per second when up changes smoothly
+var grav_frame := Basis()
+var default_up := Vector3.UP              # up when no GravityZone holds the player
+var _grav_zones: Array = []
+
 func _ready() -> void:
 	weapon_manager = $Head/Camera3D/WeaponHolder
 	if weapon_manager == null:
@@ -159,7 +167,7 @@ func _input(event: InputEvent) -> void:
 	if is_dead:
 		return
 	if event is InputEventMouseMotion:
-		rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
+		rotate_object_local(Vector3.UP, -event.relative.x * MOUSE_SENSITIVITY)
 		pitch = clamp(pitch - event.relative.y * MOUSE_SENSITIVITY, -1.4, 1.4)
 		head.rotation.x = pitch
 	if event.is_action_pressed("ui_cancel"):
@@ -175,23 +183,30 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_update_gravity_frame(delta)
+	velocity = grav_frame.inverse() * velocity      # into the gravity frame: y is up from here on
+	_physics_local(delta)
+	velocity = grav_frame * velocity
+
+
+func _physics_local(delta: float) -> void:
 	if is_dead:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		velocity.y = maxf(velocity.y - GRAVITY * delta, -MAX_FALL_SPEED)
-		move_and_slide()
+		_move()
 		return
 	_tick_timers(delta)
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var wish_dir := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	var wish_dir := (_yaw_basis() * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 
 	if calm:
 		_handle_gravity(delta)
 		_handle_movement(delta, wish_dir)
 		_handle_camera(delta)
 		_handle_footsteps(delta)
-		move_and_slide()
+		_move()
 		return
 
 	_handle_dash_input(wish_dir)
@@ -215,7 +230,7 @@ func _physics_process(delta: float) -> void:
 	_handle_ads_input()
 	if weapon_manager:
 		weapon_manager.handle_input(delta)
-	move_and_slide()
+	_move()
 	_after_move(wish_dir)
 
 
@@ -299,7 +314,7 @@ func _handle_dash_input(wish_dir: Vector3) -> void:
 		return
 	if dash_timers.size() >= MAX_DASHES:
 		return
-	var dir := wish_dir if wish_dir != Vector3.ZERO else -transform.basis.z
+	var dir := wish_dir if wish_dir != Vector3.ZERO else -_yaw_basis().z
 	dir.y = 0.0
 	dash_dir = dir.normalized()
 	is_dashing = true
@@ -352,7 +367,7 @@ func _start_slide(wish_dir: Vector3) -> void:
 	elif wish_dir != Vector3.ZERO:
 		slide_dir = wish_dir
 	else:
-		slide_dir = -transform.basis.z
+		slide_dir = -_yaw_basis().z
 		slide_dir.y = 0.0
 		slide_dir = slide_dir.normalized()
 	slide_speed = maxf(horiz.length(), SLIDE_SPEED)
@@ -382,7 +397,7 @@ func _handle_crouch_state(delta: float) -> void:
 		_set_crouched(true)
 	elif not is_sliding and is_crouched:
 		# Only stand up if there is room above you.
-		if not test_move(global_transform, Vector3.UP * (STAND_HEIGHT - CROUCH_HEIGHT)):
+		if not test_move(global_transform, grav_frame.y * (STAND_HEIGHT - CROUCH_HEIGHT)):
 			_set_crouched(false)
 	var target_y := CROUCH_HEAD_Y if is_crouched else default_head_y
 	head.position.y = lerpf(head.position.y, target_y, clampf(delta * 14.0, 0.0, 1.0))
@@ -660,7 +675,66 @@ func _handle_ads_input() -> void:
 func _handle_step_climb() -> void:
 	if is_on_floor():
 		return
-	var forward = -transform.basis.z
-	var step_check = global_position + forward * 0.3 + Vector3.UP * STEP_HEIGHT
-	if not test_move(transform, Vector3.UP * STEP_HEIGHT):
+	if not test_move(global_transform, grav_frame.y * STEP_HEIGHT):
 		velocity.y = 4.0
+
+
+# ── GRAVITY FRAME ────────────────────────────────────────────────────────────
+
+# The body's facing, seen from inside the gravity frame (a pure yaw).
+func _yaw_basis() -> Basis:
+	return grav_frame.inverse() * global_transform.basis
+
+
+func _move() -> void:
+	velocity = grav_frame * velocity
+	up_direction = grav_frame.y
+	move_and_slide()
+	velocity = grav_frame.inverse() * velocity
+
+
+func gravity_up() -> Vector3:
+	for i in range(_grav_zones.size() - 1, -1, -1):
+		var z = _grav_zones[i]
+		if is_instance_valid(z):
+			return z.up_at(global_position)
+	return default_up
+
+
+func enter_gravity_zone(zone: Node) -> void:
+	if not _grav_zones.has(zone):
+		_grav_zones.append(zone)
+
+
+func exit_gravity_zone(zone: Node) -> void:
+	_grav_zones.erase(zone)
+
+
+# Turn up toward gravity_up(), around the middle of the body so a flip feels like rolling over.
+func _update_gravity_frame(delta: float) -> void:
+	var target := gravity_up().normalized()
+	var up := grav_frame.y
+	var angle := up.angle_to(target)
+	if angle < 0.0005:
+		return
+	var axis := up.cross(target)
+	if axis.length() < 0.0001:                   # exactly upside down: roll over sideways
+		axis = grav_frame.x
+	var step := minf(angle, GRAVITY_TURN_SPEED * delta * (1.0 + angle))
+	_rotate_frame(Basis(axis.normalized(), step))
+
+
+func _rotate_frame(r: Basis) -> void:
+	var pivot := global_position + grav_frame.y * 0.9
+	grav_frame = (r * grav_frame).orthonormalized()
+	global_transform = Transform3D((r * global_transform.basis).orthonormalized(), pivot + r * (global_position - pivot))
+
+
+# Called by a Portal or LoopTrigger: move the player through `m` (no scale), keeping momentum.
+func pass_through(m: Transform3D) -> void:
+	var r := m.basis.orthonormalized()
+	global_transform = Transform3D((r * global_transform.basis).orthonormalized(), m * global_position)
+	velocity = r * velocity
+	grav_frame = (r * grav_frame).orthonormalized()
+	default_up = (r * default_up).normalized()
+	reset_physics_interpolation()

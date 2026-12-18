@@ -10,8 +10,9 @@ extends Node
 #  - Everything goes through an "ArenaSFX" bus with a reverb that changes with the room: open
 #    and thin in the nave, big and wet in the hall of hooks, tight in the corridors.
 #
-# The sounds are synthesized by tools/make_arena_audio.py into assets/sounds/arena/. A missing
-# file is just skipped, so you can delete or swap any of them.
+# The sounds are real recordings (see assets/sounds/CREDITS.txt), trimmed and levelled, in
+# assets/sounds/arena/. The ambience beds are cut to loop without a seam. A missing file is just
+# skipped, so you can delete or swap any of them.
 
 const DIR := "res://assets/sounds/arena/"
 const BUS := "ArenaSFX"
@@ -39,7 +40,7 @@ const STATES: Dictionary = {
 		"shots": [["groan", 2, -10.0, -4.0], ["whisper", 3, -12.0, -6.0], ["rumble_far", 2, -9.0, -3.0], ["wail", 1, -14.0, -8.0], ["wet", 1, -12.0, -6.0]],
 	},
 	CORRIDOR: {
-		"amb": "amb_corridor", "db": -14.0, "reverb": Vector3(0.62, 0.38, 0.5), "gap": Vector2(3.0, 7.0),
+		"amb": "amb_corridor", "db": -9.0, "reverb": Vector3(0.62, 0.38, 0.5), "gap": Vector2(3.0, 7.0),
 		"shots": [["drip", 3, -12.0, -6.0], ["creak", 1, -13.0, -7.0], ["thud_far", 1, -13.0, -7.0]],
 	},
 }
@@ -205,15 +206,11 @@ func _load(file: String, loop: bool) -> AudioStream:
 	if _streams.has(key):
 		return _streams[key]
 	var stream: AudioStream = null
-	var path: String = DIR + file + ".wav"
+	var path: String = DIR + file + ".ogg"
 	if ResourceLoader.exists(path):
 		var res = load(path)
-		if res is AudioStreamWAV:
-			stream = (res as AudioStreamWAV).duplicate()      # our own copy, the loop flags stay ours
-			if loop:
-				var wav := stream as AudioStreamWAV
-				wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-				wav.loop_begin = 0
-				wav.loop_end = int(wav.get_length() * wav.mix_rate)
+		if res is AudioStreamOggVorbis:
+			stream = (res as AudioStreamOggVorbis).duplicate()      # our own copy, the loop flag stays ours
+			(stream as AudioStreamOggVorbis).loop = loop
 	_streams[key] = stream
 	return stream

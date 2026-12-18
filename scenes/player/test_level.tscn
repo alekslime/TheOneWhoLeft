@@ -87,7 +87,6 @@ script = ExtResource("41_whud")
 
 [node name="ChapterExit" type="Node" parent="."]
 script = ExtResource("42_cexit")
-next_scene = "res://scenes/levels/heaven.tscn"
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1462321222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 343.45135, 0, 0)

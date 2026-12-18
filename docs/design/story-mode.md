@@ -1,0 +1,122 @@
+# Story mode
+
+Status: **first playable version of every level is built** (`scenes/story/`, in the order below).
+Waves stay in the game as their own menu entry (ENDLESS).
+
+Decided by the owner: all four space tricks; enemies placed at points, not waves; the wife is a
+scene and a fight at once; the daughter is a dead ghost; the old halls are reworked into levels that
+can be edited in the editor. The Forest from the README is left out: the fall through the study floor
+is a stronger way into Hell than a walk would be.
+
+## The idea in one line
+
+The halls bend the way memory does. Every impossible space is something he refused to look at,
+and the levels only make sense once he stops looking away.
+
+## Story outline
+
+Each beat is one level or set piece. **Fight** marks a placed encounter; **Space** marks the
+non-Euclidean trick the level is built around.
+
+### Act I: The House (exists)
+Unchanged. It ends in his locked study: "The war was the one thing you never talked about."
+The study floor gives way.
+
+### Act II: Hell, what he did by leaving
+
+1. **The Cellar (under the House).** It is his own cellar, but too long. The jars are labelled
+   with dates he was away.
+   - Space, *impossible loop*: the stairs back up lead into the cellar again. The way out is to
+     walk *down* into the dark you avoided.
+   - Fight: the first believers, one at a time, in narrow aisles.
+2. **The Hall of Hooks.** The cult's offerings: the things the family gave up while he was gone,
+   hung like meat.
+   - Space, *bigger on the inside*: a small door in a cupboard opens onto a cathedral-sized hall.
+   - Fight: set ambushes at three points, with runners dropping from the hooks.
+3. **The Long Corridor.** The letters, made into a place. Walking on goes nowhere.
+   - Space, *impossible loop + gaze*: the way out is always a few steps behind your back, and it
+     stays put only when you turn round.
+   - Fight: none. Breather and story.
+4. **The Abattoir.** "Salvation through suffering." The cult's machine.
+   - Space, *gravity shift*: the conveyor carries you up the wall and onto the ceiling, and you
+     fight upside down over the killing floor.
+   - Fight: the biggest placed battle of Hell. Bloated enemies on the line.
+5. **The Mansion (from the README).** A beautiful house with rooms prepared for guests, and
+   portraits with no faces. Every hallway is a copy of the family house, rearranged.
+   - Space, *recursive*: two mirrors that go on forever, and a dollhouse in the nursery whose big
+     room is the live ballroom, with her standing in it.
+   - Scene fight: the wife. She cannot be shot. Look at her and she stands still and becomes real;
+     look away too long and she comes for you. Her guests are there to make you look away. After
+     three rounds she only wants to be seen.
+6. **The Breach / The Warden.** The open-sky hell. The Warden "kept the others in," and he
+   is the guard of this place. Boss fight, then the sky opens upward.
+
+### Act III: Heaven, what was watching
+
+7. **The Stairway (from the README).** A spiral staircase covered in eyes, the way up.
+   - Space, *impossible loop*: the stair climbs forever until you look down the middle. The
+     daughter's ghost stands there, always below you.
+   - Fight: none. The quiet before Heaven.
+8. **The Plaza (exists, reworked).** Heaven without anyone in it. "Nobody came to meet you."
+   - Space: the avenue's far arch is its near arch (*loop + recursion*), and a shrine with room for
+     one holds the rotunda (*bigger on the inside*).
+   - Fight: two placed groups, one on each walk down the same avenue.
+9. **The Wheel (same level).** The god that sees everything. Put out its eyes. When it is blind:
+   "Nothing is watching now," and then he has to look at himself.
+10. **Ending (exists).** "You were not blind because you could not see. You were blind because
+    you chose not to look."
+
+### The daughter
+She died waiting. A ghost, seen from above on the Stairway, and once more beside her mother in the
+light behind the Wheel, just before the ending.
+
+## How each space trick works (and what it costs)
+
+| Trick | How | Cost on integrated GPUs |
+|---|---|---|
+| Impossible loop | Invisible trigger plus an instant teleport between two identical-looking spots. No rendering trick. | Free |
+| Bigger on the inside | A portal: a quad showing a second camera's view, plus a seamless teleport when you cross. | One extra render of the scene per visible portal. Limit to 1–2 on screen, at half resolution. |
+| Recursive | A portal that can see itself. Cap the depth at 2. | The most expensive. Low resolution, small rooms only. |
+| Gravity shift | Rotate the player's up direction (and the camera) along authored surfaces. | Free to render. It needs changes to `player.gd` movement, which today assumes up is +Y. |
+
+All of them are built as **reusable nodes** (`Portal`, `LoopTrigger`, `GravityZone`) that you drop
+into a scene in the editor and wire with exported properties.
+
+## Editing the levels
+
+Open a scene in `scenes/story/` and move things. All of it is made of these nodes, with their settings in
+the inspector (add one with "Add Child Node" and its name):
+
+| Node | What it is |
+|---|---|
+| `KitBlock` | a wall, floor or box: size, surface, flesh, blood, solid |
+| `KitStairs` | a flight of stairs with a smooth ramp under it |
+| `KitDoor` | a block that slides up; fights open and close it |
+| `KitProp` | barrel, sack, bottle rack, table, chair, bed, portrait, torch, lamp, candle, brazier, carcasses, column, arch |
+| `EyeSwarm` | eyes on a wall that follow you |
+| `Encounter` | a fight: who (`enemies`), where (its Marker3D children), what starts it (`trigger`), which doors shut (`lock`) and open (`reward`), which fight must come first (`after`) |
+| `GazePoint` | something to look at, and what is said |
+| `StoryTrigger` | lines said when you walk in |
+| `LevelExit` | the way to the next scene |
+| `Portal`, `LoopTrigger`, `GravityZone` | the space tricks |
+| `Ghost`, `WifeScene`, `WheelFight`, `BehindYou`, `DaughterStairs` | one-off pieces of the story |
+
+The root is a `StoryLevel` (title, opening lines, ambience). The retro screen of all of them is
+`scenes/story/grade.tscn`.
+
+- `tools/story_test.tscn` plays every level from start to exit. Run it after an edit. Its walking routes are
+  fixed, so moving a wall into one needs a new route.
+- `tools/story_tour.tscn -- out=<dir>` takes pictures of them.
+- `tools/make_story_levels.tscn -- cellar` laid the levels out the first time. Running it again
+  **overwrites** that level, edits included.
+
+## Menu
+
+`BEGIN` (story from the House) · `CHAPTERS` (every level above, all open) · `ENDLESS` (today's
+wave mode, Hell or Heaven) · `QUIT`.
+
+## Still open
+
+- No boss bar for the Warden, the wife or the Wheel in story mode (the bar belongs to the wave HUD).
+- No checkpoints: dying restarts the level.
+- Difficulty is a first guess. It has only been tested by a script that cannot die.

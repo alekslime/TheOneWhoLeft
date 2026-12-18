@@ -2,13 +2,22 @@ extends Node
 
 # GunJuice: everything that makes shooting feel good, in one place.
 # Created by GameManager (GameManager.juice). Weapons call into it; nothing here needs art assets.
-#   - layered synthesized gunshots (sub thump + crack + tail), so shots have weight
+#   - a second, recorded gunshot layered under each weapon's own sound, so shots have weight
 #   - tracers, muzzle flash sprite, muzzle sparks
 #   - enemy hit reaction: blood burst, knockback shove, squash pop, gibs on kill
 #   - boom(): big explosion feedback (flash, rumble, camera shake)
 
-const MIX_RATE := 22050
 const POOL_SIZE := 12
+const DIR := "res://assets/sounds/sfx/"
+# kind -> file in DIR. Real recordings, see assets/sounds/CREDITS.txt.
+const FILES := {
+	"revolver": "gun_revolver", "shotgun": "gun_shotgun", "smg": "gun_smg", "launcher": "gun_launcher",
+	"boom": "boom", "thud": "thud", "gib": "gib",
+	"snarl": "snarl",      # the runner's tell before it leaps
+	"gurgle": "gurgle",    # a dead enemy swelling before it bursts (death_burst.gd)
+	"roar": "roar",        # the boss calling for help
+	"bell": "bell",        # the wheel's warnings in Heaven
+}
 
 var _streams: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
@@ -27,15 +36,10 @@ func _ready() -> void:
 		add_child(p)
 		_pool.append(p)
 
-	# name, duration, thump f0, thump f1, thump decay, thump amp, crack decay, crack amp, tail decay, tail amp, tail smooth
-	_streams["revolver"] = _synth(0.6, 230.0, 52.0, 14.0, 0.95, 70.0, 1.0, 7.0, 0.5, 0.12)
-	_streams["shotgun"]  = _synth(0.85, 170.0, 38.0, 9.0, 1.0, 40.0, 1.1, 5.0, 0.7, 0.08)
-	_streams["smg"]      = _synth(0.18, 280.0, 120.0, 38.0, 0.7, 110.0, 0.9, 28.0, 0.25, 0.25)
-	_streams["launcher"] = _synth(0.7, 130.0, 34.0, 10.0, 1.1, 35.0, 0.6, 6.0, 0.6, 0.06)
-	_streams["boom"]     = _synth(1.3, 95.0, 22.0, 4.0, 1.2, 25.0, 0.6, 3.5, 0.9, 0.05)
-	_streams["thud"]     = _synth(0.14, 170.0, 60.0, 38.0, 0.9, 0.0, 0.0, 55.0, 0.3, 0.2)
-	_streams["tell"]    = _synth(0.3, 700.0, 1500.0, 9.0, 0.6, 0.0, 0.0, 30.0, 0.05, 0.3)
-	_streams["gib"]      = _synth(0.3, 120.0, 40.0, 14.0, 1.0, 30.0, 0.5, 12.0, 0.7, 0.1)
+	for kind in FILES:
+		var path: String = DIR + String(FILES[kind]) + ".ogg"
+		if ResourceLoader.exists(path):
+			_streams[kind] = load(path)
 
 	var g := Gradient.new()
 	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
@@ -83,36 +87,6 @@ func play(kind: String, vol_db: float = 0.0, pitch: float = 1.0, jitter: float =
 	p.volume_db = vol_db
 	p.pitch_scale = pitch * randf_range(1.0 - jitter, 1.0 + jitter)
 	p.play()
-
-
-# Sub thump (pitch-dropping sine) + crack (bright noise burst) + tail (muffled noise), soft clipped.
-func _synth(dur: float, f0: float, f1: float, thump_decay: float, thump_amp: float,
-		crack_decay: float, crack_amp: float, tail_decay: float, tail_amp: float,
-		tail_smooth: float) -> AudioStreamWAV:
-	var count: int = int(MIX_RATE * dur)
-	var data := PackedByteArray()
-	data.resize(count * 2)
-	var phase := 0.0
-	var lp := 0.0
-	var prev_n := 0.0
-	for i in count:
-		var t: float = float(i) / MIX_RATE
-		var f: float = lerpf(f0, f1, 1.0 - exp(-t * 25.0))
-		phase += TAU * f / MIX_RATE
-		var thump: float = sin(phase) * exp(-thump_decay * t) * thump_amp
-		var n: float = randf() * 2.0 - 1.0
-		var crack: float = (n - prev_n) * 0.5 * exp(-crack_decay * t) * crack_amp
-		prev_n = n
-		lp = lerpf(lp, n, tail_smooth)
-		var tail: float = lp * exp(-tail_decay * t) * tail_amp
-		var s: float = tanh((thump + crack + tail) * 1.6)
-		data.encode_s16(i * 2, int(clampf(s, -1.0, 1.0) * 30000.0))
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = MIX_RATE
-	wav.stereo = false
-	wav.data = data
-	return wav
 
 
 # ── Muzzle + tracer ──────────────────────────────────────────────────────────

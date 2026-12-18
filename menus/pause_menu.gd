@@ -7,9 +7,6 @@ const GameSettings := preload("res://scripts/game_settings.gd")
 const FONT := preload("res://assets/font/DeadSecretary.ttf")
 const BONE := Color(0.92, 0.89, 0.82)
 const PLACES := {
-	"THE HOUSE": "res://scenes/levels/house.tscn",
-	"HELL": "res://scenes/player/test_level.tscn",
-	"HEAVEN": "res://scenes/levels/heaven.tscn",
 	"THE TITLE": "res://menus/TitleMenu.tscn",
 }
 const BLOOD := Color(0.9, 0.12, 0.08)
@@ -109,7 +106,7 @@ func _apply_style() -> void:
 	for i in buttons.size():
 		buttons[i].text = labels[i]
 		_style_button(buttons[i])
-	# To the other places, until the story leads through all of them.
+	# The title has the list of chapters.
 	var here: String = get_tree().current_scene.scene_file_path if get_tree().current_scene else ""
 	for place in PLACES:
 		if PLACES[place] == here:
