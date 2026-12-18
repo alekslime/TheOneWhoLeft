@@ -591,6 +591,7 @@ func _breach() -> void:
 		[Vector3(0, 0, -20), Vector3(-12, 0, -18), Vector3(12, 0, -18), Vector3(0, 0, -28)],
 		Vector3.ZERO, Vector3.ZERO, [], [], 2)
 	boss.first_delay = 3.0
+	boss.lines = PackedStringArray(["You cost me everything. Get back in your cell."])
 	first.cleared.connect(boss.start, CONNECT_PERSIST)
 	_gaze(g, "Watching", Vector3(0, 6, -31), ["The Wheel blinked once. You got out. It has not closed an eye since."], 4.0, 40.0)
 	# The way up, once he is dead.
