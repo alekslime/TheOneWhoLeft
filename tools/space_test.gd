@@ -117,8 +117,5 @@ func _run() -> void:
 	# Recursion: the two mirrors, and the dollhouse window.
 	_place(Vector3(2, 1.0, -300), -PI * 0.5 + PI)
 	await _shot("6_mirror")
-	var ma: Portal = lab.get_node("Recursion/MirrorA")
-	for i in ma._vps.size():
-		ma._vps[i].get_texture().get_image().save_png(out.path_join("6_mirror_vp%d.png" % i))
 	_place(Vector3(0, 1.0, -300 + 0.6), PI, -0.25)
 	await _shot("6_dollhouse")
