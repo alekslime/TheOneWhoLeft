@@ -85,3 +85,47 @@ house/unlock.ogg
     "Unlocking Security Door.wav" by digifishmusic, CC BY 4.0
     https://freesound.org/people/digifishmusic/sounds/43707/
 
+sfx/bell.ogg
+    "Church Bell" by CosmicEmbers, CC BY 3.0
+    https://freesound.org/people/CosmicEmbers/sounds/160689/
+
+sfx/boom.ogg
+    "grenade.wav" by ljudman, CC Sampling+ 1.0
+    https://freesound.org/people/ljudman/sounds/33245/
+
+sfx/gib.ogg
+    "Gore Impact - "LOT OF HEART"" by magnuswaker, CC0
+    https://freesound.org/people/magnuswaker/sounds/641046/
+
+sfx/gun_launcher.ogg
+    "M203 Grenade Launcher 1" by qubodup, CC0
+    https://freesound.org/people/qubodup/sounds/162402/
+
+sfx/gun_revolver.ogg
+    "357 Magnum Revolver Gunshot with Tail" by Shark_Anthony, CC0
+    https://freesound.org/people/Shark_Anthony/sounds/683175/
+
+sfx/gun_shotgun.ogg
+    "20 gauge shotgun gunshot" by michorvath, CC0
+    https://freesound.org/people/michorvath/sounds/427595/
+
+sfx/gun_smg.ogg
+    "9mm pistol shot" by michorvath, CC0
+    https://freesound.org/people/michorvath/sounds/427592/
+
+sfx/gurgle.ogg
+    "Stomach Gurgle 5.wav" by sribubba, CC0
+    https://freesound.org/people/sribubba/sounds/202949/
+
+sfx/roar.ogg
+    "lion.wav" by SGAK, CC0
+    https://freesound.org/people/SGAK/sounds/467762/
+
+sfx/snarl.ogg
+    "Wolf & Dog Aggressive" by EminYILDIRIM, CC BY 4.0
+    https://freesound.org/people/EminYILDIRIM/sounds/547368/
+
+sfx/thud.ogg
+    "Meat Slime Hit Layer 3" by qubodup, CC0
+    https://freesound.org/people/qubodup/sounds/877027/
+
