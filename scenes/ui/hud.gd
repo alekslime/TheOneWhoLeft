@@ -56,6 +56,9 @@ func _ready() -> void:
 	desat_overlay.color = Color(0.0, 0.0, 0.0, 0.0)
 	parent.add_child(desat_overlay)
 
+	for rect in [heal_vignette, fire_vignette, crit_flash_rect, desat_overlay, rage_vignette]:
+		_tint(rect, rect.color)
+
 	_build_dash_icons(parent)
 	_build_reactive_hud(parent)
 	_connect_ammo.call_deferred()     # the player may enter the tree after the HUD
@@ -85,18 +88,18 @@ func _process(delta: float) -> void:
 	if player_node and desat_overlay:
 		var hp_ratio = player_node.current_health / player_node.max_health
 		var desat_alpha = clamp(1.0 - (hp_ratio / 0.35), 0.0, 0.55)
-		desat_overlay.color = Color(0.05, 0.0, 0.0, desat_alpha * (1.0 - hp_ratio))
+		_tint(desat_overlay, Color(0.05, 0.0, 0.0, desat_alpha * (1.0 - hp_ratio)))
 
 	vignette_alpha = lerp(vignette_alpha, 0.0, minf(delta * 4.0, 1.0))
-	damage_vignette.color = Color(0.6, 0, 0, vignette_alpha)
+	_tint(damage_vignette, Color(0.6, 0, 0, vignette_alpha))
 
 	if heal_vignette:
 		heal_alpha = lerp(heal_alpha, 0.0, minf(delta * 4.0, 1.0))
-		heal_vignette.color = Color(0.0, 0.6, 0.2, heal_alpha)
+		_tint(heal_vignette, Color(0.0, 0.6, 0.2, heal_alpha))
 
 	if fire_vignette:
 		fire_alpha = lerp(fire_alpha, 0.0, minf(delta * 2.0, 1.0))
-		fire_vignette.color = Color(1.0, 0.75, 0.0, fire_alpha)
+		_tint(fire_vignette, Color(1.0, 0.75, 0.0, fire_alpha))
 
 	# Rage pulse + flicker when full
 	if rage_is_full:
@@ -131,10 +134,10 @@ func flash_fire_regen() -> void:
 func flash_crit() -> void:
 	if not crit_flash_rect:
 		return
-	crit_flash_rect.color = Color(1.0, 1.0, 1.0, 0.18)
+	_tint(crit_flash_rect, Color(1.0, 1.0, 1.0, 0.18))
 	var tween = create_tween()
 	tween.tween_method(
-		func(v): crit_flash_rect.color = Color(1.0, 1.0, 1.0, v),
+		func(v): _tint(crit_flash_rect, Color(1.0, 1.0, 1.0, v)),
 		0.18, 0.0, 0.12
 	)
 
@@ -190,5 +193,12 @@ func update_rage(value: float) -> void:
 		rage_label.text = "RAGE"
 		rage_label.add_theme_color_override("font_color", Color(1, 1, 1))
 
+# Full-screen tints: a transparent one still costs a full-screen blend on the GPU every
+# frame, so each is hidden while it would show nothing.
+func _tint(rect: ColorRect, c: Color) -> void:
+	rect.color = c
+	rect.visible = c.a > 0.001
+
+
 func set_rage_vignette(alpha: float) -> void:
-	rage_vignette.color = Color(0.8, 0, 0, alpha)
+	_tint(rage_vignette, Color(0.8, 0, 0, alpha))
