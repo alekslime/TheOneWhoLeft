@@ -114,7 +114,7 @@ size = Vector3(3.6, 3, 2.5)
 [node name="Level" type="Node3D" unique_id=1546018765]
 script = ExtResource("1_30i21")
 title = "THE BREACH"
-opening = PackedStringArray("It was watching the whole time.")
+opening = PackedStringArray("The lid is off. It was watching the whole time.")
 ambience = 3
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=464664150 groups=["hud"] instance=ExtResource("2_uvrbt")]
@@ -497,7 +497,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
 [node name="Watching" type="Marker3D" parent="Breach" unique_id=2057551175]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -31)
 script = ExtResource("15_2cgbw")
-lines = PackedStringArray("All those eyes, and not one of them is closed.")
+lines = PackedStringArray("All those eyes, and not one of them is angry. They are a child's.")
 size = 4.0
 reach = 40.0
 
@@ -556,7 +556,7 @@ solid = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -1)
 script = ExtResource("16_btby0")
 next_scene = "res://scenes/story/stairway.tscn"
-lines = PackedStringArray("He kept the others in.", "There was never a lock on your side.")
+lines = PackedStringArray("He stood at the door and let nobody in. He has your coat.", "The lock was always on your side.")
 after = NodePath("../../Breach/Warden")
 
 [node name="Shape" type="CollisionShape3D" parent="Beam/Exit" unique_id=917118388]

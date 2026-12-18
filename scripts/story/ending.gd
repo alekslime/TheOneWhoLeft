@@ -8,6 +8,10 @@ const BONE := Color(0.95, 0.91, 0.84)
 const INK := Color8(13, 14, 18)
 const TITLE := "res://menus/TitleMenu.tscn"
 const LINES := [
+	"You did come home. You locked your door, and they lived behind it.",
+	"Then it was winter, and they were quiet, and you were glad of the quiet.",
+	"She is still playing. She has you walk up the path, and open the door.",
+	"You always leave. She always starts again.",
 	"You were not blind because you could not see.",
 	"You were blind because you chose not to look.",
 ]

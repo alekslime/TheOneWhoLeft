@@ -41,7 +41,7 @@ func _cellar() -> void:
 	_prop(a, "barrel", Vector3(3.1, 0, -5.2))
 	_prop(a, "sack", Vector3(-3.2, 0, -5.0))
 	_prop(a, "bottle_rack", Vector3(-4.6, 0, 3.2), FACE_E)
-	_gaze(a, "Jars", Vector3(-4.6, 1.2, 3.2), ["She labelled every jar. Plums, the first autumn. Plums, the second.", "The last label only says: for when he is back."], 0.9, 4.0)
+	_gaze(a, "Jars", Vector3(-4.6, 1.2, 3.2), ["She labelled every jar. Plums, the first autumn. Plums, the second.", "The last label says: he is back. He will not come out."], 0.9, 4.0)
 	# Up the stairs, through the door, and back into the cellar.
 	_stairs(a, Vector3(0, 0, 6.4), FACE_N, 5.6, 3.0, 2.4)
 	for s in [-1, 1]:
@@ -82,7 +82,7 @@ func _cellar() -> void:
 	for x in [4.2, 5.0, 5.8]:
 		_block(c, "Plate", Vector3(x, 0.88, -32), Vector3(0.3, 0.03, 0.3), "bone", 0, 0, false)
 	_prop(c, "candle", Vector3(5, 0.86, -31.7), 0, {"light_energy": 1.8, "light_range": 7.0})
-	_gaze(c, "Plates", Vector3(5, 0.95, -32), ["Three plates, down here too.", "Someone has been eating from yours."], 0.8, 3.6)
+	_gaze(c, "Plates", Vector3(5, 0.95, -32), ["Three plates, down here too.", "Yours was carried up to a door, and carried down again."], 0.8, 3.6)
 	for s in [-1, 1]:
 		_prop(c, "torch", Vector3(5 + s * 5.95, 2.4, -36), FACE_E if s < 0 else FACE_W, {"light_energy": 4.5})
 		_prop(c, "barrel", Vector3(5 + s * 5.2, 0, -26.6))
@@ -105,7 +105,7 @@ func _cellar() -> void:
 	var roof := _block(d, "Roof", mid + Vector3(0, 3.6, 0), Vector3(3.4, 0.4, run * 5 / cos(tilt) + 0.4), "ceiling")
 	roof.rotation.x = -tilt
 	var loop := _loop(d, "Loop", Vector3(5, -drop * 3 + 1.2, -40.4 - run * 3), Vector3(5, -drop + 1.2, -40.4 - run), Vector3(3, 6, 0.3), 3,
-		["The same step, worn in the same place.", "You could go back up. You know where up goes.", "Keep going. You have walked away from worse."])
+		["The same step, worn in the same place.", "Up goes to a door. It is locked from the inside.", "Keep going. You have walked away from worse."])
 	loop.max_loops = 3
 	var e := _group("Bottom")
 	var by := -drop * 5
@@ -115,11 +115,11 @@ func _cellar() -> void:
 	_block(e, "Sill", Vector3(5, by - 0.25, bz - 9.6), Vector3(2.4, 0.5, 1.6), "tiles")
 	_prop(e, "figure", Vector3(3.2, by + 3.4, bz - 6.5), 0.3, {"length": 0.6})
 	_lamp(e, Vector3(5, by + 2.6, bz - 7.2), Color(1.0, 0.25, 0.15), 2.5, 8.0)
-	_exit(e, Vector3(5, by + 1.3, bz - 9.4), Vector3(2, 2.6, 0.8), "cellar", ["Below the cellar there is another house.", "This one knew you were coming."])
+	_exit(e, Vector3(5, by + 1.3, bz - 9.4), Vector3(2, 2.6, 0.8), "cellar", ["Below the cellar there is another house. The walls are thin as card.", "Somebody has put you in it."])
 
 
 func _hooks() -> void:
-	_level("THE HALL OF HOOKS", ["They hung their offerings here."], 1,
+	_level("THE HALL OF HOOKS", ["This is where the broken ones go."], 1,
 		Vector3(0, 1, 6), Color(0.5, 0.38, 0.34), 0.8, Color(0.05, 0.02, 0.018), 0.012)
 	# A butcher's back room, cut in two by a wall with a larder in it. The larder is two metres deep.
 	var a := _group("BackRoom")
@@ -138,12 +138,12 @@ func _hooks() -> void:
 	for x in [-4.5, -3.0, 3.0, 4.5]:
 		_prop(a, "side" if absf(x) > 4 else "hog", Vector3(x, 4, 3.0), x, {"length": 0.8})
 	_prop(a, "table", Vector3(-4.2, 0, 6.5), FACE_E)
-	_gaze(a, "Block", Vector3(-4.2, 0.9, 6.5), ["A child's shoe, weighed and labelled.", "They gave up what they had. You were not there to say no."], 0.6, 3.5)
+	_gaze(a, "Block", Vector3(-4.2, 0.9, 6.5), ["A child's shoe. A button. Thread.", "She made them out of what there was."], 0.6, 3.5)
 	_gaze(a, "Larder", Vector3(0, 1.5, 0.4), ["A larder. Two steps deep. You can hear it echo."], 1.0, 4.5)
-	_say(a, "Smaller", Vector3(0, 1.5, -4.2), Vector3(4, 3, 1.0), ["All of that was inside the cupboard.", "That is where she kept it. Where else."])
+	_say(a, "Smaller", Vector3(0, 1.5, -4.2), Vector3(4, 3, 1.0), ["All of that was inside a cupboard.", "It is a small cupboard. Think about how small you are."])
 	_block(a, "Dark", Vector3(0, 1.4, -11.2), Vector3(2.8, 3.0, 0.3), "black")
 	_block(a, "Sill", Vector3(0, -0.25, -10.2), Vector3(2.8, 0.5, 1.8), "wood")
-	_exit(a, Vector3(0, 1.4, -10.2), Vector3(2.2, 2.8, 0.8), "hooks", ["All the letters you sent back had to go somewhere."])
+	_exit(a, Vector3(0, 1.4, -10.2), Vector3(2.2, 2.8, 0.8), "hooks", ["All the letters had to go somewhere."])
 
 	# Inside it.
 	var h := _group("GreatHall")
@@ -172,11 +172,11 @@ func _hooks() -> void:
 	_fight(h, "Ambush3", ["bound", "frenzied", "frenzied", "ranged", "ranged", "believer"], [Vector3(ox, 0, -26), Vector3(ox - 8, 0, -27), Vector3(ox + 8, 0, -27)],
 		Vector3(ox, 1.5, -13), Vector3(26, 3, 2), [], [out], 2)
 	f1.first_delay = 0.2
-	_gaze(h, "HungOne", Vector3(ox, 5.0, 18), ["Each of them has a name sewn into the collar.", "They were proud to be asked."], 1.4, 14.0)
+	_gaze(h, "HungOne", Vector3(ox, 5.0, 18), ["Each of them has the same word sewn into the collar.", "Papa. She kept getting you wrong."], 1.4, 14.0)
 
 
 func _corridor() -> void:
-	_level("", ["Every letter she wrote you."], -1,
+	_level("", ["Every letter she wrote you. None of them has a stamp."], -1,
 		Vector3(0, 1, -3), Color(0.55, 0.48, 0.4), 1.2, Color(0.02, 0.015, 0.014), 0.04)
 	root.calm = true
 	root.bake_navigation = false
@@ -199,9 +199,9 @@ func _corridor() -> void:
 			_prop(c, "candle", Vector3(1.75, 1.0, z - 4.0), 0, {"light_energy": 2.4, "light_range": 7.5})
 			_block(c, "Shelf", Vector3(1.85, 0.97, z - 4.0), Vector3(0.3, 0.05, 0.3), "wood", 0, 0, false)
 	var loop := _loop(c, "Loop", Vector3(0, 1.6, -33), Vector3(0, 1.6, -13), Vector3(4, 3.2, 0.3), -1, [
-		"\"The plums are in. She asks when you are home.\"",
-		"\"You need not write much. Only that you are well.\"",
-		"\"I heard the gate. It was not you.\"",
+		"\"The plums are in. She asks when you are coming out.\"",
+		"\"You need not open it. Only knock, so I know you are well.\"",
+		"\"I heard you walking. Then you heard me, and stopped.\"",
 		"You are good at this. Walking away.",
 		"She is calling you. From behind. She always was.",
 		"Turn around."])
@@ -219,7 +219,7 @@ func _corridor() -> void:
 
 
 func _abattoir() -> void:
-	_level("THE ABATTOIR", ["Salvation through suffering."], 2,
+	_level("THE ABATTOIR", ["She has seen how things are mended. Not closely."], 2,
 		Vector3(0, 1, 17), Color(0.5, 0.36, 0.32), 1.3, Color(0.07, 0.02, 0.016), 0.012)
 	var g := _group("KillingFloor")
 	var h := 14.0
@@ -248,7 +248,7 @@ func _abattoir() -> void:
 	var ceiling := _gravity(g, "OverTheCeiling", Vector3(0, h - 1.3, 0), Vector3(26, 2.6, 40), Vector3(0, 0, PI))
 	wall.after = floor_fight
 	ceiling.after = floor_fight
-	_say(g, "Invite", Vector3(0, 1.5, -15), Vector3(8, 3, 2), ["The line runs up the wall.", "Nobody who rode it complained about the direction."])
+	_say(g, "Invite", Vector3(0, 1.5, -15), Vector3(8, 3, 2), ["The string runs up the wall.", "You go where you are carried. You always said so, about the war."])
 	var below := _fight(g, "FromBelow", ["ranged", "ranged", "choirmaster", "ranged"],
 		[Vector3(-8, 0, 12), Vector3(8, 0, 12), Vector3(0, 0, 4), Vector3(-9, 0, -8)],
 		Vector3(0, h - 1.3, -13), Vector3(26, 2.4, 2), [], [], 1)
@@ -262,12 +262,12 @@ func _abattoir() -> void:
 	_lamp(g, Vector3(0, h - 1.6, 19.2), Color(1.0, 0.85, 0.6), 3.0, 8.0)
 	var up_zone := _gravity(g, "DoorCeiling", Vector3(0, h - 1.3, 21.0), Vector3(3, 2.6, 2.4), Vector3(0, 0, PI))
 	up_zone.after = floor_fight
-	_exit(g, Vector3(0, h - 1.4, 21.4), Vector3(2.8, 2.6, 0.8), "abattoir", ["The floor was a ceiling. The house above it has been aired and dusted.", "You are expected."])
+	_exit(g, Vector3(0, h - 1.4, 21.4), Vector3(2.8, 2.6, 0.8), "abattoir", ["The floor was a ceiling. The house above it has been dusted, with a very small brush.", "You are expected."])
 
 
 # Nothing to fight. Every room is wrong in its own way.
 func _rooms() -> void:
-	_level("THE ROOMS", ["The letters end here. The house does not."], -1,
+	_level("THE ROOMS", ["Somebody is arranging the rooms."], -1,
 		Vector3(0, 1, 5), Color(0.62, 0.52, 0.42), 0.9, Color(0.03, 0.02, 0.017), 0.012)
 	root.bake_navigation = false
 	var door := Vector2(2.4, 2.9)
@@ -290,11 +290,11 @@ func _rooms() -> void:
 		sheets.append([_portal(g, "SheetA", c + Vector3(4.5, 0, 0), N, Vector2(5, 4.5)), _portal(g, "SheetB", c + Vector3(4.5, 0, 0), FACE_N, Vector2(5, 4.5))])
 	for i in 4:
 		_pair(sheets[i][0], sheets[(i + 1) % 4][1])
-	sheets[0][0].lines = PackedStringArray(["There was no door.", "The same room. Count the plates."])
+	sheets[0][0].lines = PackedStringArray(["There was no door.", "The same room, put back. Count the plates."])
 	_gaze(root.get_node("Round0"), "Plates0", Vector3(-5.4, 0.95, 0), ["Three plates."], 0.9, 4.0)
 	_gaze(root.get_node("Round1"), "Plates1", Vector3(54.6, 0.95, 0), ["Two plates."], 0.9, 4.0)
 	_gaze(root.get_node("Round2"), "Plates2", Vector3(114.6, 0.95, 0), ["One. You know whose."], 0.9, 4.0)
-	_gaze(root.get_node("Round3"), "Plates3", Vector3(174.6, 0.95, 0), ["Nobody has ever lived in this one."], 0.9, 4.0)
+	_gaze(root.get_node("Round3"), "Plates3", Vector3(174.6, 0.95, 0), ["This one has not been played with yet."], 0.9, 4.0)
 	var r2: Node = root.get_node("Round2")
 	_pocket(r2, _at(Vector3(120, 0, -7.1), Vector3.BACK), door, "wood")
 	var out1 := _door_at(r2, "NorthDoor", _at(Vector3(120, 0, -7.1), Vector3.BACK), door)
@@ -325,7 +325,7 @@ func _rooms() -> void:
 			_pair(mouth, inner)
 	for p in [Vector3(-9, 5, 8), Vector3(9, 5, 8), Vector3(0, 5, 5), Vector3(-9, 5, -8), Vector3(9, 5, -8)]:
 		_prop(t, "lamp", tc + p, 0, {"length": 0.8, "light_energy": 2.8, "light_range": 11.0})
-	_gaze(t, "LongSays", tc + Vector3(-5, 1.6, 5.9), ["Twelve steps from end to end. Walk round it and see."], 1.2, 7.0)
+	_gaze(t, "LongSays", tc + Vector3(-5, 1.6, 5.9), ["Twelve steps from end to end. The walls are only card. Walk round and see."], 1.2, 7.0)
 	_gaze(t, "ShortSays", tc + Vector3(5, 1.6, 1.8), ["A wall you could reach across."], 1.2, 7.0)
 	_pocket(t, _at(tc + Vector3(0, 0, 12.1), Vector3.FORWARD), door, "wood")
 	_pocket(t, _at(tc + Vector3(0, 0, -12.1), Vector3.BACK), door, "wood")
@@ -362,7 +362,7 @@ func _rooms() -> void:
 	_pair(doors["OnFloor"], doors["ToWall"])
 	_pair(doors["OnWall"], doors["ToCeiling"])
 	doors["OnFloor"].lines = PackedStringArray(["The table is on the wall. So are you."])
-	doors["OnWall"].lines = PackedStringArray(["Somebody set every floor for dinner."])
+	doors["OnWall"].lines = PackedStringArray(["She turns the house over when she wants to see in."])
 	for f in [_at(Vector3(0, -5, 0), Vector3.BACK), _at(Vector3(-5, 0, 0), Vector3.BACK, Vector3.RIGHT), _at(Vector3(0, 5, 0), Vector3.BACK, Vector3.DOWN)]:
 		var h := Node3D.new()
 		h.transform = f
@@ -427,13 +427,13 @@ func _rooms() -> void:
 	down.recursive = true
 	above.recursive = true
 	down.max_crossings = 14
-	down.lines = PackedStringArray(["The floor of your study gave way.", "", "", "", "It has not stopped giving way."])
+	down.lines = PackedStringArray(["She drops you.", "", "", "", "She drops you again, to see if you will land differently."])
 	for s in [-1, 1]:
 		_prop(e, "candle", ec + Vector3(s * 3.4, 0, 3.4), 0, {"light_energy": 2.6, "light_range": 10.0})
 		_prop(e, "portrait", ec + Vector3(s * 4.96, 2.2, 0), FACE_W if s > 0 else FACE_E)
 		_prop(e, "chair", ec + Vector3(s * 3.6, 0, -3.4), FACE_N)
 	_gaze(e, "WellSays", ec + Vector3(0, 0.1, 0), ["That is your hat, down there."], 2.0, 6.0)
-	_exit(e, ec + Vector3(0, -16, 0), Vector3(4.4, 4, 4.4), "rooms", ["You land on tiles."])
+	_exit(e, ec + Vector3(0, -16, 0), Vector3(4.4, 4, 4.4), "rooms", ["You land on tiles. Somebody stands you up."])
 
 
 # The nursery, at its own size or as it looks to something the size of a doll.
@@ -453,7 +453,7 @@ func _nursery(g: Node, at: Vector3, k: float, doors: Dictionary) -> void:
 
 
 func _mansion() -> void:
-	_level("THE GUEST HOUSE", ["Candles in every window. Beds turned down."], -1,
+	_level("THE GUEST HOUSE", ["The best house. She saved it for when you would play."], -1,
 		Vector3(0, 1, 9), Color(0.62, 0.5, 0.4), 0.7, Color(0.04, 0.025, 0.02), 0.012)
 	var doll := Vector2(1.38, 0.96)          # the front of the dollhouse
 	# Gallery: it has no ends. That is you, down there.
@@ -485,8 +485,8 @@ func _mansion() -> void:
 			_block(a, "MirrorFrame", Vector3(sx * 3.42, 1.9, -4 + s * 0.98), Vector3(0.16, 3.0, 0.16), "gold", 0, 0, false)
 		for y in [0.42, 3.38]:
 			_block(a, "MirrorFrame", Vector3(sx * 3.42, y, -4), Vector3(0.16, 0.16, 2.1), "gold", 0, 0, false)
-	_gaze(a, "Faceless", Vector3(-3.4, 2.0, 3.5), ["A family. The painter gave up on the father."], 0.6, 4.0)
-	_gaze(a, "Mirror", Vector3(-3.4, 1.9, -4), ["You, and you, and you. None of them turns round."], 0.9, 4.5)
+	_gaze(a, "Faceless", Vector3(-3.4, 2.0, 3.5), ["A family. She asked what colour your eyes were. Nobody could say."], 0.6, 4.0)
+	_gaze(a, "Mirror", Vector3(-3.4, 1.9, -4), ["You have no face. She couldn't remember it."], 0.9, 4.5)
 	# The nursery, and the nursery from inside the wardrobe.
 	var b := _group("Nursery")
 	var bc := Vector3(8.82, 0, 7)
@@ -507,14 +507,14 @@ func _mansion() -> void:
 	_pocket(g, sill_g, wardrobe, "wood")
 	var go_small := _door_at(b, "Wardrobe", sill_b, wardrobe)
 	_pair(go_small, _door_at(g, "MouseHole", sill_g, wardrobe))
-	go_small.lines = PackedStringArray(["It was never the wardrobe that was deep. It is you that is small."])
+	go_small.lines = PackedStringArray(["It was never the wardrobe that was deep. You are about as tall as a candle."])
 	for x in [-13, 13]:
 		_lamp(g, gc + Vector3(x, 12, 0), Color(1.0, 0.7, 0.42), 4.0, 42.0)
 	_lamp(b, bc + Vector3(-2.5, 1.8, -3.6), Color(0.7, 0.8, 1.0), 1.6, 4.0)
-	_gaze(b, "DollhousePoint", bc + Vector3(2.5, 0.5, 1.6), ["A doll's house. You built it, the winter before.", "There is someone standing in the big room."], 0.8, 3.6)
+	_gaze(b, "DollhousePoint", bc + Vector3(2.5, 0.5, 1.6), ["A doll's house. You built it before the war, with your own hands.", "There is someone standing in the big room."], 0.8, 3.6)
 	_gaze(b, "Bed", bc + Vector3(3.2, 0.7, -2.6), ["Her bed. It is made. It has been made for a long time."], 0.8, 3.0)
 	_gaze(b, "WardrobeSays", bc + Vector3(-2.5, 1.2, -4.5), ["She used to hide in here. She said it was bigger inside."], 0.7, 3.5)
-	_gaze(g, "EyeSays", gc + Vector3(-26.7, 9, 0), ["Somebody has come to see what is in the nursery."], 4.0, 60.0)
+	_gaze(g, "EyeSays", gc + Vector3(-26.7, 9, 0), ["There she is. She only wants to see if you are moving."], 4.0, 60.0)
 	# The ballroom, laid for guests who never came, until you did.
 	var c := _group("Ballroom")
 	c.position.z = -30
@@ -533,7 +533,7 @@ func _mansion() -> void:
 	_pocket(c, _at(Vector3(0, 0, -13.9), Vector3.FORWARD), doll * k, "marble", 2.4)
 	var front := _door_at(c, "DollFront", _at(Vector3(0, 0, -13.9), Vector3.FORWARD), doll * k)
 	_pair(front, _door_at(g, "GiantDollhouse", _at(gc + Vector3(2.45, 0, 1.6) * k, Vector3.LEFT), doll * k))
-	front.lines = PackedStringArray(["", "She can hear you out there."])
+	front.lines = PackedStringArray(["", "Your wife is in here. She has been put by the window, to wait."])
 	var view := Marker3D.new()
 	view.transform = Transform3D(Basis.from_scale(Vector3.ONE * k), Vector3(0, doll.y * k * 0.5, -13.9))
 	_own(c, view, "DollhouseView")
@@ -553,15 +553,15 @@ func _mansion() -> void:
 		e.first_delay = 2.0
 	w.reward.append(out)
 	w.reward.append(way_in)
-	var start := _say(c, "SheTurns", Vector3(0, 1.5, -20), Vector3(20, 3, 2), ["She is not here. She is not gone either.", "Do not look away from her."])
+	var start := _say(c, "SheTurns", Vector3(0, 1.5, -20), Vector3(20, 3, 2), ["She was put here to wait for you. She was good at it.", "Do not look away from her."])
 	start.entered.connect(w.start, CONNECT_PERSIST)
 	_block(c, "Dark", Vector3(0, 1.6, -48.4), Vector3(3.2, 3.4, 0.3), "hellfire")
 	_block(c, "Sill", Vector3(0, -0.25, -47.5), Vector3(3.2, 0.5, 1.8), "marble")
-	_exit(c, Vector3(0, 1.6, -47.4), Vector3(2.6, 3, 0.8), "mansion", ["Behind the last door the house stops pretending."])
+	_exit(c, Vector3(0, 1.6, -47.4), Vector3(2.6, 3, 0.8), "mansion", ["Behind the last door there is no more house. Only the room it stands in."])
 
 
 func _breach() -> void:
-	_level("THE BREACH", ["It was watching the whole time."], 3,
+	_level("THE BREACH", ["The lid is off. It was watching the whole time."], 3,
 		Vector3(0, 1, 27), Color(0.42, 0.1, 0.1), 0.9, Color(0.2, 0.022, 0.022), 0.0065, true)
 	var g := _group("Breach")
 	_block(g, "Floor", Vector3(0, -0.5, 0), Vector3(50, 1, 64), "floor", 1.8, 1.0)
@@ -592,7 +592,7 @@ func _breach() -> void:
 		Vector3.ZERO, Vector3.ZERO, [], [], 2)
 	boss.first_delay = 3.0
 	first.cleared.connect(boss.start, CONNECT_PERSIST)
-	_gaze(g, "Watching", Vector3(0, 6, -31), ["All those eyes, and not one of them is closed."], 4.0, 40.0)
+	_gaze(g, "Watching", Vector3(0, 6, -31), ["All those eyes, and not one of them is angry. They are a child's."], 4.0, 40.0)
 	# The way up, once he is dead.
 	var beam := _group("Beam")
 	beam.position = Vector3(0, 0, -26)
@@ -601,12 +601,12 @@ func _breach() -> void:
 	l.name = "BeamLight"
 	for i in 5:
 		_block(beam, "Stair%d" % i, Vector3(0, 0.3 + i * 0.2, -0.6 - i * 0.5), Vector3(3.4, 0.2, 0.5), "marble", 0, 0, false)
-	var ex := _exit(beam, Vector3(0, 1.5, -1.0), Vector3(3.6, 3, 2.5), "breach", ["He kept the others in.", "There was never a lock on your side."])
+	var ex := _exit(beam, Vector3(0, 1.5, -1.0), Vector3(3.6, 3, 2.5), "breach", ["He stood at the door and let nobody in. He has your coat.", "The lock was always on your side."])
 	ex.after = boss
 
 
 func _stairway() -> void:
-	_level("THE STAIRWAY", ["A place that should not exist. It goes up."], -1,
+	_level("THE STAIRWAY", ["Fourteen steps, from the kitchen to your study. She counted them."], -1,
 		Vector3(0, 1, 13), Color(0.6, 0.6, 0.68), 0.5, Color(0.03, 0.03, 0.045), 0.012)
 	# A square well, 14 m across, with a stair round the inside: four flights, six metres a turn.
 	var base := _group("Foot")
@@ -652,7 +652,7 @@ func _stairway() -> void:
 		_block(top, "Wall%d" % k, d * 7.2 + Vector3(0, 2.5, 0), Vector3(14.8, 5, 0.4), "marble").rotation.y = k * PI * 0.5
 	_block(top, "Door", Vector3(5.25, 1.6, -4.6), Vector3(3.5, 3.2, 0.2), "light")
 	_lamp(top, Vector3(5.25, 2.6, -2.5), Color(1.0, 0.95, 0.82), 4.0, 12.0)
-	_exit(top, Vector3(5.25, 1.5, -3.9), Vector3(3.2, 3, 1.0), "stairway", ["Nobody is at the gate. You hold it open behind you, out of habit."])
+	_exit(top, Vector3(5.25, 1.5, -3.9), Vector3(3.2, 3, 1.0), "stairway", ["She sat on this step and talked to your door. You heard every word."])
 
 	# Past the third turn you are put back on the second, until you look down and see her.
 	var loop := _loop(root, "Loop", Vector3(5.25, turn * 3 + 2.2, 1.0), Vector3(5.25, turn * 2 + 2.2, 1.0), Vector3(3.5, 4.0, 0.3), -1,
@@ -674,7 +674,7 @@ func _stairway() -> void:
 
 
 func _plaza() -> void:
-	_level("HEAVEN", ["There was no gate. Nobody came to meet you."], -1,
+	_level("HEAVEN", ["This is where you sent her, when she asked where you had gone."], -1,
 		Vector3(0, 1, 24), Color(0.8, 0.74, 0.7), 0.42, Color(0.86, 0.82, 0.76), 0.004, true)
 	var Arena := preload("res://scripts/heaven_arena.gd")
 	var sun: DirectionalLight3D = root.get_node("Sun")
@@ -714,7 +714,7 @@ func _plaza() -> void:
 		_block(g, "Fallen", p + Vector3(0, 0.6, 0), Vector3(4.5, 1.2, 1.4), "marble").rotation.y = p.z * 0.3
 	var f1 := _fight(g, "Choir", ["ranged", "believer", "ranged", "believer", "fast"],
 		[Vector3(-6, 0, -12), Vector3(6, 0, -12), Vector3(0, 0, -20)], Vector3(0, 1.5, 12), Vector3(32, 3, 2), [], [], 1)
-	_say(g, "SameAvenue", Vector3(0, 1.5, -27), Vector3(16, 3, 1.5), ["The avenue goes on. It is the same avenue."])
+	_say(g, "SameAvenue", Vector3(0, 1.5, -27), Vector3(16, 3, 1.5), ["The avenue goes on. It is the same avenue. She only drew one."])
 	var f2 := _fight(g, "ChoirAgain", ["choirmaster", "ranged", "bound", "fast", "fast", "ranged", "frenzied"],
 		[Vector3(0, 0, -8), Vector3(-6, 0, -3), Vector3(6, 0, -3), Vector3(-12, 0, -14), Vector3(12, 0, -14)], Vector3(0, 1.5, 22), Vector3(32, 3, 2), [], [], 2)
 	f2.after = f1
@@ -726,7 +726,7 @@ func _plaza() -> void:
 		_block(h, "Side%d" % s, Vector3(-15.6, 2.5, s * 2.1), Vector3(4.0, 5.0, 1.0), "marble")
 	_block(h, "Roof", Vector3(-15.6, 4.6, 0), Vector3(4.4, 1.6, 5.6), "marble")
 	_block(h, "Back", Vector3(-17.5, 2.5, 0), Vector3(0.4, 5, 4), "marble")
-	_gaze(h, "ShrineSign", Vector3(-13.5, 4.4, 0), ["A shrine with room for one. Something very large is breathing in it."], 1.0, 9.0)
+	_gaze(h, "ShrineSign", Vector3(-13.5, 4.4, 0), ["A room with a desk, and a lock. Something very large is crying in it."], 1.0, 9.0)
 	var small := _portal(h, "ShrinePortal", Vector3(-14.2, 0, 0), FACE_E, Vector2(3.0, 3.8))
 	# The rotunda inside it.
 	var r := _group("Rotunda")
@@ -782,8 +782,8 @@ func _plaza() -> void:
 		ghost.height = who[1]
 		ghost.solid = 0.8
 		ghost.position = c + Vector3(-38.8, 0, who[2])
-	_gaze(e, "Them", c + Vector3(-38.8, 1.2, 0.1), ["They are not angry. That is the worst of it.", "They kept a place."], 0.9, 8.0)
-	_exit(e, c + Vector3(-40.6, 1.6, 0), Vector3(1.5, 3, 4.6), "", ["You look at them for as long as it takes."]).next_scene = "res://scenes/levels/ending.tscn"
+	_gaze(e, "Them", c + Vector3(-38.8, 1.2, 0.1), ["The war ended four years ago. You came home. You went upstairs.", "They were on the other side of the door. The whole time."], 0.9, 8.0)
+	_exit(e, c + Vector3(-40.6, 1.6, 0), Vector3(1.5, 3, 4.6), "", ["You turn the key."]).next_scene = "res://scenes/levels/ending.tscn"
 
 
 # ── Pieces ───────────────────────────────────────────────────────────────────

@@ -174,7 +174,7 @@ kind = "bottle_rack"
 [node name="Jars" type="Marker3D" parent="FirstRoom" unique_id=81982878]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 1.2, 3.2)
 script = ExtResource("13_a6gtt")
-lines = PackedStringArray("She labelled every jar. Plums, the first autumn. Plums, the second.", "The last label only says: for when he is back.")
+lines = PackedStringArray("She labelled every jar. Plums, the first autumn. Plums, the second.", "The last label says: he is back. He will not come out.")
 size = 0.9
 reach = 4.0
 
@@ -643,7 +643,7 @@ light_range = 7.0
 [node name="Plates" type="Marker3D" parent="Table" unique_id=1520983351]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.95, -32)
 script = ExtResource("13_a6gtt")
-lines = PackedStringArray("Three plates, down here too.", "Someone has been eating from yours.")
+lines = PackedStringArray("Three plates, down here too.", "Yours was carried up to a door, and carried down again.")
 size = 0.8
 reach = 3.6
 
@@ -782,7 +782,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -9, -58.4)
 script = ExtResource("19_x6s46")
 target = NodePath("../LoopTarget")
 max_loops = 3
-lines = PackedStringArray("The same step, worn in the same place.", "You could go back up. You know where up goes.", "Keep going. You have walked away from worse.")
+lines = PackedStringArray("The same step, worn in the same place.", "Up goes to a door. It is locked from the inside.", "Keep going. You have walked away from worse.")
 
 [node name="Shape" type="CollisionShape3D" parent="Down/Loop" unique_id=793253065]
 shape = SubResource("BoxShape3D_7y5t1")
@@ -892,7 +892,7 @@ omni_range = 8.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -15.7, -79.8)
 script = ExtResource("20_u3eal")
 next_scene = "res://scenes/story/hooks.tscn"
-lines = PackedStringArray("Below the cellar there is another house.", "This one knew you were coming.")
+lines = PackedStringArray("Below the cellar there is another house. The walls are thin as card.", "Somebody has put you in it.")
 
 [node name="Shape" type="CollisionShape3D" parent="Bottom/Exit" unique_id=632100148]
 shape = SubResource("BoxShape3D_m1uka")
