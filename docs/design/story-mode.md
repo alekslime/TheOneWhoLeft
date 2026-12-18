@@ -13,6 +13,28 @@ is a stronger way into Hell than a walk would be.
 The halls bend the way memory does. Every impossible space is something he refused to look at,
 and the levels only make sense once he stops looking away.
 
+## What really happened (draft)
+
+He did come home from the war. He went up to his study, locked the door and stayed there for four
+years. His wife pushed letters under the door and he pushed them back unopened. One winter the two of
+them died on the other side of it.
+
+The daughter is still playing house. The house, Hell and Heaven are rooms of the doll's house he
+built for her, and he is the doll. Every strange thing follows from that one fact:
+
+| In the game | Why |
+|---|---|
+| He has no face | She could not remember it |
+| Rooms repeat, turn over, drop him | She picks the house up and starts again |
+| The eyes, the Wheel, "the god" | Her, looking in |
+| The hung ones, the believers | Dolls of him that came out wrong |
+| The letters in his own handwriting | He was home. He sent them back himself |
+| The Warden | The part of him that kept the door shut |
+| Home "four harvests" late | The war was over. The four years were the locked door |
+
+Order of telling: the Cellar and the letters say he was upstairs; The Rooms and the Guest House say he
+is a doll; the Stairway and Heaven bring him to the inside of his own door, and he turns the key.
+
 ## Story outline
 
 Each beat is one level or set piece. **Fight** marks a placed encounter; **Space** marks the
