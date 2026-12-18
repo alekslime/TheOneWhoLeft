@@ -103,7 +103,7 @@ const BOSS_CALL_COUNT: int = 4
 var boss_first: int = BOSS_FIRST
 var boss_every: int = BOSS_EVERY
 var boss_title: String = "THE WARDEN"
-var boss_subtitle: String = "It kept the others in."
+var boss_subtitle: String = "He was on duty the night you left."
 var boss_make: Callable
 
 enum State { WAITING, ACTIVE, STOPPED }

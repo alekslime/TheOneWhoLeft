@@ -1,8 +1,8 @@
 @tool
 class_name Ghost
 extends Node3D
-# Someone who waited. A pale figure in a long dress, no face, not quite touching the floor.
-# `height` 1.65 is the wife, 1.1 the daughter.
+# Someone who never got out. A pale figure in a long dress, no face, not quite touching the floor.
+# `height` 1.65 is the Hostess, 1.1 the kid.
 
 const Cellar := preload("res://scripts/cellar_arena.gd")
 const ArenaNoise := preload("res://scripts/arena_noise.gd")

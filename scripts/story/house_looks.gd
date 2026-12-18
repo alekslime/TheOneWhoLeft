@@ -329,54 +329,43 @@ void fragment() {
 	vec3 col = vec3(0.0);
 	float a = 1.0;
 	if (what == 0) {
+		// Wanted: a man in a hat and a long coat, and nobody who could say what his face was like.
 		col = vec3(0.50, 0.40, 0.28) * (0.75 + 0.4 * fbm(p * 4.0)) * (1.0 - 0.5 * length(p - 0.5));
-		float coat = max(oval(p, vec2(0.30, 0.16), vec2(0.19, 0.38)), oval(p, vec2(0.30, 0.70), vec2(0.085, 0.115)));
-		float dress = max(oval(p, vec2(0.66, 0.10), vec2(0.17, 0.40)), oval(p, vec2(0.64, 0.60), vec2(0.075, 0.1)));
-		float child = max(oval(p, vec2(0.49, 0.02), vec2(0.115, 0.3)), oval(p, vec2(0.49, 0.38), vec2(0.065, 0.08)));
-		col = mix(col, vec3(0.075, 0.06, 0.045), coat);
-		col = mix(col, vec3(0.30, 0.24, 0.18), dress);
-		col = mix(col, vec3(0.42, 0.35, 0.26), oval(p, vec2(0.64, 0.585), vec2(0.052, 0.07)));
-		col = mix(col, vec3(0.55, 0.47, 0.36), child);
-		col = mix(col, vec3(0.43, 0.36, 0.27), oval(p, vec2(0.49, 0.37), vec2(0.046, 0.056)));
-		float cut = 0.0;               // somebody took a nail to the tall one's face
-		for (int i = 0; i < 11; i++) {
+		float man = max(oval(p, vec2(0.50, 0.08), vec2(0.21, 0.42)), oval(p, vec2(0.50, 0.60), vec2(0.085, 0.13)));
+		man = max(man, max(oval(p, vec2(0.50, 0.70), vec2(0.19, 0.028)), oval(p, vec2(0.50, 0.75), vec2(0.095, 0.085))));
+		col = mix(col, vec3(0.075, 0.06, 0.045), man);
+		col = mix(col, vec3(0.62, 0.52, 0.38), oval(p, vec2(0.50, 0.585), vec2(0.06, 0.085)));
+		float cut = 0.0;               // whoever drew it gave up on the face
+		for (int i = 0; i < 9; i++) {
 			float k = float(i);
-			vec2 c = vec2(0.30, 0.70) + (vec2(hash21(vec2(k, 1.0)), hash21(vec2(k, 2.0))) - 0.5) * 0.09;
-			vec2 d = vec2(cos(k * 2.4), sin(k * 2.4)) * (0.07 + 0.07 * hash21(vec2(k, 5.0)));
+			vec2 c = vec2(0.50, 0.585) + (vec2(hash21(vec2(k, 1.0)), hash21(vec2(k, 2.0))) - 0.5) * 0.06;
+			vec2 d = vec2(cos(k * 2.4), sin(k * 2.4)) * (0.04 + 0.04 * hash21(vec2(k, 5.0)));
 			cut = max(cut, stroke(p, c - d, c + d, 0.011));
 		}
-		col = mix(col, vec3(0.85, 0.8, 0.7), cut);
+		col = mix(col, vec3(0.45, 0.04, 0.03), cut);
 	} else if (what == 1) {
+		// The way out: rings going down, an eye at the bottom, and one line that gets away.
 		col = vec3(0.78, 0.73, 0.62) * (0.88 + 0.2 * fbm(p * 5.0));
-		float sky = stroke(p, vec2(0.05, 0.93), vec2(0.95, 0.91), 0.02) + stroke(p, vec2(0.04, 0.89), vec2(0.96, 0.875), 0.015);
-		col = mix(col, vec3(0.18, 0.28, 0.5), min(sky, 1.0) * 0.8);
-		col = mix(col, vec3(0.16, 0.34, 0.1), max(stroke(p, vec2(0.02, 0.1), vec2(0.98, 0.11), 0.03), stroke(p, vec2(0.02, 0.06), vec2(0.98, 0.07), 0.03)) * 0.85);
-		col = mix(col, vec3(0.85, 0.55, 0.05), ring(p, vec2(0.85, 0.8), 0.06, 0.02));
-		// mother, child, and the tall one
-		float m = ring(p, vec2(0.36, 0.56), 0.055, 0.011);
-		m = max(m, max(stroke(p, vec2(0.36, 0.50), vec2(0.28, 0.24), 0.011), stroke(p, vec2(0.36, 0.50), vec2(0.44, 0.24), 0.011)));
-		m = max(m, max(stroke(p, vec2(0.28, 0.24), vec2(0.44, 0.24), 0.011), stroke(p, vec2(0.36, 0.42), vec2(0.52, 0.36), 0.011)));
-		m = max(m, max(stroke(p, vec2(0.33, 0.24), vec2(0.33, 0.12), 0.011), stroke(p, vec2(0.39, 0.24), vec2(0.39, 0.12), 0.011)));
-		col = mix(col, vec3(0.5, 0.06, 0.05), m);
-		float c = ring(p, vec2(0.56, 0.40), 0.045, 0.011);
-		c = max(c, max(stroke(p, vec2(0.56, 0.355), vec2(0.56, 0.22), 0.011), stroke(p, vec2(0.52, 0.36), vec2(0.6, 0.30), 0.011)));
-		c = max(c, max(stroke(p, vec2(0.56, 0.22), vec2(0.53, 0.12), 0.011), stroke(p, vec2(0.56, 0.22), vec2(0.59, 0.12), 0.011)));
-		col = mix(col, vec3(0.1, 0.2, 0.45), c);
-		for (int i = 0; i < 2; i++) {       // two of them have faces
-			vec2 f = i == 0 ? vec2(0.36, 0.56) : vec2(0.56, 0.40);
-			float face = max(oval(p, f + vec2(-0.017, 0.012), vec2(0.007)), oval(p, f + vec2(0.017, 0.012), vec2(0.007)));
-			face = max(face, stroke(p, f + vec2(-0.018, -0.017), f + vec2(0.018, -0.017), 0.007));
-			col = mix(col, vec3(0.06), face);
+		float ink = 0.0;
+		for (int i = 0; i < 5; i++) {
+			vec2 q = (p - vec2(0.46, 0.70 - 0.115 * float(i))) * vec2(1.0, 2.4);
+			ink = max(ink, ring(q, vec2(0.0), 0.36 - 0.062 * float(i), 0.012));
 		}
-		float t = ring(p, vec2(0.77, 0.62), 0.062, 0.012);
-		t = max(t, max(stroke(p, vec2(0.77, 0.56), vec2(0.77, 0.30), 0.013), stroke(p, vec2(0.77, 0.50), vec2(0.70, 0.36), 0.013)));
-		t = max(t, max(stroke(p, vec2(0.77, 0.50), vec2(0.84, 0.36), 0.013), stroke(p, vec2(0.84, 0.36), vec2(0.88, 0.62), 0.016)));
-		t = max(t, max(stroke(p, vec2(0.77, 0.30), vec2(0.72, 0.12), 0.013), stroke(p, vec2(0.77, 0.30), vec2(0.82, 0.12), 0.013)));
-		col = mix(col, vec3(0.05), t);
+		vec2 eye = vec2(0.46, 0.115);
+		ink = max(ink, 1.0 - smoothstep(0.006, 0.013, abs(length((p - eye) * vec2(1.0, 2.0)) - 0.085)));
+		ink = max(ink, oval(p, eye, vec2(0.022, 0.028)));
+		col = mix(col, vec3(0.07), ink);
+		float way = stroke(p, vec2(0.50, 0.17), vec2(0.36, 0.29), 0.013);
+		way = max(way, stroke(p, vec2(0.36, 0.29), vec2(0.58, 0.40), 0.013));
+		way = max(way, stroke(p, vec2(0.58, 0.40), vec2(0.28, 0.55), 0.013));
+		way = max(way, stroke(p, vec2(0.28, 0.55), vec2(0.66, 0.70), 0.013));
+		way = max(way, stroke(p, vec2(0.66, 0.70), vec2(0.86, 0.93), 0.013));
+		way = max(way, max(stroke(p, vec2(0.86, 0.93), vec2(0.78, 0.90), 0.012), stroke(p, vec2(0.86, 0.93), vec2(0.86, 0.83), 0.012)));
+		col = mix(col, vec3(0.6, 0.04, 0.03), way);
 	} else if (what == 2) {
 		col = vec3(0.34, 0.24, 0.16) * (0.7 + 0.5 * vnoise(vec2(p.x * 12.0, p.y * 9.0)));
 		float marks = 0.0;
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < 9; i++) {
 			float y = 0.06 + 0.118 * float(i) - 0.004 * float(i * i);
 			marks = max(marks, stroke(p, vec2(0.12, y), vec2(0.62 + 0.2 * hash21(vec2(float(i), 2.0)), y + 0.004), 0.011));
 		}

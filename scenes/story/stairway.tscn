@@ -38,7 +38,7 @@ size = Vector3(3.5, 4, 0.3)
 [node name="Level" type="Node3D" unique_id=1215880964]
 script = ExtResource("1_i5n2s")
 title = "THE STAIRWAY"
-opening = PackedStringArray("Fourteen steps, from the kitchen to your study. She counted them.")
+opening = PackedStringArray("The stairs to the guard tower. This is as far as the kid got.")
 ambience = -1
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=464664150 groups=["hud"] instance=ExtResource("2_h8bal")]
@@ -810,7 +810,7 @@ omni_range = 12.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 1.5, -3.9)
 script = ExtResource("14_wxej2")
 next_scene = "res://scenes/story/plaza.tscn"
-lines = PackedStringArray("She sat on this step and talked to your door. You heard every word.")
+lines = PackedStringArray("The kid stays on the stairs. She says she will hold the door this time.")
 
 [node name="Shape" type="CollisionShape3D" parent="Top/Exit" unique_id=1356561509]
 shape = SubResource("BoxShape3D_ym3rh")
@@ -853,4 +853,4 @@ script = ExtResource("18_hkhfd")
 loop = NodePath("../Loop")
 ghost = NodePath("../Daughter")
 point = NodePath("../Her")
-lines = PackedStringArray("She waves.", "She has a face after all. She has yours.")
+lines = PackedStringArray("The kid. She followed you out, and you never looked back to check.", "She points up. She has known the way for nine years.")

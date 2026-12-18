@@ -54,7 +54,7 @@ size = Vector3(2.8, 2.6, 0.8)
 [node name="Level" type="Node3D" unique_id=707047089]
 script = ExtResource("1_pqldo")
 title = "THE ABATTOIR"
-opening = PackedStringArray("She has seen how things are mended. Not closely.")
+opening = PackedStringArray("Prisoners go in. Guards come out.")
 ambience = 2
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=464664150 groups=["hud"] instance=ExtResource("2_tyv41")]
@@ -421,7 +421,7 @@ shape = SubResource("BoxShape3D_uelwj")
 [node name="Invite" type="Area3D" parent="KillingFloor" unique_id=1226217121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -15)
 script = ExtResource("15_et7cd")
-lines = PackedStringArray("The string runs up the wall.", "You go where you are carried. You always said so, about the war.")
+lines = PackedStringArray("The line runs up the wall.", "Follow the meat. The way out is on the ceiling.")
 
 [node name="Shape" type="CollisionShape3D" parent="KillingFloor/Invite" unique_id=555930223]
 shape = SubResource("BoxShape3D_2varb")
@@ -454,7 +454,7 @@ shape = SubResource("BoxShape3D_q8c74")
 [node name="Upside" type="Area3D" parent="KillingFloor" unique_id=316639825]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.7, -10)
 script = ExtResource("15_et7cd")
-lines = PackedStringArray("From up here it looks like they are the ones hanging.")
+lines = PackedStringArray("Now they are the ones hanging upside down.")
 
 [node name="Shape" type="CollisionShape3D" parent="KillingFloor/Upside" unique_id=174273246]
 shape = SubResource("BoxShape3D_mmj4m")
@@ -501,7 +501,7 @@ shape = SubResource("BoxShape3D_t72cb")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.6, 21.4)
 script = ExtResource("16_mwbt7")
 next_scene = "res://scenes/story/mansion.tscn"
-lines = PackedStringArray("The floor was a ceiling. The house above it has been dusted, with a very small brush.", "You are expected.")
+lines = PackedStringArray("Above the slaughterhouse there is a house. Clean windows. A fire in the grate.", "You are expected.")
 
 [node name="Shape" type="CollisionShape3D" parent="KillingFloor/Exit" unique_id=1588024740]
 shape = SubResource("BoxShape3D_pyq0c")

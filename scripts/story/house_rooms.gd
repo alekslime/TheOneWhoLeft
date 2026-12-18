@@ -295,22 +295,21 @@ func _hall() -> void:
 	_frame(true, -7.5, [-0.48, 0.48, 0.0, 2.1], 1.0, false)
 	_picture(3, Vector2(1.15, 4.6), Vector3(0, 0.014, -3.6), Vector3.UP, Color(0.5, 0.42, 0.34))
 
-	# The small table with the candle, and the photograph over it.
+	# The small table with the candle, and the wanted drawing over it.
 	_table(Vector3(-1.07, 0, -4.15), Vector3(0.4, 0.8, 0.9), DARK_OAK)
 	_candle(Vector3(-1.05, 0.8, -4.42), 0.2, "hall")
 	_kit.box(Vector3(0.03, 0.52, 0.66), Vector3(-1.285, 1.52, -4.15), DARK_OAK * 0.8, Kit.WOOD)
 	_picture(0, Vector2(0.56, 0.42), Vector3(-1.266, 1.52, -4.15), Vector3.RIGHT, Color(1.0, 0.82, 0.6))
 
-	# Hooks: her coat, the small one, and an empty one.
+	# Hooks: the coat he walked out in, and two with nothing on them.
 	_kit.box(Vector3(0.03, 0.1, 1.3), Vector3(1.285, 1.68, -0.85), DARK_OAK, Kit.WOOD)
 	for z in [-0.45, -0.85, -1.25]:
 		_kit.tube(Vector3(1.28, 1.68, z), Vector3(1.19, 1.71, z), 0.012, 0.01, 6, IRON)
-	var flat := func(z: float, top: float) -> Transform3D: return Transform3D(Basis.from_scale(Vector3(0.42, 1, 1)), Vector3(1.2, top, z))
-	_kit.lathe([[0.2, -1.0], [0.19, -0.95], [0.15, -0.5], [0.16, -0.16], [0.12, -0.05], [0.03, 0.0]], flat.call(-0.45, 1.7), Color(0.62, 0.13, 0.11), Kit.CLOTH, 14)
-	_kit.lathe([[0.14, -0.58], [0.13, -0.55], [0.1, -0.28], [0.115, -0.1], [0.08, -0.03], [0.02, 0.0]], flat.call(-0.85, 1.7), Color(0.36, 0.5, 0.74), Kit.CLOTH, 14)
-	for x in [1.06, 1.2]:     # small boots under it
-		_kit.lathe([[0.04, 0.0], [0.045, 0.04], [0.035, 0.08], [0.038, 0.17], [0.0, 0.15]], Transform3D(Basis.IDENTITY, Vector3(x, 0, -0.86)), Color(0.1, 0.06, 0.04), Kit.PLAIN, 10)
-		_kit.box(Vector3(0.06, 0.05, 0.1), Vector3(x, 0.025, -0.93), Color(0.1, 0.06, 0.04))
+	var flat := Transform3D(Basis.from_scale(Vector3(0.42, 1, 1)), Vector3(1.2, 1.7, -0.85))
+	_kit.lathe([[0.24, -1.15], [0.22, -1.1], [0.17, -0.5], [0.19, -0.16], [0.14, -0.05], [0.03, 0.0]], flat, Color(0.12, 0.095, 0.075), Kit.CLOTH, 14)
+	for z in [-0.75, -0.93]:     # his boots under it
+		_kit.lathe([[0.05, 0.0], [0.055, 0.05], [0.045, 0.1], [0.055, 0.3], [0.0, 0.28]], Transform3D(Basis.IDENTITY, Vector3(1.18, 0, z)), Color(0.08, 0.05, 0.035), Kit.PLAIN, 10)
+		_kit.box(Vector3(0.16, 0.06, 0.08), Vector3(1.09, 0.03, z), Color(0.08, 0.05, 0.035))
 	_kit.finish(m)
 
 	front_door = _door(Vector3(-0.55, 0.0, 0.1), Vector3.RIGHT, 1.1, 2.14, m, Color(0.26, 0.13, 0.08))
@@ -340,7 +339,7 @@ func _dining() -> void:
 	_curtains(true, 0.0, DINING_FRONT, -1.0, Color(0.5, 0.42, 0.32))
 	_frame(false, -1.5, [-3.2, -2.2, 0.0, 2.15], -1.0, false)
 
-	# The table, laid for three.
+	# The table. He lives alone; somebody has laid it for three.
 	var t := Vector3(-3.7, 0, -3.2)
 	_table(t, Vector3(1.15, 0.76, 2.1), OAK)
 	_kit.box(Vector3(0.5, 0.006, 2.2), t + Vector3.UP * 0.763, LINEN * 0.9, Kit.CLOTH)
@@ -411,7 +410,7 @@ func _child() -> void:
 	_curtains(false, 6.0, CHILD_EAST, -1.0, Color(0.55, 0.5, 0.42))
 	_frame(false, 1.5, [-2.6, -1.6, 0.0, 2.15], 1.0, false)
 
-	# Her bed, made.
+	# The spare bed, made.
 	var b := Vector3(3.1, 0, -3.95)
 	_kit.box(Vector3(1.8, 0.22, 0.9), b + Vector3(0, 0.3, 0), PINE, Kit.WOOD)
 	for x in [-0.92, 0.92]:
@@ -487,7 +486,7 @@ func _bedroom() -> void:
 	_frame(true, -12.0, BED_WINDOW, 1.0, true)
 	_frame(true, -7.7, [-0.48, 0.48, 0.0, 2.1], -1.0, false)
 
-	# The bed. Somebody has covered them.
+	# The bed. Something has lain down in it and pulled the sheet over its head.
 	var b := Vector3(0, 0, -10.85)
 	_kit.box(Vector3(1.9, 0.3, 2.1), b + Vector3(0, 0.35, 0), DARK_OAK, Kit.WOOD)
 	_kit.box(Vector3(2.0, 1.25, 0.08), b + Vector3(0, 0.62, -1.08), DARK_OAK, Kit.WOOD)
@@ -503,7 +502,7 @@ func _bedroom() -> void:
 		_table(Vector3(x, 0, -11.6), Vector3(0.5, 0.62, 0.5), DARK_OAK)
 		_candle(Vector3(x - 0.08, 0.62, -11.55), 0.2, "bed")
 		_candle(Vector3(x + 0.1, 0.62, -11.5), 0.12, "bed")
-	for i in 7:                # and on the floor, where people knelt
+	for i in 7:                # and on the floor, all the way round it
 		var a := lerpf(-1.3, 1.3, i / 6.0)
 		_candle(Vector3(sin(a) * 1.75, 0.0, -10.0 + cos(a) * 1.0), 0.09 + 0.05 * (i % 3), "bed")
 	_chair(Vector3(-2.5, 0, -9.0), -2.1, DARK_OAK)
@@ -515,7 +514,7 @@ func _bedroom() -> void:
 	_kit.finish(m)
 
 
-# The height of the sheet over the bed: a woman, and a child close beside her.
+# The height of the sheet over the bed: one shape on its back, a little too long for a man.
 func _covered(x: float, z: float) -> float:
 	var body := func(cx: float, head: float, long: float, big: float) -> float:
 		var s := (z - head) / long                       # 0 = crown, 1 = soles
@@ -527,8 +526,7 @@ func _covered(x: float, z: float) -> float:
 		h = maxf(h, 0.13 * _dome(Vector2((absf(u) - 0.085) / 0.09, (s - 0.72) / 0.26)))
 		h = maxf(h, 0.17 * _dome(Vector2((absf(u) - 0.07) / 0.075, (s - 0.95) / 0.07)))
 		return h * big
-	var h := maxf(body.call(-0.36, -0.92, 1.72, 1.0), body.call(0.34, -0.86, 1.18, 0.78))
-	h = maxf(h, 0.05 * exp(-pow((x + 0.02) / 0.22, 2.0)) * smoothstep(0.8, 0.2, absf(z + 0.1)))     # the cloth spans the gap
+	var h: float = body.call(0.0, -0.95, 1.93, 1.25)
 	h += 0.007 * sin(x * 19.0 + sin(z * 5.0) * 2.0) * smoothstep(1.0, 0.0, h * 3.0)
 	h += 0.004 * sin(z * 31.0 + x * 13.0)
 	var over := smoothstep(0.93, 1.06, absf(x))
@@ -621,7 +619,7 @@ func open_eyes(seconds: float) -> void:
 func _colliders() -> void:
 	# Floors. The stairs leave a hole.
 	_kit.solid(Vector3(8.6, 0.4, 13.0), Vector3(-1.9, -0.2, -6.0))             # x -6.2 .. 2.4
-	_kit.solid(Vector3(3.8, 0.4, 5.2), Vector3(4.3, -0.2, -2.5))                # under her room
+	_kit.solid(Vector3(3.8, 0.4, 5.2), Vector3(4.3, -0.2, -2.5))                # under the spare room
 	_kit.solid(Vector3(3.8, 0.4, 5.1), Vector3(4.3, -0.2, -9.75))
 	var wall := func(along_x: bool, at: float, a: float, b: float, doors: Array):
 		var x := a

@@ -34,7 +34,7 @@ size = Vector3(1.8, 2.6, 0.5)
 
 [node name="Level" type="Node3D" unique_id=669054701]
 script = ExtResource("1_axik7")
-opening = PackedStringArray("Every letter she wrote you. None of them has a stamp.")
+opening = PackedStringArray("Every letter they ever wrote you.")
 ambience = -1
 calm = true
 bake_navigation = false
@@ -663,7 +663,7 @@ solid = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -33)
 script = ExtResource("13_arky0")
 target = NodePath("../LoopTarget")
-lines = PackedStringArray("\"The plums are in. She asks when you are coming out.\"", "\"You need not open it. Only knock, so I know you are well.\"", "\"I heard you walking. Then you heard me, and stopped.\"", "You are good at this. Walking away.", "She is calling you. From behind. She always was.", "Turn around.")
+lines = PackedStringArray("\"Come back and we will let the others rest.\"", "\"Come back. Your cell is just as you left it.\"", "\"We found your house. You should have burned the map.\"", "This hall has no end. They built it for a man who never looks back.", "So look back.", "Turn around.")
 
 [node name="Shape" type="CollisionShape3D" parent="Corridor/Loop" unique_id=1994858921]
 shape = SubResource("BoxShape3D_u754n")
@@ -711,7 +711,7 @@ omni_range = 7.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.1)
 script = ExtResource("15_lhn1g")
 next_scene = "res://scenes/story/rooms.tscn"
-lines = PackedStringArray("It was one step behind you the whole way.")
+lines = PackedStringArray("A door that is only there when you turn around. That is how you got out the first time.")
 
 [node name="Shape" type="CollisionShape3D" parent="BehindYou/Exit" unique_id=622622280]
 shape = SubResource("BoxShape3D_13gsc")

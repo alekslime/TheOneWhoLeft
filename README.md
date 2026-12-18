@@ -6,7 +6,7 @@
   <img alt="The One Who Left" src="docs/branding/Logo%20Banner.jpg" width="100%">
 </picture>
 
-*A psychological horror experience about guilt, blindness, and the things we refuse to see.*
+*Nobody leaves Hell. One man did.*
 
 Built with Godot 4.x.
 
@@ -16,19 +16,17 @@ Built with Godot 4.x.
 
 ## Overview
 
-You return home from war expecting to find the life you left behind.
+A fast first-person shooter about the only soul who ever walked out of Hell, and what happens when he goes back for everybody else.
 
-Instead, you find silence.
+You have been hiding in a farmhouse for nine years, with one room always locked. The hole you climbed out of is behind that door. Tonight something climbed up after you.
 
-The house that once represented safety has become a grave. Your wife and daughter are dead. Something else is inside: a voice, a presence, a god that has been waiting.
-
-What begins as a search for the source of this evil becomes a journey through guilt, memory, and the consequences of the person you became.
+Take your gun. Go back down. Put out every eye the Wheel has.
 
 ---
 
 ## Impossible spaces
 
-The world is non-Euclidean: its rooms do not fit together, and no map of them could be drawn. There are no loading screens and no fades. You walk through, and only afterwards do you notice that the room was wrong.
+After you got out, Hell was rebuilt so that no road leads out of it. The world is non-Euclidean: its rooms do not fit together, and your old map is worthless. There are no loading screens and no fades. You walk through, and only afterwards do you notice that the room was wrong.
 
 <img alt="A candlelit hallway that repeats into the distance" src="docs/screenshots/space-hall.jpg" width="100%">
 <sub><b>A hall with no ends.</b> Walk far enough and you see somebody ahead of you. It is your own back.</sub>
@@ -67,16 +65,16 @@ How it works: each doorway has its own camera that draws what lies beyond it, an
 
 <table>
 <tr>
-<td width="50%"><img alt="The house in a green evening field" src="docs/screenshots/house-remembered.jpg" width="100%"><br><sub>The home you remember.</sub></td>
-<td width="50%"><img alt="The same house, grey, with bare trees and red poppies" src="docs/screenshots/house-now.jpg" width="100%"><br><sub>The home you came back to.</sub></td>
+<td width="50%"><img alt="A farmhouse in a green evening field" src="docs/screenshots/house-remembered.jpg" width="100%"><br><sub>Nine years of quiet.</sub></td>
+<td width="50%"><img alt="The same house, grey, with bare trees and red poppies" src="docs/screenshots/house-now.jpg" width="100%"><br><sub>Then they found you.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img alt="A dinner table lit by candles and evening sun" src="docs/screenshots/house-table.jpg" width="100%"><br><sub>She laid your plate every evening.</sub></td>
-<td width="50%"><img alt="A hallway with a photograph and a candle" src="docs/screenshots/house-hall.jpg" width="100%"><br><sub>Someone has scratched out your face.</sub></td>
+<td width="50%"><img alt="A framed drawing of a man in a hat with his face scratched out in red" src="docs/screenshots/house-wanted.jpg" width="100%"><br><sub>Wanted. Nobody down there ever got a good look at your face.</sub></td>
+<td width="50%"><img alt="A drawing of rings going down to an eye, and a red line leading out" src="docs/screenshots/house-map.jpg" width="100%"><br><sub>The only map of the way out.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img alt="A bedroom in red light with eyes open on the walls" src="docs/screenshots/house-eyes.jpg" width="100%"><br><sub>You came back. Now you want to see.</sub></td>
-<td width="50%"><img alt="A red stairway leading down" src="docs/screenshots/house-stairs.jpg" width="100%"><br><sub>Your room is open.</sub></td>
+<td width="50%"><img alt="A table laid for three by candlelight" src="docs/screenshots/house-table.jpg" width="100%"><br><sub>You live alone. Somebody has laid the table for three.</sub></td>
+<td width="50%"><img alt="A shape under a sheet in a red bedroom with eyes open on the walls" src="docs/screenshots/house-eyes.jpg" width="100%"><br><sub>It lay down in your bed to wait.</sub></td>
 </tr>
 </table>
 
@@ -84,12 +82,12 @@ How it works: each doorway has its own camera that draws what lies beyond it, an
 
 <table>
 <tr>
-<td width="50%"><img alt="Believers between wine racks in a cellar" src="docs/screenshots/story-cellar.jpg" width="100%"><br><sub><b>The Cellar.</b> The stairs up lead back down.</sub></td>
+<td width="50%"><img alt="Believers between wine racks in a cellar" src="docs/screenshots/story-cellar.jpg" width="100%"><br><sub><b>The Cellar.</b> They moved the way out. The stairs up lead back down.</sub></td>
 <td width="50%"><img alt="A pillared red hall full of believers" src="docs/screenshots/story-hooks.jpg" width="100%"><br><sub><b>The Hall of Hooks.</b> All of this is inside a cupboard.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img alt="A believer with an open jaw reaching for the camera" src="docs/screenshots/story-abattoir.jpg" width="100%"><br><sub><b>The Abattoir.</b> The way out is on the ceiling.</sub></td>
-<td width="50%"><img alt="A black sun over a red courtyard and a wall of eyes" src="docs/screenshots/story-breach.jpg" width="100%"><br><sub><b>The Breach.</b> Not one of them is closed.</sub></td>
+<td width="50%"><img alt="A black sun over a red courtyard and a wall of eyes" src="docs/screenshots/story-breach.jpg" width="100%"><br><sub><b>The Breach.</b> It blinked once. It has not closed an eye since.</sub></td>
 </tr>
 </table>
 
@@ -97,8 +95,8 @@ How it works: each doorway has its own camera that draws what lies beyond it, an
 
 <table>
 <tr>
-<td width="50%"><img alt="A pale ghost standing in a ballroom" src="docs/screenshots/story-wife.jpg" width="100%"><br><sub><b>Your wife.</b> She cannot be shot. Do not look away from her.</sub></td>
-<td width="50%"><img alt="A mirror showing a man in a coat and hat" src="docs/screenshots/space-mirror.jpg" width="100%"><br><sub><b>The mirror.</b> He does not turn round either.</sub></td>
+<td width="50%"><img alt="A pale ghost standing in a ballroom" src="docs/screenshots/story-hostess.jpg" width="100%"><br><sub><b>The Hostess.</b> She cannot be shot, and she only moves when you look away.</sub></td>
+<td width="50%"><img alt="A mirror showing a man in a coat and hat" src="docs/screenshots/space-mirror.jpg" width="100%"><br><sub><b>The mirror.</b> Even the mirrors are only guessing at your face.</sub></td>
 </tr>
 </table>
 
@@ -106,22 +104,22 @@ How it works: each doorway has its own camera that draws what lies beyond it, an
 
 <table>
 <tr>
-<td width="50%"><img alt="A marble hallway with eyes on its walls" src="docs/screenshots/story-eyes.jpg" width="100%"><br><sub>They have always been watching.</sub></td>
-<td width="50%"><img alt="A ghost on a platform in the middle of a spiral staircase" src="docs/screenshots/story-stairway.jpg" width="100%"><br><sub>You keep climbing. She stays just below you.</sub></td>
+<td width="50%"><img alt="A marble hallway with eyes on its walls" src="docs/screenshots/story-eyes.jpg" width="100%"><br><sub>The stairs to the guard tower.</sub></td>
+<td width="50%"><img alt="A ghost on a platform in the middle of a spiral staircase" src="docs/screenshots/story-stairway.jpg" width="100%"><br><sub>The kid who followed you out. She got this far.</sub></td>
 </tr>
 </table>
 
 ### Heaven
 
 <img alt="A wheel of eyes hanging in a tall marble hall with eyes on its walls" src="docs/screenshots/story-wheel.jpg" width="100%">
-<sub>From the outside, this is a shrine with room for one person.</sub>
+<sub><b>The Wheel.</b> From the outside, this is a guard post with room for one.</sub>
 
 <img alt="Dark figures in front of a huge sun in a white marble plaza" src="docs/screenshots/heaven-plaza.jpg" width="100%">
 
 <table>
 <tr>
-<td width="50%"><img alt="An open marble gate with a wheel of eyes behind it" src="docs/screenshots/heaven-gate.jpg" width="100%"><br><sub>The gate opens.</sub></td>
-<td width="50%"><img alt="A domed hall with a wheel of eyes hanging in a shaft of light" src="docs/screenshots/heaven-rotunda.jpg" width="100%"><br><sub><b>The Rotunda.</b> It has been watching the whole time.</sub></td>
+<td width="50%"><img alt="An open marble gate with a wheel of eyes behind it" src="docs/screenshots/heaven-gate.jpg" width="100%"><br><sub>It was only ever the guard tower.</sub></td>
+<td width="50%"><img alt="A domed hall with a wheel of eyes hanging in a shaft of light" src="docs/screenshots/heaven-rotunda.jpg" width="100%"><br><sub><b>The Rotunda.</b> It has not blinked since you left.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img alt="The wheel of eyes in red light" src="docs/screenshots/heaven-wheel.jpg" width="100%"><br><sub><b>The Wheel.</b></sub></td>
@@ -141,12 +139,12 @@ How it works: each doorway has its own camera that draws what lies beyond it, an
 
 <table>
 <tr>
-<td width="50%"><img alt="Two believers in a brick cellar" src="docs/screenshots/hell-cellar.jpg" width="100%"><br><sub><b>The Cellar.</b> Home. It was never empty.</sub></td>
-<td width="50%"><img alt="Believers in a vaulted hall" src="docs/screenshots/hell-hooks.jpg" width="100%"><br><sub><b>The Hall of Hooks.</b> They hung their offerings here.</sub></td>
+<td width="50%"><img alt="Two believers in a brick cellar" src="docs/screenshots/hell-cellar.jpg" width="100%"><br><sub><b>The Cellar.</b> The way back down.</sub></td>
+<td width="50%"><img alt="Believers in a vaulted hall" src="docs/screenshots/hell-hooks.jpg" width="100%"><br><sub><b>The Hall of Hooks.</b> The ones who tried to follow you.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img alt="Rusted machines and hanging meat" src="docs/screenshots/hell-abattoir.jpg" width="100%"><br><sub><b>The Abattoir.</b> Salvation through suffering.</sub></td>
-<td width="50%"><img alt="Ruined arches under a burning sky" src="docs/screenshots/hell-breach.jpg" width="100%"><br><sub><b>The Breach.</b> It was watching the whole time.</sub></td>
+<td width="50%"><img alt="Rusted machines and hanging meat" src="docs/screenshots/hell-abattoir.jpg" width="100%"><br><sub><b>The Abattoir.</b> Prisoners go in. Guards come out.</sub></td>
+<td width="50%"><img alt="Ruined arches under a burning sky" src="docs/screenshots/hell-breach.jpg" width="100%"><br><sub><b>The Breach.</b> It has not closed an eye since.</sub></td>
 </tr>
 </table>
 
@@ -160,75 +158,23 @@ How it works: each doorway has its own camera that draws what lies beyond it, an
 </picture>
 </h1>
 
-The world was once green.
+The Wheel built Hell as a prison, and it watches every soul inside.
 
-The forests were alive. The fields were peaceful. Everything felt untouched.
+It has hundreds of eyes. It never sleeps.
 
-Then you returned.
+Once, it blinked.
 
-The moment you step back into your home, everything changes. The warmth disappears, the colors fade, and the place you once knew becomes unrecognizable.
+By the time it looked again, one cell was empty.
 
-Inside, you find the bodies of your wife and daughter.
-
-You were away fighting a war. You told yourself it was necessary. You told yourself you would return.
-
-But while you were gone, something else arrived.
-
-A voice.
-
-A presence.
-
-Something they worshipped.
-
-Something that promises salvation through suffering.
-
-Something that sees everything.
-
-However, the truth is more complicated than simple abandonment.
-
-You did not leave because you stopped loving them.
-
-You left because you were afraid.
-
-Afraid of seeing what your absence had done. Afraid of admitting that the person who returned from war was no longer the same person who left.
-
-The war did not change you all at once.
-
-It happened slowly.
-
-You became distant. You stopped talking. You stopped noticing the pain of the people waiting for you.
-
-Your body came home.
-
-But part of you never did.
-
----
-
-# The One Who Left
+Nobody down there knows the man's name, so they gave him one.
 
 <div align="center">
   <img alt="The One Who Left" src="docs/branding/Text.png" width="600">
 </div>
 
-Nobody remembers your name.
+Every prisoner in Hell was made the same promise: bring him back, and you can go.
 
-Nobody calls you by it.
-
-The cult does not know it. The dead do not speak it. Even the entity waiting at the end of your journey refuses to acknowledge it.
-
-To them, you are not a person.
-
-You are a memory.
-
-A mistake.
-
-A wound.
-
-> The One Who Left.
-
-The name is not only about leaving your home.
-
-It represents the moment you stopped seeing the people who needed you.
+It is a lie. They have been digging toward your house ever since.
 
 ---
 
@@ -240,71 +186,18 @@ It represents the moment you stopped seeing the people who needed you.
 </picture>
 </h1>
 
-## The House
-
-The place where everything ended.
-
-A home corrupted by absence. The rooms remain untouched, frozen in time: a child's toy, a family photograph, a dinner table prepared for people who will never return.
-
-The house does not simply haunt you.
-
-It remembers you.
-
----
-
-## The Forest
-
-The world outside appears peaceful.
-
-Almost too peaceful.
-
-The same forest that once represented life becomes the path toward something ancient.
-
-The deeper you travel, the less the forest feels like a place and the more it feels like something watching.
-
----
-
-## The Mansion
-
-A beautiful place hiding something rotten.
-
-Candles burn endlessly. Rooms are prepared for guests who never arrive. Portraits show families with missing faces.
-
-Every hallway feels familiar.
-
-Every room feels like a memory you buried.
-
-At the center waits what remains of the person you lost.
-
-Your wife.
-
-Not alive, but not entirely gone.
-
-She does not simply blame you for leaving.
-
-She wants you to understand what it felt like to love someone who was no longer truly there.
-
----
-
-## The Stairway
-
-Near the end of your journey, you discover a place that should not exist.
-
-A hallway.
-
-A spiral staircase.
-
-A path leading somewhere beyond reality.
-
-The walls and sky are covered in eyes that follow your movements.
-
-They have always been watching.
-
-You thought blindness meant not seeing.
-
-You were wrong.
-
-Sometimes the worst thing is being forced to see everything.
+| | |
+|---|---|
+| **The House** | Your hiding place. Somebody has been in it. |
+| **The Cellar** | Under the floor. The only road left goes down. |
+| **The Hall of Hooks** | The ones who tried to follow you. |
+| **The Corridor** | Every letter they ever wrote you. It has no end, for a man who never looks back. |
+| **The Rooms** | The part of Hell that was rebuilt so that nobody could do it again. |
+| **The Abattoir** | Prisoners go in. Guards come out. |
+| **The Guest House** | A trap in the shape of a home. The Hostess has never lost a guest. |
+| **The Breach** | The yard, and the Warden, who was on duty the night you left. |
+| **The Stairway** | The kid who climbed out behind you got this far. |
+| **Heaven** | There is nobody in it. It was only ever the guard tower. |
 
 ---
 
@@ -316,29 +209,11 @@ Sometimes the worst thing is being forced to see everything.
 </picture>
 </h1>
 
-Nobody knows what it truly is.
+They call it a god because it sees everything.
 
-The cult calls it a god.
+It is a guard. It has rings of eyes around a heart, and it can only be hurt when it is blind.
 
-Others call it a monster.
-
-Some believe it is the punishment humanity created for itself.
-
-It does not destroy worlds or conquer civilizations.
-
-It watches.
-
-It waits.
-
-It feeds on what people become when nobody is watching.
-
-Cruelty.
-
-Fear.
-
-Indifference.
-
-Abandonment.
+So put them out.
 
 ---
 
@@ -350,21 +225,9 @@ Abandonment.
 </picture>
 </h1>
 
-At the top of the staircase, after hearing the voice that has followed you since the beginning, a door appears.
+Every door in Hell has one lock, and the Wheel is holding it shut.
 
-There is no room behind it.
-
-No explanation.
-
-Only darkness.
-
-The entity mocks your journey, your pain, and your belief that destroying it will fix everything.
-
-Because the truth is worse.
-
-The god was never hiding.
-
-It was always present in the things people chose not to see.
+When the last eye goes dark, they all open at once.
 
 ---
 
@@ -388,47 +251,9 @@ It was always present in the things people chose not to see.
 
 The butterfly is the mark of the game.
 
-One wing remains.
+One wing got out.
 
-It left something behind.
-
-It returned changed.
-
-It never truly came home.
-
----
-
-<h1 align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/branding/headings/themes-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/branding/headings/themes-light.png">
-  <img alt="Themes" src="docs/branding/headings/themes-dark.png" height="60">
-</picture>
-</h1>
-
-## Blindness
-
-The greatest blindness is not the inability to see.
-
-It is seeing suffering and choosing to look away.
-
-## Guilt
-
-Can someone forgive themselves for something they cannot forgive?
-
-## Identity
-
-When everything is taken away, what remains?
-
-A name?
-
-A memory?
-
-A mistake?
-
-## Humanity
-
-What happens when people stop seeing each other as human?
+It is going back for the other.
 
 ---
 
@@ -440,17 +265,11 @@ What happens when people stop seeing each other as human?
 </picture>
 </h1>
 
-Inspired by psychological horror, existential horror, and themes explored in:
-
-- *Blindness* — José Saramago
-- Cosmic horror
-- War trauma narratives
+- *DOOM*, *DUSK* and *ULTRAKILL*, for the speed and the myth
+- Dante, for the map
+- Impossible architecture
 - Gothic horror
-- Religious symbolism
-
-This is not a story about defeating evil.
-
-It is a story about confronting what happens when humanity loses sight of itself.
+- Biblical angels, as described
 
 ---
 
@@ -493,11 +312,7 @@ Third-party assets:
 </picture>
 </h1>
 
-This project explores horror beyond monsters.
-
-The most terrifying things are not always the creatures waiting in the dark.
-
-Sometimes they are the memories we carry with us.
+A shooter where the rooms are as dangerous as what is in them.
 
 <div align="center">
 
@@ -509,6 +324,4 @@ Sometimes they are the memories we carry with us.
 
 </div>
 
-> "You were not blind because you could not see.
->
-> You were blind because you chose not to look."
+> Nobody leaves Hell. One man did.
