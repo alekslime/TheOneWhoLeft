@@ -12,6 +12,7 @@ var gaze: float = 0.0                # 0 = nothing to see, 1 = fully seen
 var _curtain: ColorRect
 var _line: Label
 var _eye: TextureRect
+var _note: Label
 var _eyes: Array = []
 var _queue: Array = []               # [text, seconds, spoken by the god?]
 var _busy: bool = false
@@ -40,6 +41,19 @@ func _init() -> void:
 	_line.modulate.a = 0.0
 	add_child(_line)
 
+	_note = Label.new()
+	_note.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_note.offset_top = 54.0
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_note.add_theme_font_override("font", SERIF)
+	_note.add_theme_font_size_override("font_size", 28)
+	_note.add_theme_color_override("font_color", BONE)
+	_note.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_note.add_theme_constant_override("outline_size", 8)
+	_note.modulate.a = 0.0
+	add_child(_note)
+
 	for i in 5:
 		_eyes.append(load("res://ui/hud/eye_%d.png" % (i + 1)))
 	_eye = TextureRect.new()
@@ -65,6 +79,15 @@ func say(text: String, seconds: float = 3.2, god: bool = false) -> void:
 	_queue.append([text, seconds, god])
 	if not _busy:
 		_run()
+
+
+# A few small words at the top, at once, whatever is being said below.
+func note(text: String) -> void:
+	_note.text = text
+	var t := create_tween()
+	t.tween_property(_note, "modulate:a", 0.8, 0.3)
+	t.tween_interval(1.6)
+	t.tween_property(_note, "modulate:a", 0.0, 0.8)
 
 
 func is_talking() -> bool:
