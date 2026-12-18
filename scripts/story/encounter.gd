@@ -22,6 +22,8 @@ const PICKUP := preload("res://pickupable/HealthPickup.tscn")
 @export var reward: Array[KitDoor] = []
 @export var delay := 0.35                    # seconds between arrivals
 @export var first_delay := 0.5
+## Said when it begins.
+@export var lines: PackedStringArray = []
 @export_enum("none:-1", "small:0", "medium:1", "large:2") var health_drop := 1
 
 var running := false
@@ -44,6 +46,9 @@ func start() -> void:
 	running = true
 	_left = enemies.size()
 	started.emit()
+	var level := StoryLevel.of(self)
+	if level and not lines.is_empty():
+		level.say(lines)
 	for d in lock:
 		d.close()
 	set_physics_process(true)
