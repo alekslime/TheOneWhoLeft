@@ -5,7 +5,7 @@ extends Node
 
 const DIR := "res://scenes/story/"
 const NEXT := {
-	"cellar": "hooks", "hooks": "corridor", "corridor": "abattoir", "abattoir": "mansion",
+	"cellar": "hooks", "hooks": "corridor", "corridor": "rooms", "rooms": "abattoir", "abattoir": "mansion",
 	"mansion": "breach", "breach": "stairway", "stairway": "plaza",
 }
 const N := 0.0               # yaw of something facing +Z, -Z, +X, -X
@@ -265,13 +265,201 @@ func _abattoir() -> void:
 	_exit(g, Vector3(0, h - 1.4, 21.4), Vector3(2.8, 2.6, 0.8), "abattoir", ["The floor was a ceiling. The house above it has been aired and dusted.", "You are expected."])
 
 
+# Nothing to fight. Every room is wrong in its own way.
+func _rooms() -> void:
+	_level("THE ROOMS", ["The letters end here. The house does not."], -1,
+		Vector3(0, 1, 5), Color(0.62, 0.52, 0.42), 0.9, Color(0.03, 0.02, 0.017), 0.012)
+	root.bake_navigation = false
+	var door := Vector2(2.4, 2.9)
+
+	# 1. Four rooms in the space of one. Walk round the pillar and you are in the next.
+	var sheets: Array = []
+	for i in 4:
+		var g := _group("Round%d" % i)
+		var c := Vector3(i * 60, 0, 0)
+		_room(g, c, Vector3(14, 4.5, 14), "plaster", "wood", "ceiling", {"n": [0, door.x, door.y]} if i == 2 else {})
+		_block(g, "Pillar", c + Vector3(0, 2.25, 0), Vector3(4, 4.5, 4), "plaster")
+		for p in [Vector3(-4.5, 4.5, 0), Vector3(4.5, 4.5, 4.5), Vector3(4.5, 4.5, -4.5)]:
+			_prop(g, "lamp", c + p, 0, {"length": 0.8, "light_energy": 2.6, "light_range": 9.0})
+		_prop(g, "table", c + Vector3(-5.4, 0, 0), FACE_E)
+		for k in 3 - mini(i, 3):              # one plate fewer each time round
+			_block(g, "Plate", c + Vector3(-5.4, 0.88, -0.7 + k * 0.7), Vector3(0.3, 0.03, 0.3), "bone", 0, 0, false)
+			_prop(g, "chair", c + Vector3(-4.2, 0, -0.7 + k * 0.7), FACE_W)
+		for k in 2:
+			_prop(g, "portrait", c + Vector3(-2.5 + k * 5.0, 1.9, 6.96), FACE_N)
+		sheets.append([_portal(g, "SheetA", c + Vector3(4.5, 0, 0), N, Vector2(5, 4.5)), _portal(g, "SheetB", c + Vector3(4.5, 0, 0), FACE_N, Vector2(5, 4.5))])
+	for i in 4:
+		_pair(sheets[i][0], sheets[(i + 1) % 4][1])
+	sheets[0][0].lines = PackedStringArray(["There was no door.", "The same room. Count the plates."])
+	_gaze(root.get_node("Round0"), "Plates0", Vector3(-5.4, 0.95, 0), ["Three plates."], 0.9, 4.0)
+	_gaze(root.get_node("Round1"), "Plates1", Vector3(54.6, 0.95, 0), ["Two plates."], 0.9, 4.0)
+	_gaze(root.get_node("Round2"), "Plates2", Vector3(114.6, 0.95, 0), ["One. You know whose."], 0.9, 4.0)
+	_gaze(root.get_node("Round3"), "Plates3", Vector3(174.6, 0.95, 0), ["Nobody has ever lived in this one."], 0.9, 4.0)
+	var r2: Node = root.get_node("Round2")
+	_pocket(r2, _at(Vector3(120, 0, -7.1), Vector3.BACK), door, "wood")
+	var out1 := _door_at(r2, "NorthDoor", _at(Vector3(120, 0, -7.1), Vector3.BACK), door)
+
+	# 2. Two tunnels through one wall. The long one is short and the short one is long.
+	var t := _group("Tunnels")
+	var tc := Vector3(0, 0, 200)
+	_room(t, tc, Vector3(22, 5, 24), "plaster", "wood", "ceiling", {"s": [0, door.x, door.y], "n": [0, door.x, door.y]})
+	_sheet(t, "Divide", Transform3D(Basis(), tc + Vector3(0, 2.5, 0.2)), Vector2(22, 5), [Rect2(-6.2, -2.5, 2.4, 2.8), Rect2(3.8, -2.5, 2.4, 2.8)], "plaster")
+	for k in [[-5.0, 12.0, 2.0, "Long"], [5.0, 3.6, 28.0, "Short"]]:
+		var out_len: float = k[1]
+		var in_len: float = k[2]
+		var m := tc + Vector3(k[0], 0, 0)
+		for s in [-1, 1]:
+			_block(t, k[3] + "Side", m + Vector3(s * 1.35, 1.6, 0), Vector3(0.3, 3.2, out_len), "dark_brick")
+		_block(t, k[3] + "Roof", m + Vector3(0, 3.0, 0), Vector3(3.0, 0.4, out_len), "dark_brick")
+		var far := tc + Vector3(70 + k[0] * 3, 0, 0)
+		var full := in_len + 4.0
+		_block(t, "In" + k[3] + "Floor", far + Vector3(0, -0.25, 0), Vector3(3, 0.5, full), "wood")
+		_block(t, "In" + k[3] + "Roof", far + Vector3(0, 3.0, 0), Vector3(3, 0.4, full), "dark_brick")
+		for s in [-1, 1]:
+			_block(t, "In" + k[3] + "Side", far + Vector3(s * 1.35, 1.6, 0), Vector3(0.3, 3.2, full), "dark_brick")
+		for z in range(int(in_len / 7.0)):
+			_lamp(t, far + Vector3(0, 2.4, in_len * 0.5 - 3.5 - z * 7.0), Color(1.0, 0.6, 0.35), 1.6, 5.5)
+		for s in [1, -1]:
+			var mouth := _door_at(t, k[3] + "Mouth%d" % s, _at(m + Vector3(0, 0, s * (out_len * 0.5 - 0.1)), Vector3(0, 0, s)), Vector2(2.4, 2.8))
+			var inner := _door_at(t, k[3] + "Inner%d" % s, _at(far + Vector3(0, 0, s * in_len * 0.5), Vector3(0, 0, -s)), Vector2(2.4, 2.8))
+			_pair(mouth, inner)
+	for p in [Vector3(-9, 5, 8), Vector3(9, 5, 8), Vector3(0, 5, 5), Vector3(-9, 5, -8), Vector3(9, 5, -8)]:
+		_prop(t, "lamp", tc + p, 0, {"length": 0.8, "light_energy": 2.8, "light_range": 11.0})
+	_gaze(t, "LongSays", tc + Vector3(-5, 1.6, 5.9), ["Twelve steps from end to end. Walk round it and see."], 1.2, 7.0)
+	_gaze(t, "ShortSays", tc + Vector3(5, 1.6, 1.8), ["A wall you could reach across."], 1.2, 7.0)
+	_pocket(t, _at(tc + Vector3(0, 0, 12.1), Vector3.FORWARD), door, "wood")
+	_pocket(t, _at(tc + Vector3(0, 0, -12.1), Vector3.BACK), door, "wood")
+	_pair(out1, _door_at(t, "SouthDoor", _at(tc + Vector3(0, 0, 12.1), Vector3.FORWARD), door))
+	var out2 := _door_at(t, "NorthDoor", _at(tc + Vector3(0, 0, -12.1), Vector3.BACK), door)
+
+	# 3. One cube, three floors: the floor, then the west wall, then the ceiling.
+	var q := _group("Cube")
+	var cc := Vector3(0, 5, -200)
+	q.position = cc
+	var dw := door.x
+	var dh := door.y
+	_sheet(q, "Floor", Transform3D(Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), Vector3(0, -5, 0)), Vector2(10.8, 10.8), [], "wood")
+	_sheet(q, "Ceiling", Transform3D(Basis(Vector3.LEFT, Vector3.FORWARD, Vector3.DOWN), Vector3(0, 5, 0)), Vector2(10.8, 10.8), [], "wood")
+	_sheet(q, "West", Transform3D(Basis(Vector3.UP, FACE_E), Vector3(-5, 0, 0)), Vector2(10, 10), [], "wood")
+	_sheet(q, "East", Transform3D(Basis(Vector3.UP, FACE_W), Vector3(5, 0, 0)), Vector2(10, 10), [Rect2(-dw * 0.5, 5 - dh, dw, dh)], "plaster")
+	_sheet(q, "North", Transform3D(Basis(), Vector3(0, 0, -5)), Vector2(10, 10),
+		[Rect2(-dw * 0.5, -5, dw, dh), Rect2(-5, -dw * 0.5, dh, dw), Rect2(1.8, 5 - dh, dw, dh)], "plaster")
+	_sheet(q, "South", Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, 5)), Vector2(10, 10),
+		[Rect2(-3.2, -5, dw, dh), Rect2(5 - dh, -dw * 0.5, dh, dw)], "plaster")
+	var cube := {
+		"In": _at(Vector3(2, -5, 5.1), Vector3.FORWARD),
+		"OnFloor": _at(Vector3(0, -5, -5.1), Vector3.BACK),
+		"ToWall": _at(Vector3(-5, 0, 5.1), Vector3.FORWARD, Vector3.RIGHT),
+		"OnWall": _at(Vector3(-5, 0, -5.1), Vector3.BACK, Vector3.RIGHT),
+		"ToCeiling": _at(Vector3(5.1, 5, 0), Vector3.LEFT, Vector3.DOWN),
+		"Out": _at(Vector3(3, 5, -5.1), Vector3.BACK, Vector3.DOWN),
+	}
+	var doors := {}
+	for id in cube:
+		_pocket(q, cube[id], door, "wood")
+		doors[id] = _door_at(q, id, cube[id], door)
+	_pair(out2, doors["In"])
+	_pair(doors["OnFloor"], doors["ToWall"])
+	_pair(doors["OnWall"], doors["ToCeiling"])
+	doors["OnFloor"].lines = PackedStringArray(["The table is on the wall. So are you."])
+	doors["OnWall"].lines = PackedStringArray(["Somebody set every floor for dinner."])
+	for f in [_at(Vector3(0, -5, 0), Vector3.BACK), _at(Vector3(-5, 0, 0), Vector3.BACK, Vector3.RIGHT), _at(Vector3(0, 5, 0), Vector3.BACK, Vector3.DOWN)]:
+		var h := Node3D.new()
+		h.transform = f
+		_own(q, h, "Set")
+		_prop(h, "table", Vector3(-2.6, 0, 0), FACE_E)
+		_prop(h, "chair", Vector3(-1.3, 0, 0.4), FACE_W)
+		_prop(h, "candle", Vector3(-2.6, 0.86, 0), 0, {"light_energy": 2.4, "light_range": 9.0})
+		_prop(h, "barrel", Vector3(4.2, 0, 4.2))
+
+	# 4. A room with a box in it. The room is in the box.
+	var b := _group("BoxRoom")
+	var bc := Vector3(0, 0, -400)
+	_room(b, bc, Vector3(10, 5, 10), "plaster", "wood", "ceiling", {"s": [0, door.x, door.y], "n": [0, door.x, door.y]})
+	b.get_node("Ceiling").free()
+	_pocket(b, _at(bc + Vector3(0, 0, 5.1), Vector3.FORWARD), door, "wood")
+	_pocket(b, _at(bc + Vector3(0, 0, -5.1), Vector3.BACK), door, "wood")
+	_pair(doors["Out"], _door_at(b, "SouthDoor", _at(bc + Vector3(0, 0, 5.1), Vector3.FORWARD), door))
+	var out4 := _door_at(b, "NorthDoor", _at(bc + Vector3(0, 0, -5.1), Vector3.BACK), door)
+	var face_up := Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP)
+	var face_down := Basis(Vector3.LEFT, Vector3.FORWARD, Vector3.DOWN)
+	for k in 4:
+		var d := Basis(Vector3.UP, k * PI * 0.5) * Vector3.BACK
+		_block(b, "BoxSide%d" % k, bc + d * 1.03 + Vector3(0, 0.5, 0), Vector3(2.12, 1.0, 0.06), "wood").rotation.y = k * PI * 0.5
+	_block(b, "BoxFill", bc + Vector3(0, 0.49, 0), Vector3(1.96, 0.98, 1.96), "black").visible = false
+	for w in [["IntoTheBox", 1.0, face_up, 2.0, 5.0, 5.0], ["OutOfTheBox", 5.0, face_down, 10.0, 1.0, 0.2]]:
+		var view := Marker3D.new()
+		view.transform = Transform3D(w[2] * Basis.from_scale(Vector3.ONE * w[5]), bc + Vector3(0, w[4], 0))
+		_own(b, view, w[0] + "View")
+		var p := _portal(b, w[0], Vector3.ZERO, 0.0, Vector2(w[3], w[3]))
+		p.transform = Transform3D(w[2], bc + Vector3(0, w[1], 0))
+		p.traversable = false
+		p.recursive = true
+		p.target = view
+	for s in [-1, 1]:
+		_prop(b, "candle", bc + Vector3(s * 4.2, 0.0, -4.2), 0, {"light_energy": 2.6, "light_range": 9.0})
+		_prop(b, "chair", bc + Vector3(s * 3.6, 0, 2.6), 0.6 * s)
+	_prop(b, "bed", bc + Vector3(-3.8, 0, -1.5))
+	_gaze(b, "BoxSays", bc + Vector3(0, 1.0, 0), ["A room in a box. Somebody very small is looking into a box.", "Do not look up."], 1.1, 3.0)
+
+	# 5. The floor gives way, and goes on giving way.
+	var e := _group("Well")
+	var ec := Vector3(0, 0, -600)
+	_room(e, ec, Vector3(10, 6, 10), "plaster", "wood", "ceiling", {"s": [0, door.x, door.y]})
+	e.get_node("Floor").free()
+	e.get_node("Ceiling").free()
+	var hole := Rect2(-2, -2, 4, 4)
+	_sheet(e, "Floor", Transform3D(face_up, ec), Vector2(10.8, 10.8), [hole], "wood")
+	_sheet(e, "Ceiling", Transform3D(face_down, ec + Vector3(0, 6, 0)), Vector2(10.8, 10.8), [hole], "ceiling")
+	for k in 4:
+		var d := Basis(Vector3.UP, k * PI * 0.5) * Vector3.BACK
+		_block(e, "Shaft%d" % k, ec + d * 2.2 + Vector3(0, -15.4, 0), Vector3(4.8, 30, 0.4), "dark_brick").rotation.y = k * PI * 0.5
+		_block(e, "Above%d" % k, ec + d * 2.2 + Vector3(0, 7.9, 0), Vector3(4.8, 3, 0.4), "black").rotation.y = k * PI * 0.5
+	_block(e, "AboveCap", ec + Vector3(0, 9.5, 0), Vector3(5, 0.2, 5), "black")
+	_block(e, "Bottom", ec + Vector3(0, -30.5, 0), Vector3(5, 0.5, 5), "black")
+	_pocket(e, _at(ec + Vector3(0, 0, 5.1), Vector3.FORWARD), door, "wood")
+	_pair(out4, _door_at(e, "SouthDoor", _at(ec + Vector3(0, 0, 5.1), Vector3.FORWARD), door))
+	var down := _portal(e, "Down", Vector3.ZERO, 0.0, Vector2(4, 4))
+	down.transform = Transform3D(face_up, ec)
+	var above := _portal(e, "Above", Vector3.ZERO, 0.0, Vector2(4, 4))
+	above.transform = Transform3D(face_down, ec + Vector3(0, 6, 0))
+	_pair(down, above)
+	down.recursive = true
+	above.recursive = true
+	down.max_crossings = 14
+	down.lines = PackedStringArray(["The floor of your study gave way.", "", "", "", "It has not stopped giving way."])
+	for s in [-1, 1]:
+		_prop(e, "candle", ec + Vector3(s * 3.4, 0, 3.4), 0, {"light_energy": 2.6, "light_range": 10.0})
+		_prop(e, "portrait", ec + Vector3(s * 4.96, 2.2, 0), FACE_W if s > 0 else FACE_E)
+		_prop(e, "chair", ec + Vector3(s * 3.6, 0, -3.4), FACE_N)
+	_gaze(e, "WellSays", ec + Vector3(0, 0.1, 0), ["That is your hat, down there."], 2.0, 6.0)
+	_exit(e, ec + Vector3(0, -16, 0), Vector3(4.4, 4, 4.4), "rooms", ["You land on tiles."])
+
+
+# The nursery, at its own size or as it looks to something the size of a doll.
+func _nursery(g: Node, at: Vector3, k: float, doors: Dictionary) -> void:
+	var big := k > 1.0
+	_room(g, at, Vector3(9, 3.6, 9) * k, "giant_paper" if big else "plaster", "giant_wood" if big else "wood", "ceiling", doors)
+	for p in [["bed", Vector3(3.2, 0, -2.6), N], ["chair", Vector3(-2.6, 0, 3.4), FACE_N], ["table", Vector3(0.3, 0, 3.7), N], ["barrel", Vector3(3.8, 0, 3.8), N], ["candle", Vector3(0.3, 0.86, 3.7), N], ["candle", Vector3(3.9, 0, -4.1), N]]:
+		var more := {"light_energy": 3.4, "light_range": 46.0} if big else {"light_energy": 2.0, "light_range": 8.0}
+		_prop(g, p[0], at + p[1] * k, p[2], more).scale = Vector3.ONE * k
+	for s in [-1, 1]:
+		_block(g, "DollSide", at + Vector3(2.75, 0.5, 1.6 + s * 0.72) * k, Vector3(0.7, 1.0, 0.06) * k, "giant_wood" if big else "wood")
+	_block(g, "DollBack", at + Vector3(3.07, 0.5, 1.6) * k, Vector3(0.06, 1.0, 1.5) * k, "giant_wood" if big else "wood")
+	_block(g, "DollRoof", at + Vector3(2.72, 1.0, 1.6) * k, Vector3(0.84, 0.08, 1.64) * k, "carpet")
+	for s in [-1, 1]:                # the wardrobe's doors
+		_block(g, "Leaf", at + Vector3(-2.5 + s * 0.95, 1.15, -4.2) * k, Vector3(0.6, 2.3, 0.06) * k, "giant_wood" if big else "wood").rotation.y = -s * 0.9
+	_block(g, "WardrobeTop", at + Vector3(-2.5, 2.35, -4.3) * k, Vector3(1.6, 0.14, 0.4) * k, "giant_wood" if big else "wood")
+
+
 func _mansion() -> void:
 	_level("THE GUEST HOUSE", ["Candles in every window. Beds turned down."], -1,
-		Vector3(0, 1, 11), Color(0.62, 0.5, 0.4), 0.7, Color(0.04, 0.025, 0.02), 0.012)
-	# Gallery: portraits, and two mirrors that have been looking at each other for years.
+		Vector3(0, 1, 9), Color(0.62, 0.5, 0.4), 0.7, Color(0.04, 0.025, 0.02), 0.012)
+	var doll := Vector2(1.38, 0.96)          # the front of the dollhouse
+	# Gallery: it has no ends. That is you, down there.
 	var a := _group("Gallery")
-	_room(a, Vector3(0, 0, 0), Vector3(7, 4.6, 26), "plaster", "wood", "ceiling", {"n": [0, 2.6, 3.2], "e": [7, 1.6, 2.6]})
-	_block(a, "Runner", Vector3(0, 0.01, 0), Vector3(2.4, 0.04, 26), "carpet", 0, 0, false)
+	_room(a, Vector3(0, 0, 0), Vector3(7, 4.6, 32), "plaster", "wood", "ceiling", {"e": [7, 1.6, 2.6]})
+	_block(a, "Runner", Vector3(0, 0.01, 0), Vector3(2.4, 0.04, 32), "carpet", 0, 0, false)
 	for z in [9.5, 3.5, -8.5]:
 		_prop(a, "portrait", Vector3(-3.46, 2.0, z), FACE_E)
 		_prop(a, "portrait", Vector3(3.46, 2.0, z - 1.0), FACE_W)
@@ -279,13 +467,19 @@ func _mansion() -> void:
 		for s in [-1, 1]:
 			_block(a, "Stand", Vector3(s * 3.1, 0.5, z), Vector3(0.4, 1.0, 0.4), "gold")
 			_prop(a, "candle", Vector3(s * 3.1, 1.0, z), 0, {"light_energy": 1.5, "light_range": 7.5})
+	var far := _portal(a, "NorthEnd", Vector3(0, 0, -13), N, Vector2(7, 4.6))
+	var near := _portal(a, "SouthEnd", Vector3(0, 0, 13), FACE_N, Vector2(7, 4.6))
+	_pair(far, near)
+	far.recursive = true
+	near.recursive = true
+	far.lines = PackedStringArray(["The hall goes on. It is the same hall.", "Somebody is walking in front of you. They stop when you stop.", "There is only one door in here. It is behind the last candle."])
 	var m1 := _portal(a, "MirrorWest", Vector3(-3.44, 0.5, -4), FACE_E, Vector2(1.8, 2.8))
 	var m2 := _portal(a, "MirrorEast", Vector3(3.44, 0.5, -4), FACE_W, Vector2(1.8, 2.8))
 	_pair(m1, m2)
 	for m in [m1, m2]:
 		m.recursive = true
 		m.traversable = false
-		m.render_distance = 14.0
+		m.render_distance = 12.0
 		var sx: float = signf(m.position.x)
 		for s in [-1, 1]:
 			_block(a, "MirrorFrame", Vector3(sx * 3.42, 1.9, -4 + s * 0.98), Vector3(0.16, 3.0, 0.16), "gold", 0, 0, false)
@@ -293,30 +487,38 @@ func _mansion() -> void:
 			_block(a, "MirrorFrame", Vector3(sx * 3.42, y, -4), Vector3(0.16, 0.16, 2.1), "gold", 0, 0, false)
 	_gaze(a, "Faceless", Vector3(-3.4, 2.0, 3.5), ["A family. The painter gave up on the father."], 0.6, 4.0)
 	_gaze(a, "Mirror", Vector3(-3.4, 1.9, -4), ["You, and you, and you. None of them turns round."], 0.9, 4.5)
-	# Nursery: the dollhouse shows the room she is standing in.
+	# The nursery, and the nursery from inside the wardrobe.
 	var b := _group("Nursery")
-	_room(b, Vector3(8.4, 0, 7), Vector3(9, 3.6, 9), "plaster", "wood", "ceiling", {"w": [0, 1.6, 2.6]})
-	_prop(b, "bed", Vector3(11.4, 0, 4.2))
-	_prop(b, "chair", Vector3(6.2, 0, 10.4), FACE_N)
-	_prop(b, "table", Vector3(10.4, 0, 8.6), FACE_E)
-	for s in [-1, 1]:
-		_block(b, "DollSide", Vector3(10.4, 1.36, 8.6 + s * 0.72), Vector3(0.7, 1.0, 0.06), "wood")
-	_block(b, "DollBack", Vector3(10.72, 1.36, 8.6), Vector3(0.06, 1.0, 1.5), "wood")
-	_block(b, "DollRoof", Vector3(10.4, 1.9, 8.6), Vector3(0.9, 0.08, 1.7), "carpet")
-	var doll := _portal(b, "Dollhouse", Vector3(10.1, 0.88, 8.6), FACE_W, Vector2(1.38, 0.96))
-	doll.traversable = false
-	doll.render_distance = 9.0
-	var view := Marker3D.new()
-	_own(root, view, "DollhouseView")
-	view.position = Vector3(0, 3.4, -18.5)
-	view.scale = Vector3.ONE * 9.0
-	doll.target = view
-	_prop(b, "candle", Vector3(9.9, 0.86, 7.7), 0, {"light_energy": 1.8, "light_range": 8.0})
-	_gaze(b, "DollhousePoint", Vector3(10.1, 1.36, 8.6), ["A doll's house. You built it, the winter before.", "There is someone standing in the big room."], 0.7, 3.0)
-	_gaze(b, "Bed", Vector3(11.4, 0.7, 4.2), ["Her bed. It is made. It has been made for a long time."], 0.8, 3.0)
+	var bc := Vector3(8.4, 0, 7)
+	var wardrobe := Vector2(1.2, 2.2)
+	_nursery(b, bc, 1.0, {"w": [0, 1.6, 2.6], "n": [-2.5, wardrobe.x, wardrobe.y]})
+	var small := _portal(b, "Dollhouse", bc + Vector3(2.45, 0.0, 1.6), FACE_W, doll)
+	small.traversable = false
+	small.render_distance = 10.0
+	var g := _group("GiantNursery")
+	var k := 6.0
+	var gc := Vector3(300, 0, 0)
+	_nursery(g, gc, k, {"n": [6, wardrobe.x, wardrobe.y]})
+	_block(g, "DoorDark", gc + Vector3(-26.9, 8, 0), Vector3(0.2, 16, 9.6), "black")
+	_eyes(g, gc + Vector3(-26.7, 9, 0), FACE_E, Vector2(0.1, 0.1), 1, 8.0, 3)
+	var sill_b := _at(bc + Vector3(-2.5, 0, -4.6), Vector3.BACK)
+	var sill_g := _at(gc + Vector3(6, 0, -27.1), Vector3.BACK)
+	_pocket(b, sill_b, wardrobe, "wood")
+	_pocket(g, sill_g, wardrobe, "wood")
+	var go_small := _door_at(b, "Wardrobe", sill_b, wardrobe)
+	_pair(go_small, _door_at(g, "MouseHole", sill_g, wardrobe))
+	go_small.lines = PackedStringArray(["It was never the wardrobe that was deep. It is you that is small."])
+	for x in [-13, 13]:
+		_lamp(g, gc + Vector3(x, 12, 0), Color(1.0, 0.7, 0.42), 4.0, 42.0)
+	_lamp(b, bc + Vector3(-2.5, 1.8, -3.6), Color(0.7, 0.8, 1.0), 1.6, 4.0)
+	_gaze(b, "DollhousePoint", bc + Vector3(2.5, 0.5, 1.6), ["A doll's house. You built it, the winter before.", "There is someone standing in the big room."], 0.8, 3.6)
+	_gaze(b, "Bed", bc + Vector3(3.2, 0.7, -2.6), ["Her bed. It is made. It has been made for a long time."], 0.8, 3.0)
+	_gaze(b, "WardrobeSays", bc + Vector3(-2.5, 1.2, -4.5), ["She used to hide in here. She said it was bigger inside."], 0.7, 3.5)
+	_gaze(g, "EyeSays", gc + Vector3(-26.7, 9, 0), ["Somebody has come to see what is in the nursery."], 4.0, 60.0)
 	# The ballroom, laid for guests who never came, until you did.
 	var c := _group("Ballroom")
-	_room(c, Vector3(0, 0, -30), Vector3(28, 8, 32.4), "plaster", "marble", "ceiling", {"s": [0, 2.6, 3.2], "n": [0, 2.8, 3.2]})
+	c.position.z = -30
+	_room(c, Vector3(0, 0, -30), Vector3(28, 8, 32.4), "plaster", "marble", "ceiling", {"s": [0, doll.x * k, doll.y * k], "n": [0, 2.8, 3.2]})
 	for x in [-10, 10]:
 		for z in [-20, -30, -40]:
 			_prop(c, "column", Vector3(x, 0, z), 0, {"length": 8.0})
@@ -326,10 +528,19 @@ func _mansion() -> void:
 		_prop(c, "table", p, FACE_E)
 	_block(c, "Carpet", Vector3(0, 0.01, -30), Vector3(9, 0.04, 22), "carpet", 0, 0, false)
 	var out := _door(c, "WayOut", Vector3(0, 1.6, -46.4), Vector3(2.8, 3.2, 0.3))
-	var way_in := _door(c, "WayIn", Vector3(0, 1.6, -13.6), Vector3(2.6, 3.2, 0.3), true)
+	var way_in := _door(c, "WayIn", Vector3(0, doll.y * k * 0.5, -14.4), Vector3(doll.x * k + 0.4, doll.y * k, 0.3), true)
+	# Its front wall is the open front of the dollhouse.
+	_pocket(c, _at(Vector3(0, 0, -13.9), Vector3.FORWARD), doll * k, "marble", 2.4)
+	var front := _door_at(c, "DollFront", _at(Vector3(0, 0, -13.9), Vector3.FORWARD), doll * k)
+	_pair(front, _door_at(g, "GiantDollhouse", _at(gc + Vector3(2.45, 0, 1.6) * k, Vector3.LEFT), doll * k))
+	front.lines = PackedStringArray(["", "She can hear you out there."])
+	var view := Marker3D.new()
+	view.transform = Transform3D(Basis.from_scale(Vector3.ONE * k), Vector3(0, doll.y * k * 0.5, -13.9))
+	_own(c, view, "DollhouseView")
+	small.target = view
 	var w := WifeScene.new()
 	_own(root, w, "WifeScene")
-	w.position = Vector3(0, 0, -32)
+	w.position = Vector3(0, 0, -62)
 	var ghost := Ghost.new()
 	_own(w, ghost, "Wife")
 	w.ghost = ghost
@@ -677,8 +888,10 @@ func _room(g: Node, at: Vector3, size: Vector3, wall: String, ground: String, ce
 		var along := Vector3.RIGHT if ns else Vector3.BACK
 		var put := func(nm: String, u0: float, u1: float, y0: float, y1: float) -> void:
 			if u1 - u0 > 0.01 and y1 - y0 > 0.01:
-				_block(g, nm, base + along * (u0 + u1) * 0.5 + Vector3(0, (y0 + y1) * 0.5, 0),
+				var b := _block(g, nm, base + along * (u0 + u1) * 0.5 + Vector3(0, (y0 + y1) * 0.5, 0),
 					along * (u1 - u0) + Vector3(0, y1 - y0, 0) + (Vector3(0, 0, t) if ns else Vector3(t, 0, 0)), wall, flesh, blood)
+				b.above_floor = y0
+				b.wall_height = size.y
 		var nm: String = "Wall" + side.to_upper()
 		if not doors.has(side):
 			put.call(nm, -long * 0.5, long * 0.5, 0.0, size.y)
@@ -703,6 +916,59 @@ func _niche(g: Node, at: Vector3, yaw: float, size: Vector2) -> void:
 	_block(n, "Roof", Vector3(0, size.y + 0.1, -0.8), Vector3(size.x + 0.4, 0.2, 1.6), "black")
 	for s in [-1, 1]:
 		_block(n, "Side", Vector3(s * (size.x * 0.5 + 0.1), size.y * 0.5, -0.8), Vector3(0.2, size.y, 1.6), "black")
+
+
+# The same for a portal at any angle. `xf`: middle of the sill, +Y up for whoever walks out, +Z out.
+func _pocket(g: Node, xf: Transform3D, size: Vector2, surface := "black", deep := 1.8) -> void:
+	var n := Node3D.new()
+	n.transform = xf
+	_own(g, n, "Pocket")
+	_block(n, "Floor", Vector3(0, -0.2, -deep * 0.5), Vector3(size.x + 0.4, 0.4, deep), surface)
+	_block(n, "Back", Vector3(0, size.y * 0.5, -deep - 0.1), Vector3(size.x + 0.4, size.y, 0.2), "black")
+	_block(n, "Roof", Vector3(0, size.y + 0.1, -deep * 0.5), Vector3(size.x + 0.4, 0.2, deep), "black")
+	for s in [-1, 1]:
+		_block(n, "Side", Vector3(s * (size.x * 0.5 + 0.1), size.y * 0.5, -deep * 0.5), Vector3(0.2, size.y, deep), "black")
+
+
+# A flat wall, floor or ceiling `size` big with holes in it. `xf`: its middle, +Z into the room.
+func _sheet(g: Node, nm: String, xf: Transform3D, size: Vector2, holes: Array, surface: String, thick := 0.4) -> void:
+	var n := Node3D.new()
+	n.transform = xf
+	_own(g, n, nm)
+	var ys: Array = [-size.y * 0.5, size.y * 0.5]
+	for h: Rect2 in holes:
+		ys.append_array([h.position.y, h.end.y])
+	ys.sort()
+	for i in ys.size() - 1:
+		var y0: float = ys[i]
+		var y1: float = ys[i + 1]
+		if y1 - y0 < 0.01:
+			continue
+		var cut: Array = []
+		for h: Rect2 in holes:
+			if h.position.y < y1 - 0.005 and h.end.y > y0 + 0.005:
+				cut.append(h)
+		cut.sort_custom(func(a, b): return a.position.x < b.position.x)
+		var x := -size.x * 0.5
+		for h in cut + [Rect2(size.x * 0.5, 0, 1, 1)]:
+			if h.position.x - x > 0.01:
+				var b := _block(n, "Part", Vector3((x + h.position.x) * 0.5, (y0 + y1) * 0.5, -thick * 0.5), Vector3(h.position.x - x, y1 - y0, thick), surface)
+				if absf(xf.basis.y.y) > 0.9:
+					b.above_floor = y0 + size.y * 0.5
+					b.wall_height = size.y
+			x = h.end.x
+
+
+# A portal at any angle; `xf` like _pocket's.
+func _door_at(g: Node, nm: String, xf: Transform3D, size: Vector2) -> Portal:
+	var p := _portal(g, nm, Vector3.ZERO, 0.0, size)
+	p.transform = xf * Transform3D(Basis(), Vector3(0, size.y * 0.5, 0))
+	return p
+
+
+# Where a door stands: middle of its sill, the way out of it, and up for whoever uses it.
+func _at(pos: Vector3, out: Vector3, up := Vector3.UP) -> Transform3D:
+	return Transform3D(Basis(up.cross(out), up, out), pos)
 
 
 func _stairs(g: Node, at: Vector3, yaw: float, run: float, rise: float, width: float, surface := "dark_brick") -> KitStairs:
