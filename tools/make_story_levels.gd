@@ -267,7 +267,7 @@ func _abattoir() -> void:
 
 # Nothing to fight. Every room is wrong in its own way.
 func _rooms() -> void:
-	_level("THE ROOMS", ["The letters end here. The house does not."], -1,
+	_level("THE ROOMS", ["Somebody is arranging the rooms."], -1,
 		Vector3(0, 1, 5), Color(0.62, 0.52, 0.42), 0.9, Color(0.03, 0.02, 0.017), 0.012)
 	root.bake_navigation = false
 	var door := Vector2(2.4, 2.9)
@@ -290,11 +290,11 @@ func _rooms() -> void:
 		sheets.append([_portal(g, "SheetA", c + Vector3(4.5, 0, 0), N, Vector2(5, 4.5)), _portal(g, "SheetB", c + Vector3(4.5, 0, 0), FACE_N, Vector2(5, 4.5))])
 	for i in 4:
 		_pair(sheets[i][0], sheets[(i + 1) % 4][1])
-	sheets[0][0].lines = PackedStringArray(["There was no door.", "The same room. Count the plates."])
+	sheets[0][0].lines = PackedStringArray(["There was no door.", "The same room, put back. Count the plates."])
 	_gaze(root.get_node("Round0"), "Plates0", Vector3(-5.4, 0.95, 0), ["Three plates."], 0.9, 4.0)
 	_gaze(root.get_node("Round1"), "Plates1", Vector3(54.6, 0.95, 0), ["Two plates."], 0.9, 4.0)
 	_gaze(root.get_node("Round2"), "Plates2", Vector3(114.6, 0.95, 0), ["One. You know whose."], 0.9, 4.0)
-	_gaze(root.get_node("Round3"), "Plates3", Vector3(174.6, 0.95, 0), ["Nobody has ever lived in this one."], 0.9, 4.0)
+	_gaze(root.get_node("Round3"), "Plates3", Vector3(174.6, 0.95, 0), ["This one has not been played with yet."], 0.9, 4.0)
 	var r2: Node = root.get_node("Round2")
 	_pocket(r2, _at(Vector3(120, 0, -7.1), Vector3.BACK), door, "wood")
 	var out1 := _door_at(r2, "NorthDoor", _at(Vector3(120, 0, -7.1), Vector3.BACK), door)
@@ -325,7 +325,7 @@ func _rooms() -> void:
 			_pair(mouth, inner)
 	for p in [Vector3(-9, 5, 8), Vector3(9, 5, 8), Vector3(0, 5, 5), Vector3(-9, 5, -8), Vector3(9, 5, -8)]:
 		_prop(t, "lamp", tc + p, 0, {"length": 0.8, "light_energy": 2.8, "light_range": 11.0})
-	_gaze(t, "LongSays", tc + Vector3(-5, 1.6, 5.9), ["Twelve steps from end to end. Walk round it and see."], 1.2, 7.0)
+	_gaze(t, "LongSays", tc + Vector3(-5, 1.6, 5.9), ["Twelve steps from end to end. The walls are only card. Walk round and see."], 1.2, 7.0)
 	_gaze(t, "ShortSays", tc + Vector3(5, 1.6, 1.8), ["A wall you could reach across."], 1.2, 7.0)
 	_pocket(t, _at(tc + Vector3(0, 0, 12.1), Vector3.FORWARD), door, "wood")
 	_pocket(t, _at(tc + Vector3(0, 0, -12.1), Vector3.BACK), door, "wood")
@@ -362,7 +362,7 @@ func _rooms() -> void:
 	_pair(doors["OnFloor"], doors["ToWall"])
 	_pair(doors["OnWall"], doors["ToCeiling"])
 	doors["OnFloor"].lines = PackedStringArray(["The table is on the wall. So are you."])
-	doors["OnWall"].lines = PackedStringArray(["Somebody set every floor for dinner."])
+	doors["OnWall"].lines = PackedStringArray(["She turns the house over when she wants to see in."])
 	for f in [_at(Vector3(0, -5, 0), Vector3.BACK), _at(Vector3(-5, 0, 0), Vector3.BACK, Vector3.RIGHT), _at(Vector3(0, 5, 0), Vector3.BACK, Vector3.DOWN)]:
 		var h := Node3D.new()
 		h.transform = f
@@ -427,13 +427,13 @@ func _rooms() -> void:
 	down.recursive = true
 	above.recursive = true
 	down.max_crossings = 14
-	down.lines = PackedStringArray(["The floor of your study gave way.", "", "", "", "It has not stopped giving way."])
+	down.lines = PackedStringArray(["She drops you.", "", "", "", "She drops you again, to see if you will land differently."])
 	for s in [-1, 1]:
 		_prop(e, "candle", ec + Vector3(s * 3.4, 0, 3.4), 0, {"light_energy": 2.6, "light_range": 10.0})
 		_prop(e, "portrait", ec + Vector3(s * 4.96, 2.2, 0), FACE_W if s > 0 else FACE_E)
 		_prop(e, "chair", ec + Vector3(s * 3.6, 0, -3.4), FACE_N)
 	_gaze(e, "WellSays", ec + Vector3(0, 0.1, 0), ["That is your hat, down there."], 2.0, 6.0)
-	_exit(e, ec + Vector3(0, -16, 0), Vector3(4.4, 4, 4.4), "rooms", ["You land on tiles."])
+	_exit(e, ec + Vector3(0, -16, 0), Vector3(4.4, 4, 4.4), "rooms", ["You land on tiles. Somebody stands you up."])
 
 
 # The nursery, at its own size or as it looks to something the size of a doll.
