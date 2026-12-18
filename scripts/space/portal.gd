@@ -60,8 +60,9 @@ func _ready() -> void:
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled, shadows_disabled;
 uniform sampler2D view : source_color, filter_linear;
+uniform float shown = 0.0;          // 0 = too far away to draw what is beyond: a dark opening
 void fragment() {
-	ALBEDO = texture(view, SCREEN_UV).rgb;
+	ALBEDO = mix(vec3(0.01, 0.008, 0.008), texture(view, SCREEN_UV).rgb, shown);
 }
 """
 	_mat = ShaderMaterial.new()
@@ -71,6 +72,7 @@ void fragment() {
 	if recursive:
 		_echo_mat = ShaderMaterial.new()
 		_echo_mat.shader = _shader
+		_echo_mat.set_shader_parameter("shown", 1.0)
 		_echo = _make_screen(_echo_mat, ECHO_LAYER)
 
 
@@ -100,7 +102,9 @@ func _process(_delta: float) -> void:
 		return
 	main.cull_mask &= ~ECHO_LAYER
 	var local := global_transform.affine_inverse() * main.global_position
-	var on := local.z > -DEPTH and main.global_position.distance_to(global_position) < render_distance and _in_view(main)
+	var away := main.global_position.distance_to(global_position)
+	_mat.set_shader_parameter("shown", 1.0 - smoothstep(render_distance * 0.75, render_distance, away))
+	var on := local.z > -DEPTH and away < render_distance and _in_view(main)
 	_screen.visible = local.z > -DEPTH
 	if _echo:
 		_echo.visible = _screen.visible and _warm > 1

@@ -15,12 +15,17 @@ enum Mode { DIRECTION, CYLINDER, SPHERE }
 
 @export var mode: Mode = Mode.DIRECTION
 @export var inward := true
+## Optional: pulls only once this fight is won.
+@export var after: Encounter
 
 
 func _ready() -> void:
 	monitorable = false
 	body_entered.connect(_on_enter)
 	body_exited.connect(_on_exit)
+	if after:
+		monitoring = false
+		after.cleared.connect(set.bind("monitoring", true))
 
 
 func up_at(p: Vector3) -> Vector3:

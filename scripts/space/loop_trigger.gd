@@ -13,6 +13,9 @@ signal looped(count: int)
 @export var enabled := true
 @export var max_loops := -1          # -1 = forever; after that the trigger switches itself off
 
+## Said on the first pass, the second, and so on.
+@export var lines: PackedStringArray = []
+
 var count := 0
 
 
@@ -28,4 +31,7 @@ func _on_enter(body: Node3D) -> void:
 	count += 1
 	if max_loops >= 0 and count >= max_loops:
 		enabled = false
+	var level := StoryLevel.of(self)
+	if level and count <= lines.size():
+		level.say([lines[count - 1]])
 	looped.emit(count)
