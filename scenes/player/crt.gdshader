@@ -77,10 +77,12 @@ void fragment(){
         col = texture(SCREEN_TEXTURE, uv).rgb;
     }
     
-    // sharpen: push each pixel away from its neighbours
-    vec3 blur = (texture(SCREEN_TEXTURE, uv + vec2(px.x, 0.0)).rgb + texture(SCREEN_TEXTURE, uv - vec2(px.x, 0.0)).rgb
-               + texture(SCREEN_TEXTURE, uv + vec2(0.0, px.y)).rgb + texture(SCREEN_TEXTURE, uv - vec2(0.0, px.y)).rgb) * 0.25;
-    col = max(col + (col - blur) * sharpen, 0.0);
+    // sharpen: push each pixel away from its neighbours (0 skips the four extra reads)
+    if(sharpen > 0.001){
+        vec3 blur = (texture(SCREEN_TEXTURE, uv + vec2(px.x, 0.0)).rgb + texture(SCREEN_TEXTURE, uv - vec2(px.x, 0.0)).rgb
+                   + texture(SCREEN_TEXTURE, uv + vec2(0.0, px.y)).rgb + texture(SCREEN_TEXTURE, uv - vec2(0.0, px.y)).rgb) * 0.25;
+        col = max(col + (col - blur) * sharpen, 0.0);
+    }
     
     if(rays > 0.001){
         vec2 stride = (sun_uv - uv) * 0.085;
