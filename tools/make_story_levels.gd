@@ -172,6 +172,7 @@ func _hooks() -> void:
 	_fight(h, "Ambush3", ["bound", "frenzied", "frenzied", "ranged", "ranged", "believer"], [Vector3(ox, 0, -26), Vector3(ox - 8, 0, -27), Vector3(ox + 8, 0, -27)],
 		Vector3(ox, 1.5, -13), Vector3(26, 3, 2), [], [out], 2)
 	f1.first_delay = 0.2
+	_checkpoint(h, Vector3(ox, 1.5, 26), Vector3(26, 3, 2))
 	_gaze(h, "HungOne", Vector3(ox, 5.0, 18), ["Four words cut into every one of them.", "NOT THE ONE WHO LEFT."], 1.4, 14.0)
 
 
@@ -553,6 +554,7 @@ func _mansion() -> void:
 		e.first_delay = 2.0
 	w.reward.append(out)
 	w.reward.append(way_in)
+	_checkpoint(c, Vector3(0, 1.5, -16.6), Vector3(26, 3, 1.4))
 	var start := _say(c, "SheTurns", Vector3(0, 1.5, -20), Vector3(20, 3, 2), ["She cannot be shot, and she only moves when you look away.", "So do not look away."])
 	start.entered.connect(w.start, CONNECT_PERSIST)
 	_block(c, "Dark", Vector3(0, 1.6, -48.4), Vector3(3.2, 3.4, 0.3), "hellfire")
@@ -763,6 +765,7 @@ func _plaza() -> void:
 	w.position = c
 	w.lock.append(gate_in)
 	w.reward.append(gate_on)
+	_checkpoint(r, c + Vector3(26.5, 1.5, 0), Vector3(2, 3, 8))
 	var t := _area(Area3D.new(), w, "Trigger", Vector3(20, 1.5, 0), Vector3(3, 3, 30))
 	t.monitorable = false
 	w.trigger = t
@@ -1077,6 +1080,10 @@ func _say(g: Node, nm: String, at: Vector3, size: Vector3, lines: Array) -> Stor
 	var t := _area(StoryTrigger.new(), g, nm, at, size) as StoryTrigger
 	t.lines = PackedStringArray(lines)
 	return t
+
+
+func _checkpoint(g: Node, at: Vector3, size: Vector3) -> void:
+	_area(Checkpoint.new(), g, "Checkpoint", at, size)
 
 
 func _exit(g: Node, at: Vector3, size: Vector3, from: String, lines: Array) -> LevelExit:
