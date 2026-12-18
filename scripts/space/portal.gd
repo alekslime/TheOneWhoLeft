@@ -184,3 +184,13 @@ static func cast(space: PhysicsDirectSpaceState3D, query: PhysicsRayQueryParamet
 		query.to = m * query.to
 		query.from = m * best_at + (m.basis * dir).normalized() * 0.01
 	return {}
+
+
+# For checkpoints (story_level.gd).
+func checkpoint_state() -> Variant:
+	return [open, count]
+
+
+func restore_checkpoint(was: Variant) -> void:
+	open = was[0]
+	count = was[1]
