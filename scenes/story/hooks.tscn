@@ -292,7 +292,7 @@ surface = "wood"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -10.2)
 script = ExtResource("16_d7k2p")
 next_scene = "res://scenes/story/corridor.tscn"
-lines = PackedStringArray("Your name is on the other side of that wall. Thousands of times.")
+lines = PackedStringArray("They never stopped writing to you. All of it is through that door.")
 
 [node name="Shape" type="CollisionShape3D" parent="BackRoom/Exit" unique_id=366108482]
 shape = SubResource("BoxShape3D_15vn7")

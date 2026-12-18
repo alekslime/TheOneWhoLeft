@@ -143,7 +143,7 @@ func _hooks() -> void:
 	_say(a, "Smaller", Vector3(0, 1.5, -4.2), Vector3(4, 3, 1.0), ["All of that was inside a cupboard.", "They can put anything inside anything. It is how they hide the doors."])
 	_block(a, "Dark", Vector3(0, 1.4, -11.2), Vector3(2.8, 3.0, 0.3), "black")
 	_block(a, "Sill", Vector3(0, -0.25, -10.2), Vector3(2.8, 0.5, 1.8), "wood")
-	_exit(a, Vector3(0, 1.4, -10.2), Vector3(2.2, 2.8, 0.8), "hooks", ["Your name is on the other side of that wall. Thousands of times."])
+	_exit(a, Vector3(0, 1.4, -10.2), Vector3(2.2, 2.8, 0.8), "hooks", ["They never stopped writing to you. All of it is through that door."])
 
 	# Inside it.
 	var h := _group("GreatHall")
