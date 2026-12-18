@@ -356,7 +356,7 @@ func _ready() -> void:
 
 
 func _announce() -> void:
-	_spawner.get_node("WaveHUD").announce("HEAVEN", "Nobody came to meet you.")
+	_spawner.get_node("WaveHUD").announce("HEAVEN", "It was only ever the guard tower.")
 
 
 # ── Moving between the rooms ─────────────────────────────────────────────────
@@ -373,7 +373,7 @@ func _on_wave_cleared(wave: int) -> void:
 
 
 func _on_ring_broken(left: int) -> void:
-	_spawner.get_node("WaveHUD").announce("", ["Its heart is open.", "One ring left. It is angry now.", "The second ring opens its eyes."][left])
+	_spawner.get_node("WaveHUD").announce("", ["It cannot see you. Shoot the heart.", "One ring left. Now it is afraid.", "One ring blind. It opens the next."][left])
 
 
 func _on_wheel_died() -> void:
@@ -402,7 +402,7 @@ func _enter_room(room: int) -> void:
 	_spawner.time_left = 3.5
 	_spawner.full_clear_wave = _spawner.wave + WAVES_PER_ROOM
 	if room == 1:
-		_spawner.get_node("WaveHUD").announce("THE ROTUNDA", "It has been watching the whole time.")
+		_spawner.get_node("WaveHUD").announce("THE ROTUNDA", "It has not blinked since you left.")
 	else:
 		_spawner.get_node("WaveHUD").announce("HEAVEN", "The sun has not moved.")
 	await get_tree().create_timer(1.6).timeout      # once the doors have met
