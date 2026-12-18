@@ -19,6 +19,7 @@ const BLOOD := Color(0.9, 0.12, 0.08)
 @onready var button_list: Control = $Control/Panel/VBoxContainer
 @onready var btn_resume: Button = $Control/Panel/VBoxContainer/Resume
 @onready var btn_restart: Button = $Control/Panel/VBoxContainer/Restart
+var btn_checkpoint: Button      # back to the last one; only there when there is one
 @onready var btn_settings: Button = $Control/Panel/VBoxContainer/Settings
 @onready var btn_quit: Button = $Control/Panel/VBoxContainer/Quit
 
@@ -35,6 +36,12 @@ var tween: Tween = null
 func _ready() -> void:
 	visible = true          # the level has this node hidden; only $Control should be toggled
 	root.visible = false
+	btn_checkpoint = Button.new()
+	btn_checkpoint.name = "Checkpoint"
+	btn_checkpoint.text = "LAST CHECKPOINT"
+	btn_restart.add_sibling(btn_checkpoint)
+	button_list.move_child(btn_checkpoint, btn_restart.get_index())
+	btn_checkpoint.pressed.connect(_reload)
 	_connect_buttons()
 	_apply_style()
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -102,7 +109,7 @@ func _apply_style() -> void:
 	title.text = "PAUSED"
 
 	var labels := ["RESUME", "RESTART", "SETTINGS", "QUIT"]
-	var buttons := [btn_resume, btn_restart, btn_settings, btn_quit]
+	var buttons := [btn_resume, btn_checkpoint, btn_restart, btn_settings, btn_quit]
 	for i in buttons.size():
 		buttons[i].text = labels[i]
 		_style_button(buttons[i])
@@ -231,6 +238,8 @@ func _open() -> void:
 	root.visible = true
 	settings_panel.visible = false
 	button_list.visible = true
+	var level := get_tree().current_scene as StoryLevel
+	btn_checkpoint.visible = level != null and level.has_checkpoint()
 	btn_resume.grab_focus.call_deferred()
 
 	# Animate panel sliding in
@@ -264,6 +273,11 @@ func _on_resume() -> void:
 
 
 func _on_restart() -> void:
+	StoryLevel.checkpoint = {}      # from the very beginning
+	_reload()
+
+
+func _reload() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -271,6 +285,7 @@ func _on_restart() -> void:
 
 
 func _travel(scene: String) -> void:
+	StoryLevel.checkpoint = {}
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
