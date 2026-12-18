@@ -30,6 +30,8 @@ func _ready() -> void:
 	wheel.ring_broken.connect(_on_ring_broken)
 	wheel.died.connect(_on_died)
 	_calls = find_children("*", "Encounter", false)
+	for f: Encounter in _calls:
+		f.checkpoint = false
 	wheel.warm_up()
 	trigger.body_entered.connect(func(body): if body.is_in_group("player"): start())
 

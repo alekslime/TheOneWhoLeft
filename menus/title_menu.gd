@@ -81,6 +81,7 @@ func _show(page: VBoxContainer) -> void:
 
 
 func _go(scene: String) -> void:
+	StoryLevel.checkpoint = {}
 	for page in [_main, _chapters, _endless]:
 		page.visible = false
 	_curtain.mouse_filter = MOUSE_FILTER_STOP

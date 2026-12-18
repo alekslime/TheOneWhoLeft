@@ -35,3 +35,13 @@ func _on_enter(body: Node3D) -> void:
 	if level and count <= lines.size():
 		level.say([lines[count - 1]])
 	looped.emit(count)
+
+
+# For checkpoints (story_level.gd).
+func checkpoint_state() -> Variant:
+	return [enabled, count]
+
+
+func restore_checkpoint(was: Variant) -> void:
+	enabled = was[0]
+	count = was[1]

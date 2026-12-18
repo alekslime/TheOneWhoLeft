@@ -24,3 +24,12 @@ func _on_enter(body: Node3D) -> void:
 	var level := StoryLevel.of(self)
 	if level:
 		level.say(lines, god)
+
+
+# For checkpoints (story_level.gd).
+func checkpoint_state() -> Variant:
+	return _used
+
+
+func restore_checkpoint(was_used: Variant) -> void:
+	_used = was_used
