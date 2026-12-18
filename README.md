@@ -26,6 +26,39 @@ What begins as a search for the source of this evil becomes a journey through gu
 
 ---
 
+## Impossible spaces
+
+The world is non-Euclidean: its rooms do not fit together, and no map of them could be drawn. There are no loading screens and no fades. You walk through, and only afterwards do you notice that the room was wrong.
+
+<img alt="A candlelit hallway that repeats into the distance" src="docs/screenshots/space-hall.jpg" width="100%">
+<sub><b>A hall with no ends.</b> Walk far enough and you see somebody ahead of you. It is your own back.</sub>
+
+<table>
+<tr>
+<td width="50%"><img alt="A wooden room with a table on the floor and another on the wall" src="docs/screenshots/space-cube.jpg" width="100%"><br><sub><b>Every wall is a floor.</b> Walk across the room, then up the wall, then over the ceiling.</sub></td>
+<td width="50%"><img alt="A bedroom with a box on the floor that contains the same bedroom" src="docs/screenshots/space-box.jpg" width="100%"><br><sub><b>The room is in the box.</b> The box is in the room. Look up.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img alt="Two brick tunnels, one long and one short, side by side" src="docs/screenshots/space-tunnels.jpg" width="100%"><br><sub><b>Two tunnels.</b> The long one takes a few steps. The short one does not.</sub></td>
+<td width="50%"><img alt="A square hole in a wooden floor, with the same room below" src="docs/screenshots/space-well.jpg" width="100%"><br><sub><b>A hole in the floor.</b> Under it is the same room, with the same hole.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img alt="A ballroom with a ghost in it, seen inside a doll house" src="docs/screenshots/space-dollhouse.jpg" width="100%"><br><sub><b>The dollhouse.</b> The ballroom inside it is real, and so is whoever is standing there. Get small enough and you can walk in.</sub></td>
+<td width="50%"><img alt="A huge eye looking through the door of a nursery" src="docs/screenshots/space-eye.jpg" width="100%"><br><sub><b>The nursery,</b> once you are that small.</sub></td>
+</tr>
+</table>
+
+How it behaves:
+
+- **Doorways lead where they like.** You can see through them, walk through them and shoot through them.
+- **Inside and outside disagree.** A cupboard holds a cathedral.
+- **Down is a matter of opinion.** Gravity turns with you, and some fights happen on the ceiling.
+- **Some places only change when you look,** or when you stop looking. One corridor lets you out only if you turn around.
+
+How it works: each doorway has its own camera that draws what lies beyond it, and crossing it moves you without a cut. Doorways can be seen through other doorways, up to four deep. It is all written in GDScript, and runs on integrated graphics.
+
+---
+
 ## Screenshots
 
 *Captured in the game engine, with the HUD and weapons hidden.*
@@ -51,16 +84,37 @@ What begins as a search for the source of this evil becomes a journey through gu
 
 <table>
 <tr>
-<td width="50%"><img alt="Two believers in a brick cellar" src="docs/screenshots/hell-cellar.jpg" width="100%"><br><sub><b>The Cellar.</b> Home. It was never empty.</sub></td>
-<td width="50%"><img alt="Believers in a vaulted hall" src="docs/screenshots/hell-hooks.jpg" width="100%"><br><sub><b>The Hall of Hooks.</b> They hung their offerings here.</sub></td>
+<td width="50%"><img alt="Believers between wine racks in a cellar" src="docs/screenshots/story-cellar.jpg" width="100%"><br><sub><b>The Cellar.</b> The stairs up lead back down.</sub></td>
+<td width="50%"><img alt="A pillared red hall full of believers" src="docs/screenshots/story-hooks.jpg" width="100%"><br><sub><b>The Hall of Hooks.</b> All of this is inside a cupboard.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img alt="Rusted machines and hanging meat" src="docs/screenshots/hell-abattoir.jpg" width="100%"><br><sub><b>The Abattoir.</b> Salvation through suffering.</sub></td>
-<td width="50%"><img alt="Ruined arches under a burning sky" src="docs/screenshots/hell-breach.jpg" width="100%"><br><sub><b>The Breach.</b> It was watching the whole time.</sub></td>
+<td width="50%"><img alt="A believer with an open jaw reaching for the camera" src="docs/screenshots/story-abattoir.jpg" width="100%"><br><sub><b>The Abattoir.</b> The way out is on the ceiling.</sub></td>
+<td width="50%"><img alt="A black sun over a red courtyard and a wall of eyes" src="docs/screenshots/story-breach.jpg" width="100%"><br><sub><b>The Breach.</b> Not one of them is closed.</sub></td>
+</tr>
+</table>
+
+### The Guest House
+
+<table>
+<tr>
+<td width="50%"><img alt="A pale ghost standing in a ballroom" src="docs/screenshots/story-wife.jpg" width="100%"><br><sub><b>Your wife.</b> She cannot be shot. Do not look away from her.</sub></td>
+<td width="50%"><img alt="A mirror showing a man in a coat and hat" src="docs/screenshots/space-mirror.jpg" width="100%"><br><sub><b>The mirror.</b> He does not turn round either.</sub></td>
+</tr>
+</table>
+
+### The Stairway
+
+<table>
+<tr>
+<td width="50%"><img alt="A marble hallway with eyes on its walls" src="docs/screenshots/story-eyes.jpg" width="100%"><br><sub>They have always been watching.</sub></td>
+<td width="50%"><img alt="A ghost on a platform in the middle of a spiral staircase" src="docs/screenshots/story-stairway.jpg" width="100%"><br><sub>You keep climbing. She stays just below you.</sub></td>
 </tr>
 </table>
 
 ### Heaven
+
+<img alt="A wheel of eyes hanging in a tall marble hall with eyes on its walls" src="docs/screenshots/story-wheel.jpg" width="100%">
+<sub>From the outside, this is a shrine with room for one person.</sub>
 
 <img alt="Dark figures in front of a huge sun in a white marble plaza" src="docs/screenshots/heaven-plaza.jpg" width="100%">
 
@@ -72,6 +126,27 @@ What begins as a search for the source of this evil becomes a journey through gu
 <tr>
 <td width="50%"><img alt="The wheel of eyes in red light" src="docs/screenshots/heaven-wheel.jpg" width="100%"><br><sub><b>The Wheel.</b></sub></td>
 <td width="50%"><img alt="The wheel firing red beams from its eyes" src="docs/screenshots/heaven-beams.jpg" width="100%"><br><sub>Put out its eyes.</sub></td>
+</tr>
+</table>
+
+---
+
+## How to play
+
+- **Story** starts in the House and goes down through Hell, the Guest House and the Stairway to Heaven. **CHAPTERS** on the title screen jumps to any part of it.
+- **ENDLESS** is the arenas: wave after wave, in Hell or in Heaven.
+- **LOW GRAPHICS** in the pause menu helps on slower machines.
+
+### ENDLESS
+
+<table>
+<tr>
+<td width="50%"><img alt="Two believers in a brick cellar" src="docs/screenshots/hell-cellar.jpg" width="100%"><br><sub><b>The Cellar.</b> Home. It was never empty.</sub></td>
+<td width="50%"><img alt="Believers in a vaulted hall" src="docs/screenshots/hell-hooks.jpg" width="100%"><br><sub><b>The Hall of Hooks.</b> They hung their offerings here.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img alt="Rusted machines and hanging meat" src="docs/screenshots/hell-abattoir.jpg" width="100%"><br><sub><b>The Abattoir.</b> Salvation through suffering.</sub></td>
+<td width="50%"><img alt="Ruined arches under a burning sky" src="docs/screenshots/hell-breach.jpg" width="100%"><br><sub><b>The Breach.</b> It was watching the whole time.</sub></td>
 </tr>
 </table>
 
