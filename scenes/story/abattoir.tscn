@@ -54,7 +54,7 @@ size = Vector3(2.8, 2.6, 0.8)
 [node name="Level" type="Node3D" unique_id=707047089]
 script = ExtResource("1_pqldo")
 title = "THE ABATTOIR"
-opening = PackedStringArray("Salvation through suffering.")
+opening = PackedStringArray("She has seen how things are mended. Not closely.")
 ambience = 2
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=464664150 groups=["hud"] instance=ExtResource("2_tyv41")]
@@ -421,7 +421,7 @@ shape = SubResource("BoxShape3D_uelwj")
 [node name="Invite" type="Area3D" parent="KillingFloor" unique_id=1226217121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -15)
 script = ExtResource("15_et7cd")
-lines = PackedStringArray("The line runs up the wall.", "Nobody who rode it complained about the direction.")
+lines = PackedStringArray("The string runs up the wall.", "You go where you are carried. You always said so, about the war.")
 
 [node name="Shape" type="CollisionShape3D" parent="KillingFloor/Invite" unique_id=555930223]
 shape = SubResource("BoxShape3D_2varb")
@@ -501,7 +501,7 @@ shape = SubResource("BoxShape3D_t72cb")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.6, 21.4)
 script = ExtResource("16_mwbt7")
 next_scene = "res://scenes/story/mansion.tscn"
-lines = PackedStringArray("The floor was a ceiling. The house above it has been aired and dusted.", "You are expected.")
+lines = PackedStringArray("The floor was a ceiling. The house above it has been dusted, with a very small brush.", "You are expected.")
 
 [node name="Shape" type="CollisionShape3D" parent="KillingFloor/Exit" unique_id=1588024740]
 shape = SubResource("BoxShape3D_pyq0c")
