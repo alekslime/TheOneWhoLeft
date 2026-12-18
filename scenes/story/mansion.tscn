@@ -1091,7 +1091,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -62)
 script = ExtResource("19_ehw3s")
 ghost = NodePath("Wife")
 reward = [NodePath("../Ballroom/WayOut"), NodePath("../Ballroom/WayIn")]
-round_lines = PackedStringArray("Sit down. Everybody sits down in the end.", "I have a room for you. It has been ready for nine years.", "He only blinked because I distracted him. You owe me, guest.")
+round_lines = PackedStringArray("Sit down. Everybody sits down in the end.", "I have a room for you. It has been ready for nine years.", "It only blinked because I made it look at me. You owe me, guest.")
 last_lines = PackedStringArray("Stop looking at me.", "STOP LOOKING AT ME.")
 after_lines = PackedStringArray("Nobody had ever looked at her for that long.", "The Guest House has no hostess. You can check out.")
 
