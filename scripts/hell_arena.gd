@@ -1,3 +1,4 @@
+@tool
 extends Node3D
 
 # The Breach, dressed as a ruined gothic cathedral under a red storm.
