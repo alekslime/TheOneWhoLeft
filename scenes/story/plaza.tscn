@@ -104,7 +104,7 @@ size = Vector3(3, 3, 30)
 [sub_resource type="BoxShape3D" id="BoxShape3D_uwvwc"]
 size = Vector3(1.5, 3, 4.6)
 
-[node name="Level" type="Node3D" unique_id=1545565279]
+[node name="Level" type="Node3D" unique_id=51280679]
 script = ExtResource("1_10xaj")
 title = "HEAVEN"
 opening = PackedStringArray("There was no gate. Nobody came to meet you.")
@@ -128,96 +128,96 @@ script = ExtResource("8_fktc1")
 [node name="DeathScreenOverlay" type="CanvasLayer" parent="." unique_id=2101101841 groups=["death_overlay"] instance=ExtResource("9_3woyp")]
 script = ExtResource("10_26g1p")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=366748431]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=400752879]
 environment = SubResource("Environment_lipky")
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1364178412]
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1491113658]
 transform = Transform3D(0.87758255, -0.16439396, 0.45035928, 0, 0.9393727, 0.3428978, -0.47942555, -0.30092114, 0.8243771, 0, 0, 0)
 light_color = Color(1, 0.93, 0.84, 1)
 light_energy = 0.9
 
-[node name="Avenue" type="Node3D" parent="." unique_id=49874014]
+[node name="Avenue" type="Node3D" parent="." unique_id=1913127792]
 
-[node name="Floor" type="StaticBody3D" parent="Avenue" unique_id=236229111]
+[node name="Floor" type="StaticBody3D" parent="Avenue" unique_id=1518095236]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 script = ExtResource("11_8n6vv")
 size = Vector3(34, 1, 68)
 surface = "marble"
 
-[node name="Column" type="Node3D" parent="Avenue" unique_id=124574418]
+[node name="Column" type="Node3D" parent="Avenue" unique_id=219839986]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 27)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 9.0
 
-[node name="Column2" type="Node3D" parent="Avenue" unique_id=797390884]
+[node name="Column2" type="Node3D" parent="Avenue" unique_id=265889589]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 18)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 9.0
 
-[node name="Column3" type="Node3D" parent="Avenue" unique_id=1530091337]
+[node name="Column3" type="Node3D" parent="Avenue" unique_id=2129755063]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 9)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 9.0
 
-[node name="Column4" type="Node3D" parent="Avenue" unique_id=2054977441]
+[node name="Column4" type="Node3D" parent="Avenue" unique_id=497320703]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 0)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 9.0
 
-[node name="Column5" type="Node3D" parent="Avenue" unique_id=1452098157]
+[node name="Column5" type="Node3D" parent="Avenue" unique_id=898816098]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -9)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 9.0
 
-[node name="Column6" type="Node3D" parent="Avenue" unique_id=1704456263]
+[node name="Column6" type="Node3D" parent="Avenue" unique_id=1801196681]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -18)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 9.0
 
-[node name="Column7" type="Node3D" parent="Avenue" unique_id=267874484]
+[node name="Column7" type="Node3D" parent="Avenue" unique_id=138246246]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -27)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 9.0
 
-[node name="Lintel-1" type="StaticBody3D" parent="Avenue" unique_id=423823498]
+[node name="Lintel-1" type="StaticBody3D" parent="Avenue" unique_id=1690391865]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 9.4, 0)
 script = ExtResource("11_8n6vv")
 size = Vector3(2, 0.8, 58)
 surface = "marble"
 
-[node name="ParapetL1" type="StaticBody3D" parent="Avenue" unique_id=1713697834]
+[node name="ParapetL1" type="StaticBody3D" parent="Avenue" unique_id=365408721]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 0.6, 18.5)
 script = ExtResource("11_8n6vv")
 size = Vector3(0.8, 1.2, 31)
 surface = "marble"
 
-[node name="ParapetL2" type="StaticBody3D" parent="Avenue" unique_id=1092711554]
+[node name="ParapetL2" type="StaticBody3D" parent="Avenue" unique_id=1340154322]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 0.6, -18.5)
 script = ExtResource("11_8n6vv")
 size = Vector3(0.8, 1.2, 31)
 surface = "marble"
 
-[node name="Bound-1" type="StaticBody3D" parent="Avenue" unique_id=1095905523]
+[node name="Bound-1" type="StaticBody3D" parent="Avenue" unique_id=153310696]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 12, 0)
 visible = false
 script = ExtResource("11_8n6vv")
 size = Vector3(0.8, 24, 68)
 surface = "black"
 
-[node name="ArchPier" type="StaticBody3D" parent="Avenue" unique_id=1309526701]
+[node name="ArchPier" type="StaticBody3D" parent="Avenue" unique_id=46701452]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 5.5, -31)
 script = ExtResource("11_8n6vv")
 size = Vector3(14, 11, 2)
 surface = "marble"
 
-[node name="Eyes" type="MultiMeshInstance3D" parent="Avenue" unique_id=860546064]
+[node name="Eyes" type="MultiMeshInstance3D" parent="Avenue" unique_id=1876352225]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 5.5, -29.95)
 script = ExtResource("13_6avnw")
 size = Vector2(10, 8)
@@ -225,13 +225,13 @@ count = 18
 eye_size = 0.9
 pattern = 7
 
-[node name="ArchPier2" type="StaticBody3D" parent="Avenue" unique_id=829359884]
+[node name="ArchPier2" type="StaticBody3D" parent="Avenue" unique_id=786318365]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 5.5, 31)
 script = ExtResource("11_8n6vv")
 size = Vector3(14, 11, 2)
 surface = "marble"
 
-[node name="Eyes2" type="MultiMeshInstance3D" parent="Avenue" unique_id=666706387]
+[node name="Eyes2" type="MultiMeshInstance3D" parent="Avenue" unique_id=564775949]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -9, 5.5, 29.95)
 script = ExtResource("13_6avnw")
 size = Vector2(10, 8)
@@ -239,74 +239,74 @@ count = 18
 eye_size = 0.9
 pattern = 11
 
-[node name="Column8" type="Node3D" parent="Avenue" unique_id=1310500496]
+[node name="Column8" type="Node3D" parent="Avenue" unique_id=952804141]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 27)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 9.0
 
-[node name="Column9" type="Node3D" parent="Avenue" unique_id=1204594028]
+[node name="Column9" type="Node3D" parent="Avenue" unique_id=1875581395]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 18)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 9.0
 
-[node name="Column10" type="Node3D" parent="Avenue" unique_id=506844548]
+[node name="Column10" type="Node3D" parent="Avenue" unique_id=1379429109]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 9)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 9.0
 
-[node name="Column11" type="Node3D" parent="Avenue" unique_id=1974624357]
+[node name="Column11" type="Node3D" parent="Avenue" unique_id=801781451]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 0)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 9.0
 
-[node name="Column12" type="Node3D" parent="Avenue" unique_id=1804903412]
+[node name="Column12" type="Node3D" parent="Avenue" unique_id=815893315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -9)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 9.0
 
-[node name="Column13" type="Node3D" parent="Avenue" unique_id=47296644]
+[node name="Column13" type="Node3D" parent="Avenue" unique_id=931760279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -18)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 9.0
 
-[node name="Column14" type="Node3D" parent="Avenue" unique_id=1671543086]
+[node name="Column14" type="Node3D" parent="Avenue" unique_id=1114109858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -27)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 9.0
 
-[node name="Lintel1" type="StaticBody3D" parent="Avenue" unique_id=183038624]
+[node name="Lintel1" type="StaticBody3D" parent="Avenue" unique_id=249055232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 9.4, 0)
 script = ExtResource("11_8n6vv")
 size = Vector3(2, 0.8, 58)
 surface = "marble"
 
-[node name="ParapetR" type="StaticBody3D" parent="Avenue" unique_id=1297676442]
+[node name="ParapetR" type="StaticBody3D" parent="Avenue" unique_id=188960928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 0.6, 0)
 script = ExtResource("11_8n6vv")
 size = Vector3(0.8, 1.2, 68)
 surface = "marble"
 
-[node name="Bound1" type="StaticBody3D" parent="Avenue" unique_id=694715253]
+[node name="Bound1" type="StaticBody3D" parent="Avenue" unique_id=1269757557]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 12, 0)
 visible = false
 script = ExtResource("11_8n6vv")
 size = Vector3(0.8, 24, 68)
 surface = "black"
 
-[node name="ArchPier3" type="StaticBody3D" parent="Avenue" unique_id=136654581]
+[node name="ArchPier3" type="StaticBody3D" parent="Avenue" unique_id=617885166]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5.5, -31)
 script = ExtResource("11_8n6vv")
 size = Vector3(14, 11, 2)
 surface = "marble"
 
-[node name="Eyes3" type="MultiMeshInstance3D" parent="Avenue" unique_id=608704778]
+[node name="Eyes3" type="MultiMeshInstance3D" parent="Avenue" unique_id=32260701]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 5.5, -29.95)
 script = ExtResource("13_6avnw")
 size = Vector2(10, 8)
@@ -314,13 +314,13 @@ count = 18
 eye_size = 0.9
 pattern = 9
 
-[node name="ArchPier4" type="StaticBody3D" parent="Avenue" unique_id=1633497776]
+[node name="ArchPier4" type="StaticBody3D" parent="Avenue" unique_id=1278375803]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5.5, 31)
 script = ExtResource("11_8n6vv")
 size = Vector3(14, 11, 2)
 surface = "marble"
 
-[node name="Eyes4" type="MultiMeshInstance3D" parent="Avenue" unique_id=1312735976]
+[node name="Eyes4" type="MultiMeshInstance3D" parent="Avenue" unique_id=638982702]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9, 5.5, 29.95)
 script = ExtResource("13_6avnw")
 size = Vector2(10, 8)
@@ -328,88 +328,90 @@ count = 18
 eye_size = 0.9
 pattern = 13
 
-[node name="ArchTop" type="StaticBody3D" parent="Avenue" unique_id=92543287]
+[node name="ArchTop" type="StaticBody3D" parent="Avenue" unique_id=1729541208]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.5, -31)
 script = ExtResource("11_8n6vv")
 size = Vector3(6, 5, 2)
 surface = "marble"
 
-[node name="ArchTop2" type="StaticBody3D" parent="Avenue" unique_id=1897100715]
+[node name="ArchTop2" type="StaticBody3D" parent="Avenue" unique_id=1324085356]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.5, 31)
 script = ExtResource("11_8n6vv")
 size = Vector3(6, 5, 2)
 surface = "marble"
 
-[node name="FarArch" type="Node3D" parent="Avenue" unique_id=1078567930 node_paths=PackedStringArray("target")]
+[node name="FarArch" type="Node3D" parent="Avenue" unique_id=59675576 node_paths=PackedStringArray("target")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -30.2)
 script = ExtResource("14_nhwj3")
 target = NodePath("../NearArch")
 size = Vector2(5.9, 6)
 recursive = true
 render_distance = 80.0
+lines = PackedStringArray()
 
-[node name="NearArch" type="Node3D" parent="Avenue" unique_id=588659171 node_paths=PackedStringArray("target")]
+[node name="NearArch" type="Node3D" parent="Avenue" unique_id=761326471 node_paths=PackedStringArray("target")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 3, 30.2)
 script = ExtResource("14_nhwj3")
 target = NodePath("../FarArch")
 size = Vector2(5.9, 6)
 recursive = true
 render_distance = 80.0
+lines = PackedStringArray()
 
-[node name="Fallen" type="StaticBody3D" parent="Avenue" unique_id=267014332]
+[node name="Fallen" type="StaticBody3D" parent="Avenue" unique_id=1627666628]
 transform = Transform3D(-0.7373938, 0, 0.67546314, 0, 1, 0, -0.67546314, 0, -0.7373938, -4, 0.6, 8)
 script = ExtResource("11_8n6vv")
 size = Vector3(4.5, 1.2, 1.4)
 surface = "marble"
 
-[node name="Fallen2" type="StaticBody3D" parent="Avenue" unique_id=1176672120]
+[node name="Fallen2" type="StaticBody3D" parent="Avenue" unique_id=1335821274]
 transform = Transform3D(0.9553365, 0, -0.29552022, 0, 1, 0, 0.29552022, 0, 0.9553365, 5, 0.6, -1)
 script = ExtResource("11_8n6vv")
 size = Vector3(4.5, 1.2, 1.4)
 surface = "marble"
 
-[node name="Fallen3" type="StaticBody3D" parent="Avenue" unique_id=17058664]
+[node name="Fallen3" type="StaticBody3D" parent="Avenue" unique_id=582746341]
 transform = Transform3D(-0.9899925, 0, -0.14112, 0, 1, 0, 0.14112, 0, -0.9899925, -5, 0.6, -10)
 script = ExtResource("11_8n6vv")
 size = Vector3(4.5, 1.2, 1.4)
 surface = "marble"
 
-[node name="Fallen4" type="StaticBody3D" parent="Avenue" unique_id=622893994]
+[node name="Fallen4" type="StaticBody3D" parent="Avenue" unique_id=1435799606]
 transform = Transform3D(0.8347127, 0, 0.5506857, 0, 1, 0, -0.5506857, 0, 0.8347127, 4, 0.6, -19)
 script = ExtResource("11_8n6vv")
 size = Vector3(4.5, 1.2, 1.4)
 surface = "marble"
 
-[node name="Choir" type="Node3D" parent="Avenue" unique_id=1675935334 node_paths=PackedStringArray("trigger")]
+[node name="Choir" type="Node3D" parent="Avenue" unique_id=1531949636 node_paths=PackedStringArray("trigger")]
 script = ExtResource("15_1xq1w")
 enemies = PackedStringArray("ranged", "believer", "ranged", "believer", "fast")
 trigger = NodePath("Trigger")
 
-[node name="Spot" type="Marker3D" parent="Avenue/Choir" unique_id=805045528]
+[node name="Spot" type="Marker3D" parent="Avenue/Choir" unique_id=1051715604]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -12)
 
-[node name="Spot2" type="Marker3D" parent="Avenue/Choir" unique_id=549871167]
+[node name="Spot2" type="Marker3D" parent="Avenue/Choir" unique_id=2066078670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -12)
 
-[node name="Spot3" type="Marker3D" parent="Avenue/Choir" unique_id=289097022]
+[node name="Spot3" type="Marker3D" parent="Avenue/Choir" unique_id=1976277050]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
 
-[node name="Trigger" type="Area3D" parent="Avenue/Choir" unique_id=572494080]
+[node name="Trigger" type="Area3D" parent="Avenue/Choir" unique_id=808013745]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 12)
 monitorable = false
 
-[node name="Shape" type="CollisionShape3D" parent="Avenue/Choir/Trigger" unique_id=1038246188]
+[node name="Shape" type="CollisionShape3D" parent="Avenue/Choir/Trigger" unique_id=209759503]
 shape = SubResource("BoxShape3D_covdb")
 
-[node name="SameAvenue" type="Area3D" parent="Avenue" unique_id=969080080]
+[node name="SameAvenue" type="Area3D" parent="Avenue" unique_id=706111998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -27)
 script = ExtResource("16_31cbg")
 lines = PackedStringArray("The avenue goes on. It is the same avenue.")
 
-[node name="Shape" type="CollisionShape3D" parent="Avenue/SameAvenue" unique_id=1978985640]
+[node name="Shape" type="CollisionShape3D" parent="Avenue/SameAvenue" unique_id=393017642]
 shape = SubResource("BoxShape3D_awhca")
 
-[node name="ChoirAgain" type="Node3D" parent="Avenue" unique_id=1225739410 node_paths=PackedStringArray("trigger", "after", "reward")]
+[node name="ChoirAgain" type="Node3D" parent="Avenue" unique_id=2059996299 node_paths=PackedStringArray("trigger", "after", "reward")]
 script = ExtResource("15_1xq1w")
 enemies = PackedStringArray("choirmaster", "ranged", "bound", "fast", "fast", "ranged", "frenzied")
 trigger = NodePath("Trigger")
@@ -417,94 +419,95 @@ after = NodePath("../Choir")
 reward = [NodePath("../../Shrine/ShrineDoor")]
 health_drop = 2
 
-[node name="Spot" type="Marker3D" parent="Avenue/ChoirAgain" unique_id=1148149296]
+[node name="Spot" type="Marker3D" parent="Avenue/ChoirAgain" unique_id=1811610255]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
 
-[node name="Spot2" type="Marker3D" parent="Avenue/ChoirAgain" unique_id=1317473331]
+[node name="Spot2" type="Marker3D" parent="Avenue/ChoirAgain" unique_id=680677575]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -3)
 
-[node name="Spot3" type="Marker3D" parent="Avenue/ChoirAgain" unique_id=441528852]
+[node name="Spot3" type="Marker3D" parent="Avenue/ChoirAgain" unique_id=1575206925]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -3)
 
-[node name="Spot4" type="Marker3D" parent="Avenue/ChoirAgain" unique_id=43981587]
+[node name="Spot4" type="Marker3D" parent="Avenue/ChoirAgain" unique_id=1849289909]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -14)
 
-[node name="Spot5" type="Marker3D" parent="Avenue/ChoirAgain" unique_id=714965484]
+[node name="Spot5" type="Marker3D" parent="Avenue/ChoirAgain" unique_id=1513416749]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -14)
 
-[node name="Trigger" type="Area3D" parent="Avenue/ChoirAgain" unique_id=1689285343]
+[node name="Trigger" type="Area3D" parent="Avenue/ChoirAgain" unique_id=240804123]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 22)
 monitorable = false
 
-[node name="Shape" type="CollisionShape3D" parent="Avenue/ChoirAgain/Trigger" unique_id=921624785]
+[node name="Shape" type="CollisionShape3D" parent="Avenue/ChoirAgain/Trigger" unique_id=950532004]
 shape = SubResource("BoxShape3D_3278y")
 
-[node name="Shrine" type="Node3D" parent="." unique_id=1499273334]
+[node name="Shrine" type="Node3D" parent="." unique_id=2077303789]
 
-[node name="ShrineDoor" type="StaticBody3D" parent="Shrine" unique_id=1487567996]
+[node name="ShrineDoor" type="StaticBody3D" parent="Shrine" unique_id=1487905407]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 1.9, 0)
 script = ExtResource("17_6mhlv")
 size = Vector3(0.3, 3.8, 3)
 surface = "rust"
 
-[node name="Side-1" type="StaticBody3D" parent="Shrine" unique_id=482493223]
+[node name="Side-1" type="StaticBody3D" parent="Shrine" unique_id=1278535993]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 2.5, -2.1)
 script = ExtResource("11_8n6vv")
 size = Vector3(4, 5, 1)
 surface = "marble"
 
-[node name="Side1" type="StaticBody3D" parent="Shrine" unique_id=652398112]
+[node name="Side1" type="StaticBody3D" parent="Shrine" unique_id=794227331]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 2.5, 2.1)
 script = ExtResource("11_8n6vv")
 size = Vector3(4, 5, 1)
 surface = "marble"
 
-[node name="Roof" type="StaticBody3D" parent="Shrine" unique_id=1531844976]
+[node name="Roof" type="StaticBody3D" parent="Shrine" unique_id=1951629687]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 4.6, 0)
 script = ExtResource("11_8n6vv")
 size = Vector3(4.4, 1.6, 5.6)
 surface = "marble"
 
-[node name="Back" type="StaticBody3D" parent="Shrine" unique_id=779115160]
+[node name="Back" type="StaticBody3D" parent="Shrine" unique_id=1502836206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 2.5, 0)
 script = ExtResource("11_8n6vv")
 size = Vector3(0.4, 5, 4)
 surface = "marble"
 
-[node name="ShrineSign" type="Marker3D" parent="Shrine" unique_id=378970958]
+[node name="ShrineSign" type="Marker3D" parent="Shrine" unique_id=1905671036]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 4.4, 0)
 script = ExtResource("18_yekw6")
 lines = PackedStringArray("A shrine with room for one. Something very large is breathing in it.")
 size = 1.0
 reach = 9.0
 
-[node name="ShrinePortal" type="Node3D" parent="Shrine" unique_id=781768326 node_paths=PackedStringArray("target")]
+[node name="ShrinePortal" type="Node3D" parent="Shrine" unique_id=1720847381 node_paths=PackedStringArray("target")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -14.2, 1.9, 0)
 script = ExtResource("14_nhwj3")
 target = NodePath("../../Rotunda/RotundaDoor")
 size = Vector2(3, 3.8)
+lines = PackedStringArray()
 
-[node name="Rotunda" type="Node3D" parent="." unique_id=772431661]
+[node name="Rotunda" type="Node3D" parent="." unique_id=1207040864]
 
-[node name="Floor" type="StaticBody3D" parent="Rotunda" unique_id=923149454]
+[node name="Floor" type="StaticBody3D" parent="Rotunda" unique_id=62603395]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, -0.5, 0)
 script = ExtResource("11_8n6vv")
 size = Vector3(64, 1, 64)
 surface = "marble"
 
-[node name="Dome" type="StaticBody3D" parent="Rotunda" unique_id=1593055036]
+[node name="Dome" type="StaticBody3D" parent="Rotunda" unique_id=2060368207]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 24.5, 0)
 script = ExtResource("11_8n6vv")
 size = Vector3(64, 1, 64)
 surface = "marble"
 
-[node name="Wall0" type="StaticBody3D" parent="Rotunda" unique_id=1424157690]
+[node name="Wall0" type="StaticBody3D" parent="Rotunda" unique_id=1643509461]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 12, 30)
 script = ExtResource("11_8n6vv")
 size = Vector3(12.434742, 24, 1)
 surface = "marble"
 
-[node name="Eyes" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1837049983]
+[node name="Eyes" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1379068217]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 200, 9, 29.45)
 script = ExtResource("13_6avnw")
 size = Vector2(11.434742, 14)
@@ -512,32 +515,32 @@ count = 9
 eye_size = 1.5
 pattern = 0
 
-[node name="Wall1" type="StaticBody3D" parent="Rotunda" unique_id=547927946]
+[node name="Wall1" type="StaticBody3D" parent="Rotunda" unique_id=681703306]
 transform = Transform3D(0.9238795, 0, 0.38268346, 0, 1, 0, -0.38268346, 0, 0.9238795, 211.4805, 12, 27.716385)
 script = ExtResource("11_8n6vv")
 size = Vector3(12.434742, 24, 1)
 surface = "marble"
 
-[node name="Eyes2" type="MultiMeshInstance3D" parent="Rotunda" unique_id=790184786]
+[node name="Eyes2" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1850466731]
 transform = Transform3D(-0.9238795, 0, -0.38268343, 0, 1, 0, 0.38268343, 0, -0.9238795, 211.27002, 9, 27.208252)
 script = ExtResource("13_6avnw")
 size = Vector2(11.434742, 14)
 count = 9
 eye_size = 1.5
 
-[node name="Column" type="Node3D" parent="Rotunda" unique_id=2133142957]
+[node name="Column" type="Node3D" parent="Rotunda" unique_id=48846039]
 transform = Transform3D(0.9238795, 0, 0.38268346, 0, 1, 0, -0.38268346, 0, 0.9238795, 209.1844, 0, 22.173107)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 24.0
 
-[node name="Wall2" type="StaticBody3D" parent="Rotunda" unique_id=1218592433]
+[node name="Wall2" type="StaticBody3D" parent="Rotunda" unique_id=929330327]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 221.2132, 12, 21.213203)
 script = ExtResource("11_8n6vv")
 size = Vector3(12.434742, 24, 1)
 surface = "marble"
 
-[node name="Eyes3" type="MultiMeshInstance3D" parent="Rotunda" unique_id=2068388527]
+[node name="Eyes3" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1449883562]
 transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 220.8243, 9, 20.824295)
 script = ExtResource("13_6avnw")
 size = Vector2(11.434742, 14)
@@ -545,13 +548,13 @@ count = 9
 eye_size = 1.5
 pattern = 2
 
-[node name="Wall3" type="StaticBody3D" parent="Rotunda" unique_id=874219224]
+[node name="Wall3" type="StaticBody3D" parent="Rotunda" unique_id=370939911]
 transform = Transform3D(0.38268343, 0, 0.9238795, 0, 1, 0, -0.9238795, 0, 0.38268343, 227.71638, 12, 11.480503)
 script = ExtResource("11_8n6vv")
 size = Vector3(12.434742, 24, 1)
 surface = "marble"
 
-[node name="Eyes4" type="MultiMeshInstance3D" parent="Rotunda" unique_id=638876243]
+[node name="Eyes4" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1410729953]
 transform = Transform3D(-0.38268358, 0, -0.9238795, 0, 1, 0, 0.9238795, 0, -0.38268358, 227.20825, 9, 11.270027)
 script = ExtResource("13_6avnw")
 size = Vector2(11.434742, 14)
@@ -559,37 +562,37 @@ count = 9
 eye_size = 1.5
 pattern = 3
 
-[node name="Column2" type="Node3D" parent="Rotunda" unique_id=1411060590]
+[node name="Column2" type="Node3D" parent="Rotunda" unique_id=444635367]
 transform = Transform3D(0.38268343, 0, 0.9238795, 0, 1, 0, -0.9238795, 0, 0.38268343, 222.17311, 0, 9.184402)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 24.0
 
-[node name="Wall4-1" type="StaticBody3D" parent="Rotunda" unique_id=877499627]
+[node name="Wall4-1" type="StaticBody3D" parent="Rotunda" unique_id=539510677]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 230, 12, -3.8586855)
 script = ExtResource("11_8n6vv")
 size = Vector3(4.717371, 24, 1)
 surface = "marble"
 
-[node name="Wall41" type="StaticBody3D" parent="Rotunda" unique_id=816842384]
+[node name="Wall41" type="StaticBody3D" parent="Rotunda" unique_id=1527243786]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 230, 12, 3.8586855)
 script = ExtResource("11_8n6vv")
 size = Vector3(4.717371, 24, 1)
 surface = "marble"
 
-[node name="WallTop4" type="StaticBody3D" parent="Rotunda" unique_id=603392923]
+[node name="WallTop4" type="StaticBody3D" parent="Rotunda" unique_id=508948008]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 230, 13.9, 1.8369703e-15)
 script = ExtResource("11_8n6vv")
 size = Vector3(3, 20.2, 1)
 surface = "marble"
 
-[node name="Wall5" type="StaticBody3D" parent="Rotunda" unique_id=422435923]
+[node name="Wall5" type="StaticBody3D" parent="Rotunda" unique_id=2121974753]
 transform = Transform3D(-0.3826834, 0, 0.92387956, 0, 1, 0, -0.92387956, 0, -0.3826834, 227.71638, 12, -11.480503)
 script = ExtResource("11_8n6vv")
 size = Vector3(12.434742, 24, 1)
 surface = "marble"
 
-[node name="Eyes5" type="MultiMeshInstance3D" parent="Rotunda" unique_id=719108649]
+[node name="Eyes5" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1706536040]
 transform = Transform3D(0.3826836, 0, -0.92387944, 0, 1, 0, 0.92387944, 0, 0.3826836, 227.20825, 9, -11.270027)
 script = ExtResource("13_6avnw")
 size = Vector2(11.434742, 14)
@@ -597,19 +600,19 @@ count = 9
 eye_size = 1.5
 pattern = 5
 
-[node name="Column3" type="Node3D" parent="Rotunda" unique_id=362351923]
+[node name="Column3" type="Node3D" parent="Rotunda" unique_id=1758042179]
 transform = Transform3D(-0.3826834, 0, 0.92387956, 0, 1, 0, -0.92387956, 0, -0.3826834, 222.17311, 0, -9.184402)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 24.0
 
-[node name="Wall6" type="StaticBody3D" parent="Rotunda" unique_id=1551072853]
+[node name="Wall6" type="StaticBody3D" parent="Rotunda" unique_id=2034883315]
 transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 221.2132, 12, -21.213203)
 script = ExtResource("11_8n6vv")
 size = Vector3(12.434742, 24, 1)
 surface = "marble"
 
-[node name="Eyes6" type="MultiMeshInstance3D" parent="Rotunda" unique_id=348461561]
+[node name="Eyes6" type="MultiMeshInstance3D" parent="Rotunda" unique_id=895969581]
 transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 220.8243, 9, -20.824295)
 script = ExtResource("13_6avnw")
 size = Vector2(11.434742, 14)
@@ -617,13 +620,13 @@ count = 9
 eye_size = 1.5
 pattern = 6
 
-[node name="Wall7" type="StaticBody3D" parent="Rotunda" unique_id=1272069210]
+[node name="Wall7" type="StaticBody3D" parent="Rotunda" unique_id=2041890486]
 transform = Transform3D(-0.9238795, 0, 0.3826835, 0, 1, 0, -0.3826835, 0, -0.9238795, 211.4805, 12, -27.716385)
 script = ExtResource("11_8n6vv")
 size = Vector3(12.434742, 24, 1)
 surface = "marble"
 
-[node name="Eyes7" type="MultiMeshInstance3D" parent="Rotunda" unique_id=2006772357]
+[node name="Eyes7" type="MultiMeshInstance3D" parent="Rotunda" unique_id=295942449]
 transform = Transform3D(0.92387956, 0, -0.38268343, 0, 1, 0, 0.38268343, 0, 0.92387956, 211.27002, 9, -27.208252)
 script = ExtResource("13_6avnw")
 size = Vector2(11.434742, 14)
@@ -631,19 +634,19 @@ count = 9
 eye_size = 1.5
 pattern = 7
 
-[node name="Column4" type="Node3D" parent="Rotunda" unique_id=589718805]
+[node name="Column4" type="Node3D" parent="Rotunda" unique_id=1989768731]
 transform = Transform3D(-0.9238795, 0, 0.3826835, 0, 1, 0, -0.3826835, 0, -0.9238795, 209.1844, 0, -22.173107)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 24.0
 
-[node name="Wall8" type="StaticBody3D" parent="Rotunda" unique_id=771589906]
+[node name="Wall8" type="StaticBody3D" parent="Rotunda" unique_id=1816074332]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 200, 12, -30)
 script = ExtResource("11_8n6vv")
 size = Vector3(12.434742, 24, 1)
 surface = "marble"
 
-[node name="Eyes8" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1916906981]
+[node name="Eyes8" type="MultiMeshInstance3D" parent="Rotunda" unique_id=139856958]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 200, 9, -29.45)
 script = ExtResource("13_6avnw")
 size = Vector2(11.434742, 14)
@@ -651,13 +654,13 @@ count = 9
 eye_size = 1.5
 pattern = 8
 
-[node name="Wall9" type="StaticBody3D" parent="Rotunda" unique_id=720435212]
+[node name="Wall9" type="StaticBody3D" parent="Rotunda" unique_id=938099499]
 transform = Transform3D(-0.9238795, 0, -0.38268343, 0, 1, 0, 0.38268343, 0, -0.9238795, 188.5195, 12, -27.716385)
 script = ExtResource("11_8n6vv")
 size = Vector3(12.434742, 24, 1)
 surface = "marble"
 
-[node name="Eyes9" type="MultiMeshInstance3D" parent="Rotunda" unique_id=271109656]
+[node name="Eyes9" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1395195481]
 transform = Transform3D(0.92387956, 0, 0.3826833, 0, 1, 0, -0.3826833, 0, 0.92387956, 188.72998, 9, -27.208252)
 script = ExtResource("13_6avnw")
 size = Vector2(11.434742, 14)
@@ -665,19 +668,19 @@ count = 9
 eye_size = 1.5
 pattern = 9
 
-[node name="Column5" type="Node3D" parent="Rotunda" unique_id=1504170653]
+[node name="Column5" type="Node3D" parent="Rotunda" unique_id=321134203]
 transform = Transform3D(-0.9238795, 0, -0.38268343, 0, 1, 0, 0.38268343, 0, -0.9238795, 190.8156, 0, -22.173107)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 24.0
 
-[node name="Wall10" type="StaticBody3D" parent="Rotunda" unique_id=289567409]
+[node name="Wall10" type="StaticBody3D" parent="Rotunda" unique_id=1465573942]
 transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 178.7868, 12, -21.213203)
 script = ExtResource("11_8n6vv")
 size = Vector3(12.434742, 24, 1)
 surface = "marble"
 
-[node name="Eyes10" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1400159453]
+[node name="Eyes10" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1519583514]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 179.1757, 9, -20.824295)
 script = ExtResource("13_6avnw")
 size = Vector2(11.434742, 14)
@@ -685,13 +688,13 @@ count = 9
 eye_size = 1.5
 pattern = 10
 
-[node name="Wall11" type="StaticBody3D" parent="Rotunda" unique_id=2030823068]
+[node name="Wall11" type="StaticBody3D" parent="Rotunda" unique_id=1340331772]
 transform = Transform3D(-0.38268358, 0, -0.9238795, 0, 1, 0, 0.9238795, 0, -0.38268358, 172.28362, 12, -11.480503)
 script = ExtResource("11_8n6vv")
 size = Vector3(12.434742, 24, 1)
 surface = "marble"
 
-[node name="Eyes11" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1502927029]
+[node name="Eyes11" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1950152738]
 transform = Transform3D(0.38268328, 0, 0.9238796, 0, 1, 0, -0.9238796, 0, 0.38268328, 172.79175, 9, -11.270027)
 script = ExtResource("13_6avnw")
 size = Vector2(11.434742, 14)
@@ -699,37 +702,37 @@ count = 9
 eye_size = 1.5
 pattern = 11
 
-[node name="Column6" type="Node3D" parent="Rotunda" unique_id=701718184]
+[node name="Column6" type="Node3D" parent="Rotunda" unique_id=445147283]
 transform = Transform3D(-0.38268358, 0, -0.9238795, 0, 1, 0, 0.9238795, 0, -0.38268358, 177.82689, 0, -9.184402)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 24.0
 
-[node name="Wall12-1" type="StaticBody3D" parent="Rotunda" unique_id=2039082753]
+[node name="Wall12-1" type="StaticBody3D" parent="Rotunda" unique_id=646789021]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 170, 12, -3.8586855)
 script = ExtResource("11_8n6vv")
 size = Vector3(4.717371, 24, 1)
 surface = "marble"
 
-[node name="Wall121" type="StaticBody3D" parent="Rotunda" unique_id=1576460658]
+[node name="Wall121" type="StaticBody3D" parent="Rotunda" unique_id=1635045436]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 170, 12, 3.8586855)
 script = ExtResource("11_8n6vv")
 size = Vector3(4.717371, 24, 1)
 surface = "marble"
 
-[node name="WallTop12" type="StaticBody3D" parent="Rotunda" unique_id=1015939293]
+[node name="WallTop12" type="StaticBody3D" parent="Rotunda" unique_id=513121062]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 170, 13.9, -5.5109103e-15)
 script = ExtResource("11_8n6vv")
 size = Vector3(3, 20.2, 1)
 surface = "marble"
 
-[node name="Wall13" type="StaticBody3D" parent="Rotunda" unique_id=1338848712]
+[node name="Wall13" type="StaticBody3D" parent="Rotunda" unique_id=769182107]
 transform = Transform3D(0.3826836, 0, -0.92387944, 0, 1, 0, 0.92387944, 0, 0.3826836, 172.28362, 12, 11.480503)
 script = ExtResource("11_8n6vv")
 size = Vector3(12.434742, 24, 1)
 surface = "marble"
 
-[node name="Eyes12" type="MultiMeshInstance3D" parent="Rotunda" unique_id=629176822]
+[node name="Eyes12" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1795807629]
 transform = Transform3D(-0.382683, 0, 0.9238797, 0, 1, 0, -0.9238797, 0, -0.382683, 172.79175, 9, 11.270027)
 script = ExtResource("13_6avnw")
 size = Vector2(11.434742, 14)
@@ -737,19 +740,19 @@ count = 9
 eye_size = 1.5
 pattern = 13
 
-[node name="Column7" type="Node3D" parent="Rotunda" unique_id=1942382043]
+[node name="Column7" type="Node3D" parent="Rotunda" unique_id=1643206528]
 transform = Transform3D(0.3826836, 0, -0.92387944, 0, 1, 0, 0.92387944, 0, 0.3826836, 177.82689, 0, 9.184402)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 24.0
 
-[node name="Wall14" type="StaticBody3D" parent="Rotunda" unique_id=61255117]
+[node name="Wall14" type="StaticBody3D" parent="Rotunda" unique_id=1130943501]
 transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 178.7868, 12, 21.213203)
 script = ExtResource("11_8n6vv")
 size = Vector3(12.434742, 24, 1)
 surface = "marble"
 
-[node name="Eyes13" type="MultiMeshInstance3D" parent="Rotunda" unique_id=826954310]
+[node name="Eyes13" type="MultiMeshInstance3D" parent="Rotunda" unique_id=66739024]
 transform = Transform3D(-0.7071066, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.7071066, 179.1757, 9, 20.824295)
 script = ExtResource("13_6avnw")
 size = Vector2(11.434742, 14)
@@ -757,13 +760,13 @@ count = 9
 eye_size = 1.5
 pattern = 14
 
-[node name="Wall15" type="StaticBody3D" parent="Rotunda" unique_id=605417157]
+[node name="Wall15" type="StaticBody3D" parent="Rotunda" unique_id=1768359934]
 transform = Transform3D(0.92387956, 0, -0.38268343, 0, 1, 0, 0.38268343, 0, 0.92387956, 188.5195, 12, 27.716385)
 script = ExtResource("11_8n6vv")
 size = Vector3(12.434742, 24, 1)
 surface = "marble"
 
-[node name="Eyes14" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1645594359]
+[node name="Eyes14" type="MultiMeshInstance3D" parent="Rotunda" unique_id=1851569748]
 transform = Transform3D(-0.9238795, 0, 0.38268355, 0, 1, 0, -0.38268355, 0, -0.9238795, 188.72998, 9, 27.208252)
 script = ExtResource("13_6avnw")
 size = Vector2(11.434742, 14)
@@ -771,95 +774,96 @@ count = 9
 eye_size = 1.5
 pattern = 15
 
-[node name="Column8" type="Node3D" parent="Rotunda" unique_id=242664467]
+[node name="Column8" type="Node3D" parent="Rotunda" unique_id=749253836]
 transform = Transform3D(0.92387956, 0, -0.38268343, 0, 1, 0, 0.38268343, 0, 0.92387956, 190.8156, 0, 22.173107)
 script = ExtResource("12_vap7x")
 kind = "column"
 length = 24.0
 
-[node name="Cover" type="StaticBody3D" parent="Rotunda" unique_id=656136777]
+[node name="Cover" type="StaticBody3D" parent="Rotunda" unique_id=2023010747]
 transform = Transform3D(0.6894984, 0, 0.72428715, 0, 1, 0, -0.72428715, 0, 0.6894984, 209, 1.1, 9)
 script = ExtResource("11_8n6vv")
 size = Vector3(3.6, 2.2, 1.6)
 surface = "marble"
 
-[node name="Cover2" type="StaticBody3D" parent="Rotunda" unique_id=503784748]
+[node name="Cover2" type="StaticBody3D" parent="Rotunda" unique_id=1628899833]
 transform = Transform3D(0.6894984, 0, -0.72428715, 0, 1, 0, 0.72428715, 0, 0.6894984, 191, 1.1, 9)
 script = ExtResource("11_8n6vv")
 size = Vector3(3.6, 2.2, 1.6)
 surface = "marble"
 
-[node name="Cover3" type="StaticBody3D" parent="Rotunda" unique_id=1342237717]
+[node name="Cover3" type="StaticBody3D" parent="Rotunda" unique_id=193596498]
 transform = Transform3D(0.6894984, 0, -0.72428715, 0, 1, 0, 0.72428715, 0, 0.6894984, 209, 1.1, -9)
 script = ExtResource("11_8n6vv")
 size = Vector3(3.6, 2.2, 1.6)
 surface = "marble"
 
-[node name="Cover4" type="StaticBody3D" parent="Rotunda" unique_id=1520738546]
+[node name="Cover4" type="StaticBody3D" parent="Rotunda" unique_id=1351972773]
 transform = Transform3D(0.6894984, 0, 0.72428715, 0, 1, 0, -0.72428715, 0, 0.6894984, 191, 1.1, -9)
 script = ExtResource("11_8n6vv")
 size = Vector3(3.6, 2.2, 1.6)
 surface = "marble"
 
-[node name="Light" type="OmniLight3D" parent="Rotunda" unique_id=1687162841]
+[node name="Light" type="OmniLight3D" parent="Rotunda" unique_id=717386857]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 17, 0)
 light_color = Color(1, 0.94, 0.84, 1)
 light_energy = 6.0
 omni_range = 34.0
 
-[node name="Niche" type="Node3D" parent="Rotunda" unique_id=1182438914]
+[node name="Niche" type="Node3D" parent="Rotunda" unique_id=887867081]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 230.5, 0, 0)
 
-[node name="Floor" type="StaticBody3D" parent="Rotunda/Niche" unique_id=1478472457]
+[node name="Floor" type="StaticBody3D" parent="Rotunda/Niche" unique_id=196491974]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -0.8)
 script = ExtResource("11_8n6vv")
 size = Vector3(3.4, 0.5, 1.6)
 surface = "black"
 
-[node name="Back" type="StaticBody3D" parent="Rotunda/Niche" unique_id=525095067]
+[node name="Back" type="StaticBody3D" parent="Rotunda/Niche" unique_id=579742293]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -1.7)
 script = ExtResource("11_8n6vv")
 size = Vector3(3.4, 3.8, 0.2)
 surface = "black"
 
-[node name="Roof" type="StaticBody3D" parent="Rotunda/Niche" unique_id=1286826518]
+[node name="Roof" type="StaticBody3D" parent="Rotunda/Niche" unique_id=1705048821]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8999999, -0.8)
 script = ExtResource("11_8n6vv")
 size = Vector3(3.4, 0.2, 1.6)
 surface = "black"
 
-[node name="Side" type="StaticBody3D" parent="Rotunda/Niche" unique_id=1176405674]
+[node name="Side" type="StaticBody3D" parent="Rotunda/Niche" unique_id=219993277]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.9, -0.8)
 script = ExtResource("11_8n6vv")
 size = Vector3(0.2, 3.8, 1.6)
 surface = "black"
 
-[node name="Side2" type="StaticBody3D" parent="Rotunda/Niche" unique_id=1767473436]
+[node name="Side2" type="StaticBody3D" parent="Rotunda/Niche" unique_id=961040191]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.9, -0.8)
 script = ExtResource("11_8n6vv")
 size = Vector3(0.2, 3.8, 1.6)
 surface = "black"
 
-[node name="RotundaDoor" type="Node3D" parent="Rotunda" unique_id=2022326549 node_paths=PackedStringArray("target")]
+[node name="RotundaDoor" type="Node3D" parent="Rotunda" unique_id=1582490317 node_paths=PackedStringArray("target")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 230.1, 1.9, 0)
 script = ExtResource("14_nhwj3")
 target = NodePath("../../Shrine/ShrinePortal")
 size = Vector2(3, 3.8)
+lines = PackedStringArray()
 
-[node name="GateIn" type="StaticBody3D" parent="Rotunda" unique_id=1237332104]
+[node name="GateIn" type="StaticBody3D" parent="Rotunda" unique_id=1101114244]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 229.2, 1.9, 0)
 script = ExtResource("17_6mhlv")
 start_open = true
 size = Vector3(0.3, 3.8, 3.4)
 surface = "rust"
 
-[node name="GateOn" type="StaticBody3D" parent="Rotunda" unique_id=237951643]
+[node name="GateOn" type="StaticBody3D" parent="Rotunda" unique_id=1907966093]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170.2, 1.9, 0)
 script = ExtResource("17_6mhlv")
 size = Vector3(0.4, 3.8, 3.2)
 surface = "rust"
 
-[node name="WheelFight" type="Node3D" parent="." unique_id=1168090069 node_paths=PackedStringArray("trigger", "lock", "reward")]
+[node name="WheelFight" type="Node3D" parent="." unique_id=1957137407 node_paths=PackedStringArray("trigger", "lock", "reward")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, 0)
 script = ExtResource("19_06ole")
 trigger = NodePath("Trigger")
@@ -868,100 +872,100 @@ reward = [NodePath("../Rotunda/GateOn")]
 ring_lines = PackedStringArray("Its heart is open.", "One ring left. It is angry now.", "The second ring opens its eyes.")
 after_lines = PackedStringArray("The wheel is blind.", "Nothing is watching now. You could stop pretending.")
 
-[node name="Trigger" type="Area3D" parent="WheelFight" unique_id=1940388578]
+[node name="Trigger" type="Area3D" parent="WheelFight" unique_id=1077846982]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.5, 0)
 monitorable = false
 
-[node name="Shape" type="CollisionShape3D" parent="WheelFight/Trigger" unique_id=1028588986]
+[node name="Shape" type="CollisionShape3D" parent="WheelFight/Trigger" unique_id=1262858267]
 shape = SubResource("BoxShape3D_lgt6v")
 
-[node name="Called1" type="Node3D" parent="WheelFight" unique_id=1410421041]
+[node name="Called1" type="Node3D" parent="WheelFight" unique_id=1999564150]
 script = ExtResource("15_1xq1w")
 enemies = PackedStringArray("ranged", "believer", "ranged")
 
-[node name="Spot" type="Marker3D" parent="WheelFight/Called1" unique_id=1110168306]
+[node name="Spot" type="Marker3D" parent="WheelFight/Called1" unique_id=662699473]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -12)
 
-[node name="Spot2" type="Marker3D" parent="WheelFight/Called1" unique_id=568414352]
+[node name="Spot2" type="Marker3D" parent="WheelFight/Called1" unique_id=205505026]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 12)
 
-[node name="Spot3" type="Marker3D" parent="WheelFight/Called1" unique_id=375624235]
+[node name="Spot3" type="Marker3D" parent="WheelFight/Called1" unique_id=501951354]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 0)
 
-[node name="Called2" type="Node3D" parent="WheelFight" unique_id=1714658119]
+[node name="Called2" type="Node3D" parent="WheelFight" unique_id=468692123]
 script = ExtResource("15_1xq1w")
 enemies = PackedStringArray("fast", "frenzied", "fast", "ranged")
 
-[node name="Spot" type="Marker3D" parent="WheelFight/Called2" unique_id=663706165]
+[node name="Spot" type="Marker3D" parent="WheelFight/Called2" unique_id=1923141713]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -12)
 
-[node name="Spot2" type="Marker3D" parent="WheelFight/Called2" unique_id=632159438]
+[node name="Spot2" type="Marker3D" parent="WheelFight/Called2" unique_id=1185004293]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 12)
 
-[node name="Spot3" type="Marker3D" parent="WheelFight/Called2" unique_id=1025358407]
+[node name="Spot3" type="Marker3D" parent="WheelFight/Called2" unique_id=1089377978]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 0)
 
-[node name="TheWayOn" type="Node3D" parent="." unique_id=1851275141]
+[node name="TheWayOn" type="Node3D" parent="." unique_id=1510555143]
 
-[node name="Floor" type="StaticBody3D" parent="TheWayOn" unique_id=1499867519]
+[node name="Floor" type="StaticBody3D" parent="TheWayOn" unique_id=33521056]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164, -0.25, 0)
 script = ExtResource("11_8n6vv")
 size = Vector3(12, 0.5, 5)
 surface = "marble"
 
-[node name="Wall-1" type="StaticBody3D" parent="TheWayOn" unique_id=1701002739]
+[node name="Wall-1" type="StaticBody3D" parent="TheWayOn" unique_id=195008288]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164, 2.5, -2.7)
 script = ExtResource("11_8n6vv")
 size = Vector3(12, 5, 0.4)
 surface = "marble"
 
-[node name="Wall1" type="StaticBody3D" parent="TheWayOn" unique_id=925319671]
+[node name="Wall1" type="StaticBody3D" parent="TheWayOn" unique_id=1564230020]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164, 2.5, 2.7)
 script = ExtResource("11_8n6vv")
 size = Vector3(12, 5, 0.4)
 surface = "marble"
 
-[node name="Roof" type="StaticBody3D" parent="TheWayOn" unique_id=1718335169]
+[node name="Roof" type="StaticBody3D" parent="TheWayOn" unique_id=890662252]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164, 5.2, 0)
 script = ExtResource("11_8n6vv")
 size = Vector3(12, 0.4, 5.8)
 surface = "marble"
 
-[node name="Light" type="StaticBody3D" parent="TheWayOn" unique_id=2045429268]
+[node name="Light" type="StaticBody3D" parent="TheWayOn" unique_id=1941426810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.9, 2.5, 0)
 script = ExtResource("11_8n6vv")
 size = Vector3(0.2, 5, 5)
 surface = "light"
 
-[node name="Light2" type="OmniLight3D" parent="TheWayOn" unique_id=653534236]
+[node name="Light2" type="OmniLight3D" parent="TheWayOn" unique_id=1437068261]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 3, 0)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 2.5
 omni_range = 9.0
 
-[node name="Wife" type="Node3D" parent="TheWayOn" unique_id=291303325]
+[node name="Wife" type="Node3D" parent="TheWayOn" unique_id=678308129]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.2, 0, 0.75)
 script = ExtResource("20_llseg")
 solid = 0.8
 
-[node name="Daughter" type="Node3D" parent="TheWayOn" unique_id=1227405077]
+[node name="Daughter" type="Node3D" parent="TheWayOn" unique_id=928719128]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.2, 0, -0.6)
 script = ExtResource("20_llseg")
 height = 1.1
 solid = 0.8
 
-[node name="Them" type="Marker3D" parent="TheWayOn" unique_id=287579104]
+[node name="Them" type="Marker3D" parent="TheWayOn" unique_id=375458833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.2, 1.2, 0.1)
 script = ExtResource("18_yekw6")
 lines = PackedStringArray("They are not angry. That is the worst of it.", "They kept a place.")
 size = 0.9
 reach = 8.0
 
-[node name="Exit" type="Area3D" parent="TheWayOn" unique_id=369728825]
+[node name="Exit" type="Area3D" parent="TheWayOn" unique_id=1127692297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.4, 1.6, 0)
 script = ExtResource("21_qop2c")
 next_scene = "res://scenes/levels/ending.tscn"
 lines = PackedStringArray("You look at them for as long as it takes.")
 
-[node name="Shape" type="CollisionShape3D" parent="TheWayOn/Exit" unique_id=631931587]
+[node name="Shape" type="CollisionShape3D" parent="TheWayOn/Exit" unique_id=2077311688]
 shape = SubResource("BoxShape3D_uwvwc")
