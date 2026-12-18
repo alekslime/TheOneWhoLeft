@@ -6,6 +6,7 @@ extends Node3D
 
 const StoryUI := preload("res://scripts/story/story_ui.gd")
 const Gaze := preload("res://scripts/story/gaze.gd")
+const TheOne := preload("res://scripts/story/the_one.gd")
 const ArenaAudio := preload("res://scripts/arena_audio.gd")
 
 @export var title := ""
@@ -31,6 +32,7 @@ static func of(n: Node) -> StoryLevel:
 
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
+	player.add_child(TheOne.new())
 	ui = StoryUI.new()
 	add_child(ui)
 	gaze = Gaze.new()

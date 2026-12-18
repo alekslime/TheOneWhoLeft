@@ -23,6 +23,7 @@ const PAPER_SHADER := """
 shader_type spatial;
 uniform vec3 paper = vec3(0.34, 0.27, 0.17);
 uniform vec3 print = vec3(0.2, 0.06, 0.05);
+uniform float zoom = 1.0;            // the same paper in a giant's house
 uniform float ground_y = 0.0;
 uniform float top_height = 3.0;
 varying vec3 wp;
@@ -33,9 +34,10 @@ void vertex() {
 	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 void fragment() {
-	float h = wp.y - ground_y;
-	vec2 p = vec2(dot(wp.xz, vec2(-wn.z, wn.x)), h);
-	if (abs(wn.y) > 0.7) { p = wp.xz; }
+	float h = (wp.y - ground_y) / zoom;
+	float high = top_height / zoom;
+	vec2 p = vec2(dot(wp.xz, vec2(-wn.z, wn.x)) / zoom, h);
+	if (abs(wn.y) > 0.7) { p = wp.xz / zoom; }
 	vec2 c = vec2(p.x / 0.5, p.y / 0.7);
 	c.x += 0.5 * mod(floor(c.y), 2.0);
 	vec2 f = fract(c) - 0.5;
@@ -48,7 +50,7 @@ void fragment() {
 	vec3 col = paper * (0.9 + stripe);
 	col = mix(col, print, clamp(leaf - core, 0.0, 1.0) * 0.75);
 	col *= 0.45 + 0.9 * age;
-	col *= 1.0 - 0.6 * smoothstep(top_height - 1.2, top_height, h + age * 0.8);
+	col *= 1.0 - 0.6 * smoothstep(high - 1.2, high, h + age * 0.8);
 	float rough = 0.95;
 	if (h < 0.95) {                                        // dado: panels under a rail
 		float q = fract(p.x / 0.8);
@@ -134,17 +136,20 @@ static func _make(name: String, flesh: float, blood: float) -> Material:
 			m.set_shader_parameter("crack_energy", flesh)
 			m.set_shader_parameter("slab", 1.4 if name == "slabs" else 0.0)
 			return m
-		"wood":
+		"wood", "giant_wood":
 			var m := ShaderMaterial.new()
 			m.shader = _shader("wood", Cellar.WOOD_SHADER)
+			m.set_shader_parameter("plank", 1.56 if name == "giant_wood" else 0.26)
 			return m
 		"tiles":
 			var m := ShaderMaterial.new()
 			m.shader = _shader("tiles", Hooks.TILE_SHADER)
 			return m
-		"plaster", "marble":
+		"plaster", "giant_paper", "marble":
 			var m := ShaderMaterial.new()
-			m.shader = _shader(name, PAPER_SHADER if name == "plaster" else MARBLE_SHADER)
+			m.shader = _shader("marble", MARBLE_SHADER) if name == "marble" else _shader("paper", PAPER_SHADER)
+			if name == "giant_paper":
+				m.set_shader_parameter("zoom", 6.0)
 			return m
 		"flesh":
 			var m := ShaderMaterial.new()

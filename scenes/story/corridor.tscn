@@ -32,7 +32,7 @@ size = Vector3(4, 3.2, 0.3)
 [sub_resource type="BoxShape3D" id="BoxShape3D_13gsc"]
 size = Vector3(1.8, 2.6, 0.5)
 
-[node name="Level" type="Node3D" unique_id=285322569]
+[node name="Level" type="Node3D" unique_id=669054701]
 script = ExtResource("1_axik7")
 opening = PackedStringArray("Every letter she wrote you.")
 ambience = -1
@@ -57,661 +57,661 @@ script = ExtResource("8_pvlad")
 [node name="DeathScreenOverlay" type="CanvasLayer" parent="." unique_id=2101101841 groups=["death_overlay"] instance=ExtResource("9_rhlyp")]
 script = ExtResource("10_mrbrc")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=902569107]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=23242311]
 environment = SubResource("Environment_yrb51")
 
-[node name="Corridor" type="Node3D" parent="." unique_id=807510387]
+[node name="Corridor" type="Node3D" parent="." unique_id=1232979452]
 
-[node name="Floor" type="StaticBody3D" parent="Corridor" unique_id=843867991]
+[node name="Floor" type="StaticBody3D" parent="Corridor" unique_id=801482483]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -27.5)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.5, 75)
 surface = "wood"
 
-[node name="Runner" type="StaticBody3D" parent="Corridor" unique_id=1370104737]
+[node name="Runner" type="StaticBody3D" parent="Corridor" unique_id=2130311450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -27.5)
 script = ExtResource("11_hdjck")
 size = Vector3(1.6, 0.04, 75)
 surface = "carpet"
 solid = false
 
-[node name="Ceiling" type="StaticBody3D" parent="Corridor" unique_id=41472145]
+[node name="Ceiling" type="StaticBody3D" parent="Corridor" unique_id=1366414489]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, -27.5)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.5, 75)
 surface = "wood"
 
-[node name="Wall-1" type="StaticBody3D" parent="Corridor" unique_id=514388154]
+[node name="Wall-1" type="StaticBody3D" parent="Corridor" unique_id=2051496043]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.6, -27.5)
 script = ExtResource("11_hdjck")
 size = Vector3(0.4, 3.2, 75)
 surface = "plaster"
 
-[node name="Wall1" type="StaticBody3D" parent="Corridor" unique_id=1168927223]
+[node name="Wall1" type="StaticBody3D" parent="Corridor" unique_id=2027612023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.6, -27.5)
 script = ExtResource("11_hdjck")
 size = Vector3(0.4, 3.2, 75)
 surface = "plaster"
 
-[node name="FarEnd" type="StaticBody3D" parent="Corridor" unique_id=22421899]
+[node name="FarEnd" type="StaticBody3D" parent="Corridor" unique_id=643526472]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -65)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 3.2, 0.4)
 surface = "black"
 
-[node name="Beam0" type="StaticBody3D" parent="Corridor" unique_id=1116793698]
+[node name="Beam0" type="StaticBody3D" parent="Corridor" unique_id=1656882945]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 5)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.3, 0.25)
 surface = "wood"
 solid = false
 
-[node name="Portrait" type="Node3D" parent="Corridor" unique_id=765149003]
+[node name="Portrait" type="Node3D" parent="Corridor" unique_id=1598200411]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.97, 1.6, 2.5)
 script = ExtResource("12_ryff1")
 kind = "portrait"
 
-[node name="Letter" type="StaticBody3D" parent="Corridor" unique_id=1151892595]
+[node name="Letter" type="StaticBody3D" parent="Corridor" unique_id=894871378]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.25, 3.4)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter2" type="StaticBody3D" parent="Corridor" unique_id=311428042]
+[node name="Letter2" type="StaticBody3D" parent="Corridor" unique_id=707830001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.57, 2.85)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter3" type="StaticBody3D" parent="Corridor" unique_id=1716810187]
+[node name="Letter3" type="StaticBody3D" parent="Corridor" unique_id=505581785]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.89, 2.3)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Candle" type="Node3D" parent="Corridor" unique_id=1454430629]
+[node name="Candle" type="Node3D" parent="Corridor" unique_id=2102301207]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1, 1)
 script = ExtResource("12_ryff1")
 kind = "candle"
 light_energy = 2.4
 light_range = 7.5
 
-[node name="Shelf" type="StaticBody3D" parent="Corridor" unique_id=664859748]
+[node name="Shelf" type="StaticBody3D" parent="Corridor" unique_id=1055176274]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 0.97, 1)
 script = ExtResource("11_hdjck")
 size = Vector3(0.3, 0.05, 0.3)
 surface = "wood"
 solid = false
 
-[node name="Beam1" type="StaticBody3D" parent="Corridor" unique_id=1751138836]
+[node name="Beam1" type="StaticBody3D" parent="Corridor" unique_id=1737042858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 0)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.3, 0.25)
 surface = "wood"
 solid = false
 
-[node name="Portrait2" type="Node3D" parent="Corridor" unique_id=1971388025]
+[node name="Portrait2" type="Node3D" parent="Corridor" unique_id=2098255308]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.97, 1.6, -2.5)
 script = ExtResource("12_ryff1")
 kind = "portrait"
 
-[node name="Letter4" type="StaticBody3D" parent="Corridor" unique_id=1539479496]
+[node name="Letter4" type="StaticBody3D" parent="Corridor" unique_id=703489802]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.25, -1.6)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter5" type="StaticBody3D" parent="Corridor" unique_id=1419188090]
+[node name="Letter5" type="StaticBody3D" parent="Corridor" unique_id=1788653699]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.57, -2.15)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter6" type="StaticBody3D" parent="Corridor" unique_id=762440120]
+[node name="Letter6" type="StaticBody3D" parent="Corridor" unique_id=1816348561]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.89, -2.7)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Beam2" type="StaticBody3D" parent="Corridor" unique_id=1625797522]
+[node name="Beam2" type="StaticBody3D" parent="Corridor" unique_id=2088952838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -5)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.3, 0.25)
 surface = "wood"
 solid = false
 
-[node name="Portrait3" type="Node3D" parent="Corridor" unique_id=1909239917]
+[node name="Portrait3" type="Node3D" parent="Corridor" unique_id=449996526]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.97, 1.6, -7.5)
 script = ExtResource("12_ryff1")
 kind = "portrait"
 
-[node name="Letter7" type="StaticBody3D" parent="Corridor" unique_id=1598692795]
+[node name="Letter7" type="StaticBody3D" parent="Corridor" unique_id=847390007]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.25, -6.6)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter8" type="StaticBody3D" parent="Corridor" unique_id=779643418]
+[node name="Letter8" type="StaticBody3D" parent="Corridor" unique_id=1878850454]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.57, -7.15)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter9" type="StaticBody3D" parent="Corridor" unique_id=1021313056]
+[node name="Letter9" type="StaticBody3D" parent="Corridor" unique_id=1185301194]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.89, -7.7)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Candle2" type="Node3D" parent="Corridor" unique_id=1046932375]
+[node name="Candle2" type="Node3D" parent="Corridor" unique_id=1827242672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1, -9)
 script = ExtResource("12_ryff1")
 kind = "candle"
 light_energy = 2.4
 light_range = 7.5
 
-[node name="Shelf2" type="StaticBody3D" parent="Corridor" unique_id=1575278140]
+[node name="Shelf2" type="StaticBody3D" parent="Corridor" unique_id=1012513216]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 0.97, -9)
 script = ExtResource("11_hdjck")
 size = Vector3(0.3, 0.05, 0.3)
 surface = "wood"
 solid = false
 
-[node name="Beam3" type="StaticBody3D" parent="Corridor" unique_id=761913273]
+[node name="Beam3" type="StaticBody3D" parent="Corridor" unique_id=1263782951]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -10)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.3, 0.25)
 surface = "wood"
 solid = false
 
-[node name="Portrait4" type="Node3D" parent="Corridor" unique_id=1816430690]
+[node name="Portrait4" type="Node3D" parent="Corridor" unique_id=150498538]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.97, 1.6, -12.5)
 script = ExtResource("12_ryff1")
 kind = "portrait"
 
-[node name="Letter10" type="StaticBody3D" parent="Corridor" unique_id=804356731]
+[node name="Letter10" type="StaticBody3D" parent="Corridor" unique_id=972368421]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.25, -11.6)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter11" type="StaticBody3D" parent="Corridor" unique_id=1338956889]
+[node name="Letter11" type="StaticBody3D" parent="Corridor" unique_id=1730530864]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.57, -12.15)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter12" type="StaticBody3D" parent="Corridor" unique_id=2109719314]
+[node name="Letter12" type="StaticBody3D" parent="Corridor" unique_id=380017147]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.89, -12.7)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Beam4" type="StaticBody3D" parent="Corridor" unique_id=902608746]
+[node name="Beam4" type="StaticBody3D" parent="Corridor" unique_id=1400677945]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -15)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.3, 0.25)
 surface = "wood"
 solid = false
 
-[node name="Portrait5" type="Node3D" parent="Corridor" unique_id=517413896]
+[node name="Portrait5" type="Node3D" parent="Corridor" unique_id=1009472263]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.97, 1.6, -17.5)
 script = ExtResource("12_ryff1")
 kind = "portrait"
 
-[node name="Letter13" type="StaticBody3D" parent="Corridor" unique_id=667408436]
+[node name="Letter13" type="StaticBody3D" parent="Corridor" unique_id=334242721]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.25, -16.6)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter14" type="StaticBody3D" parent="Corridor" unique_id=747425093]
+[node name="Letter14" type="StaticBody3D" parent="Corridor" unique_id=356140402]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.57, -17.15)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter15" type="StaticBody3D" parent="Corridor" unique_id=1774505353]
+[node name="Letter15" type="StaticBody3D" parent="Corridor" unique_id=600350809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.89, -17.7)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Candle3" type="Node3D" parent="Corridor" unique_id=1140469245]
+[node name="Candle3" type="Node3D" parent="Corridor" unique_id=457809414]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1, -19)
 script = ExtResource("12_ryff1")
 kind = "candle"
 light_energy = 2.4
 light_range = 7.5
 
-[node name="Shelf3" type="StaticBody3D" parent="Corridor" unique_id=398770747]
+[node name="Shelf3" type="StaticBody3D" parent="Corridor" unique_id=1178997595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 0.97, -19)
 script = ExtResource("11_hdjck")
 size = Vector3(0.3, 0.05, 0.3)
 surface = "wood"
 solid = false
 
-[node name="Beam5" type="StaticBody3D" parent="Corridor" unique_id=1053871944]
+[node name="Beam5" type="StaticBody3D" parent="Corridor" unique_id=988411008]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -20)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.3, 0.25)
 surface = "wood"
 solid = false
 
-[node name="Portrait6" type="Node3D" parent="Corridor" unique_id=939285088]
+[node name="Portrait6" type="Node3D" parent="Corridor" unique_id=64500231]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.97, 1.6, -22.5)
 script = ExtResource("12_ryff1")
 kind = "portrait"
 
-[node name="Letter16" type="StaticBody3D" parent="Corridor" unique_id=116461852]
+[node name="Letter16" type="StaticBody3D" parent="Corridor" unique_id=1792156021]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.25, -21.6)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter17" type="StaticBody3D" parent="Corridor" unique_id=1627423393]
+[node name="Letter17" type="StaticBody3D" parent="Corridor" unique_id=402513807]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.57, -22.15)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter18" type="StaticBody3D" parent="Corridor" unique_id=1610831473]
+[node name="Letter18" type="StaticBody3D" parent="Corridor" unique_id=43994628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.89, -22.7)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Beam6" type="StaticBody3D" parent="Corridor" unique_id=1335807553]
+[node name="Beam6" type="StaticBody3D" parent="Corridor" unique_id=161560155]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -25)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.3, 0.25)
 surface = "wood"
 solid = false
 
-[node name="Portrait7" type="Node3D" parent="Corridor" unique_id=763786413]
+[node name="Portrait7" type="Node3D" parent="Corridor" unique_id=1787937013]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.97, 1.6, -27.5)
 script = ExtResource("12_ryff1")
 kind = "portrait"
 
-[node name="Letter19" type="StaticBody3D" parent="Corridor" unique_id=269495992]
+[node name="Letter19" type="StaticBody3D" parent="Corridor" unique_id=423074039]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.25, -26.6)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter20" type="StaticBody3D" parent="Corridor" unique_id=1653926564]
+[node name="Letter20" type="StaticBody3D" parent="Corridor" unique_id=1189899617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.57, -27.15)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter21" type="StaticBody3D" parent="Corridor" unique_id=394483077]
+[node name="Letter21" type="StaticBody3D" parent="Corridor" unique_id=1416449628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.89, -27.7)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Candle4" type="Node3D" parent="Corridor" unique_id=758535475]
+[node name="Candle4" type="Node3D" parent="Corridor" unique_id=1009587419]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1, -29)
 script = ExtResource("12_ryff1")
 kind = "candle"
 light_energy = 2.4
 light_range = 7.5
 
-[node name="Shelf4" type="StaticBody3D" parent="Corridor" unique_id=224626385]
+[node name="Shelf4" type="StaticBody3D" parent="Corridor" unique_id=568770140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 0.97, -29)
 script = ExtResource("11_hdjck")
 size = Vector3(0.3, 0.05, 0.3)
 surface = "wood"
 solid = false
 
-[node name="Beam7" type="StaticBody3D" parent="Corridor" unique_id=1946863279]
+[node name="Beam7" type="StaticBody3D" parent="Corridor" unique_id=1825693259]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -30)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.3, 0.25)
 surface = "wood"
 solid = false
 
-[node name="Portrait8" type="Node3D" parent="Corridor" unique_id=1250354476]
+[node name="Portrait8" type="Node3D" parent="Corridor" unique_id=396444588]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.97, 1.6, -32.5)
 script = ExtResource("12_ryff1")
 kind = "portrait"
 
-[node name="Letter22" type="StaticBody3D" parent="Corridor" unique_id=1557577830]
+[node name="Letter22" type="StaticBody3D" parent="Corridor" unique_id=1058207379]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.25, -31.6)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter23" type="StaticBody3D" parent="Corridor" unique_id=914593072]
+[node name="Letter23" type="StaticBody3D" parent="Corridor" unique_id=1550202147]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.57, -32.15)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter24" type="StaticBody3D" parent="Corridor" unique_id=2036644327]
+[node name="Letter24" type="StaticBody3D" parent="Corridor" unique_id=866432409]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.89, -32.7)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Beam8" type="StaticBody3D" parent="Corridor" unique_id=410558569]
+[node name="Beam8" type="StaticBody3D" parent="Corridor" unique_id=217101300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -35)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.3, 0.25)
 surface = "wood"
 solid = false
 
-[node name="Portrait9" type="Node3D" parent="Corridor" unique_id=249703646]
+[node name="Portrait9" type="Node3D" parent="Corridor" unique_id=1456855285]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.97, 1.6, -37.5)
 script = ExtResource("12_ryff1")
 kind = "portrait"
 
-[node name="Letter25" type="StaticBody3D" parent="Corridor" unique_id=1203339646]
+[node name="Letter25" type="StaticBody3D" parent="Corridor" unique_id=1158441144]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.25, -36.6)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter26" type="StaticBody3D" parent="Corridor" unique_id=768631035]
+[node name="Letter26" type="StaticBody3D" parent="Corridor" unique_id=882115905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.57, -37.15)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter27" type="StaticBody3D" parent="Corridor" unique_id=845972168]
+[node name="Letter27" type="StaticBody3D" parent="Corridor" unique_id=1605686203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.89, -37.7)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Candle5" type="Node3D" parent="Corridor" unique_id=92365820]
+[node name="Candle5" type="Node3D" parent="Corridor" unique_id=408712550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1, -39)
 script = ExtResource("12_ryff1")
 kind = "candle"
 light_energy = 2.4
 light_range = 7.5
 
-[node name="Shelf5" type="StaticBody3D" parent="Corridor" unique_id=1790077321]
+[node name="Shelf5" type="StaticBody3D" parent="Corridor" unique_id=1663733516]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 0.97, -39)
 script = ExtResource("11_hdjck")
 size = Vector3(0.3, 0.05, 0.3)
 surface = "wood"
 solid = false
 
-[node name="Beam9" type="StaticBody3D" parent="Corridor" unique_id=525812489]
+[node name="Beam9" type="StaticBody3D" parent="Corridor" unique_id=996672074]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -40)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.3, 0.25)
 surface = "wood"
 solid = false
 
-[node name="Portrait10" type="Node3D" parent="Corridor" unique_id=232965939]
+[node name="Portrait10" type="Node3D" parent="Corridor" unique_id=10330962]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.97, 1.6, -42.5)
 script = ExtResource("12_ryff1")
 kind = "portrait"
 
-[node name="Letter28" type="StaticBody3D" parent="Corridor" unique_id=2026939725]
+[node name="Letter28" type="StaticBody3D" parent="Corridor" unique_id=646008996]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.25, -41.6)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter29" type="StaticBody3D" parent="Corridor" unique_id=873363964]
+[node name="Letter29" type="StaticBody3D" parent="Corridor" unique_id=1658522406]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.57, -42.15)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter30" type="StaticBody3D" parent="Corridor" unique_id=1588539130]
+[node name="Letter30" type="StaticBody3D" parent="Corridor" unique_id=330993998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.89, -42.7)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Beam10" type="StaticBody3D" parent="Corridor" unique_id=795968040]
+[node name="Beam10" type="StaticBody3D" parent="Corridor" unique_id=1589396056]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -45)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.3, 0.25)
 surface = "wood"
 solid = false
 
-[node name="Portrait11" type="Node3D" parent="Corridor" unique_id=461087551]
+[node name="Portrait11" type="Node3D" parent="Corridor" unique_id=1708945943]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.97, 1.6, -47.5)
 script = ExtResource("12_ryff1")
 kind = "portrait"
 
-[node name="Letter31" type="StaticBody3D" parent="Corridor" unique_id=1203391995]
+[node name="Letter31" type="StaticBody3D" parent="Corridor" unique_id=1441010495]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.25, -46.6)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter32" type="StaticBody3D" parent="Corridor" unique_id=159705727]
+[node name="Letter32" type="StaticBody3D" parent="Corridor" unique_id=1208505860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.57, -47.15)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter33" type="StaticBody3D" parent="Corridor" unique_id=416790210]
+[node name="Letter33" type="StaticBody3D" parent="Corridor" unique_id=1234679587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.89, -47.7)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Candle6" type="Node3D" parent="Corridor" unique_id=696741834]
+[node name="Candle6" type="Node3D" parent="Corridor" unique_id=343087838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1, -49)
 script = ExtResource("12_ryff1")
 kind = "candle"
 light_energy = 2.4
 light_range = 7.5
 
-[node name="Shelf6" type="StaticBody3D" parent="Corridor" unique_id=477722474]
+[node name="Shelf6" type="StaticBody3D" parent="Corridor" unique_id=1255972589]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 0.97, -49)
 script = ExtResource("11_hdjck")
 size = Vector3(0.3, 0.05, 0.3)
 surface = "wood"
 solid = false
 
-[node name="Beam11" type="StaticBody3D" parent="Corridor" unique_id=1489459523]
+[node name="Beam11" type="StaticBody3D" parent="Corridor" unique_id=195948060]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -50)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.3, 0.25)
 surface = "wood"
 solid = false
 
-[node name="Portrait12" type="Node3D" parent="Corridor" unique_id=1964338562]
+[node name="Portrait12" type="Node3D" parent="Corridor" unique_id=1150283638]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.97, 1.6, -52.5)
 script = ExtResource("12_ryff1")
 kind = "portrait"
 
-[node name="Letter34" type="StaticBody3D" parent="Corridor" unique_id=805087796]
+[node name="Letter34" type="StaticBody3D" parent="Corridor" unique_id=1372454818]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.25, -51.6)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter35" type="StaticBody3D" parent="Corridor" unique_id=449724255]
+[node name="Letter35" type="StaticBody3D" parent="Corridor" unique_id=35635053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.57, -52.15)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter36" type="StaticBody3D" parent="Corridor" unique_id=1867998686]
+[node name="Letter36" type="StaticBody3D" parent="Corridor" unique_id=1269000157]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.89, -52.7)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Beam12" type="StaticBody3D" parent="Corridor" unique_id=1631421744]
+[node name="Beam12" type="StaticBody3D" parent="Corridor" unique_id=1996519419]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -55)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.3, 0.25)
 surface = "wood"
 solid = false
 
-[node name="Portrait13" type="Node3D" parent="Corridor" unique_id=1185956175]
+[node name="Portrait13" type="Node3D" parent="Corridor" unique_id=154001519]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.97, 1.6, -57.5)
 script = ExtResource("12_ryff1")
 kind = "portrait"
 
-[node name="Letter37" type="StaticBody3D" parent="Corridor" unique_id=1681615752]
+[node name="Letter37" type="StaticBody3D" parent="Corridor" unique_id=1945456452]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.25, -56.6)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter38" type="StaticBody3D" parent="Corridor" unique_id=910086740]
+[node name="Letter38" type="StaticBody3D" parent="Corridor" unique_id=1387829257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.57, -57.15)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter39" type="StaticBody3D" parent="Corridor" unique_id=1212691523]
+[node name="Letter39" type="StaticBody3D" parent="Corridor" unique_id=587936631]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.89, -57.7)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Candle7" type="Node3D" parent="Corridor" unique_id=120988013]
+[node name="Candle7" type="Node3D" parent="Corridor" unique_id=1787751760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1, -59)
 script = ExtResource("12_ryff1")
 kind = "candle"
 light_energy = 2.4
 light_range = 7.5
 
-[node name="Shelf7" type="StaticBody3D" parent="Corridor" unique_id=1960540661]
+[node name="Shelf7" type="StaticBody3D" parent="Corridor" unique_id=300277388]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 0.97, -59)
 script = ExtResource("11_hdjck")
 size = Vector3(0.3, 0.05, 0.3)
 surface = "wood"
 solid = false
 
-[node name="Beam13" type="StaticBody3D" parent="Corridor" unique_id=113591722]
+[node name="Beam13" type="StaticBody3D" parent="Corridor" unique_id=656395490]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -60)
 script = ExtResource("11_hdjck")
 size = Vector3(4, 0.3, 0.25)
 surface = "wood"
 solid = false
 
-[node name="Portrait14" type="Node3D" parent="Corridor" unique_id=1993513657]
+[node name="Portrait14" type="Node3D" parent="Corridor" unique_id=51731141]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.97, 1.6, -62.5)
 script = ExtResource("12_ryff1")
 kind = "portrait"
 
-[node name="Letter40" type="StaticBody3D" parent="Corridor" unique_id=413904088]
+[node name="Letter40" type="StaticBody3D" parent="Corridor" unique_id=1651852970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.25, -61.6)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter41" type="StaticBody3D" parent="Corridor" unique_id=692867565]
+[node name="Letter41" type="StaticBody3D" parent="Corridor" unique_id=88279937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.57, -62.15)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Letter42" type="StaticBody3D" parent="Corridor" unique_id=1902466300]
+[node name="Letter42" type="StaticBody3D" parent="Corridor" unique_id=563419216]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 1.89, -62.7)
 script = ExtResource("11_hdjck")
 size = Vector3(0.02, 0.22, 0.32)
 surface = "paper"
 solid = false
 
-[node name="Loop" type="Area3D" parent="Corridor" unique_id=1127223658 node_paths=PackedStringArray("target")]
+[node name="Loop" type="Area3D" parent="Corridor" unique_id=1471385731 node_paths=PackedStringArray("target")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -33)
 script = ExtResource("13_arky0")
 target = NodePath("../LoopTarget")
 lines = PackedStringArray("\"The plums are in. She asks when you are home.\"", "\"You need not write much. Only that you are well.\"", "\"I heard the gate. It was not you.\"", "You are good at this. Walking away.", "She is calling you. From behind. She always was.", "Turn around.")
 
-[node name="Shape" type="CollisionShape3D" parent="Corridor/Loop" unique_id=1023170892]
+[node name="Shape" type="CollisionShape3D" parent="Corridor/Loop" unique_id=1994858921]
 shape = SubResource("BoxShape3D_u754n")
 
-[node name="LoopTarget" type="Marker3D" parent="Corridor" unique_id=1198899234]
+[node name="LoopTarget" type="Marker3D" parent="Corridor" unique_id=1683116063]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -13)
 
-[node name="BehindYou" type="Node3D" parent="." unique_id=189529291 node_paths=PackedStringArray("loop")]
+[node name="BehindYou" type="Node3D" parent="." unique_id=1022810272 node_paths=PackedStringArray("loop")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
 script = ExtResource("14_rau6k")
 loop = NodePath("../Corridor/Loop")
 nearest_z = 3.0
 
-[node name="Side-1" type="StaticBody3D" parent="BehindYou" unique_id=2102924362]
+[node name="Side-1" type="StaticBody3D" parent="BehindYou" unique_id=814694193]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.6, 0)
 script = ExtResource("11_hdjck")
 size = Vector3(1, 3.2, 0.3)
 surface = "plaster"
 
-[node name="Side1" type="StaticBody3D" parent="BehindYou" unique_id=2076772143]
+[node name="Side1" type="StaticBody3D" parent="BehindYou" unique_id=216370594]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.6, 0)
 script = ExtResource("11_hdjck")
 size = Vector3(1, 3.2, 0.3)
 surface = "plaster"
 
-[node name="Top" type="StaticBody3D" parent="BehindYou" unique_id=1059491916]
+[node name="Top" type="StaticBody3D" parent="BehindYou" unique_id=2128167639]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
 script = ExtResource("11_hdjck")
 size = Vector3(2, 0.6, 0.3)
 surface = "plaster"
 
-[node name="Glow" type="StaticBody3D" parent="BehindYou" unique_id=1465278069]
+[node name="Glow" type="StaticBody3D" parent="BehindYou" unique_id=2055488931]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.5)
 script = ExtResource("11_hdjck")
 size = Vector3(2, 2.6, 0.05)
 surface = "light"
 
-[node name="Light" type="OmniLight3D" parent="BehindYou" unique_id=799173787]
+[node name="Light" type="OmniLight3D" parent="BehindYou" unique_id=2027253587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -0.6)
 light_color = Color(1, 0.9, 0.7, 1)
 light_energy = 2.5
 omni_range = 7.0
 
-[node name="Exit" type="Area3D" parent="BehindYou" unique_id=14655947]
+[node name="Exit" type="Area3D" parent="BehindYou" unique_id=250289811]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.1)
 script = ExtResource("15_lhn1g")
-next_scene = "res://scenes/story/abattoir.tscn"
+next_scene = "res://scenes/story/rooms.tscn"
 lines = PackedStringArray("It was one step behind you the whole way.")
 
-[node name="Shape" type="CollisionShape3D" parent="BehindYou/Exit" unique_id=1333487838]
+[node name="Shape" type="CollisionShape3D" parent="BehindYou/Exit" unique_id=622622280]
 shape = SubResource("BoxShape3D_13gsc")

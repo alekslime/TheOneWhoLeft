@@ -37,14 +37,19 @@ The study floor gives way.
    - Space, *impossible loop + gaze*: the way out is always a few steps behind your back, and it
      stays put only when you turn round.
    - Fight: none. Breather and story.
+   - **The Rooms** (its own level, after the Corridor). Nothing to fight; every room is wrong. A pillar you
+     walk round into another room, with no door anywhere; a tunnel longer inside than outside beside one
+     that is shorter; a cube where you walk on the floor, a wall and the ceiling; a room with a box in
+     it that holds the room; a floor that keeps giving way.
 4. **The Abattoir.** "Salvation through suffering." The cult's machine.
    - Space, *gravity shift*: the conveyor carries you up the wall and onto the ceiling, and you
      fight upside down over the killing floor.
    - Fight: the biggest placed battle of Hell. Bloated enemies on the line.
 5. **The Mansion (from the README).** A beautiful house with rooms prepared for guests, and
    portraits with no faces. Every hallway is a copy of the family house, rearranged.
-   - Space, *recursive*: two mirrors that go on forever, and a dollhouse in the nursery whose big
-     room is the live ballroom, with her standing in it.
+   - Space, *recursive*: a hall with no ends, where you follow your own back, and two mirrors that go on
+     forever. The dollhouse in the nursery shows the live ballroom, with her standing in it. The
+     wardrobe leads into the same nursery six times as large, and there you walk into the dollhouse.
    - Scene fight: the wife. She cannot be shot. Look at her and she stands still and becomes real;
      look away too long and she comes for you. Her guests are there to make you look away. After
      three rounds she only wants to be seen.
@@ -75,8 +80,9 @@ light behind the Wheel, just before the ending.
 | Trick | How | Cost on integrated GPUs |
 |---|---|---|
 | Impossible loop | Invisible trigger plus an instant teleport between two identical-looking spots. No rendering trick. | Free |
-| Bigger on the inside | A portal: a quad showing a second camera's view, plus a seamless teleport when you cross. | One extra render of the scene per visible portal. Limit to 1–2 on screen, at half resolution. |
-| Recursive | A portal that can see itself. Cap the depth at 2. | The most expensive. Low resolution, small rooms only. |
+| Bigger on the inside | A portal: a second camera looks straight through the opening (off-axis, its near plane is the opening), plus a seamless teleport when you cross. | One extra render per portal in sight, 5 at most per frame (2 with LOW GRAPHICS). |
+| Recursive | The same, for the portals those cameras see, up to four deep; beyond that last frame's picture. | Takes from the same 5. |
+| Invisible portal | A portal as large as the whole cross-section, with the room built the same on both sides. No frame, so nobody sees it. | As above. |
 | Gravity shift | Rotate the player's up direction (and the camera) along authored surfaces. | Free to render. It needs changes to `player.gd` movement, which today assumes up is +Y. |
 
 All of them are built as **reusable nodes** (`Portal`, `LoopTrigger`, `GravityZone`) that you drop

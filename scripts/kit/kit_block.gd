@@ -10,7 +10,7 @@ extends StaticBody3D
 		_refresh()
 @export_enum("brick", "concrete", "dark_brick", "ceiling", "plaster", "marble", "rust", "plate", "floor", "slabs",
 		"wood", "tiles", "flesh", "steel", "bone", "cloth", "carpet", "gold", "paper", "black", "fire", "hellfire",
-		"bulb", "light") var surface := "brick":
+		"bulb", "light", "giant_paper", "giant_wood") var surface := "brick":
 	set(v):
 		surface = v
 		_refresh()
@@ -22,6 +22,16 @@ extends StaticBody3D
 @export_range(0.0, 1.0) var blood := 0.0:
 	set(v):
 		blood = v
+		_refresh()
+## For a piece of a wall that starts above the floor: how far down the floor is, and how high the
+## whole wall, so the pattern carries on from the pieces beside it. 0 = this block is the wall.
+@export var above_floor := 0.0:
+	set(v):
+		above_floor = v
+		_refresh()
+@export var wall_height := 0.0:
+	set(v):
+		wall_height = v
 		_refresh()
 @export var solid := true:
 	set(v):
@@ -48,9 +58,15 @@ func _ready() -> void:
 func _refresh() -> void:
 	if _mesh == null:
 		return
-	(_mesh.mesh as BoxMesh).size = size
+	var box := _mesh.mesh as BoxMesh
+	box.size = size
+	# Light is worked out per vertex in this project: without some along the way, a lamp in the
+	# middle of a long wall would not show.
+	box.subdivide_width = clampi(int(size.x / 1.2), 0, 24)
+	box.subdivide_height = clampi(int(size.y / 1.2), 0, 24)
+	box.subdivide_depth = clampi(int(size.z / 1.2), 0, 24)
 	_mesh.material_override = Materials.surface(surface, flesh, blood)
-	_mesh.set_instance_shader_parameter("ground_y", global_position.y - size.y * 0.5)
-	_mesh.set_instance_shader_parameter("top_height", maxf(size.y, 3.0))
+	_mesh.set_instance_shader_parameter("ground_y", global_position.y - size.y * 0.5 - above_floor)
+	_mesh.set_instance_shader_parameter("top_height", maxf(wall_height if wall_height > 0.0 else size.y, 3.0))
 	(_shape.shape as BoxShape3D).size = size
 	_shape.disabled = not solid

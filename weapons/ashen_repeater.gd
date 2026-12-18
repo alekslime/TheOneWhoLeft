@@ -82,12 +82,12 @@ func _fire() -> void:
 		var end: Vector3 = from + direction * range
 		var query := PhysicsRayQueryParameters3D.create(from, end)
 		query.exclude = [get_tree().get_first_node_in_group("player")]
-		var result: Dictionary = cam.get_world_3d().direct_space_state.intersect_ray(query)
-		if result:
+		var result: Dictionary = Portal.cast(cam.get_world_3d().direct_space_state, query)
+		if result.has("collider"):
 			end = result["position"]
-			_apply_hit(result["collider"], end, result["normal"], direction)
+			_apply_hit(result["collider"], end, result["normal"], result["dir"])
 		if _shot_index % 2 == 0:
-			_tracer(end)       # a tracer every other round reads as a stream, not a laser
+			_tracer(end, result["path"])       # a tracer every other round reads as a stream, not a laser
 	if muzzle_flash:
 		muzzle_flash.restart()
 		muzzle_flash.emitting = true

@@ -4,7 +4,7 @@ extends Node
 #   godot --path . res://tools/story_test.tscn -- [cellar hooks ...]
 # Prints PASS/FAIL per check and "RESULT n failed".
 
-const ALL := ["cellar", "hooks", "corridor", "abattoir", "mansion", "breach", "stairway", "plaza"]
+const ALL := ["cellar", "hooks", "corridor", "rooms", "abattoir", "mansion", "breach", "stairway", "plaza"]
 
 var level: StoryLevel
 var player: CharacterBody3D
@@ -88,7 +88,13 @@ func _go(at: Vector3, secs := 12.0, stop := func(): return false) -> bool:
 		var inv: Basis = player.grav_frame.inverse()
 		var to: Vector3 = inv * (at - player.global_position)
 		to.y = 0.0
-		if to.length() < 0.6 or stop.call():
+		if stop.call():
+			for i in 12:                     # a step clear of the doorway
+				var on: Vector3 = -player.global_basis.z * 5.0
+				player.velocity = on + player.grav_frame.y * player.velocity.dot(player.grav_frame.y)
+				await get_tree().physics_frame
+			return true
+		if to.length() < 0.6:
 			return true
 		var d := to.normalized() * 6.0
 		player.global_basis = player.grav_frame * Basis(Vector3.UP, atan2(-d.x, -d.z))
@@ -182,7 +188,15 @@ func _abattoir() -> void:
 
 
 func _mansion() -> void:
-	await _route([Vector3(0, 1, 7), Vector3(5, 1, 7), Vector3(8, 1, 9), Vector3(5, 1, 7), Vector3(0, 1, 7), Vector3(0, 1, -12), Vector3(0, 1, -20)])
+	await _go(Vector3(0, 1, -40), 10.0, func(): return player.global_position.z > 9.0 and level.get_node("Gallery/NorthEnd").count > 0)
+	_check("the hall goes on", player.global_position.z > 5.0, str(player.global_position))
+	await _route([Vector3(0, 1, 7), Vector3(6.3, 1, 7), Vector3(6.3, 1, 4.5)])
+	await _go(Vector3(6.3, 1, 0), 4.0, func(): return player.global_position.x > 200)
+	_check("the wardrobe makes you small", player.global_position.x > 200, str(player.global_position))
+	await _route([Vector3(306, 1, 9.6)])
+	await _go(Vector3(320, 1, 9.6), 5.0, func(): return player.global_position.x < 200)
+	_check("the dollhouse is the ballroom", player.global_position.z < -40, str(player.global_position))
+	await _route([Vector3(0, 1, -50.5)])
 	var w: WifeScene = level.get_node("WifeScene")
 	await _frames(5)
 	_check("the scene starts", w.state == WifeScene.State.HAUNT, str(w.state))
@@ -202,8 +216,8 @@ func _mansion() -> void:
 		t += get_physics_process_delta_time()
 	_check("looked at, she lets go (%.0f s)" % t, w.state == WifeScene.State.GONE, "round %d" % w.round_no)
 	await _frames(330)
-	await _route([Vector3(0, 1, -44)])
-	await _go(Vector3(0, 1, -48), 5.0, func(): return level.leaving)
+	await _route([Vector3(0, 1, -74)])
+	await _go(Vector3(0, 1, -78), 5.0, func(): return level.leaving)
 
 
 func _breach() -> void:
@@ -260,3 +274,56 @@ func _plaza() -> void:
 	await _frames(400)
 	await _route([Vector3(212, 1, 14), Vector3(186, 1, 14), Vector3(178, 1, 0), Vector3(166, 1, 0)])
 	await _go(Vector3(159.5, 1, 0), 5.0, func(): return level.leaving)
+
+
+func _rooms() -> void:
+	# Round the pillar: the first time there is no door, two sheets on there is.
+	await _route([Vector3(4.5, 1, 5), Vector3(4.5, 1, 1.2)])
+	var q := PhysicsRayQueryParameters3D.create(player.camera.global_position, player.camera.global_position + Vector3(0, 0, -20))
+	q.exclude = [player]
+	var shot := Portal.cast(player.get_world_3d().direct_space_state, q)
+	_check("shots go through", shot["path"].size() == 2 and shot["position"].x > 50, str(shot))
+	await _go(Vector3(4.5, 1, -20), 3.0, func(): return player.global_position.x > 50)
+	_check("the pillar's other side is another room", absf(player.global_position.x - 64.5) < 1.0, str(player.global_position))
+	var o := Vector3(60, 0, 0)
+	await _route([o + Vector3(4.5, 1, -4.5), o + Vector3(-3.4, 1, -4.5), o + Vector3(-3.4, 1, 4.5), o + Vector3(4.5, 1, 4.5)])
+	await _go(o + Vector3(4.5, 1, -20), 4.0, func(): return player.global_position.x > 110)
+	await _route([Vector3(124, 1, -4.5), Vector3(120, 1, -5)])
+	await _go(Vector3(120, 1, -9), 4.0, func(): return player.global_position.z > 100)
+	_check("the third room has a door", player.global_position.z > 100, str(player.global_position))
+	var a := Engine.get_physics_frames()
+	await _route([Vector3(-5, 1, 208)])
+	await _go(Vector3(-5, 1, 100), 3.0, func(): return player.global_position.x > 30)
+	await _go(player.global_position + Vector3(0, 0, -30), 4.0, func(): return player.global_position.x < 30)
+	_check("the long tunnel is short", player.global_position.z < 195.5 and player.global_position.x < 0, str(player.global_position))
+	await _route([Vector3(5, 1, 190), Vector3(5, 1, 196.5)])
+	await _go(Vector3(5, 1, 300), 2.0, func(): return player.global_position.x > 30)
+	a = Engine.get_physics_frames()
+	await _go(player.global_position + Vector3(0, 0, 60), 12.0, func(): return player.global_position.x < 30)
+	_check("the short tunnel is long", player.global_position.z > 200 and Engine.get_physics_frames() - a > 200, "%s %d" % [player.global_position, Engine.get_physics_frames() - a])
+	await _go(Vector3(5, 1, 100), 3.0, func(): return player.global_position.x > 30)
+	await _go(player.global_position + Vector3(0, 0, -60), 12.0, func(): return player.global_position.x < 30)
+	await _route([Vector3(5, 1, 192), Vector3(0, 1, 190)])
+	await _go(Vector3(0, 1, 180), 3.0, func(): return player.global_position.z < 0)
+	_check("into the cube", player.global_position.z < -190, str(player.global_position))
+	await _route([Vector3(1, 1, -203)])
+	await _go(Vector3(0, 1, -210), 3.0, func(): return player.grav_frame.y.x > 0.9)
+	_check("the west wall is the floor", player.grav_frame.y.x > 0.9, str(player.grav_frame.y))
+	await _route([Vector3(-4, 5, -199)])
+	await _frames(20)
+	_check("standing on it", player.is_on_floor() and player.global_position.x < -3.5, str(player.global_position))
+	await _route([Vector3(-4, 5, -203)])
+	await _go(Vector3(-4, 5, -210), 3.0, func(): return player.grav_frame.y.y < -0.9)
+	await _frames(20)
+	_check("then the ceiling", player.is_on_floor() and player.global_position.y > 8.0, str(player.global_position))
+	await _route([Vector3(4.2, 9, -202), Vector3(3, 9, -203.5)])
+	await _go(Vector3(3, 9, -210), 3.0, func(): return player.global_position.z < -300)
+	_check("and upright again in the box room", player.global_position.z < -300 and player.grav_frame.y.y > 0.99, "%s %s" % [player.global_position, player.grav_frame.y])
+	await _route([Vector3(2.6, 1, -398), Vector3(2.6, 1, -403), Vector3(0, 1, -403.5)])
+	await _go(Vector3(0, 1, -410), 3.0, func(): return player.global_position.z < -500)
+	await _go(Vector3(0, 1, -600), 10.0)
+	for i in 900:
+		if not level.leaving:
+			await get_tree().physics_frame
+	var well: Portal = level.get_node("Well/Down")
+	_check("you fall for a while (%d times)" % well.count, well.count == 14)

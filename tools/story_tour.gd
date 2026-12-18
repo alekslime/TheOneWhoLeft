@@ -1,19 +1,33 @@
 extends Node
 # Pictures of the story levels from fixed spots, to check them by eye after an edit.
 #   godot --path . res://tools/story_tour.tscn -- out=/some/dir cellar hooks ...
+# With `portals` it takes the difficult angles on the portals instead.
 
 const VIEWS := {        # [camera, looking at]
 	"cellar": [[Vector3(0, 1.7, 4.5), Vector3(0, 1.4, -6)], [Vector3(0, 1.7, -3), Vector3(0, 2.2, 9)], [Vector3(-2, 1.7, -8), Vector3(2, 1, -20)],
 		[Vector3(5, 1.8, -27), Vector3(5, 0.9, -34)], [Vector3(5, 1.6, -40), Vector3(5, -6, -52)], [Vector3(5, -15.3, -71), Vector3(5, -15.6, -80)]],
 	"hooks": [[Vector3(0, 1.7, 7.5), Vector3(0, 1.5, 0)], [Vector3(60, 1.8, 28), Vector3(60, 4, 0)], [Vector3(52, 1.8, -4), Vector3(64, 6, -26)]],
 	"corridor": [[Vector3(0, 1.6, -3), Vector3(0, 1.4, -30)], [Vector3(0, 1.6, -8), Vector3(0, 1.4, 5)], [Vector3(-1, 1.6, -5), Vector3(2, 1.5, -8)]],
+	"rooms": [[Vector3(0, 1.7, 5.5), Vector3(2, 1.5, -5)], [Vector3(4.5, 1.7, 3), Vector3(3.5, 1.6, -4)], [Vector3(0, 1.8, 210), Vector3(0, 1.4, 200)], [Vector3(5, 1.7, 203.5), Vector3(5, 1.6, 190)],
+		[Vector3(-5, 1.7, 207.5), Vector3(-5, 1.6, 190)], [Vector3(3, 1.7, -196), Vector3(-2, 4, -205)], [Vector3(-3.3, 5, -197), Vector3(2, 4, -205)], [Vector3(0, 1.9, -397.8), Vector3(0, 0.8, -400.3)],
+		[Vector3(1.5, 1.7, -396.5), Vector3(-0.5, 5, -400)], [Vector3(0, 1.8, -596), Vector3(0, 0, -600)], [Vector3(0, 4, -600), Vector3(0.6, 0, -600.5)]],
 	"abattoir": [[Vector3(0, 1.8, 18), Vector3(0, 4, -18)], [Vector3(-9, 1.8, -4), Vector3(3, 8, -19)], [Vector3(0, 12, 8), Vector3(0, 12.4, 22)]],
-	"mansion": [[Vector3(0, 1.7, 12), Vector3(0, 1.6, -12)], [Vector3(1.5, 1.8, -3.6), Vector3(-3.4, 1.8, -4.2)], [Vector3(5, 1.7, 9.5), Vector3(11, 1, 6)],
-		[Vector3(8.6, 1.6, 8.4), Vector3(10.2, 1.36, 8.6)], [Vector3(0, 1.8, -15), Vector3(0, 2, -40)], [Vector3(1.2, 1.5, -29.5), Vector3(0, 1.2, -32)]],
+	"mansion": [[Vector3(0, 1.7, 8), Vector3(0, 1.6, -12)], [Vector3(1.5, 1.8, -3.6), Vector3(-3.4, 1.8, -4.2)], [Vector3(5, 1.7, 9.8), Vector3(10, 0.6, 5.5)],
+		[Vector3(9.2, 1.3, 8.2), Vector3(10.9, 0.45, 8.7)], [Vector3(5.9, 1.6, 5.5), Vector3(5.9, 1.4, 2)], [Vector3(306, 1.7, -24), Vector3(312, 5, 8)], [Vector3(304, 1.7, 8), Vector3(316, 3, 9.6)],
+		[Vector3(0, 1.8, -50), Vector3(0, 3, -43)], [Vector3(0, 1.8, -45.5), Vector3(0, 2, -70)]],
 	"breach": [[Vector3(0, 1.8, 28), Vector3(0, 7, -20)], [Vector3(-14, 1.8, -4), Vector3(6, 3, -30)]],
 	"stairway": [[Vector3(0, 1.7, 15), Vector3(0, 2, 4)], [Vector3(0, 1.6, 5), Vector3(1, 12, -2)], [Vector3(4, 13.8, 2.5), Vector3(0, 6.6, 0)], [Vector3(5.2, 31.7, 4), Vector3(5.2, 31.4, -5)]],
 	"plaza": [[Vector3(0, 1.8, 24), Vector3(0, 3, -10)], [Vector3(-4, 1.8, -20), Vector3(0, 3, -30)], [Vector3(-6, 1.8, 7), Vector3(-14, 2.2, 0)],
 		[Vector3(226, 1.8, 0), Vector3(200, 10, 0)], [Vector3(166.5, 1.7, 0), Vector3(161, 1.2, 0)]],
+}
+
+
+# Portals from the side, close up and far away: where they break if they break.
+const PORTALS := {
+	"mansion": [[Vector3(-2.2, 1.7, -2.6), Vector3(-3.6, 1.7, -4.4)], [Vector3(-2.9, 1.7, -6.5), Vector3(-3.5, 1.8, -4)], [Vector3(8.9, 1.5, 10.2), Vector3(10.5, 1.2, 7.6)]],
+	"plaza": [[Vector3(-2.6, 1.8, -27.5), Vector3(0.5, 2.6, -30.6)], [Vector3(1, 1.8, -29.7), Vector3(-1.5, 2, -30.6)], [Vector3(9, 1.8, -28), Vector3(0, 2.6, -30.6)]],
+	"hooks": [[Vector3(1.9, 1.7, 1.5), Vector3(0, 1.5, 0)], [Vector3(0.6, 1.7, 0.9), Vector3(-0.6, 1.6, 0)], [Vector3(60, 1.7, 29.8), Vector3(59.3, 1.6, 31)]],
+	"cellar": [[Vector3(0.5, 4.7, 12.4), Vector3(-0.4, 4.4, 14)], [Vector3(-6.5, 1.7, -18), Vector3(-8.2, 1.5, -20)]],
 }
 
 
@@ -26,7 +40,10 @@ func _ready() -> void:
 		elif VIEWS.has(a):
 			ids.append(a)
 	DirAccess.make_dir_recursive_absolute(out)
-	for id in ids if not ids.is_empty() else VIEWS.keys():
+	var views: Dictionary = PORTALS if "portals" in OS.get_cmdline_user_args() else VIEWS
+	if ids.is_empty():
+		ids = views.keys()
+	for id in ids:
 		var level: StoryLevel = load("res://scenes/story/%s.tscn" % id).instantiate()
 		add_child(level)
 		level.player.set_physics_process(false)
@@ -38,8 +55,8 @@ func _ready() -> void:
 		cam.cull_mask = level.player.camera.cull_mask
 		add_child(cam)
 		cam.make_current()
-		for i in VIEWS[id].size():
-			var v: Array = VIEWS[id][i]
+		for i in views[id].size():
+			var v: Array = views[id][i]
 			cam.look_at_from_position(v[0], v[1])
 			level.player.global_position = v[0] - Vector3.UP
 			for k in 25:

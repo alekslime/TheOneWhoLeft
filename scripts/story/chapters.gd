@@ -6,6 +6,7 @@ const STORY := {
 	"THE CELLAR": "res://scenes/story/cellar.tscn",
 	"THE HALL OF HOOKS": "res://scenes/story/hooks.tscn",
 	"THE CORRIDOR": "res://scenes/story/corridor.tscn",
+	"THE ROOMS": "res://scenes/story/rooms.tscn",
 	"THE ABATTOIR": "res://scenes/story/abattoir.tscn",
 	"THE GUEST HOUSE": "res://scenes/story/mansion.tscn",
 	"THE BREACH": "res://scenes/story/breach.tscn",

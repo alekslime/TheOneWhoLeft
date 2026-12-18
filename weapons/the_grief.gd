@@ -85,12 +85,17 @@ func _fire() -> void:
 			var end: Vector3 = from + direction * range
 			var exclude: Array = []
 			if player_node: exclude.append(player_node)
+			var to: Vector3 = end
+			var path: Array = []
 			var hits_remaining: int = pierce_count
 			while hits_remaining > 0:
-				var query := PhysicsRayQueryParameters3D.create(from, from + direction * range)
+				var query := PhysicsRayQueryParameters3D.create(from, to)
 				query.exclude = exclude
-				var result: Dictionary = space.intersect_ray(query)
-				if not result:
+				var result: Dictionary = Portal.cast(space, query)
+				direction = result["dir"]          # a portal on the way may have turned it
+				to = query.to
+				path.append_array(result["path"])
+				if not result.has("collider"):
 					break
 				var hit = result["collider"]
 				var hit_pos: Vector3 = result["position"]
@@ -107,7 +112,7 @@ func _fire() -> void:
 				else:
 					_apply_hit(hit, hit_pos, result["normal"], direction)   # wall: sparks, and the pellet stops here
 					break
-			_tracer(end)
+			_tracer(end, path)
 		if any_hit:
 			do_shake(0.3)
 	if muzzle_flash:
