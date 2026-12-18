@@ -561,7 +561,7 @@ func _mansion() -> void:
 
 
 func _breach() -> void:
-	_level("THE BREACH", ["The lid is off. It was watching the whole time."], 3,
+	_level("THE BREACH", ["The yard. You crossed it once, on the one night nobody was looking."], 3,
 		Vector3(0, 1, 27), Color(0.42, 0.1, 0.1), 0.9, Color(0.2, 0.022, 0.022), 0.0065, true)
 	var g := _group("Breach")
 	_block(g, "Floor", Vector3(0, -0.5, 0), Vector3(50, 1, 64), "floor", 1.8, 1.0)
@@ -592,7 +592,7 @@ func _breach() -> void:
 		Vector3.ZERO, Vector3.ZERO, [], [], 2)
 	boss.first_delay = 3.0
 	first.cleared.connect(boss.start, CONNECT_PERSIST)
-	_gaze(g, "Watching", Vector3(0, 6, -31), ["All those eyes, and not one of them is angry. They are a child's."], 4.0, 40.0)
+	_gaze(g, "Watching", Vector3(0, 6, -31), ["The Wheel blinked once. You got out. It has not closed an eye since."], 4.0, 40.0)
 	# The way up, once he is dead.
 	var beam := _group("Beam")
 	beam.position = Vector3(0, 0, -26)
@@ -601,7 +601,7 @@ func _breach() -> void:
 	l.name = "BeamLight"
 	for i in 5:
 		_block(beam, "Stair%d" % i, Vector3(0, 0.3 + i * 0.2, -0.6 - i * 0.5), Vector3(3.4, 0.2, 0.5), "marble", 0, 0, false)
-	var ex := _exit(beam, Vector3(0, 1.5, -1.0), Vector3(3.6, 3, 2.5), "breach", ["He stood at the door and let nobody in. He has your coat.", "The lock was always on your side."])
+	var ex := _exit(beam, Vector3(0, 1.5, -1.0), Vector3(3.6, 3, 2.5), "breach", ["Nine years he was punished for you. It is over now.", "Hell has no warden. Up there is the thing that built it."])
 	ex.after = boss
 
 
