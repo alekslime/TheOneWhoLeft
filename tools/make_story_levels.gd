@@ -176,7 +176,7 @@ func _hooks() -> void:
 
 
 func _corridor() -> void:
-	_level("", ["Every letter she wrote you."], -1,
+	_level("", ["Every letter she wrote you. None of them has a stamp."], -1,
 		Vector3(0, 1, -3), Color(0.55, 0.48, 0.4), 1.2, Color(0.02, 0.015, 0.014), 0.04)
 	root.calm = true
 	root.bake_navigation = false
@@ -199,9 +199,9 @@ func _corridor() -> void:
 			_prop(c, "candle", Vector3(1.75, 1.0, z - 4.0), 0, {"light_energy": 2.4, "light_range": 7.5})
 			_block(c, "Shelf", Vector3(1.85, 0.97, z - 4.0), Vector3(0.3, 0.05, 0.3), "wood", 0, 0, false)
 	var loop := _loop(c, "Loop", Vector3(0, 1.6, -33), Vector3(0, 1.6, -13), Vector3(4, 3.2, 0.3), -1, [
-		"\"The plums are in. She asks when you are home.\"",
-		"\"You need not write much. Only that you are well.\"",
-		"\"I heard the gate. It was not you.\"",
+		"\"The plums are in. She asks when you are coming out.\"",
+		"\"You need not open it. Only knock, so I know you are well.\"",
+		"\"I heard you walking. Then you heard me, and stopped.\"",
 		"You are good at this. Walking away.",
 		"She is calling you. From behind. She always was.",
 		"Turn around."])
