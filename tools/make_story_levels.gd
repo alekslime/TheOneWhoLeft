@@ -176,7 +176,7 @@ func _hooks() -> void:
 
 
 func _corridor() -> void:
-	_level("", ["Every letter she wrote you. None of them has a stamp."], -1,
+	_level("", ["Every letter they ever wrote you."], -1,
 		Vector3(0, 1, -3), Color(0.55, 0.48, 0.4), 1.2, Color(0.02, 0.015, 0.014), 0.04)
 	root.calm = true
 	root.bake_navigation = false
@@ -199,11 +199,11 @@ func _corridor() -> void:
 			_prop(c, "candle", Vector3(1.75, 1.0, z - 4.0), 0, {"light_energy": 2.4, "light_range": 7.5})
 			_block(c, "Shelf", Vector3(1.85, 0.97, z - 4.0), Vector3(0.3, 0.05, 0.3), "wood", 0, 0, false)
 	var loop := _loop(c, "Loop", Vector3(0, 1.6, -33), Vector3(0, 1.6, -13), Vector3(4, 3.2, 0.3), -1, [
-		"\"The plums are in. She asks when you are coming out.\"",
-		"\"You need not open it. Only knock, so I know you are well.\"",
-		"\"I heard you walking. Then you heard me, and stopped.\"",
-		"You are good at this. Walking away.",
-		"She is calling you. From behind. She always was.",
+		"\"Come back and we will let the others rest.\"",
+		"\"Come back. Your cell is just as you left it.\"",
+		"\"We found your house. You should have burned the map.\"",
+		"This hall has no end. They built it for a man who never looks back.",
+		"So look back.",
 		"Turn around."])
 	var b := BehindYou.new()
 	_own(root, b, "BehindYou")
@@ -215,7 +215,7 @@ func _corridor() -> void:
 	_block(b, "Top", Vector3(0, 2.9, 0), Vector3(2.0, 0.6, 0.3), "plaster")
 	_block(b, "Glow", Vector3(0, 1.3, 0.5), Vector3(2.0, 2.6, 0.05), "light")
 	_lamp(b, Vector3(0, 1.6, -0.6), Color(1.0, 0.9, 0.7), 2.5, 7.0)
-	_exit(b, Vector3(0, 1.3, 0.1), Vector3(1.8, 2.6, 0.5), "corridor", ["It was one step behind you the whole way."])
+	_exit(b, Vector3(0, 1.3, 0.1), Vector3(1.8, 2.6, 0.5), "corridor", ["A door that is only there when you turn around. That is how you got out the first time."])
 
 
 func _abattoir() -> void:
