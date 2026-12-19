@@ -38,11 +38,11 @@ func _ready() -> void:
 	cam.make_current()
 	for id in VIEWS:
 		var v: Array = VIEWS[id]
-		rooms.day = 0.1
+		rooms.day = 0.0
 		rooms.door_light = 0.0
 		rooms.red = v[2]
 		rooms._wall_eyes.set_shader_parameter("open", v[2])
-		house._set_grade(0.35)
+		house._set_grade(0.0)
 		cam.look_at_from_position(v[0], v[1])
 		for k in 40:
 			await get_tree().process_frame
