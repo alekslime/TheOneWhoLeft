@@ -24,6 +24,10 @@ const BED_WINDOW: Array = [-0.85, 0.85, 1.45, 2.4]
 const EVENING := Color(1.0, 0.62, 0.32)
 const ASH := Color(0.42, 0.46, 0.55)
 
+# How much light is left once the evening is gone: 1 = as bright as it was. The candles are not in this.
+const DUSK_WINDOWS := 0.12
+const DUSK_FILL := 0.36
+
 var front_door: Node3D
 var bedroom_door: Node3D
 var study_door: Node3D
@@ -91,7 +95,7 @@ func _process(delta: float) -> void:
 				var l: Array = room["lamps"][i]
 				match l[4]:
 					"day":
-						c = (l[2] as Color) * (float(l[3]) * lerpf(0.22, 1.0, day))
+						c = (l[2] as Color) * (float(l[3]) * lerpf(DUSK_WINDOWS, 1.0, day))
 						c = c.lerp(ASH * c.get_luminance() * 1.6, 1.0 - day)
 					"red":
 						c = (l[2] as Color) * (float(l[3]) * red)
@@ -102,7 +106,7 @@ func _process(delta: float) -> void:
 		var m: ShaderMaterial = room["mat"]
 		m.set_shader_parameter("lamp_colors", colors)
 		var a: Color = room["ambient"]
-		var dim := lerpf(0.65, 1.0, day)
+		var dim := lerpf(DUSK_FILL, 0.85, day)
 		m.set_shader_parameter("ambient", Vector3(a.r, a.g, a.b) * dim)
 		var s := EVENING * (2.1 * day * (door_light if id == "hall" else 1.0))
 		m.set_shader_parameter("sun_color", Vector3(s.r, s.g, s.b))

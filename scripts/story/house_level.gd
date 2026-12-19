@@ -125,7 +125,8 @@ func _process(delta: float) -> void:
 # 1 = the colours of the evening, 0 = almost none. Red always stays.
 func _set_grade(color: float) -> void:
 	_grade.set_shader_parameter("saturation", lerpf(0.12, 1.0, color))
-	_grade.set_shader_parameter("gamma", lerpf(1.12, 1.0, color))
+	_grade.set_shader_parameter("gamma", lerpf(1.18, 1.08, color))
+	_grade.set_shader_parameter("exposure", lerpf(0.95, 0.9, color))
 
 
 # ── What happens ─────────────────────────────────────────────────────────────
