@@ -4,6 +4,7 @@ extends Node
 # With `portals` it takes the difficult angles on the portals instead. A view may give a third vector,
 # which way is up for the camera, for places walked upside down or on a wall. `clean` hides the HUD, for
 # pictures to show, and `fight` lets every encounter in the level begin. `view=mansion:0,1.7,8:0,1.6,-12` adds a spot of your own (camera, looking at).
+# `pace=dread` or `pace=fight` shows the level as it looks exploring, or in a fight (story/pace.gd).
 # `set=Guests:state:3` sets a property on the first node of that name first (an UnseenSwap's version, say).
 
 const VIEWS := {        # [camera, looking at]
@@ -81,6 +82,12 @@ func _ready() -> void:
 					n.set(kv[1], str_to_var(kv[2]))
 					if n.has_method("_show"):
 						n.call("_show")
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("pace="):          # pace=dread | fight: the look of exploring or of a fight
+				level.player.set_calm(false)
+				level.player.weapon_manager.visible = false
+				if a == "pace=fight" and level.has_node("Pace"):
+					level.get_node("Pace")._hurt = 1e6
 		if "fight" in OS.get_cmdline_user_args():
 			for e in level.find_children("*", "Encounter", true, false):
 				e.start()
