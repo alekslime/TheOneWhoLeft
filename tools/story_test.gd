@@ -195,11 +195,53 @@ func _hooks() -> void:
 
 
 func _corridor() -> void:
-	var loop: LoopTrigger = level.find_child("Loop", true, false)
-	await _go(Vector3(0, 1, -300), 60.0, func(): return loop.count >= 2 and player.global_position.z < -20)
+	var back := Vector3(0, 1.5, 5)               # look up the hall, away from every door
+	var state := func(id: String) -> int: return level.get_node("Corridor/%sDoor" % id).state
+	# The mail room is open; the letters pile up while you are not looking.
+	await _route([Vector3(0, 1, -16), Vector3(-4, 1, -16), Vector3(-11, 1, -16)])
+	await _stare(Vector3(-12.6, 0.9, -15.8), 1.6)
+	await _stare(Vector3(-3, 1.0, -16), 0.4)
+	_check("the letters piled up", level.get_node("MailRoom/Piles").state > 0, str(level.get_node("MailRoom/Piles").state))
+	await _route([Vector3(-4, 1, -16), Vector3(0, 1, -16), Vector3(0, 1, -18)])
+	await _stare(back, 1.0)
+	_check("the mail room has gone and the archive is open", state.call("Mail") == 1 and state.call("Archive") == 1, "%s %s" % [state.call("Mail"), state.call("Archive")])
+	# The archive: the count, and the aisle with no end.
+	await _route([Vector3(0, 1, -21), Vector3(4, 1, -21), Vector3(12, 1, -18), Vector3(15.9, 1, -18)])
+	var north: Portal = level.find_child("AisleNorth", true, false)
+	await _go(Vector3(15.9, 1, -40), 8.0, func(): return north.count > 0)
+	_check("the aisle comes round again", north.count > 0 and player.global_position.z > -12, str(player.global_position))
+	await _route([Vector3(15.9, 1, -21.5)])
+	await _stare(Vector3(16.95, 1.25, -22), 1.6)
+	await _route([Vector3(15.9, 1, -18), Vector3(12, 1, -18), Vector3(4, 1, -21), Vector3(0, 1, -21), Vector3(0, 1, -23)])
+	await _stare(back, 1.0)
+	_check("the archive has gone and the cell is open", state.call("Archive") == 2 and state.call("Cell") == 1, "%s %s" % [state.call("Archive"), state.call("Cell")])
+	# The cell: look away and there are more of them.
+	await _route([Vector3(0, 1, -27), Vector3(-4.2, 1, -27)])
+	await _stare(Vector3(-4.6, 0.7, -28.0), 1.2)
+	await _stare(Vector3(0, 1.5, -27), 0.8)
+	_check("the cell is one of many", level.get_node("Cell/CellWall").state == 1)
+	await _route([Vector3(-12, 1, -26), Vector3(-21.5, 1, -26)])
+	await _stare(Vector3(-22.6, 0.75, -27.5), 1.6)
+	await _route([Vector3(-12, 1, -26), Vector3(-3.5, 1, -26.5), Vector3(0, 1, -27), Vector3(0, 1, -29)])
+	await _stare(back, 1.0)
+	_check("the cell has gone and the canteen is open", state.call("Cell") == 2 and state.call("Canteen") == 1, "%s %s" % [state.call("Cell"), state.call("Canteen")])
+	# The canteen, and a gun again.
+	await _route([Vector3(0, 1, -31), Vector3(3, 1, -31), Vector3(5, 1, -31)])
+	_check("armed for the canteen", not player.calm and not level.calm)
+	await _route([Vector3(7.5, 1, -33)])
+	await _won("Supper")
+	await _won("Seconds")
+	await _route([Vector3(20.5, 1, -45), Vector3(23, 1, -45), Vector3(27.5, 1, -45)])
+	await _stare(Vector3(29.7, 1.6, -45), 1.6)
+	await _route([Vector3(25.8, 1, -46)])
+	await _go(Vector3(25.8, 1, -52), 5.0, func(): return player.global_position.x > 150)
+	_check("the pantry opens into the hall, upside down", player.global_position.x > 150 and player.grav_frame.y.y < -0.9, "%s %s" % [player.global_position, player.grav_frame.y])
+	# The way out is behind you.
+	var loop: LoopTrigger = level.get_node("Upside/Loop")
+	await _go(Vector3(200, 2, -300), 60.0, func(): return loop.count >= 2 and player.global_position.z < -20)
 	_check("the corridor goes on", loop.count >= 2, str(loop.count))
 	await _frames(5)
-	var door: BehindYou = level.get_node("BehindYou")
+	var door: BehindYou = level.get_node("Upside/BehindYou")
 	var gap := door.global_position.z - player.global_position.z
 	_check("the door is behind you", gap > 4.0 and gap < 9.0, str(gap))
 	await _stare(door.global_position + Vector3.UP * 1.5, 0.5)
