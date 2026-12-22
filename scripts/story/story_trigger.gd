@@ -1,12 +1,15 @@
 class_name StoryTrigger
 extends Area3D
-# Says `lines` the first time the player walks in, and tells whoever is listening.
+# Says `lines` the first time the player walks in, and tells whoever is listening. With `after`
+# set it keeps quiet until that fight is won.
 
 signal entered
 
 @export var lines: PackedStringArray = []
 @export var god := false
 @export var once := true
+## Optional: says nothing until this fight is won.
+@export var after: Encounter
 
 var _used := false
 
@@ -17,7 +20,7 @@ func _ready() -> void:
 
 
 func _on_enter(body: Node3D) -> void:
-	if not body.is_in_group("player") or (_used and once):
+	if not body.is_in_group("player") or (_used and once) or (after and not after.done):
 		return
 	_used = true
 	entered.emit()
