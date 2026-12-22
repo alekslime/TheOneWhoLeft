@@ -38,6 +38,13 @@ uniform float speck_amount : hint_range(0.0, 0.01) = 0.0005;   // dust flecks
 uniform float rays : hint_range(0.0, 2.0) = 0.0;
 uniform vec2 sun_uv = vec2(0.5);
 
+// space going wrong (SpaceFX sets these; at 0 they cost nothing)
+uniform float warp : hint_range(0.0, 2.0) = 0.0;     // the picture ripples like heat over a stove
+uniform float swirl : hint_range(-3.0, 3.0) = 0.0;   // turns the middle of the picture more than the edges
+uniform float pinch : hint_range(-1.0, 1.0) = 0.0;   // above 0 pulls the middle in, below 0 bulges it out
+uniform float split : hint_range(0.0, 0.1) = 0.0;    // red and blue pulled apart
+uniform float negative : hint_range(0.0, 1.0) = 0.0; // a flash of the photographic negative
+
 float hash(vec2 p){
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
 }
@@ -60,16 +67,39 @@ vec2 psx_jitter(vec2 uv){
     return uv + vec2(h_shake + micro, v_shake + micro);
 }
 
+vec2 space_wrong(vec2 uv){
+    vec2 d = uv - 0.5;
+    float r = length(d * vec2(1.6, 1.0));
+    if(abs(swirl) > 0.001){
+        float a = swirl * (1.0 - smoothstep(0.0, 0.75, r)) * (1.0 - smoothstep(0.0, 0.75, r));
+        d = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * d;
+    }
+    if(abs(pinch) > 0.001){
+        d *= 1.0 + pinch * (0.35 - r * r);
+    }
+    uv = d + 0.5;
+    if(warp > 0.001){
+        uv += vec2(sin(uv.y * 23.0 + TIME * 3.1) + sin(uv.y * 7.0 - TIME * 1.7),
+                   cos(uv.x * 19.0 + TIME * 2.3)) * warp * 0.006;
+    }
+    return uv;
+}
+
 void fragment(){
     // snap to pixel grid
     vec2 px = vec2(1.0 / float(resolution_x), 1.0 / float(resolution_y));
-    vec2 uv = floor(SCREEN_UV / px) * px + px * 0.5;
+    vec2 suv = SCREEN_UV;
+    if(warp > 0.001 || abs(swirl) > 0.001 || abs(pinch) > 0.001){
+        suv = clamp(space_wrong(suv), px, 1.0 - px);
+    }
+    vec2 uv = floor(suv / px) * px + px * 0.5;
     
     uv = psx_jitter(uv); // apply that sweet jitter
     
     vec3 col;
-    if(chromatic_aberration_strength > 0.001){
-        vec2 offset = (uv - 0.5) * chromatic_aberration_strength;
+    float ca = chromatic_aberration_strength + split;
+    if(ca > 0.001){
+        vec2 offset = (uv - 0.5) * ca;
         col.r = texture(SCREEN_TEXTURE, uv + offset).r;
         col.g = texture(SCREEN_TEXTURE, uv).g;
         col.b = texture(SCREEN_TEXTURE, uv - offset).b;
@@ -106,6 +136,8 @@ void fragment(){
     col = max(col - black_crush, 0.0) / (1.0 - black_crush);
     col = pow(col, vec3(gamma));
     
+    col = mix(col, vec3(1.0) - clamp(col, 0.0, 1.0), negative);
+
     // crush colors
     float levels = pow(2.0, float(color_bit_depth));
     col = floor(col * levels) / levels;
