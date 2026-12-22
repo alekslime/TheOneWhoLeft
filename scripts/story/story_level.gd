@@ -101,6 +101,13 @@ func has_checkpoint() -> bool:
 func save_checkpoint() -> void:
 	if leaving or player.is_dead or calm:
 		return
+	# Never in mid-air or halfway through turning over: wait until they stand on something.
+	var waited := 0
+	while not player.is_on_floor() or player.grav_frame.y.angle_to(player.gravity_up()) > 0.05:
+		await get_tree().physics_frame
+		waited += 1
+		if waited > 600 or leaving or player.is_dead or not is_inside_tree():
+			return
 	var nodes := {}
 	for n in find_children("*", "", true, false):
 		if n.has_method("checkpoint_state"):
@@ -138,6 +145,7 @@ func _restore() -> void:
 	player.head.rotation.x = player.pitch
 	player.weapon_manager._equip(checkpoint["weapon"])
 	player.reset_physics_interpolation()
+
 
 
 func _open() -> void:
