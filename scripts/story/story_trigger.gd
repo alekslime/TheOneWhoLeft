@@ -10,6 +10,8 @@ signal entered
 @export var once := true
 ## Optional: says nothing until this fight is won.
 @export var after: Encounter
+## Gives the player their weapons and full speed back (the end of a calm stretch).
+@export var arms := false
 
 var _used := false
 
@@ -25,6 +27,10 @@ func _on_enter(body: Node3D) -> void:
 	_used = true
 	entered.emit()
 	var level := StoryLevel.of(self)
+	if arms:
+		body.set_calm(false)
+		if level:
+			level.calm = false
 	if level:
 		level.say(lines, god)
 
@@ -36,3 +42,8 @@ func checkpoint_state() -> Variant:
 
 func restore_checkpoint(was_used: Variant) -> void:
 	_used = was_used
+	if arms and _used:
+		var level := StoryLevel.of(self)
+		if level:
+			level.calm = false
+			level.player.set_calm(false)
