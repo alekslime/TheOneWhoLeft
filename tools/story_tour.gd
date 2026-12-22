@@ -8,7 +8,9 @@ extends Node
 const VIEWS := {        # [camera, looking at]
 	"cellar": [[Vector3(0, 1.7, 4.5), Vector3(0, 1.4, -6)], [Vector3(0, 1.7, -3), Vector3(0, 2.2, 9)], [Vector3(-2, 1.7, -8), Vector3(2, 1, -20)],
 		[Vector3(5, 1.8, -27), Vector3(5, 0.9, -34)], [Vector3(5, 1.6, -40), Vector3(5, -6, -52)], [Vector3(5, -15.3, -71), Vector3(5, -15.6, -80)]],
-	"hooks": [[Vector3(0, 1.7, 7.5), Vector3(0, 1.5, 0)], [Vector3(60, 1.8, 28), Vector3(60, 4, 0)], [Vector3(52, 1.8, -4), Vector3(64, 6, -26)]],
+	"hooks": [[Vector3(0, 1.7, 7.5), Vector3(0, 1.5, 0)], [Vector3(60, 1.8, 28), Vector3(60, 4, 0)], [Vector3(52, 1.8, -4), Vector3(64, 6, -26)],
+		[Vector3(62, 1.8, 18), Vector3(73, 2.5, 16)], [Vector3(44, 1.7, 10), Vector3(14, 2, 10)], [Vector3(30, 3.2, 11), Vector3(14, 2, 9), Vector3(0, -1, 0.3)],
+		[Vector3(84, 1.7, -10), Vector3(95, -6, -10)], [Vector3(95, -16.8, -7), Vector3(95, -14, -16), Vector3.DOWN], [Vector3(103, -9, -2), Vector3(95, -9, -10)]],
 	"corridor": [[Vector3(0, 1.6, -3), Vector3(0, 1.4, -30)], [Vector3(-0.5, 1.6, -16), Vector3(-12, 1.2, -16)], [Vector3(-4, 1.6, -14), Vector3(-12, 1.0, -18)],
 		[Vector3(12, 1.6, -18), Vector3(8, 0.9, -18)], [Vector3(15.9, 1.6, -11), Vector3(15.9, 1.5, -40)], [Vector3(-3.4, 1.6, -26), Vector3(-20, 1.0, -28)],
 		[Vector3(4, 1.7, -32), Vector3(16, 1.0, -44)], [Vector3(23, 1.6, -44), Vector3(29.7, 1.6, -45)], [Vector3(200, 1.6, 4.5), Vector3(200, 1.6, -20), Vector3.DOWN]],
