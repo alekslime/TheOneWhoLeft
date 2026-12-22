@@ -177,48 +177,276 @@ func _hooks() -> void:
 	_gaze(h, "HungOne", Vector3(ox, 5.0, 18), ["Four words cut into every one of them.", "NOT THE ONE WHO LEFT."], 1.4, 14.0)
 
 
+# The Corridor: the letters they sent him. One hallway with no end is the hub, and a different door
+# in it is open each time you come back to it: the mail room, the archive, his old cell, the
+# canteen. Four pieces of one torn letter tell you how to get out. Then the same hallway, upside down.
 func _corridor() -> void:
 	_level("", ["Every letter they ever wrote you."], -1,
 		Vector3(0, 1, -3), Color(0.55, 0.48, 0.4), 1.2, Color(0.02, 0.015, 0.014), 0.04)
 	root.calm = true
-	root.bake_navigation = false
 	var c := _group("Corridor")
+	var doors := {"Mail": [-1, -16.0], "Archive": [1, -21.0], "Cell": [-1, -27.0], "Canteen": [1, -31.0]}
+	_hallway(c, doors.values())
+	_block(c, "WayBack", Vector3(0, 1.6, 4.2), Vector3(4, 3.2, 0.4), "plaster")
+	_block(c, "WayBackDoor", Vector3(0, 1.3, 3.97), Vector3(1.2, 2.6, 0.06), "black", 0, 0, false)
+	_warp(c, "Wrong", Vector3(0, 1.6, -27.5), Vector3(4, 3.2, 75), 0.1, 0.0, 0.003, 0.08)
+	_loop(c, "HallLoop", Vector3(0, 1.6, -33), Vector3(0, 1.6, -13), Vector3(4, 3.2, 0.3), -1, [
+		"\"Every night they count us. Every night the count stops where you used to stand.\"",
+		"\"One short. Nine years, one short. Come back and it comes out even.\"",
+		"\"We found your house. You should have burned the map.\"",
+		"\"Your cell is just as you left it. We dust it.\""])
+	var hall := _area(Area3D.new(), c, "InTheHall", Vector3(0, 1.6, -22.5), Vector3(3.6, 3.2, 21))
+	hall.monitorable = false
+	var swaps := {}
+	for id in doors:
+		var side: int = doors[id][0]
+		var z: float = doors[id][1]
+		var states: Array = {"Mail": ["Open", "Shut"], "Archive": ["Shut", "Open", "Shut2"], "Cell": ["Shut", "Open", "Shut2"], "Canteen": ["Shut", "Open"]}[id]
+		var sw := _swap(c, id + "Door", Vector3(side * 2.2, 0, z), states)
+		for st in states:
+			if st.begins_with("Shut"):
+				var v: Node = sw.get_node(st)
+				_block(v, "Plug", Vector3(0, 1.4, 0), Vector3(0.4, 2.8, 2.4), "plaster")
+				_block(v, "Leaf", Vector3(-side * 0.23, 1.3, 0), Vector3(0.06, 2.6, 1.1), "wood", 0, 0, false)
+		sw.armed_by = hall
+		swaps[id] = sw
+	var piece1 := _corridor_mail()
+	var piece2 := _corridor_archive()
+	var piece3 := _corridor_cell()
+	_corridor_canteen()
+	(swaps["Mail"] as UnseenSwap).needs_seen.assign([piece1])
+	(swaps["Archive"] as UnseenSwap).needs_seen.assign([piece1, piece2])
+	(swaps["Cell"] as UnseenSwap).needs_seen.assign([piece2, piece3])
+	(swaps["Canteen"] as UnseenSwap).needs_seen.assign([piece3])
+	_corridor_upside()
+
+
+# The hallway: five metres, fourteen times, with holes for doors ([side, z] each, 2.4 wide).
+func _hallway(c: Node, holes: Array) -> void:
 	var mid := -27.5
 	_block(c, "Floor", Vector3(0, -0.25, mid), Vector3(4, 0.5, 75), "wood")
 	_block(c, "Runner", Vector3(0, 0.01, mid), Vector3(1.6, 0.04, 75), "carpet", 0, 0, false)
 	_block(c, "Ceiling", Vector3(0, 3.45, mid), Vector3(4, 0.5, 75), "wood")
 	for s in [-1, 1]:
-		_block(c, "Wall%d" % s, Vector3(s * 2.2, 1.6, mid), Vector3(0.4, 3.2, 75), "plaster")
+		var cuts: Array = []
+		for hl in holes:
+			if hl[0] == s:
+				cuts.append(hl[1])
+		cuts.sort()
+		var z0 := mid - 37.5
+		for z in cuts + [mid + 37.5 + 1.2]:
+			var a: float = z0
+			var b: float = z - 1.2
+			if b - a > 0.01:
+				_block(c, "Wall%d" % s, Vector3(s * 2.2, 1.6, (a + b) * 0.5), Vector3(0.4, 3.2, b - a), "plaster")
+			if z < mid + 37.5:
+				_block(c, "Lintel%d" % s, Vector3(s * 2.2, 3.0, z), Vector3(0.4, 0.4, 2.4), "plaster")
+				for e in [-1, 1]:
+					_block(c, "Frame", Vector3(s * 1.97, 1.45, z + e * 1.25), Vector3(0.08, 2.9, 0.12), "wood", 0, 0, false)
+			z0 = z + 1.2
 	_block(c, "FarEnd", Vector3(0, 1.6, -65), Vector3(4, 3.2, 0.4), "black")
-	# The same five metres, fourteen times.
+	var near := func(side: int, z: float) -> bool:
+		for hl in holes:
+			if hl[0] == side and absf(hl[1] - z) < 1.9:
+				return true
+		return false
 	for i in 14:
 		var z := 5.0 - i * 5.0
 		_block(c, "Beam%d" % i, Vector3(0, 3.05, z), Vector3(4, 0.3, 0.25), "wood", 0, 0, false)
-		_prop(c, "portrait", Vector3(-1.97, 1.6, z - 2.5), FACE_E)
-		for k in 3:
-			_block(c, "Letter", Vector3(1.98, 1.25 + k * 0.32, z - 1.6 - k * 0.55), Vector3(0.02, 0.22, 0.32), "paper", 0, 0, false)
-		if i % 2 == 0:
+		if not near.call(-1, z - 2.5):
+			_prop(c, "portrait", Vector3(-1.97, 1.6, z - 2.5), FACE_E)
+		if not near.call(1, z - 2.15):
+			for k in 3:
+				_block(c, "Letter", Vector3(1.98, 1.25 + k * 0.32, z - 1.6 - k * 0.55), Vector3(0.02, 0.22, 0.32), "paper", 0, 0, false)
+		if i % 2 == 0 and not near.call(1, z - 4.0):
 			_prop(c, "candle", Vector3(1.75, 1.0, z - 4.0), 0, {"light_energy": 2.4, "light_range": 7.5})
 			_block(c, "Shelf", Vector3(1.85, 0.97, z - 4.0), Vector3(0.3, 0.05, 0.3), "wood", 0, 0, false)
-	_warp(c, "Wrong", Vector3(0, 1.6, mid), Vector3(4, 3.2, 75), 0.1, 0.0, 0.003, 0.08)
-	var loop := _loop(c, "Loop", Vector3(0, 1.6, -33), Vector3(0, 1.6, -13), Vector3(4, 3.2, 0.3), -1, [
-		"\"Come back and we will let the others rest.\"",
-		"\"Come back. Your cell is just as you left it.\"",
-		"\"We found your house. You should have burned the map.\"",
+
+
+func _piece(g: Node, nm: String, at: Vector3, lines: Array) -> GazePoint:
+	_block(g, nm + "Paper", at, Vector3(0.22, 0.02, 0.16), "paper", 0, 0, false)
+	return _gaze(g, nm, at + Vector3(0, 0.05, 0), lines, 0.35, 3.0)
+
+
+# The mail room: every letter they wrote, and more each time you look away.
+func _corridor_mail() -> GazePoint:
+	var m := _group("MailRoom")
+	_room(m, Vector3(-8.4, 0, -16), Vector3(11.2, 3.2, 9), "plaster", "wood", "ceiling", {"e": [0, 2.4, 2.8]})
+	for z in [-20.2, -11.8]:
+		_block(m, "Pigeonholes", Vector3(-8.4, 1.4, z), Vector3(10, 2.8, 0.5), "wood")
+		for k in 18:
+			_block(m, "Letters", Vector3(-12.9 + k * 0.53, 0.5 + (k % 4) * 0.6, z + (0.26 if z < -16 else -0.26)), Vector3(0.36, 0.04, 0.05), "paper", 0, 0, false)
+	var piles := _swap(m, "Piles", Vector3.ZERO, ["Few", "More", "Too many"])
+	for v in 3:
+		var n: Node = piles.get_node(["Few", "More", "Too many"][v])
+		for k in 4 + v * 4:                # by the door: behind you while you read at the desk
+			var x := -3.6 - (k % 4) * 0.9
+			var z := (-19.2 + (k / 4) * 0.7) if k % 2 == 0 else (-12.8 - (k / 4) * 0.7)
+			var high := 0.4 + v * 0.7 + (k % 3) * 0.25
+			_block(n, "Pile", Vector3(x, high * 0.5, z), Vector3(0.7, high, 0.6), "paper")
+	piles.armed_by = _area(Area3D.new(), m, "InMail", Vector3(-8.4, 1.6, -16), Vector3(10, 3, 8))
+	piles.armed_by.monitorable = false
+	piles.once_per_visit = false
+	for p in [Vector3(-5, 0, -17.5), Vector3(-6.2, 0, -14.4), Vector3(-10.5, 0, -18.4)]:
+		_prop(m, "sack", p, p.x)
+	_prop(m, "table", Vector3(-12.6, 0, -16), FACE_E)
+	_prop(m, "chair", Vector3(-11.4, 0, -16), FACE_W)
+	_prop(m, "candle", Vector3(-12.6, 0.86, -16.6), 0, {"light_energy": 2.4, "light_range": 8.0})
+	_prop(m, "lamp", Vector3(-7, 3.2, -16), 0, {"length": 0.6, "light_energy": 2.0, "light_range": 8.0})
+	var desk := Marker3D.new()
+	desk.position = Vector3(-12.6, 1.0, -16)
+	_own(m, desk, "Desk")
+	_dolly(m, "Rush", Vector3(-7.5, 1.6, -16), Vector3(7, 3.2, 3), desk, -0.5)
+	_gaze(m, "Sacks", Vector3(-6.2, 0.5, -14.4), ["Sacks of letters. All to one farmhouse. None of them sent.", "They never needed to send them. They knew where you were."], 0.5, 3.5)
+	return _piece(m, "Piece1", Vector3(-12.6, 0.88, -15.8), ["A torn piece of a letter, not like the others: IF YOU EVER."])
+
+
+# The archive: the count, and an aisle that never ends. Walk out of one end and in at the other.
+func _corridor_archive() -> GazePoint:
+	var r := _group("Archive")
+	_room(r, Vector3(8.4, 0, -18), Vector3(11.2, 3.2, 13), "plaster", "wood", "ceiling", {"w": [-3, 2.4, 2.8], "e": [0, 2.4, 2.8]})
+	for z in [-23.6, -12.4]:
+		_block(r, "Cabinets", Vector3(8.4, 0.9, z), Vector3(10, 1.8, 0.8), "rust")
+	_prop(r, "table", Vector3(8, 0, -18), N)
+	_block(r, "Ledger", Vector3(8, 0.88, -18), Vector3(0.9, 0.08, 0.6), "carpet", 0, 0, false)
+	_prop(r, "candle", Vector3(8.7, 0.86, -18.3), 0, {"light_energy": 2.2, "light_range": 8.0})
+	_gaze(r, "Count", Vector3(8, 0.95, -18), ["The count. A line for every soul down here, checked every night.", "One line is struck through. Next to it, in red: LEFT.", "Nine years of nights. The same red word on every page."], 0.6, 3.5)
+	# The aisle, x 14.4 to 17.4, z -9 to -27; its ends are one portal pair.
+	var ax := 15.9
+	_block(r, "AisleFloor", Vector3(ax, -0.25, -18), Vector3(3.4, 0.5, 18), "wood")
+	_block(r, "AisleRoof", Vector3(ax, 3.45, -18), Vector3(3.4, 0.5, 18), "ceiling")
+	_block(r, "AisleEast", Vector3(17.6, 1.6, -18), Vector3(0.4, 3.2, 18), "plaster")
+	for z in [[-10.05, 2.1], [-25.95, 2.1]]:
+		_block(r, "AisleWest", Vector3(14.2, 1.6, z[0]), Vector3(0.4, 3.2, z[1]), "plaster")
+	for s in [[14.6, [[-12.8, 7.6], [-23.2, 7.6]]], [17.2, [[-18.0, 18.0]]]]:
+		for part in s[1]:
+			_block(r, "Files", Vector3(s[0], 1.5, part[0]), Vector3(0.4, 3.0, part[1]), "wood")
+			for k in int(part[1] / 0.45):
+				_block(r, "File", Vector3(s[0] + (0.21 if s[0] < 16 else -0.21), 0.6 + (k % 3) * 0.9, part[0] - part[1] * 0.5 + 0.22 + k * 0.45), Vector3(0.02, 0.5, 0.3), "paper", 0, 0, false)
+	for z in [-12.0, -18.0, -24.0]:
+		_prop(r, "lamp", Vector3(ax, 3.2, z), 0, {"length": 0.5, "light_energy": 2.2, "light_range": 7.0})
+	var size := Vector2(3.0, 3.2)
+	var south := _at(Vector3(ax, 0, -9.0), Vector3.FORWARD)
+	var north := _at(Vector3(ax, 0, -27.0), Vector3.BACK)
+	_pocket(r, south, size, "wood")
+	_pocket(r, north, size, "wood")
+	var a := _door_at(r, "AisleSouth", south, size)
+	var b := _door_at(r, "AisleNorth", north, size)
+	_pair(a, b)
+	a.recursive = true
+	b.recursive = true
+	b.lines = PackedStringArray(["The aisle starts again. So do you."])
+	return _piece(r, "Piece2", Vector3(16.95, 1.21, -22), ["Another piece, filed with the rest: COME BACK."])
+
+
+# His old cell, kept. Look away and it is not the only one.
+func _corridor_cell() -> GazePoint:
+	var e := _group("Cell")
+	_room(e, Vector3(-14.4, 0, -27), Vector3(23.2, 3.2, 5), "brick", "slabs", "ceiling", {"e": [0, 2.4, 2.8]}, 0.2, 0.3)
+	for k in 6:
+		var x := -4.6 - k * 3.6
+		if k > 0:
+			for b in 5:
+				_block(e, "Bar", Vector3(x + 1.8, 1.6, -28.9 + b * 0.5), Vector3(0.06, 3.2, 0.06), "steel")
+		if k == 0:
+			continue
+		_prop(e, "bed", Vector3(x, 0, -28.4), N)
+		_lying(e, Vector3(x, 0.72, -29.25))
+		if k % 2 == 1:
+			_prop(e, "candle", Vector3(x + 1.2, 0, -29.1), 0, {"light_energy": 1.6, "light_range": 6.0})
+	var cell := _swap(e, "CellWall", Vector3.ZERO, ["Small", "Many"])
+	_block(cell.get_node("Small"), "Back", Vector3(-6.2, 1.6, -27), Vector3(0.4, 3.2, 5), "brick", 0.2, 0.3)
+	_prop(cell.get_node("Small"), "bed", Vector3(-4.6, 0, -28.4), N)
+	_prop(cell.get_node("Many"), "bed", Vector3(-4.6, 0, -28.4), N)
+	_lying(cell.get_node("Many"), Vector3(-4.6, 0.72, -29.25))
+	cell.armed_by = _area(Area3D.new(), e, "InCell", Vector3(-4.4, 1.6, -27), Vector3(2.8, 3, 4.6))
+	cell.armed_by.monitorable = false
+	cell.not_while_inside = false        # the bed changes right beside you; nothing can shut you in
+	for k in 9:
+		_block(e, "Mark", Vector3(-3.4 - k * 0.12, 1.5, -29.47), Vector3(0.03, 0.42, 0.04), "black", 0, 0, false)
+	_lamp(e, Vector3(-4.5, 2.8, -27), Color(1.0, 0.75, 0.5), 1.8, 6.0)
+	_gaze(e, "Bed", Vector3(-4.6, 0.7, -28.0), ["Your cell. Nine years, and the bed is still made."], 0.7, 3.0)
+	_gaze(e, "Marks", Vector3(-3.9, 1.5, -29.4), ["Nine marks, scratched the way you scratch them at home."], 0.4, 2.5)
+	_gaze(e, "Sleepers", Vector3(-11.8, 0.8, -28.4), ["Somebody in every bed. Every one of them lies the way you sleep.", "They are keeping your place warm."], 0.7, 4.0)
+	return _piece(e, "Piece3", Vector3(-22.6, 0.7, -27.5), ["Under the last pillow, a third piece: DON'T LOOK AHEAD."])
+
+
+# Someone lying on a bed: a hanging figure, laid down.
+func _lying(g: Node, at: Vector3) -> void:
+	var n := Node3D.new()
+	n.position = at
+	n.rotation.x = -PI * 0.5
+	_own(g, n, "Lying")
+	_prop(n, "figure", Vector3.ZERO, 0.0, {"length": 0.05})
+
+
+# The canteen: the end of the quiet. They were told you were coming.
+func _corridor_canteen() -> void:
+	var k := _group("Canteen")
+	_room(k, Vector3(12, 0, -40), Vector3(18.4, 3.6, 20), "tiles", "tiles", "ceiling", {"w": [9, 2.4, 2.8], "e": [-5, 2.4, 2.8]}, 0.3, 0.7)
+	for z in [-35.0, -39.0, -43.0, -47.0]:
+		_block(k, "Table", Vector3(12.5, 0.45, z), Vector3(9, 0.9, 1.2), "wood")
+		for s in [-1, 1]:
+			_block(k, "Bench", Vector3(12.5, 0.23, z + s * 1.0), Vector3(9, 0.45, 0.4), "wood")
+		for p in 5:
+			_block(k, "Plate", Vector3(9 + p * 1.7, 0.92, z + 0.25), Vector3(0.3, 0.03, 0.3), "bone", 0, 0, false)
+	_block(k, "Counter", Vector3(19.6, 0.55, -36), Vector3(1.0, 1.1, 8), "steel")
+	for p in [Vector3(7, 3.6, -37), Vector3(17, 3.6, -37), Vector3(7, 3.6, -45), Vector3(17, 3.6, -45)]:
+		_prop(k, "lamp", p, 0, {"length": 0.6, "light_energy": 3.5, "light_range": 11.0})
+	var arms := _say(k, "Armed", Vector3(4.2, 1.5, -31), Vector3(2, 3, 2.4), ["Your gun is back in your hand. They are waiting for you in here."])
+	arms.arms = true
+	var spots := [Vector3(9, 0, -37), Vector3(16, 0, -41), Vector3(11, 0, -45), Vector3(18, 0, -49), Vector3(6, 0, -49), Vector3(18, 0, -33)]
+	var kitchen := _door(k, "KitchenDoor", Vector3(21.4, 1.4, -45), Vector3(0.3, 2.8, 2.4))
+	var f1 := _fight(k, "Supper", ["believer", "believer", "believer", "fast", "believer", "frenzied"], spots,
+		Vector3(6.5, 1.5, -40), Vector3(1.5, 3, 20), [], [], 0)
+	f1.lines = PackedStringArray(["Plates for a thousand. They eat standing up here, and they have stopped eating."])
+	f1.first_delay = 0.2
+	var f2 := _fight(k, "Seconds", ["fast", "fast", "ranged", "bloated", "frenzied", "ranged"], spots, Vector3.ZERO, Vector3.ZERO, [], [kitchen], 1)
+	f2.after = f1
+	f2.first_delay = 1.2
+	f1.cleared.connect(f2.start, CONNECT_PERSIST)
+	# The kitchen: the last piece, and a door into the hallway the other way up.
+	var ki := _group("Kitchen")
+	_room(ki, Vector3(25.8, 0, -45), Vector3(8, 3.2, 6), "tiles", "tiles", "ceiling", {"w": [0, 2.4, 2.8], "n": [0, 2.4, 2.8]}, 0.5, 0.9)
+	_block(ki, "Stove", Vector3(28.9, 0.5, -45), Vector3(1.4, 1.0, 2.4), "rust")
+	_prop(ki, "brazier", Vector3(28.9, 1.0, -45), 0, {"light_energy": 2.5, "light_range": 8.0})
+	_gaze(ki, "Piece4", Vector3(29.7, 1.6, -45), ["The last piece, pinned over the stove: TURN AROUND.",
+		"IF YOU EVER COME BACK, DON'T LOOK AHEAD. TURN AROUND.", "Somebody down here wanted you out. Somebody small, from the handwriting."], 0.4, 4.0)
+	_block(ki, "Piece4Paper", Vector3(29.75, 1.6, -45), Vector3(0.02, 0.2, 0.28), "paper", 0, 0, false)
+	var xf := _at(Vector3(25.8, 0, -48.1), Vector3.BACK)
+	_pocket(ki, xf, Vector2(2.4, 2.8), "wood")
+	var d := _door_at(ki, "Pantry", xf, Vector2(2.4, 2.8))
+	d.name = "Pantry"
+	_lamp(ki, Vector3(25.8, 2.6, -45), Color(1.0, 0.7, 0.45), 2.0, 7.0)
+
+
+# The same hallway, and you on its ceiling. The way out is behind you.
+func _corridor_upside() -> void:
+	var u := _group("Upside")
+	u.position = Vector3(200, 0, 0)
+	_hallway(u, [])
+	_sheet(u, "End", Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.6, 6.0)), Vector2(4, 3.2), [Rect2(-1.2, -1.2, 2.4, 2.8)], "plaster")
+	var xf := _at(Vector3(0, 3.2, 5.8), Vector3.FORWARD, Vector3.DOWN)
+	_pocket(u, xf, Vector2(2.4, 2.8), "wood")
+	var arrive := _door_at(u, "Arrive", xf, Vector2(2.4, 2.8))
+	arrive.lines = PackedStringArray(["The same hall. You are walking on its ceiling."])
+	_pair(root.get_node("Kitchen/Pantry"), arrive)
+	var loop := _loop(u, "Loop", Vector3(0, 1.6, -33), Vector3(0, 1.6, -13), Vector3(4, 3.2, 0.3), -1, [
 		"This hall has no end. They built it for a man who never looks back.",
 		"So look back.",
 		"Turn around."])
 	var b := BehindYou.new()
-	_own(root, b, "BehindYou")
-	b.position = Vector3(0, 0, 3)
+	_own(u, b, "BehindYou")
+	b.position = Vector3(0, 0, -80)
 	b.nearest_z = 3.0
 	b.loop = loop
+	# Built the other way up: for someone on the ceiling, the door stands on the floor.
 	for s in [-1, 1]:
 		_block(b, "Side%d" % s, Vector3(s * 1.5, 1.6, 0), Vector3(1.0, 3.2, 0.3), "plaster")
-	_block(b, "Top", Vector3(0, 2.9, 0), Vector3(2.0, 0.6, 0.3), "plaster")
-	_block(b, "Glow", Vector3(0, 1.3, 0.5), Vector3(2.0, 2.6, 0.05), "light")
+	_block(b, "Top", Vector3(0, 0.3, 0), Vector3(2.0, 0.6, 0.3), "plaster")
+	_block(b, "Glow", Vector3(0, 1.9, 0.5), Vector3(2.0, 2.6, 0.05), "light")
 	_lamp(b, Vector3(0, 1.6, -0.6), Color(1.0, 0.9, 0.7), 2.5, 7.0)
-	_exit(b, Vector3(0, 1.3, 0.1), Vector3(1.8, 2.6, 0.5), "corridor", ["A door that is only there when you turn around. That is how you got out the first time."])
+	_exit(b, Vector3(0, 1.9, 0.1), Vector3(1.8, 2.6, 0.5), "corridor", ["A door that is only there when you turn around. That is how you got out the first time."])
 
 
 # The Abattoir in eight rooms (the owner's plan of 2026-12-19): the intake, the killing floor as the
