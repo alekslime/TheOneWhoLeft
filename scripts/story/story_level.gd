@@ -51,6 +51,7 @@ func _ready() -> void:
 		gaze.add(id, p.global_position, p.size, p.reach, p.hold, p.urgent)
 		gaze.enable(id, p.active)
 	gaze.seen.connect(_on_seen)
+	_add_dust()
 	if ambience > -2:
 		audio = ArenaAudio.new()
 		add_child(audio)
@@ -177,6 +178,16 @@ func _open() -> void:
 	await get_tree().create_timer(1.2).timeout
 	if not leaving:
 		ui.curtain(0.0, 2.2)
+
+
+# Dust in the air, the colour of the level's light.
+func _add_dust() -> void:
+	var dust := DustMotes.new()
+	for we: WorldEnvironment in find_children("*", "WorldEnvironment", true, false):
+		if we.environment:
+			var c := we.environment.ambient_light_color.lerp(Color.WHITE, 0.35)
+			dust.tint = Color(c.r, c.g, c.b) * 0.9
+	add_child(dust)
 
 
 func _on_seen(id: String) -> void:
