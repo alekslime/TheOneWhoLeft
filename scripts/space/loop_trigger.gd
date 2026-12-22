@@ -15,6 +15,8 @@ signal looped(count: int)
 
 ## Said on the first pass, the second, and so on.
 @export var lines: PackedStringArray = []
+## The way up on the far side, for a loop out of a gravity zone (zero = carried through as it was).
+@export var arrive_up := Vector3.ZERO
 ## A knock on the screen at each pass (0 = none: the loop stays a secret).
 @export_range(0.0, 1.0) var jolt := 0.0
 
@@ -29,7 +31,7 @@ func _ready() -> void:
 func _on_enter(body: Node3D) -> void:
 	if not enabled or target == null or not body.has_method("pass_through"):
 		return
-	body.pass_through.call_deferred(target.global_transform * global_transform.affine_inverse())
+	body.pass_through.call_deferred(target.global_transform * global_transform.affine_inverse(), arrive_up)
 	count += 1
 	if max_loops >= 0 and count >= max_loops:
 		enabled = false
