@@ -9,6 +9,8 @@ const Cellar := preload("res://scripts/cellar_arena.gd")
 const Hooks := preload("res://scripts/hooks_arena.gd")
 const Hell := preload("res://scripts/hell_arena.gd")
 const People := preload("res://scripts/kit/kit_people.gd")
+const ArenaNoise := preload("res://scripts/arena_noise.gd")
+const GameSettings := preload("res://scripts/game_settings.gd")
 
 @export_enum("barrel", "sack", "bottle_rack", "table", "chair", "bed", "portrait", "torch", "lamp", "candle",
 		"brazier", "hog", "side", "figure", "column", "arch", "vault", "sitter", "body", "slumped") var kind := "barrel":
@@ -124,6 +126,7 @@ func _rebuild() -> void:
 			bulb.height = 0.26
 			_mesh(bulb, "bulb", Vector3(0, -length - 0.26, 0))
 			_lamp(Vector3(0, -length - 0.6, 0), Color(1.0, 0.36, 0.2))
+			_shaft(Vector3(0, -length - 0.3, 0), Color(1.0, 0.42, 0.25))
 		"candle":
 			_cyl(0.035, 0.04, 0.22, "paper", Vector3(0, 0.11, 0))
 			_cyl(0.0, 0.02, 0.09, "light", Vector3(0, 0.27, 0))
@@ -229,6 +232,34 @@ func _lamp(at: Vector3, c: Color) -> void:
 	_light.position = at
 	_energy = light_energy
 	_add(_light)
+
+
+# A cone of lit air under a lamp: faint, added on top, fading toward the floor and close to the eye.
+# Hidden with LOW GRAPHICS (group "atmosphere", game_settings.gd).
+func _shaft(top: Vector3, c: Color) -> void:
+	if light_energy <= 0.0:
+		return
+	var high := 4.2
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.3
+	cone.bottom_radius = 1.9
+	cone.height = high
+	cone.radial_segments = 10
+	cone.rings = 1
+	cone.cap_top = false
+	cone.cap_bottom = false
+	var key := "shaft_%s" % c.to_html()
+	if not _meshes.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = ArenaNoise.make_shader(Cellar.SHAFT_SHADER)
+		m.set_shader_parameter("tint", Vector3(c.r, c.g, c.b))
+		m.set_shader_parameter("strength", 0.06)
+		m.set_shader_parameter("len", high)
+		_meshes[key] = m
+	var mi := _mesh(cone, "black", top - Vector3(0, high * 0.5, 0))
+	mi.material_override = _meshes[key]
+	mi.add_to_group("atmosphere")
+	mi.visible = not GameSettings.values.get("low_graphics", false)
 
 
 func _solid(size: Vector3, at: Vector3) -> void:

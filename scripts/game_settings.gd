@@ -88,6 +88,8 @@ static func _apply_low_graphics(tree: SceneTree, low: bool) -> void:
 	var level: Node = tree.current_scene
 	if level == null:
 		return
+	for node in tree.get_nodes_in_group("atmosphere"):     # light shafts (kit lamps)
+		node.visible = not low
 	for node in level.find_children("*", "", true, false):
 		if node is OmniLight3D or node is SpotLight3D:
 			_swap(node, "distance_fade_enabled", true, low)
