@@ -8,6 +8,7 @@ const NEXT := {
 	"cellar": "hooks", "hooks": "corridor", "corridor": "rooms", "rooms": "abattoir", "abattoir": "mansion",
 	"mansion": "breach", "breach": "stairway", "stairway": "plaza",
 }
+const TRIM := true            # rooms get skirting, cornices, door frames (KitTrim); false = bare boxes
 const N := 0.0               # yaw of something facing +Z, -Z, +X, -X
 const FACE_N := PI
 const FACE_E := PI * 0.5
@@ -1768,6 +1769,7 @@ func _block(parent: Node, nm: String, at: Vector3, size: Vector3, surface: Strin
 # `at` is the middle of the floor, `size` the space inside. doors: side -> [offset, width, height, sill].
 func _room(g: Node, at: Vector3, size: Vector3, wall: String, ground: String, ceiling: String, doors := {}, flesh := 0.0, blood := 0.0) -> void:
 	var t := 0.4
+	_trim(g, at, size, wall, doors)
 	_block(g, "Floor", at + Vector3(0, -0.25, 0), Vector3(size.x + t * 2, 0.5, size.z + t * 2), ground, 0.0, blood)
 	_block(g, "Ceiling", at + Vector3(0, size.y + 0.2, 0), Vector3(size.x + t * 2, 0.4, size.z + t * 2), ceiling, flesh, blood)
 	for side in ["n", "s", "e", "w"]:
@@ -1792,6 +1794,20 @@ func _room(g: Node, at: Vector3, size: Vector3, wall: String, ground: String, ce
 		put.call(nm + "b", d[0] + d[1] * 0.5, long * 0.5, 0.0, size.y)
 		put.call(nm + "top", d[0] - d[1] * 0.5, d[0] + d[1] * 0.5, sill + d[2], size.y)
 		put.call(nm + "sill", d[0] - d[1] * 0.5, d[0] + d[1] * 0.5, 0.0, sill)
+
+
+# Skirting, cornice, door frames and beams for a room built by _room (see KitTrim).
+const TRIM_STYLE := {"brick": "stone", "dark_brick": "stone", "concrete": "stone", "plaster": "wood", "giant_paper": "wood",
+	"tiles": "tile", "rust": "steel", "plate": "steel", "steel": "steel"}
+func _trim(g: Node, at: Vector3, size: Vector3, wall: String, doors: Dictionary) -> void:
+	if not TRIM or not TRIM_STYLE.has(wall):
+		return
+	var k := KitTrim.new()
+	k.position = at
+	k.size = size
+	k.doors = doors.duplicate(true)
+	k.style = TRIM_STYLE[wall]
+	_own(g, k, "Trim")
 
 
 # The small dark space behind a portal, so your body has somewhere to be while you step through.
