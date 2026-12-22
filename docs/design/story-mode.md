@@ -68,9 +68,9 @@ the inspector (add one with "Add Child Node" and its name):
 | `KitDoor` | a block that slides up; fights open and close it |
 | `KitProp` | barrel, sack, bottle rack, table, chair, bed, portrait, torch, lamp, candle, brazier, carcasses, column, arch, and people: a seated guest (suit, sack over the head), a body on its back, a body slumped against a wall |
 | `DustMotes` | dust drifting in the air round the player; every story level adds one (`StoryLevel._add_dust`), tinted by its light. Hanging lamps cast a faint shaft of lit air; LOW GRAPHICS hides the shafts and halves the dust |
-| `KitTrim` | a room's skirting, cornice, door frames, corner pillars and ceiling beams, one mesh, nothing solid. The generator adds one to every room (`TRIM`); style follows the wall: stone, wood, steel or tile |
+| `KitTrim` | a room's skirting, cornice, door frames, corner pillars and ceiling beams, one mesh, nothing solid. The generator adds one to every room (`TRIM`); style follows the wall: stone, wood, steel or tile. Walls 6 m or longer are split into bays by piers (and, in high stone and steel rooms, beams across); `busy` keeps piers off wall stretches with something against them, filled in by the generator (`_trim_busy`) |
 | `EyeSwarm` | eyes on a wall that follow you |
-| `Encounter` | a fight: who (`enemies`), where (its Marker3D children), what starts it (`trigger`), which doors shut (`lock`) and open (`reward`), which fight must come first (`after`), what is said when it begins (`lines`) |
+| `Encounter` | a fight: who (`enemies`), where (its Marker3D children), what starts it (`trigger`), which doors shut (`lock`) and open (`reward`), which fight must come first (`after`), what is said when it begins (`lines`). Each arrival is announced by a tear of ash and a wet sound `warn` seconds before; anything placed under a marker (a carcass on a hook) vanishes when its enemy comes out |
 | `Checkpoint` | walk in and the level is saved: for the last steps before a boss |
 | `GazePoint` | something to look at, and what is said |
 | `StoryTrigger` | lines said when you walk in |
@@ -86,6 +86,11 @@ the inspector (add one with "Add Child Node" and its name):
 
 The root is a `StoryLevel` (title, opening lines, ambience). The retro screen of all of them is
 `scenes/story/grade.tscn`.
+
+**Pace.** `StoryLevel.dread` (on): between fights the player walks (5 m/s), gun lowered, no dash, slide or slam,
+the lamps dimmer and the HUD faded. Any running Encounter, live enemy within 26 m, being hurt, or a node in the
+group `fight` (the Hostess, the wheel) brings full speed, the gun up and the room's light turned red; when it ends,
+a breath and 3.5 s later the dread again (`story/pace.gd`). Calm stretches and the endless arena are untouched.
 
 **Checkpoints.** Every `Encounter` won is one (switch it off with its `checkpoint` setting), and so is every
 `Checkpoint` area. Dying brings you back there with full health and ammunition; fights already won stay won.
