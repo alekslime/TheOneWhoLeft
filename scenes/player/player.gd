@@ -110,6 +110,14 @@ var current_speed := RUN_SPEED
 const CALM_SPEED := 3.6
 var calm := false
 
+# --- WARY (story levels between fights: dread pace, gun lowered, no dash, slide or slam; see story/pace.gd) ---
+const WARY_SPEED := 5.0
+const WARY_GUN_DROP := Vector3(0.02, -0.14, 0.06)   # how far the lowered gun hangs
+const WARY_GUN_TILT := -0.5                          # radians, muzzle toward the floor
+var wary := false
+var _gun_rest := Transform3D()
+var _gun_tween: Tween
+
 # --- SCREEN SHAKE ---
 const SHAKE_DECAY = 5.0
 var shake_intensity := 0.0
@@ -154,6 +162,21 @@ func _ready() -> void:
 		_capsule = (body_shape.shape as CapsuleShape3D).duplicate()
 		body_shape.shape = _capsule
 	_update_dash_hud()
+	_gun_rest = weapon_manager.transform
+
+
+# Between fights in a story level: walk, gun down. A fight sets it back (story/pace.gd).
+func set_wary(on: bool) -> void:
+	if on == wary:
+		return
+	wary = on
+	if _gun_tween:
+		_gun_tween.kill()
+	var to := _gun_rest
+	if on:
+		to = Transform3D(_gun_rest.basis.rotated(Vector3.RIGHT, WARY_GUN_TILT), _gun_rest.origin + WARY_GUN_DROP)
+	_gun_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT if on else Tween.EASE_OUT)
+	_gun_tween.tween_property(weapon_manager, "transform", to, 1.1 if on else 0.18)
 
 
 func set_calm(on: bool) -> void:
@@ -210,9 +233,10 @@ func _physics_local(delta: float) -> void:
 		_move()
 		return
 
-	_handle_dash_input(wish_dir)
-	_handle_slide_input(wish_dir)
-	_handle_slam_input()
+	if not wary:
+		_handle_dash_input(wish_dir)
+		_handle_slide_input(wish_dir)
+		_handle_slam_input()
 
 	if is_dashing:
 		_process_dash(delta)
@@ -283,6 +307,8 @@ func _handle_movement(delta: float, wish_dir: Vector3) -> void:
 	var target_speed := (CROUCH_SPEED if is_crouched else RUN_SPEED) * rage_boost
 	if calm:
 		target_speed = CALM_SPEED
+	elif wary:
+		target_speed = minf(target_speed, WARY_SPEED)
 	current_speed = target_speed
 	var horiz := Vector3(velocity.x, 0.0, velocity.z)
 
