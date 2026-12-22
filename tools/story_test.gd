@@ -88,6 +88,11 @@ func _static_checks() -> void:
 			if Encounter.entry(id).is_empty():
 				_check("%s knows '%s'" % [e.name, id], false)
 		for m: Node3D in e.find_children("*", "Marker3D", false, false):
+			if m.get_child_count() > 0:     # something hangs there (a carcass on a hook): they drop out of it
+				var clear := PhysicsRayQueryParameters3D.create(m.global_position + Vector3.UP * 1.2, m.global_position)
+				var down := PhysicsRayQueryParameters3D.create(m.global_position, m.global_position + Vector3.DOWN * 12.0)
+				_check("%s: %s is open air over a floor" % [e.name, m.name], space.intersect_ray(clear).is_empty() and not space.intersect_ray(down).is_empty(), str(m.global_position))
+				continue
 			var q := PhysicsRayQueryParameters3D.create(m.global_position + Vector3.UP * 1.2, m.global_position + Vector3.DOWN)
 			_check("%s: %s stands on a floor, not in a wall" % [e.name, m.name], space.intersect_ray(q).get("position", Vector3.INF).distance_to(m.global_position) < 0.3, str(m.global_position))
 

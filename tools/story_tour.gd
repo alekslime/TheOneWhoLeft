@@ -91,7 +91,11 @@ func _ready() -> void:
 		if "fight" in OS.get_cmdline_user_args():
 			for e in level.find_children("*", "Encounter", true, false):
 				e.start()
-			for k in 200:
+			var frames := 200                   # fight_frames=N: catch them arriving
+			for b in OS.get_cmdline_user_args():
+				if b.begins_with("fight_frames="):
+					frames = int(b.substr(13))
+			for k in frames:
 				await get_tree().process_frame
 		var cam := Camera3D.new()
 		cam.fov = 75
