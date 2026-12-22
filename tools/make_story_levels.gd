@@ -219,12 +219,53 @@ func _corridor() -> void:
 	_exit(b, Vector3(0, 1.3, 0.1), Vector3(1.8, 2.6, 0.5), "corridor", ["A door that is only there when you turn around. That is how you got out the first time."])
 
 
+# The Abattoir in eight rooms (the owner's plan of 2026-12-19): the intake, the killing floor as the
+# hub, the cold store, the boiler and the sorting room off it (a switch in each), the workshop the
+# power opens, the hub again with the line running, and the way you came in, walked on its ceiling.
 func _abattoir() -> void:
 	_level("THE ABATTOIR", ["Prisoners go in. Guards come out."], 2,
-		Vector3(0, 1, 17), Color(0.5, 0.36, 0.32), 1.3, Color(0.07, 0.02, 0.016), 0.012)
-	var g := _group("KillingFloor")
+		Vector3(0, 1, 53), Color(0.5, 0.36, 0.32), 1.3, Color(0.07, 0.02, 0.016), 0.012)
 	var h := 14.0
-	_room(g, Vector3.ZERO, Vector3(26, h, 40), "plate", "floor", "plate", {"s": [0, 3.0, 3.0, h - 3.0]}, 0.6, 1.0)
+	var hub := _abattoir_hub(h)
+	var intake: Encounter = _abattoir_intake(hub["intake_door"])
+	var cold := _abattoir_cold()
+	var boiler := _abattoir_boiler()
+	var sort := _abattoir_sorting()
+	var work := _abattoir_workshop(hub["work_door"])
+	var floor_fight: Encounter = hub["fight"]
+	for d in [hub["cold_door"], hub["boiler_door"], hub["sort_door"]]:
+		floor_fight.reward.append(d)
+	floor_fight.after = intake
+	var br := Breaker.new()
+	_own(root.get_node("KillingFloor"), br, "Breaker")
+	br.switches.assign([cold, boiler, sort])
+	br.opens.assign([hub["work_door"]])
+	br.wakes.assign([hub["line"]])
+	br.left_lines = PackedStringArray(["One left.", "Two left."])
+	br.lines = PackedStringArray(["The line is running. The workshop is open.", "Go and see where guards come from."])
+	for z: GravityZone in hub["zones"]:
+		z.after = work
+	(hub["invite"] as StoryTrigger).after = work
+	_abattoir_upside(h, work)
+
+
+func _abattoir_hub(h: float) -> Dictionary:
+	var g := _group("KillingFloor")
+	var shell := Node3D.new()
+	_own(g, shell, "Shell")
+	_room(shell, Vector3.ZERO, Vector3(26, h, 40), "plate", "floor", "plate", {"w": [-6, 3.0, 3.2], "e": [-6, 3.0, 3.2]}, 0.6, 1.0)
+	shell.get_node("WallN").free()
+	shell.get_node("WallS").free()
+	# North: the sorting room and the workshop. South: the intake below, and up at the top the door
+	# only someone upside down can use.
+	_sheet(g, "WallN", Transform3D(Basis(), Vector3(0, h * 0.5, -20)), Vector2(26.8, h),
+		[Rect2(-9.5, -h * 0.5, 3, 3.2), Rect2(6.5, -h * 0.5, 3, 3.2)], "plate")
+	_sheet(g, "WallS", Transform3D(Basis(Vector3.UP, PI), Vector3(0, h * 0.5, 20)), Vector2(26.8, h),
+		[Rect2(-1.5, -h * 0.5, 3, 3.2), Rect2(-1.7, h * 0.5 - 3.0, 3.4, 3.0)], "plate")
+	for side in ["WallN", "WallS"]:
+		for b: KitBlock in g.get_node(side).get_children():
+			b.flesh = 0.6
+			b.blood = 1.0
 	for p in [Vector3(-7, 0, 6), Vector3(7, 0, 2), Vector3(-6, 0, -6), Vector3(8, 0, -9), Vector3(0, 0, -1)]:
 		_block(g, "Machine", p + Vector3(0, 1.0, 0), Vector3(3.2, 2.0, 1.8), "rust", 0.3, 1.0)
 		_block(g, "Roller", p + Vector3(0, 2.2, 0), Vector3(3.6, 0.35, 0.8), "steel")
@@ -234,36 +275,283 @@ func _abattoir() -> void:
 			_block(g, "Post", Vector3(s * 10.1, 2.1, z), Vector3(0.25, 4.2, 0.25), "steel")
 	for p in [Vector3(-6, h, 10), Vector3(6, h, 10), Vector3(-6, h, -4), Vector3(6, h, -4)]:
 		_prop(g, "lamp", p, 0, {"length": 6.0, "light_energy": 8.0, "light_range": 18.0})
-	# The line: up the far wall and over the ceiling. Meat rides it; so do you.
+	# The line: up the far wall and over the ceiling. Meat rides it once the power is on; so do you.
 	_block(g, "BeltFloor", Vector3(0, 0.02, -17), Vector3(5, 0.06, 6), "flesh", 0, 0, false)
 	_block(g, "BeltWall", Vector3(0, h * 0.5, -19.97), Vector3(5, h, 0.06), "flesh", 0, 0, false)
 	_block(g, "BeltCeiling", Vector3(0, h - 0.03, 0), Vector3(5, 0.06, 40), "flesh", 0, 0, false)
-	for z in [-12.0, -5.0, 3.0, 10.0]:
-		for s in [-1, 1]:
-			_prop(g, "side" if s > 0 else "hog", Vector3(s * 4.2, h, z), z, {"length": 2.4})
+	var line := MeatLine.new()
+	line.position = Vector3(0, h, 0)
+	line.rotation.y = PI                 # rides toward the door on the ceiling
+	line.length = 40.0
+	_own(g, line, "MeatLine")
+	for i in 10:
+		_prop(line, ["hog", "side"][i % 2], Vector3(1.4 if i % 2 else -1.4, 0, -18.0 + i * 4.0), i * 0.7, {"length": 2.4})
 	_lamp(g, Vector3(0, 9, -17), Color(1.0, 0.25, 0.12), 3.5, 11.0)
-	var floor_fight := _fight(g, "FloorFight", ["believer", "bloated", "fast", "ranged", "believer", "bloated", "frenzied", "fast"],
+	_lamp(g, Vector3(0, h - 1.6, 18.6), Color(1.0, 0.85, 0.6), 3.0, 8.0)
+	# The staircase again, on the ceiling. It leads to a door that is not there.
+	var up := Node3D.new()
+	up.transform = Transform3D(Basis(Vector3.BACK, PI), Vector3(8, h, 10))
+	_own(g, up, "CeilingStairs")
+	_stairs(up, Vector3.ZERO, 0.0, 5.6, 2.8, 2.4, "plate")
+	_block(up, "Landing", Vector3(0, 2.55, -6.8), Vector3(2.4, 0.5, 2.4), "plate")
+	_block(up, "NoDoor", Vector3(0, 4.3, -7.9), Vector3(1.4, 3.0, 0.2), "black")
+	_gaze(g, "Stairs", Vector3(8, h - 2, 6), ["Stairs, on the ceiling. You have seen them before."], 1.4, 16.0)
+
+	var doors := {
+		"intake_door": _door(g, "IntakeDoor", Vector3(0, 1.6, 20.2), Vector3(3, 3.2, 0.3)),
+		"cold_door": _door(g, "ColdDoor", Vector3(-13.2, 1.6, -6), Vector3(0.3, 3.2, 3)),
+		"boiler_door": _door(g, "BoilerDoor", Vector3(13.2, 1.6, -6), Vector3(0.3, 3.2, 3)),
+		"sort_door": _door(g, "SortDoor", Vector3(-8, 1.6, -20.2), Vector3(3, 3.2, 0.3)),
+		"work_door": _door(g, "WorkDoor", Vector3(8, 1.6, -20.2), Vector3(3, 3.2, 0.3)),
+	}
+	var fight := _fight(g, "FloorFight", ["believer", "bloated", "fast", "ranged", "believer", "bloated", "frenzied", "fast"],
 		[Vector3(-10, 0, -14), Vector3(10, 0, -14), Vector3(0, 0, -10), Vector3(-10, 0, 0), Vector3(10, 0, -3)],
 		Vector3(0, 1.5, 12), Vector3(26, 3, 2), [], [], 2)
-	var wall := _gravity(g, "UpTheWall", Vector3(0, h * 0.5, -18.9), Vector3(6, 2.2, h), Vector3(PI * 0.5, 0, 0))
-	var ceiling := _gravity(g, "OverTheCeiling", Vector3(0, h - 1.3, 0), Vector3(26, 2.6, 40), Vector3(0, 0, PI))
-	wall.after = floor_fight
-	ceiling.after = floor_fight
-	_say(g, "Invite", Vector3(0, 1.5, -15), Vector3(8, 3, 2), ["The line runs up the wall.", "Follow the meat. The way out is on the ceiling."])
+	fight.lines = PackedStringArray(["Three switches. Then the line runs."])
+	var zones := [
+		_gravity(g, "UpTheWall", Vector3(0, h * 0.5, -18.9), Vector3(6, 2.2, h), Vector3(PI * 0.5, 0, 0)),
+		_gravity(g, "OverTheCeiling", Vector3(0, h - 1.3, 0), Vector3(26, 2.6, 40), Vector3(0, 0, PI)),
+	]
+	var invite := _say(g, "Invite", Vector3(0, 1.5, -15), Vector3(8, 3, 2), ["The line runs up the wall.", "Follow the meat. The way out is on the ceiling."])
+	invite.once = true
 	var below := _fight(g, "FromBelow", ["ranged", "ranged", "choirmaster", "ranged"],
 		[Vector3(-8, 0, 12), Vector3(8, 0, 12), Vector3(0, 0, 4), Vector3(-9, 0, -8)],
 		Vector3(0, h - 1.3, -13), Vector3(26, 2.4, 2), [], [], 1)
 	below.first_delay = 0.2
 	_say(g, "Upside", Vector3(0, h - 1.3, -10), Vector3(26, 2.4, 1), ["Now they are the ones hanging upside down."])
-	# The door only someone upside down can use.
-	_block(g, "DoorFloor", Vector3(0, h + 0.25, 21.2), Vector3(3.4, 0.5, 2.6), "wood")
-	_block(g, "DoorDark", Vector3(0, h - 1.5, 22.3), Vector3(3.4, 3.4, 0.3), "black")
+	doors.merge({"fight": fight, "line": line, "zones": zones, "invite": invite})
+	return doors
+
+
+# 1. A queue for the killing floor. The door at the end never gets closer, and the one behind you
+# is gone when you look.
+func _abattoir_intake(hub_door: KitDoor) -> Encounter:
+	var a := _group("Intake")
+	var mid := Vector3(0, 0, 38.2)
+	var run := 35.6
+	_block(a, "Floor", mid + Vector3(0, -0.25, 0), Vector3(4.8, 0.5, run), "floor", 0, 0.6)
 	for s in [-1, 1]:
-		_block(g, "DoorSide%d" % s, Vector3(s * 1.7, h - 1.5, 21.3), Vector3(0.4, 3.4, 1.8), "wood")
-	_lamp(g, Vector3(0, h - 1.6, 19.2), Color(1.0, 0.85, 0.6), 3.0, 8.0)
-	var up_zone := _gravity(g, "DoorCeiling", Vector3(0, h - 1.3, 21.0), Vector3(3, 2.6, 2.4), Vector3(0, 0, PI))
-	up_zone.after = floor_fight
-	_exit(g, Vector3(0, h - 1.4, 21.4), Vector3(2.8, 2.6, 0.8), "abattoir", ["Above the slaughterhouse there is a house. Clean windows. A fire in the grate.", "You are expected."])
+		_block(a, "Wall", mid + Vector3(s * 2.2, 2.0, 0), Vector3(0.4, 4.0, run), "plate", 0.3, 0.8)
+		_block(a, "Rail", mid + Vector3(s * 1.45, 1.0, 1.0), Vector3(0.07, 0.07, 30), "steel", 0, 0, false)
+		for z in range(24, 55, 4):
+			_block(a, "Post", Vector3(s * 1.45, 0.5, z), Vector3(0.07, 1.0, 0.07), "steel", 0, 0, false)
+	# The ceiling has a hole in it: a lit room up there. You will be back, the other way up.
+	_block(a, "Ceiling", Vector3(0, 4.2, 32.2), Vector3(4.8, 0.4, 23.6), "plate")
+	_block(a, "Ceiling", Vector3(0, 4.2, 51.5), Vector3(4.8, 0.4, 9.0), "plate")
+	for s in [-1, 1]:
+		_block(a, "Ceiling", Vector3(s * 1.8, 4.2, 45.5), Vector3(1.2, 0.4, 3.0), "plate")
+		_block(a, "Shaft", Vector3(s * 1.4, 4.95, 45.5), Vector3(0.4, 1.1, 3.0), "dark_brick")
+	for z in [43.8, 47.2]:
+		_block(a, "Shaft", Vector3(0, 4.95, z), Vector3(3.2, 1.1, 0.4), "dark_brick")
+	_gaze(a, "Hole", Vector3(0, 4.4, 45.5), ["A lit room up there. Nobody in it."], 1.2, 5.0)
+	for z in [50.0, 41.0, 33.0, 25.0]:
+		_prop(a, "lamp", Vector3(0, 4, z), 0, {"length": 0.6, "light_energy": 3.0, "light_range": 8.0})
+	for p in [Vector3(1.3, 4, 48), Vector3(-1.3, 4, 38), Vector3(1.3, 4, 29)]:
+		_prop(a, "figure", p, p.z, {"length": 0.5})
+	# The way in heals over behind you.
+	var past := _area(Area3D.new(), a, "PastTheDoor", Vector3(0, 1.5, 47), Vector3(4, 3, 1))
+	past.monitorable = false
+	var back := _swap(a, "WayIn", Vector3(0, 0, 56), ["Door", "Healed"])
+	_block(back.get_node("Door"), "Wall", Vector3(0, 2, 0.2), Vector3(4.8, 4, 0.4), "plate", 0.3, 0.8)
+	_block(back.get_node("Door"), "Door", Vector3(0, 1.4, -0.03), Vector3(1.6, 2.8, 0.08), "rust", 0, 0, false)
+	_block(back.get_node("Healed"), "Wall", Vector3(0, 2, 0.2), Vector3(4.8, 4, 0.4), "flesh", 1.6, 1.0)
+	back.armed_by = past
+	back.jolt = 0.2
+	back.lines = PackedStringArray(["Don't bother turning round."])
+	var focus := Marker3D.new()
+	focus.position = Vector3(0, 1.6, 20)
+	_own(a, focus, "FarDoor")
+	_dolly(a, "Stretch", Vector3(0, 2, 42), Vector3(4, 4, 16), focus, 0.85)
+	_warp(a, "Queue", Vector3(0, 2, 38), Vector3(4, 4, 35), 0.12, 0.0, 0.004, 0.15)
+	return _fight(a, "IntakeFight", ["believer", "believer", "frenzied"], [Vector3(-1, 0, 24), Vector3(1, 0, 25.5), Vector3(0, 0, 27)],
+		Vector3(0, 1.5, 32.5), Vector3(4, 3, 1.5), [], [hub_door], 0)
+
+
+# 2. The cold store. Every time you look away, the far wall is further off.
+func _abattoir_cold() -> PowerSwitch:
+	var c := _group("ColdStore")
+	_block(c, "Floor", Vector3(-15.2, -0.25, -6), Vector3(3.6, 0.5, 3.8), "floor")
+	_block(c, "Roof", Vector3(-15.2, 3.4, -6), Vector3(3.6, 0.4, 3.8), "plate")
+	for s in [-1, 1]:
+		_block(c, "Side", Vector3(-15.2, 1.6, -6 + s * 1.7), Vector3(3.6, 3.2, 0.4), "plate")
+	_room(c, Vector3(-39, 0, -6), Vector3(44, 5, 12), "plate", "floor", "plate", {"e": [0, 3.0, 3.2]}, 0.3, 0.5)
+	var walls := [-27.0, -35.0, -43.0, -51.0]
+	var far := _swap(c, "FarWall", Vector3.ZERO, ["V0", "V1", "V2", "V3", "Gone"])
+	for i in walls.size():
+		_block(far.get_node("V%d" % i), "Wall", Vector3(walls[i], 2.5, -6), Vector3(0.4, 5, 12), "plate", 0.8, 0.5)
+	far.armed_by = _area(Area3D.new(), c, "ColdIn", Vector3(-19, 1.5, -6), Vector3(2, 3, 12))
+	far.armed_by.monitorable = false
+	far.once_per_visit = false
+	far.jolt = 0.12
+	far.lines = PackedStringArray(["It was shorter a moment ago.", "", "Further every time you look away."])
+	var k := 0
+	for x in range(-195, -600, -25):
+		var at := x * 0.1
+		if walls.any(func(w): return absf(w - at) < 0.9):
+			continue
+		for z in [-9.5, -2.5]:
+			_prop(c, ["hog", "side", "hog", "figure"][k % 4], Vector3(at, 5, z), k * 1.3, {"length": 1.0})
+			k += 1
+	for x in [-21.0, -31.0, -39.0, -47.0, -55.0]:
+		_lamp(c, Vector3(x, 4.4, -6), Color(0.55, 0.7, 1.0), 2.4, 9.0)
+	_say(c, "Breath", Vector3(-21, 1.5, -6), Vector3(1, 3, 12), ["Something is breathing behind you."])
+	var fight := _fight(c, "ColdFight", ["frenzied", "believer", "frenzied", "believer", "fast"],
+		[Vector3(-50, 0, -6), Vector3(-41, 0, -4), Vector3(-33, 0, -8), Vector3(-25, 0, -6), Vector3(-45, 0, -8)], Vector3.ZERO, Vector3.ZERO, [], [], 1)
+	fight.lines = PackedStringArray(["Some of the meat was still standing."])
+	return _switch(c, "ColdSwitch", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-60.98, 1.3, -6)), fight)
+
+
+# 3. The boiler: a drum you walk all the way round the inside of, a fire hanging in the middle.
+func _abattoir_boiler() -> PowerSwitch:
+	var bo := _group("Boiler")
+	_block(bo, "Floor", Vector3(19.7, -0.25, -6), Vector3(12.6, 0.5, 3.8), "floor")
+	_block(bo, "Roof", Vector3(19.7, 3.4, -6), Vector3(12.6, 0.4, 3.8), "plate")
+	for s in [-1, 1]:
+		_block(bo, "Side", Vector3(19.7, 1.6, -6 + s * 1.7), Vector3(12.6, 3.2, 0.4), "plate", 0.2, 0.5)
+		_block(bo, "Pipe", Vector3(19.7, 2.9, -6 + s * 1.2), Vector3(12.6, 0.22, 0.22), "steel", 0, 0, false)
+	var c := Vector3(33, 7, -6)
+	var r := 7.0
+	for k in 24:
+		var a := k * TAU / 24.0
+		var d := Vector3(0, -cos(a), sin(a))
+		_block(bo, "Ring", c + d * (r + 0.2), Vector3(14, 0.4, 1.95), "plate" if k % 2 else "rust", 0.2, 0.4).rotation.x = -a
+	for k in 4:
+		var a := (k + 0.5) * TAU / 4.0
+		_block(bo, "Pipe", c + Vector3(0, -cos(a), sin(a)) * (r - 0.2), Vector3(14, 0.3, 0.3), "steel", 0, 0, false).rotation.x = -a
+	_sheet(bo, "WestCap", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(26, 7, -6)), Vector2(15.4, 15.4), [Rect2(-1.5, -7, 3, 3.2)], "rust")
+	_block(bo, "EastCap", Vector3(40.2, 7, -6), Vector3(0.4, 15.4, 15.4), "rust")
+	for p in [[60.0, 28.5], [120.0, 37.5], [180.0, 29.0], [240.0, 36.0], [300.0, 30.5]]:
+		var a := deg_to_rad(p[0])
+		var n := Node3D.new()
+		n.position = Vector3(p[1], c.y, c.z) + Vector3(0, -cos(a), sin(a)) * r
+		n.rotation.x = -a
+		_own(bo, n, "Stand")
+		_prop(n, "barrel", Vector3.ZERO)
+	_block(bo, "Heart", c, Vector3(1.2, 1.2, 1.2), "hellfire", 0, 0, false)
+	_lamp(bo, c, Color(1.0, 0.4, 0.2), 4.0, 14.0)
+	var drum := _gravity(bo, "Drum", c, Vector3(14, 13.6, 14), Vector3(0, 0, -PI * 0.5))
+	drum.mode = GravityZone.Mode.CYLINDER
+	_warp(bo, "Heat", c, Vector3(14, 14, 14), 0.3, 0.0, 0.006, 0.0, 9.0)
+	_say(bo, "Round", Vector3(27.5, 1.5, -6), Vector3(1, 3, 3), ["The floor goes all the way round."])
+	var fight := _fight(bo, "BoilerFight", ["fast", "fast", "bloated", "believer"],
+		[Vector3(16, 0, -6), Vector3(19, 0, -6), Vector3(22, 0, -6), Vector3(24.5, 0, -6)], Vector3.ZERO, Vector3.ZERO, [], [], 1)
+	fight.lines = PackedStringArray(["They heard that."])
+	var up := Basis(Vector3(0, 0, -1), Vector3(0, -1, 0), Vector3(-1, 0, 0))     # on the end wall, for someone upside down
+	return _switch(bo, "BoilerSwitch", Transform3D(up, Vector3(39.98, 12.7, -6)), fight)
+
+
+# 4. The sorting room: the switch is high on the far wall. The floor will not take you there; the
+# near wall and the ceiling will.
+func _abattoir_sorting() -> PowerSwitch:
+	var so := _group("Sorting")
+	_block(so, "Floor", Vector3(-8, -0.25, -21.6), Vector3(3.8, 0.5, 2.4), "floor")
+	_block(so, "Roof", Vector3(-8, 3.4, -21.6), Vector3(3.8, 0.4, 2.4), "plate")
+	for s in [-1, 1]:
+		_block(so, "Side", Vector3(-8 + s * 1.7, 1.6, -21.6), Vector3(0.4, 3.2, 2.4), "plate")
+	var cz := -28.8
+	_room(so, Vector3(-8, 0, cz), Vector3(12, 16, 12), "plate", "floor", "plate", {"s": [0, 3.0, 3.2]}, 0.5, 0.6)
+	_gzone(so, "OnFloor", Vector3(-8, 1.3, cz), Vector3(12, 2.6, 12), Vector3.ZERO)
+	_gzone(so, "OnWest", Vector3(-12.7, 8, cz), Vector3(2.6, 16, 12), Vector3(0, 0, -PI * 0.5))
+	_gzone(so, "OnCeiling", Vector3(-8, 14.7, cz), Vector3(12, 2.6, 12), Vector3(0, 0, PI))
+	_gzone(so, "OnEast", Vector3(-3.3, 11, cz), Vector3(2.6, 10, 12), Vector3(0, 0, PI * 0.5))
+	# A trail of meat the long way round.
+	_block(so, "Trail", Vector3(-11, 0.02, cz), Vector3(6, 0.06, 1.6), "flesh", 0, 0, false)
+	_block(so, "Trail", Vector3(-13.97, 8, cz), Vector3(0.06, 16, 1.6), "flesh", 0, 0, false)
+	_block(so, "Trail", Vector3(-8, 15.97, cz), Vector3(12, 0.06, 1.6), "flesh", 0, 0, false)
+	_block(so, "Trail", Vector3(-2.03, 12.5, cz), Vector3(0.06, 7, 1.6), "flesh", 0, 0, false)
+	for p in [Vector3(-11.5, 5, -34.77), Vector3(-5, 9, -34.77), Vector3(-10, 12.5, -34.77), Vector3(-4, 3.5, -34.77)]:
+		_block(so, "Chute", p, Vector3(1.6, 1.6, 0.06), "black", 0, 0, false)
+	_eyes(so, Vector3(-8, 9, -34.7), 0.0, Vector2(10, 12), 28, 0.25, 3)
+	_lamp(so, Vector3(-8, 4, cz), Color(1.0, 0.6, 0.4), 3.0, 11.0)
+	_lamp(so, Vector3(-8, 12, cz), Color(1.0, 0.6, 0.4), 3.0, 11.0)
+	_say(so, "LongWay", Vector3(-8, 1.5, -23.6), Vector3(3, 3, 1), ["The switch is on the far wall. Go the long way round."])
+	var fight := _fight(so, "SortFight", ["ranged", "ranged", "fast", "believer"],
+		[Vector3(-11.4, 4.33, 6), Vector3(11.4, 4.33, -2), Vector3(0, 0, 8), Vector3(-6, 0, 10)], Vector3.ZERO, Vector3.ZERO, [], [], 1)
+	fight.lines = PackedStringArray(["Something came in after you."])
+	return _switch(so, "SortSwitch", Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-2.02, 9, cz)), fight)
+
+
+# 5. The workshop, where guards are made: the big fight, with a window that shows it from above.
+func _abattoir_workshop(door: KitDoor) -> Encounter:
+	var w := _group("Workshop")
+	_block(w, "Floor", Vector3(8, -0.25, -21.8), Vector3(3.8, 0.5, 2.8), "floor")
+	_block(w, "Roof", Vector3(8, 3.4, -21.8), Vector3(3.8, 0.4, 2.8), "plate")
+	for s in [-1, 1]:
+		_block(w, "Side", Vector3(8 + s * 1.7, 1.6, -21.8), Vector3(0.4, 3.2, 2.8), "plate")
+	_room(w, Vector3(16, 0, -35.2), Vector3(28, 9, 24), "plate", "floor", "plate", {"s": [-8, 3.0, 3.2]}, 0.2, 0.8)
+	for p in [Vector3(8, 0, -30), Vector3(24, 0, -30), Vector3(10, 0, -40), Vector3(22, 0, -40), Vector3(16, 0, -35)]:
+		_block(w, "Bench", p + Vector3(0, 0.5, 0), Vector3(3.2, 1.0, 1.2), "steel")
+		_block(w, "Top", p + Vector3(0, 1.04, 0), Vector3(3.4, 0.08, 1.4), "rust", 0, 1.0)
+	for p in [Vector3(5, 0, -44), Vector3(27, 0, -44), Vector3(5, 0, -27), Vector3(27, 0, -27)]:
+		_block(w, "Machine", p + Vector3(0, 1.3, 0), Vector3(2.4, 2.6, 2.4), "rust", 0.3, 1.0)
+	for p in [Vector3(12, 9, -33), Vector3(20, 9, -37), Vector3(16, 9, -28), Vector3(9, 9, -36), Vector3(23, 9, -34)]:
+		_prop(w, "figure", p, p.x, {"length": 1.2})
+	for p in [Vector3(9, 9, -29), Vector3(23, 9, -29), Vector3(9, 9, -41), Vector3(23, 9, -41)]:
+		_prop(w, "lamp", p, 0, {"length": 1.0, "light_energy": 6.0, "light_range": 14.0})
+	# The window: the workshop seen from above, live, you in it.
+	_block(w, "FrameTop", Vector3(16, 7.7, -47.1), Vector3(12.8, 0.4, 0.2), "steel")
+	_block(w, "FrameFoot", Vector3(16, 1.3, -47.1), Vector3(12.8, 0.4, 0.2), "steel")
+	for s in [-1, 1]:
+		_block(w, "FrameSide", Vector3(16 + s * 6.2, 4.5, -47.1), Vector3(0.4, 6.8, 0.2), "steel")
+	var eye := Marker3D.new()
+	eye.transform = Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0)) * Basis.from_scale(Vector3.ONE * 2.8), Vector3(16, 8.6, -35.2))
+	_own(w, eye, "MonitorEye")
+	var screen := _portal(w, "Monitor", Vector3(16, 1.5, -47.15), 0.0, Vector2(12, 6))
+	screen.traversable = false
+	screen.target = eye
+	_gaze(w, "Watching", Vector3(16, 4.5, -47), ["It watches you here too."], 3.0, 30.0)
+	var spots := [Vector3(6, 0, -45), Vector3(26, 0, -45), Vector3(16, 0, -46), Vector3(4, 0, -34), Vector3(28, 0, -34), Vector3(16, 0, -38)]
+	var w1 := _fight(w, "Work1", ["believer", "fast", "ranged", "frenzied", "believer", "bloated"], spots,
+		Vector3(16, 1.5, -26), Vector3(28, 3, 2), [door], [], 0)
+	w1.lines = PackedStringArray(["This is where they make guards."])
+	var w2 := _fight(w, "Work2", ["fast", "fast", "ranged", "bound", "frenzied", "ranged"], spots, Vector3.ZERO, Vector3.ZERO, [door], [], 1)
+	var w3 := _fight(w, "Work3", ["choirmaster", "bloated", "ranged", "frenzied", "fast", "believer", "bound"], spots, Vector3.ZERO, Vector3.ZERO, [door], [], 2)
+	w3.lines = PackedStringArray(["The last of the shift."])
+	for pair in [[w1, w2], [w2, w3]]:
+		pair[1].after = pair[0]
+		pair[1].first_delay = 1.5
+		pair[0].cleared.connect(pair[1].start, CONNECT_PERSIST)
+	return w3
+
+
+# 6. Back over the intake, upside down: you walk its ceiling, and the guards' barracks hang over you.
+func _abattoir_upside(h: float, after: Encounter) -> void:
+	var u := _group("Upside")
+	_block(u, "Ground", Vector3(0, 5.75, 32.2), Vector3(10.8, 0.5, 23.6), "floor")
+	_block(u, "Ground", Vector3(0, 5.75, 51.7), Vector3(10.8, 0.5, 9.4), "floor")
+	for s in [-1, 1]:
+		_block(u, "Ground", Vector3(s * 3.3, 5.75, 45.5), Vector3(4.2, 0.5, 3.0), "floor")
+		_block(u, "Wall", Vector3(s * 5.2, 9.95, 38.4), Vector3(0.4, 8.9, 36), "plate", 0.4, 0.6)
+	_block(u, "Top", Vector3(0, h + 0.2, 38.4), Vector3(10.8, 0.4, 36), "plate", 0.2, 0.4)
+	_block(u, "End", Vector3(0, 9.95, 56.2), Vector3(10.8, 8.9, 0.4), "plate", 0.4, 0.6)
+	_block(u, "ExitDark", Vector3(0, h - 1.5, 55.95), Vector3(2.4, 3.0, 0.1), "black", 0, 0, false)
+	for s in [-1, 1]:
+		_block(u, "ExitSide", Vector3(s * 1.35, h - 1.5, 55.9), Vector3(0.3, 3.0, 0.2), "wood")
+	_block(u, "ExitHead", Vector3(0, h - 3.1, 55.9), Vector3(3.0, 0.3, 0.2), "wood")
+	for z in [24.0, 28.0, 32.0, 36.0, 40.0, 50.0, 54.0]:
+		_prop(u, "bed", Vector3(-4, 6, z), FACE_E)
+		_prop(u, "bed", Vector3(4, 6, z), FACE_W)
+	for z in [30.0, 52.0]:
+		_prop(u, "table", Vector3(0, 6, z))
+		_prop(u, "chair", Vector3(-1.2, 6, z), FACE_E)
+		_prop(u, "chair", Vector3(1.2, 6, z), FACE_W)
+		_prop(u, "candle", Vector3(0, 6.86, z), 0, {"light_energy": 2.0, "light_range": 7.0})
+	for z in [26.0, 38.0, 50.0]:
+		_prop(u, "lamp", Vector3(0, h, z), 0, {"length": 1.4, "light_energy": 3.0, "light_range": 10.0})
+	var zone := _gzone(u, "UpsideDown", Vector3(0, h - 1.3, 38.2), Vector3(10, 2.6, 36), Vector3(0, 0, PI))
+	zone.after = after
+	var focus := Marker3D.new()
+	focus.position = Vector3(0, h - 1.4, 56)
+	_own(u, focus, "ExitSpot")
+	_dolly(u, "Rush", Vector3(0, h - 1.3, 40), Vector3(10, 2.6, 28), focus, -0.6)
+	_warp(u, "Sick", Vector3(0, 12, 38), Vector3(10, 4, 36), 0.25, 0.15, 0.01, 0.12)
+	_gaze(u, "WayIn", Vector3(0, 6, 45.5), ["That is where you came in. Nobody ever looks up."], 1.2, 9.0)
+	var fight := _fight(u, "Barracks", ["ranged", "ranged", "ranged", "choirmaster"],
+		[Vector3(-2, 6, 38), Vector3(2.5, 6, 49), Vector3(-2.5, 6, 42), Vector3(1.5, 6, 34)],
+		Vector3(0, h - 1.3, 26), Vector3(10, 2.6, 1.5), [], [], 1)
+	fight.lines = PackedStringArray(["Back over the way you came in."])
+	var x := _exit(u, Vector3(0, h - 1.4, 55.3), Vector3(2.8, 2.6, 1.0), "abattoir", ["Above the slaughterhouse there is a house. Clean windows. A fire in the grate.", "You are expected."])
+	x.after = fight
 
 
 # Nothing to fight. Every room is wrong in its own way.
@@ -1128,6 +1416,49 @@ func _fight(g: Node, nm: String, who: Array, where: Array, at: Vector3, area: Ve
 		a.monitorable = false
 		e.trigger = a
 	return e
+
+
+# A GravityZone given as a box in the world: `turn` makes its +Y the new up.
+func _gzone(g: Node, nm: String, at: Vector3, world_size: Vector3, turn: Vector3) -> GravityZone:
+	var b := Basis.from_euler(turn)
+	var local := (b.inverse() * world_size).abs()
+	return _gravity(g, nm, at, local, turn)
+
+
+func _warp(g: Node, nm: String, at: Vector3, size: Vector3, warp: float, swirl: float, split: float, breathe: float, reach := 0.0) -> WarpZone:
+	var z := _area(WarpZone.new(), g, nm, at, size) as WarpZone
+	z.warp = warp
+	z.swirl = swirl
+	z.split = split
+	z.breathe = breathe
+	z.reach = reach
+	return z
+
+
+func _dolly(g: Node, nm: String, at: Vector3, size: Vector3, focus: Node3D, strength: float) -> DollyZone:
+	var z := _area(DollyZone.new(), g, nm, at, size) as DollyZone
+	z.focus = focus
+	z.strength = strength
+	return z
+
+
+# An UnseenSwap with an empty Node3D for each version, to fill in.
+func _swap(g: Node, nm: String, at: Vector3, versions: Array) -> UnseenSwap:
+	var s := UnseenSwap.new()
+	s.position = at
+	s.bounds = AABB()
+	_own(g, s, nm)
+	for v in versions:
+		_own(s, Node3D.new(), v)
+	return s
+
+
+func _switch(g: Node, nm: String, xf: Transform3D, starts: Encounter) -> PowerSwitch:
+	var s := PowerSwitch.new()
+	s.transform = xf
+	s.starts = starts
+	_own(g, s, nm)
+	return s
 
 
 func _save(id: String) -> void:
