@@ -394,8 +394,24 @@ func _mansion() -> void:
 		t += get_physics_process_delta_time()
 	_check("looked at, she lets go (%.0f s)" % t, w.state == WifeScene.State.GONE, "round %d" % w.round_no)
 	await _frames(330)
-	await _route([Vector3(0, 1, -74)])
-	await _go(Vector3(0, 1, -78), 5.0, func(): return level.leaving)
+	await _route([Vector3(0, 1, -74), Vector3(0, 1, -80), Vector3(0, 1, -87.5)])
+	_check("through the vestibule into the dining room", player.global_position.z < -85.0, str(player.global_position))
+	# Look at the portraits; every time, more of them sit down behind you.
+	var guests: UnseenSwap = level.find_child("Guests", true, false)
+	var look := func(stand: Vector3, at: Vector3) -> void:
+		await _route([stand])
+		await _stare(at, 3.0)
+	await look.call(Vector3(4.6, 1, -94.6), Vector3(5.96, 2.2, -94.6))
+	_check("someone sat down while you looked at the Hostess", guests.state == 1, str(guests.state))
+	await _route([Vector3(4.5, 1, -87.5), Vector3(-4.5, 1, -87.5)])
+	await look.call(Vector3(-4.6, 1, -106.6), Vector3(-5.96, 2.2, -106.6))
+	await _route([Vector3(-4.5, 1, -87.5), Vector3(4.5, 1, -87.5)])
+	await look.call(Vector3(4.6, 1, -102.6), Vector3(5.96, 2.2, -102.6))
+	_check("every place is taken", guests.state == 3, str(guests.state))
+	await _won("Supper")
+	_check("the back door is open", level.find_child("BackDoor", true, false).is_open)
+	await _route([Vector3(4.5, 1, -110), Vector3(2.0, 1, -115.4), Vector3(0, 1, -115.6)])
+	await _go(Vector3(0, 1, -119), 5.0, func(): return level.leaving)
 
 
 func _breach() -> void:
