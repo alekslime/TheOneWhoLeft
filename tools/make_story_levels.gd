@@ -107,6 +107,7 @@ func _cellar() -> void:
 	var loop := _loop(d, "Loop", Vector3(5, -drop * 3 + 1.2, -40.4 - run * 3), Vector3(5, -drop + 1.2, -40.4 - run), Vector3(3, 6, 0.3), 3,
 		["The same step, worn in the same place.", "You could go back up and hide. You have tried hiding.", "Keep going. The Wheel is at the far end of this."])
 	loop.max_loops = 3
+	loop.jolt = 0.15                 # a shiver each time round: you feel it before you see it
 	var e := _group("Bottom")
 	var by := -drop * 5
 	var bz := -40.4 - run * 5
