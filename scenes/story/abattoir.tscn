@@ -117,7 +117,7 @@ size = Vector3(10, 2.6, 1.5)
 [sub_resource type="BoxShape3D" id="BoxShape3D_r3keo"]
 size = Vector3(2.8, 2.6, 1)
 
-[node name="Level" type="Node3D" unique_id=887932385]
+[node name="Level" type="Node3D" unique_id=195490980]
 script = ExtResource("1_oyfut")
 title = "THE ABATTOIR"
 opening = PackedStringArray("Prisoners go in. Guards come out.")
@@ -141,14 +141,14 @@ script = ExtResource("8_uelwj")
 [node name="DeathScreenOverlay" type="CanvasLayer" parent="." unique_id=2101101841 groups=["death_overlay"] instance=ExtResource("9_2varb")]
 script = ExtResource("10_q8c74")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1121249056]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=769406021]
 environment = SubResource("Environment_3v6gh")
 
-[node name="KillingFloor" type="Node3D" parent="." unique_id=1462577295]
+[node name="KillingFloor" type="Node3D" parent="." unique_id=1970023918]
 
-[node name="Shell" type="Node3D" parent="KillingFloor" unique_id=1372792023]
+[node name="Shell" type="Node3D" parent="KillingFloor" unique_id=964597298]
 
-[node name="Trim" type="Node3D" parent="KillingFloor/Shell" unique_id=689631490]
+[node name="Trim" type="Node3D" parent="KillingFloor/Shell" unique_id=1613296765]
 script = ExtResource("11_mmj4m")
 size = Vector3(26, 14, 40)
 doors = {
@@ -157,14 +157,14 @@ doors = {
 }
 style = "steel"
 
-[node name="Floor" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=2101099390]
+[node name="Floor" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=203345313]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 script = ExtResource("12_t72cb")
 size = Vector3(26.8, 0.5, 40.8)
 surface = "floor"
 blood = 1.0
 
-[node name="Ceiling" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=962430187]
+[node name="Ceiling" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=106330762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.2, 0)
 script = ExtResource("12_t72cb")
 size = Vector3(26.8, 0.4, 40.8)
@@ -172,7 +172,7 @@ surface = "plate"
 flesh = 0.6
 blood = 1.0
 
-[node name="WallEa" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=1443202578]
+[node name="WallEa" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=1121351907]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 7, -13.75)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 14, 12.5)
@@ -181,7 +181,7 @@ flesh = 0.6
 blood = 1.0
 wall_height = 14.0
 
-[node name="WallEb" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=463787705]
+[node name="WallEb" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=1980694116]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 7, 7.75)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 14, 24.5)
@@ -190,7 +190,7 @@ flesh = 0.6
 blood = 1.0
 wall_height = 14.0
 
-[node name="WallEtop" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=486395578]
+[node name="WallEtop" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=225919522]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 8.6, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 10.8, 3)
@@ -200,7 +200,7 @@ blood = 1.0
 above_floor = 3.2
 wall_height = 14.0
 
-[node name="WallWa" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=1737765439]
+[node name="WallWa" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=941632556]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 7, -13.75)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 14, 12.5)
@@ -209,7 +209,7 @@ flesh = 0.6
 blood = 1.0
 wall_height = 14.0
 
-[node name="WallWb" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=1096548869]
+[node name="WallWb" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=108144325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 7, 7.75)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 14, 24.5)
@@ -218,7 +218,7 @@ flesh = 0.6
 blood = 1.0
 wall_height = 14.0
 
-[node name="WallWtop" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=1420897459]
+[node name="WallWtop" type="StaticBody3D" parent="KillingFloor/Shell" unique_id=971098611]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 8.6, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 10.8, 3)
@@ -228,10 +228,10 @@ blood = 1.0
 above_floor = 3.2
 wall_height = 14.0
 
-[node name="WallN" type="Node3D" parent="KillingFloor" unique_id=2089937856]
+[node name="WallN" type="Node3D" parent="KillingFloor" unique_id=1330086158]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -20)
 
-[node name="Part" type="StaticBody3D" parent="KillingFloor/WallN" unique_id=1219047243]
+[node name="Part" type="StaticBody3D" parent="KillingFloor/WallN" unique_id=213050329]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, -5.4, -0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(3.8999996, 3.2, 0.4)
@@ -240,7 +240,7 @@ flesh = 0.6
 blood = 1.0
 wall_height = 14.0
 
-[node name="Part2" type="StaticBody3D" parent="KillingFloor/WallN" unique_id=1150594277]
+[node name="Part2" type="StaticBody3D" parent="KillingFloor/WallN" unique_id=69221848]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.4, -0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(13, 3.2, 0.4)
@@ -249,7 +249,7 @@ flesh = 0.6
 blood = 1.0
 wall_height = 14.0
 
-[node name="Part3" type="StaticBody3D" parent="KillingFloor/WallN" unique_id=26041171]
+[node name="Part3" type="StaticBody3D" parent="KillingFloor/WallN" unique_id=623677787]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.45, -5.4, -0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(3.8999996, 3.2, 0.4)
@@ -258,7 +258,7 @@ flesh = 0.6
 blood = 1.0
 wall_height = 14.0
 
-[node name="Part4" type="StaticBody3D" parent="KillingFloor/WallN" unique_id=1571664859]
+[node name="Part4" type="StaticBody3D" parent="KillingFloor/WallN" unique_id=1872737050]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(26.8, 10.8, 0.4)
@@ -268,10 +268,10 @@ blood = 1.0
 above_floor = 3.2
 wall_height = 14.0
 
-[node name="WallS" type="Node3D" parent="KillingFloor" unique_id=1074531257]
+[node name="WallS" type="Node3D" parent="KillingFloor" unique_id=46665479]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 7, 20)
 
-[node name="Part" type="StaticBody3D" parent="KillingFloor/WallS" unique_id=275629049]
+[node name="Part" type="StaticBody3D" parent="KillingFloor/WallS" unique_id=1516665249]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.45, -5.4, -0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(11.9, 3.2, 0.4)
@@ -280,7 +280,7 @@ flesh = 0.6
 blood = 1.0
 wall_height = 14.0
 
-[node name="Part2" type="StaticBody3D" parent="KillingFloor/WallS" unique_id=1322422500]
+[node name="Part2" type="StaticBody3D" parent="KillingFloor/WallS" unique_id=411209845]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.45, -5.4, -0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(11.9, 3.2, 0.4)
@@ -289,7 +289,7 @@ flesh = 0.6
 blood = 1.0
 wall_height = 14.0
 
-[node name="Part3" type="StaticBody3D" parent="KillingFloor/WallS" unique_id=754495540]
+[node name="Part3" type="StaticBody3D" parent="KillingFloor/WallS" unique_id=64906244]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.100000024, -0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(26.8, 7.8, 0.4)
@@ -299,7 +299,7 @@ blood = 1.0
 above_floor = 3.2
 wall_height = 14.0
 
-[node name="Part4" type="StaticBody3D" parent="KillingFloor/WallS" unique_id=304960891]
+[node name="Part4" type="StaticBody3D" parent="KillingFloor/WallS" unique_id=698244917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5499997, 5.5, -0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(11.7, 3, 0.4)
@@ -309,7 +309,7 @@ blood = 1.0
 above_floor = 11.0
 wall_height = 14.0
 
-[node name="Part5" type="StaticBody3D" parent="KillingFloor/WallS" unique_id=1888120814]
+[node name="Part5" type="StaticBody3D" parent="KillingFloor/WallS" unique_id=2116524325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5499997, 5.5, -0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(11.7, 3, 0.4)
@@ -319,7 +319,7 @@ blood = 1.0
 above_floor = 11.0
 wall_height = 14.0
 
-[node name="Machine" type="StaticBody3D" parent="KillingFloor" unique_id=648505563]
+[node name="Machine" type="StaticBody3D" parent="KillingFloor" unique_id=512485831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1, 6)
 script = ExtResource("12_t72cb")
 size = Vector3(3.2, 2, 1.8)
@@ -327,13 +327,13 @@ surface = "rust"
 flesh = 0.3
 blood = 1.0
 
-[node name="Roller" type="StaticBody3D" parent="KillingFloor" unique_id=1960710600]
+[node name="Roller" type="StaticBody3D" parent="KillingFloor" unique_id=315527120]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.2, 6)
 script = ExtResource("12_t72cb")
 size = Vector3(3.6, 0.35, 0.8)
 surface = "steel"
 
-[node name="Machine2" type="StaticBody3D" parent="KillingFloor" unique_id=949003522]
+[node name="Machine2" type="StaticBody3D" parent="KillingFloor" unique_id=106995437]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1, 2)
 script = ExtResource("12_t72cb")
 size = Vector3(3.2, 2, 1.8)
@@ -341,13 +341,13 @@ surface = "rust"
 flesh = 0.3
 blood = 1.0
 
-[node name="Roller2" type="StaticBody3D" parent="KillingFloor" unique_id=241667426]
+[node name="Roller2" type="StaticBody3D" parent="KillingFloor" unique_id=859066307]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.2, 2)
 script = ExtResource("12_t72cb")
 size = Vector3(3.6, 0.35, 0.8)
 surface = "steel"
 
-[node name="Machine3" type="StaticBody3D" parent="KillingFloor" unique_id=2132925595]
+[node name="Machine3" type="StaticBody3D" parent="KillingFloor" unique_id=231522421]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(3.2, 2, 1.8)
@@ -355,13 +355,13 @@ surface = "rust"
 flesh = 0.3
 blood = 1.0
 
-[node name="Roller3" type="StaticBody3D" parent="KillingFloor" unique_id=1882505024]
+[node name="Roller3" type="StaticBody3D" parent="KillingFloor" unique_id=1788410733]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.2, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(3.6, 0.35, 0.8)
 surface = "steel"
 
-[node name="Machine4" type="StaticBody3D" parent="KillingFloor" unique_id=1740723527]
+[node name="Machine4" type="StaticBody3D" parent="KillingFloor" unique_id=1672091994]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1, -9)
 script = ExtResource("12_t72cb")
 size = Vector3(3.2, 2, 1.8)
@@ -369,13 +369,13 @@ surface = "rust"
 flesh = 0.3
 blood = 1.0
 
-[node name="Roller4" type="StaticBody3D" parent="KillingFloor" unique_id=1364576826]
+[node name="Roller4" type="StaticBody3D" parent="KillingFloor" unique_id=161129413]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.2, -9)
 script = ExtResource("12_t72cb")
 size = Vector3(3.6, 0.35, 0.8)
 surface = "steel"
 
-[node name="Machine5" type="StaticBody3D" parent="KillingFloor" unique_id=1485647695]
+[node name="Machine5" type="StaticBody3D" parent="KillingFloor" unique_id=1290482605]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1)
 script = ExtResource("12_t72cb")
 size = Vector3(3.2, 2, 1.8)
@@ -383,61 +383,61 @@ surface = "rust"
 flesh = 0.3
 blood = 1.0
 
-[node name="Roller5" type="StaticBody3D" parent="KillingFloor" unique_id=1345848936]
+[node name="Roller5" type="StaticBody3D" parent="KillingFloor" unique_id=1349784370]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -1)
 script = ExtResource("12_t72cb")
 size = Vector3(3.6, 0.35, 0.8)
 surface = "steel"
 
-[node name="Catwalk-1" type="StaticBody3D" parent="KillingFloor" unique_id=1760579214]
+[node name="Catwalk-1" type="StaticBody3D" parent="KillingFloor" unique_id=1029404495]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4, 4.2, 2)
 script = ExtResource("12_t72cb")
 size = Vector3(3, 0.25, 24)
 surface = "plate"
 
-[node name="Post" type="StaticBody3D" parent="KillingFloor" unique_id=254330255]
+[node name="Post" type="StaticBody3D" parent="KillingFloor" unique_id=1628124315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1, 2.1, -9)
 script = ExtResource("12_t72cb")
 size = Vector3(0.25, 4.2, 0.25)
 surface = "steel"
 
-[node name="Post2" type="StaticBody3D" parent="KillingFloor" unique_id=281955868]
+[node name="Post2" type="StaticBody3D" parent="KillingFloor" unique_id=1272752543]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1, 2.1, 2)
 script = ExtResource("12_t72cb")
 size = Vector3(0.25, 4.2, 0.25)
 surface = "steel"
 
-[node name="Post3" type="StaticBody3D" parent="KillingFloor" unique_id=2028928638]
+[node name="Post3" type="StaticBody3D" parent="KillingFloor" unique_id=1651407012]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1, 2.1, 13)
 script = ExtResource("12_t72cb")
 size = Vector3(0.25, 4.2, 0.25)
 surface = "steel"
 
-[node name="Catwalk1" type="StaticBody3D" parent="KillingFloor" unique_id=1008269044]
+[node name="Catwalk1" type="StaticBody3D" parent="KillingFloor" unique_id=722238445]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 4.2, 2)
 script = ExtResource("12_t72cb")
 size = Vector3(3, 0.25, 24)
 surface = "plate"
 
-[node name="Post4" type="StaticBody3D" parent="KillingFloor" unique_id=1840814887]
+[node name="Post4" type="StaticBody3D" parent="KillingFloor" unique_id=1783224702]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 2.1, -9)
 script = ExtResource("12_t72cb")
 size = Vector3(0.25, 4.2, 0.25)
 surface = "steel"
 
-[node name="Post5" type="StaticBody3D" parent="KillingFloor" unique_id=1372959694]
+[node name="Post5" type="StaticBody3D" parent="KillingFloor" unique_id=1153398378]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 2.1, 2)
 script = ExtResource("12_t72cb")
 size = Vector3(0.25, 4.2, 0.25)
 surface = "steel"
 
-[node name="Post6" type="StaticBody3D" parent="KillingFloor" unique_id=1957476765]
+[node name="Post6" type="StaticBody3D" parent="KillingFloor" unique_id=1677041242]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 2.1, 13)
 script = ExtResource("12_t72cb")
 size = Vector3(0.25, 4.2, 0.25)
 surface = "steel"
 
-[node name="Lamp" type="Node3D" parent="KillingFloor" unique_id=605421782]
+[node name="Lamp" type="Node3D" parent="KillingFloor" unique_id=1935840012]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 14, 10)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -445,7 +445,7 @@ light_energy = 8.0
 light_range = 18.0
 length = 6.0
 
-[node name="Lamp2" type="Node3D" parent="KillingFloor" unique_id=1859007690]
+[node name="Lamp2" type="Node3D" parent="KillingFloor" unique_id=1854030361]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 14, 10)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -453,7 +453,7 @@ light_energy = 8.0
 light_range = 18.0
 length = 6.0
 
-[node name="Lamp3" type="Node3D" parent="KillingFloor" unique_id=922888936]
+[node name="Lamp3" type="Node3D" parent="KillingFloor" unique_id=509658575]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 14, -4)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -461,7 +461,7 @@ light_energy = 8.0
 light_range = 18.0
 length = 6.0
 
-[node name="Lamp4" type="Node3D" parent="KillingFloor" unique_id=1440509394]
+[node name="Lamp4" type="Node3D" parent="KillingFloor" unique_id=1650389507]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 14, -4)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -469,163 +469,163 @@ light_energy = 8.0
 light_range = 18.0
 length = 6.0
 
-[node name="BeltFloor" type="StaticBody3D" parent="KillingFloor" unique_id=2143995986]
+[node name="BeltFloor" type="StaticBody3D" parent="KillingFloor" unique_id=683394053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -17)
 script = ExtResource("12_t72cb")
 size = Vector3(5, 0.06, 6)
 surface = "flesh"
 solid = false
 
-[node name="BeltWall" type="StaticBody3D" parent="KillingFloor" unique_id=1891533060]
+[node name="BeltWall" type="StaticBody3D" parent="KillingFloor" unique_id=1620276619]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -19.97)
 script = ExtResource("12_t72cb")
 size = Vector3(5, 14, 0.06)
 surface = "flesh"
 solid = false
 
-[node name="BeltCeiling" type="StaticBody3D" parent="KillingFloor" unique_id=1686494382]
+[node name="BeltCeiling" type="StaticBody3D" parent="KillingFloor" unique_id=766462774]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.97, 0)
 script = ExtResource("12_t72cb")
 size = Vector3(5, 0.06, 40)
 surface = "flesh"
 solid = false
 
-[node name="MeatLine" type="Node3D" parent="KillingFloor" unique_id=179036714]
+[node name="MeatLine" type="Node3D" parent="KillingFloor" unique_id=335414416]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 14, 0)
 script = ExtResource("14_3v0wo")
 
-[node name="Hog" type="Node3D" parent="KillingFloor/MeatLine" unique_id=894336490]
+[node name="Hog" type="Node3D" parent="KillingFloor/MeatLine" unique_id=2081165075]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, -18)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 2.4
 
-[node name="Side" type="Node3D" parent="KillingFloor/MeatLine" unique_id=2007471491]
+[node name="Side" type="Node3D" parent="KillingFloor/MeatLine" unique_id=2076459722]
 transform = Transform3D(0.7648422, 0, 0.64421767, 0, 1, 0, -0.64421767, 0, 0.7648422, 1.4, 0, -14)
 script = ExtResource("13_pyq0c")
 kind = "side"
 length = 2.4
 
-[node name="Hog2" type="Node3D" parent="KillingFloor/MeatLine" unique_id=1056676774]
+[node name="Hog2" type="Node3D" parent="KillingFloor/MeatLine" unique_id=980994697]
 transform = Transform3D(0.16996716, 0, 0.98544973, 0, 1, 0, -0.98544973, 0, 0.16996716, -1.4, 0, -10)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 2.4
 
-[node name="Side2" type="Node3D" parent="KillingFloor/MeatLine" unique_id=1727673479]
+[node name="Side2" type="Node3D" parent="KillingFloor/MeatLine" unique_id=741047516]
 transform = Transform3D(-0.50484604, 0, 0.8632094, 0, 1, 0, -0.8632094, 0, -0.50484604, 1.4, 0, -6)
 script = ExtResource("13_pyq0c")
 kind = "side"
 length = 2.4
 
-[node name="Hog3" type="Node3D" parent="KillingFloor/MeatLine" unique_id=995712447]
+[node name="Hog3" type="Node3D" parent="KillingFloor/MeatLine" unique_id=124478262]
 transform = Transform3D(-0.9422223, 0, 0.3349882, 0, 1, 0, -0.3349882, 0, -0.9422223, -1.4, 0, -2)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 2.4
 
-[node name="Side3" type="Node3D" parent="KillingFloor/MeatLine" unique_id=731570778]
+[node name="Side3" type="Node3D" parent="KillingFloor/MeatLine" unique_id=1292443433]
 transform = Transform3D(-0.9364567, 0, -0.35078323, 0, 1, 0, 0.35078323, 0, -0.9364567, 1.4, 0, 2)
 script = ExtResource("13_pyq0c")
 kind = "side"
 length = 2.4
 
-[node name="Hog4" type="Node3D" parent="KillingFloor/MeatLine" unique_id=1200449324]
+[node name="Hog4" type="Node3D" parent="KillingFloor/MeatLine" unique_id=1338315417]
 transform = Transform3D(-0.490261, 0, -0.87157565, 0, 1, 0, 0.87157565, 0, -0.490261, -1.4, 0, 6)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 2.4
 
-[node name="Side4" type="Node3D" parent="KillingFloor/MeatLine" unique_id=587135664]
+[node name="Side4" type="Node3D" parent="KillingFloor/MeatLine" unique_id=1810436483]
 transform = Transform3D(0.18651247, 0, -0.9824526, 0, 1, 0, 0.9824526, 0, 0.18651247, 1.4, 0, 10)
 script = ExtResource("13_pyq0c")
 kind = "side"
 length = 2.4
 
-[node name="Hog5" type="Node3D" parent="KillingFloor/MeatLine" unique_id=1364410959]
+[node name="Hog5" type="Node3D" parent="KillingFloor/MeatLine" unique_id=1824367295]
 transform = Transform3D(0.7755658, 0, -0.6312667, 0, 1, 0, 0.6312667, 0, 0.7755658, -1.4, 0, 14)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 2.4
 
-[node name="Side5" type="Node3D" parent="KillingFloor/MeatLine" unique_id=1107272596]
+[node name="Side5" type="Node3D" parent="KillingFloor/MeatLine" unique_id=1804032252]
 transform = Transform3D(0.9998586, 0, 0.01681409, 0, 1, 0, -0.01681409, 0, 0.9998586, 1.4, 0, 18)
 script = ExtResource("13_pyq0c")
 kind = "side"
 length = 2.4
 
-[node name="Light" type="OmniLight3D" parent="KillingFloor" unique_id=2083567140]
+[node name="Light" type="OmniLight3D" parent="KillingFloor" unique_id=1516591538]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -17)
 light_color = Color(1, 0.25, 0.12, 1)
 light_energy = 3.5
 omni_range = 11.0
 
-[node name="Light2" type="OmniLight3D" parent="KillingFloor" unique_id=1849168541]
+[node name="Light2" type="OmniLight3D" parent="KillingFloor" unique_id=1920138820]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.4, 18.6)
 light_color = Color(1, 0.85, 0.6, 1)
 light_energy = 3.0
 omni_range = 8.0
 
-[node name="CeilingStairs" type="Node3D" parent="KillingFloor" unique_id=1389567885]
+[node name="CeilingStairs" type="Node3D" parent="KillingFloor" unique_id=333688224]
 transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, 8, 14, 10)
 
-[node name="Stairs" type="StaticBody3D" parent="KillingFloor/CeilingStairs" unique_id=874822446]
+[node name="Stairs" type="StaticBody3D" parent="KillingFloor/CeilingStairs" unique_id=1738379776]
 script = ExtResource("15_llaah")
 run = 5.6
 rise = 2.8
 width = 2.4
 surface = "plate"
 
-[node name="Landing" type="StaticBody3D" parent="KillingFloor/CeilingStairs" unique_id=239643679]
+[node name="Landing" type="StaticBody3D" parent="KillingFloor/CeilingStairs" unique_id=1201650610]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -6.8)
 script = ExtResource("12_t72cb")
 size = Vector3(2.4, 0.5, 2.4)
 surface = "plate"
 
-[node name="NoDoor" type="StaticBody3D" parent="KillingFloor/CeilingStairs" unique_id=420237636]
+[node name="NoDoor" type="StaticBody3D" parent="KillingFloor/CeilingStairs" unique_id=562185558]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, -7.9)
 script = ExtResource("12_t72cb")
 size = Vector3(1.4, 3, 0.2)
 surface = "black"
 
-[node name="Stairs" type="Marker3D" parent="KillingFloor" unique_id=2002603684]
+[node name="Stairs" type="Marker3D" parent="KillingFloor" unique_id=1688522262]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 12, 6)
 script = ExtResource("16_p0fv7")
 lines = PackedStringArray("Stairs, on the ceiling. You have seen them before.")
 size = 1.4
 reach = 16.0
 
-[node name="IntakeDoor" type="StaticBody3D" parent="KillingFloor" unique_id=1728573288]
+[node name="IntakeDoor" type="StaticBody3D" parent="KillingFloor" unique_id=1071000386]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 20.2)
 script = ExtResource("17_y6gx2")
 size = Vector3(3, 3.2, 0.3)
 surface = "rust"
 
-[node name="ColdDoor" type="StaticBody3D" parent="KillingFloor" unique_id=2110603262]
+[node name="ColdDoor" type="StaticBody3D" parent="KillingFloor" unique_id=1398159854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 1.6, -6)
 script = ExtResource("17_y6gx2")
 size = Vector3(0.3, 3.2, 3)
 surface = "rust"
 
-[node name="BoilerDoor" type="StaticBody3D" parent="KillingFloor" unique_id=565469788]
+[node name="BoilerDoor" type="StaticBody3D" parent="KillingFloor" unique_id=285929602]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 1.6, -6)
 script = ExtResource("17_y6gx2")
 size = Vector3(0.3, 3.2, 3)
 surface = "rust"
 
-[node name="SortDoor" type="StaticBody3D" parent="KillingFloor" unique_id=235582893]
+[node name="SortDoor" type="StaticBody3D" parent="KillingFloor" unique_id=1870676903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.6, -20.2)
 script = ExtResource("17_y6gx2")
 size = Vector3(3, 3.2, 0.3)
 surface = "rust"
 
-[node name="WorkDoor" type="StaticBody3D" parent="KillingFloor" unique_id=297008368]
+[node name="WorkDoor" type="StaticBody3D" parent="KillingFloor" unique_id=1504794863]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.6, -20.2)
 script = ExtResource("17_y6gx2")
 size = Vector3(3, 3.2, 0.3)
 surface = "rust"
 
-[node name="FloorFight" type="Node3D" parent="KillingFloor" unique_id=368729153 node_paths=PackedStringArray("trigger", "after", "reward")]
+[node name="FloorFight" type="Node3D" parent="KillingFloor" unique_id=682833841 node_paths=PackedStringArray("trigger", "after", "reward")]
 script = ExtResource("18_rhsge")
 enemies = PackedStringArray("believer", "bloated", "fast", "ranged", "believer", "bloated", "frenzied", "fast")
 trigger = NodePath("Trigger")
@@ -634,88 +634,88 @@ reward = [NodePath("../ColdDoor"), NodePath("../BoilerDoor"), NodePath("../SortD
 lines = PackedStringArray("Three switches. Then the line runs.")
 health_drop = 2
 
-[node name="Spot" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=1376812090]
+[node name="Spot" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=246551458]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -14)
 
-[node name="Spot2" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=392440228]
+[node name="Spot2" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=1563565585]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -14)
 
-[node name="Spot3" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=1864825283]
+[node name="Spot3" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=157156395]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
 
-[node name="Spot4" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=1987841864]
+[node name="Spot4" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=297164314]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)
 
-[node name="Spot5" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=122285330]
+[node name="Spot5" type="Marker3D" parent="KillingFloor/FloorFight" unique_id=1074920852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -3)
 
-[node name="Trigger" type="Area3D" parent="KillingFloor/FloorFight" unique_id=1540740320]
+[node name="Trigger" type="Area3D" parent="KillingFloor/FloorFight" unique_id=1176656756]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 12)
 monitorable = false
 
-[node name="Shape" type="CollisionShape3D" parent="KillingFloor/FloorFight/Trigger" unique_id=1799446497]
+[node name="Shape" type="CollisionShape3D" parent="KillingFloor/FloorFight/Trigger" unique_id=823702900]
 shape = SubResource("BoxShape3D_jaytf")
 
-[node name="UpTheWall" type="Area3D" parent="KillingFloor" unique_id=2097584180 node_paths=PackedStringArray("after")]
+[node name="UpTheWall" type="Area3D" parent="KillingFloor" unique_id=1660305198 node_paths=PackedStringArray("after")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 7, -18.9)
 script = ExtResource("19_huk07")
 after = NodePath("../../Workshop/Work3")
 
-[node name="Shape" type="CollisionShape3D" parent="KillingFloor/UpTheWall" unique_id=2092883302]
+[node name="Shape" type="CollisionShape3D" parent="KillingFloor/UpTheWall" unique_id=1281006026]
 shape = SubResource("BoxShape3D_e6xai")
 
-[node name="OverTheCeiling" type="Area3D" parent="KillingFloor" unique_id=423635766 node_paths=PackedStringArray("after")]
+[node name="OverTheCeiling" type="Area3D" parent="KillingFloor" unique_id=1429776451 node_paths=PackedStringArray("after")]
 transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, 0, 12.7, 0)
 script = ExtResource("19_huk07")
 after = NodePath("../../Workshop/Work3")
 
-[node name="Shape" type="CollisionShape3D" parent="KillingFloor/OverTheCeiling" unique_id=1662935163]
+[node name="Shape" type="CollisionShape3D" parent="KillingFloor/OverTheCeiling" unique_id=697871355]
 shape = SubResource("BoxShape3D_3sdfb")
 
-[node name="Invite" type="Area3D" parent="KillingFloor" unique_id=2056513370 node_paths=PackedStringArray("after")]
+[node name="Invite" type="Area3D" parent="KillingFloor" unique_id=546867284 node_paths=PackedStringArray("after")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -15)
 script = ExtResource("20_05lb4")
 lines = PackedStringArray("The line runs up the wall.", "Follow the meat. The way out is on the ceiling.")
 after = NodePath("../../Workshop/Work3")
 
-[node name="Shape" type="CollisionShape3D" parent="KillingFloor/Invite" unique_id=1558242388]
+[node name="Shape" type="CollisionShape3D" parent="KillingFloor/Invite" unique_id=504362851]
 shape = SubResource("BoxShape3D_w4fco")
 
-[node name="FromBelow" type="Node3D" parent="KillingFloor" unique_id=2083881622 node_paths=PackedStringArray("trigger")]
+[node name="FromBelow" type="Node3D" parent="KillingFloor" unique_id=2081933224 node_paths=PackedStringArray("trigger")]
 script = ExtResource("18_rhsge")
 enemies = PackedStringArray("ranged", "ranged", "choirmaster", "ranged")
 trigger = NodePath("Trigger")
 first_delay = 0.2
 lines = PackedStringArray()
 
-[node name="Spot" type="Marker3D" parent="KillingFloor/FromBelow" unique_id=357693580]
+[node name="Spot" type="Marker3D" parent="KillingFloor/FromBelow" unique_id=1068798536]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 12)
 
-[node name="Spot2" type="Marker3D" parent="KillingFloor/FromBelow" unique_id=780990003]
+[node name="Spot2" type="Marker3D" parent="KillingFloor/FromBelow" unique_id=1919288637]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 12)
 
-[node name="Spot3" type="Marker3D" parent="KillingFloor/FromBelow" unique_id=1352528000]
+[node name="Spot3" type="Marker3D" parent="KillingFloor/FromBelow" unique_id=684350564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
 
-[node name="Spot4" type="Marker3D" parent="KillingFloor/FromBelow" unique_id=809552581]
+[node name="Spot4" type="Marker3D" parent="KillingFloor/FromBelow" unique_id=931210625]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -8)
 
-[node name="Trigger" type="Area3D" parent="KillingFloor/FromBelow" unique_id=1958645054]
+[node name="Trigger" type="Area3D" parent="KillingFloor/FromBelow" unique_id=990163605]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.7, -13)
 monitorable = false
 
-[node name="Shape" type="CollisionShape3D" parent="KillingFloor/FromBelow/Trigger" unique_id=1774233176]
+[node name="Shape" type="CollisionShape3D" parent="KillingFloor/FromBelow/Trigger" unique_id=1177337074]
 shape = SubResource("BoxShape3D_pkc32")
 
-[node name="Upside" type="Area3D" parent="KillingFloor" unique_id=1148499190]
+[node name="Upside" type="Area3D" parent="KillingFloor" unique_id=675045010]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.7, -10)
 script = ExtResource("20_05lb4")
 lines = PackedStringArray("Now they are the ones hanging upside down.")
 
-[node name="Shape" type="CollisionShape3D" parent="KillingFloor/Upside" unique_id=809704201]
+[node name="Shape" type="CollisionShape3D" parent="KillingFloor/Upside" unique_id=988731472]
 shape = SubResource("BoxShape3D_avwsi")
 
-[node name="Breaker" type="Node" parent="KillingFloor" unique_id=1189960805 node_paths=PackedStringArray("switches", "opens", "wakes")]
+[node name="Breaker" type="Node" parent="KillingFloor" unique_id=1483752805 node_paths=PackedStringArray("switches", "opens", "wakes")]
 script = ExtResource("21_i54l7")
 switches = [NodePath("../../ColdStore/ColdSwitch"), NodePath("../../Boiler/BoilerSwitch"), NodePath("../../Sorting/SortSwitch")]
 opens = [NodePath("../WorkDoor")]
@@ -723,16 +723,16 @@ wakes = [NodePath("../MeatLine")]
 lines = PackedStringArray("The line is running. The workshop is open.", "Go and see where guards come from.")
 left_lines = PackedStringArray("One left.", "Two left.")
 
-[node name="Intake" type="Node3D" parent="." unique_id=279861150]
+[node name="Intake" type="Node3D" parent="." unique_id=1877019070]
 
-[node name="Floor" type="StaticBody3D" parent="Intake" unique_id=1168301407]
+[node name="Floor" type="StaticBody3D" parent="Intake" unique_id=1109325377]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 38.2)
 script = ExtResource("12_t72cb")
 size = Vector3(4.8, 0.5, 35.6)
 surface = "floor"
 blood = 0.6
 
-[node name="Wall" type="StaticBody3D" parent="Intake" unique_id=266622190]
+[node name="Wall" type="StaticBody3D" parent="Intake" unique_id=345290190]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 2, 38.2)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 4, 35.6)
@@ -740,70 +740,70 @@ surface = "plate"
 flesh = 0.3
 blood = 0.8
 
-[node name="Rail" type="StaticBody3D" parent="Intake" unique_id=410112714]
+[node name="Rail" type="StaticBody3D" parent="Intake" unique_id=320785627]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 1, 39.2)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 0.07, 30)
 surface = "steel"
 solid = false
 
-[node name="Post" type="StaticBody3D" parent="Intake" unique_id=1112891169]
+[node name="Post" type="StaticBody3D" parent="Intake" unique_id=1899780257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.5, 24)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Post2" type="StaticBody3D" parent="Intake" unique_id=1071317613]
+[node name="Post2" type="StaticBody3D" parent="Intake" unique_id=775711085]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.5, 28)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Post3" type="StaticBody3D" parent="Intake" unique_id=666371499]
+[node name="Post3" type="StaticBody3D" parent="Intake" unique_id=661361606]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.5, 32)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Post4" type="StaticBody3D" parent="Intake" unique_id=1297150329]
+[node name="Post4" type="StaticBody3D" parent="Intake" unique_id=1542674250]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.5, 36)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Post5" type="StaticBody3D" parent="Intake" unique_id=765980585]
+[node name="Post5" type="StaticBody3D" parent="Intake" unique_id=431667809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.5, 40)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Post6" type="StaticBody3D" parent="Intake" unique_id=580252265]
+[node name="Post6" type="StaticBody3D" parent="Intake" unique_id=1948904297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.5, 44)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Post7" type="StaticBody3D" parent="Intake" unique_id=2005728262]
+[node name="Post7" type="StaticBody3D" parent="Intake" unique_id=842925913]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.5, 48)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Post8" type="StaticBody3D" parent="Intake" unique_id=1930582260]
+[node name="Post8" type="StaticBody3D" parent="Intake" unique_id=240365135]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.5, 52)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Wall2" type="StaticBody3D" parent="Intake" unique_id=1517025482]
+[node name="Wall2" type="StaticBody3D" parent="Intake" unique_id=2041517251]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 2, 38.2)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 4, 35.6)
@@ -811,125 +811,125 @@ surface = "plate"
 flesh = 0.3
 blood = 0.8
 
-[node name="Rail2" type="StaticBody3D" parent="Intake" unique_id=1001339560]
+[node name="Rail2" type="StaticBody3D" parent="Intake" unique_id=1030056366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1, 39.2)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 0.07, 30)
 surface = "steel"
 solid = false
 
-[node name="Post9" type="StaticBody3D" parent="Intake" unique_id=1917550226]
+[node name="Post9" type="StaticBody3D" parent="Intake" unique_id=1353791929]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.5, 24)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Post10" type="StaticBody3D" parent="Intake" unique_id=1027057303]
+[node name="Post10" type="StaticBody3D" parent="Intake" unique_id=140258623]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.5, 28)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Post11" type="StaticBody3D" parent="Intake" unique_id=1067035896]
+[node name="Post11" type="StaticBody3D" parent="Intake" unique_id=1629074503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.5, 32)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Post12" type="StaticBody3D" parent="Intake" unique_id=1188190654]
+[node name="Post12" type="StaticBody3D" parent="Intake" unique_id=459367992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.5, 36)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Post13" type="StaticBody3D" parent="Intake" unique_id=511934058]
+[node name="Post13" type="StaticBody3D" parent="Intake" unique_id=89305485]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.5, 40)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Post14" type="StaticBody3D" parent="Intake" unique_id=796255289]
+[node name="Post14" type="StaticBody3D" parent="Intake" unique_id=811530288]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.5, 44)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Post15" type="StaticBody3D" parent="Intake" unique_id=1392272399]
+[node name="Post15" type="StaticBody3D" parent="Intake" unique_id=1474652244]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.5, 48)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Post16" type="StaticBody3D" parent="Intake" unique_id=1790858294]
+[node name="Post16" type="StaticBody3D" parent="Intake" unique_id=2142708763]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.5, 52)
 script = ExtResource("12_t72cb")
 size = Vector3(0.07, 1, 0.07)
 surface = "steel"
 solid = false
 
-[node name="Ceiling" type="StaticBody3D" parent="Intake" unique_id=970901533]
+[node name="Ceiling" type="StaticBody3D" parent="Intake" unique_id=113694033]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 32.2)
 script = ExtResource("12_t72cb")
 size = Vector3(4.8, 0.4, 23.6)
 surface = "plate"
 
-[node name="Ceiling2" type="StaticBody3D" parent="Intake" unique_id=1642725215]
+[node name="Ceiling2" type="StaticBody3D" parent="Intake" unique_id=915488106]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 51.5)
 script = ExtResource("12_t72cb")
 size = Vector3(4.8, 0.4, 9)
 surface = "plate"
 
-[node name="Ceiling3" type="StaticBody3D" parent="Intake" unique_id=587952056]
+[node name="Ceiling3" type="StaticBody3D" parent="Intake" unique_id=1755517131]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 4.2, 45.5)
 script = ExtResource("12_t72cb")
 size = Vector3(1.2, 0.4, 3)
 surface = "plate"
 
-[node name="Shaft" type="StaticBody3D" parent="Intake" unique_id=1443943642]
+[node name="Shaft" type="StaticBody3D" parent="Intake" unique_id=1677566169]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 4.95, 45.5)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 1.1, 3)
 surface = "dark_brick"
 
-[node name="Ceiling4" type="StaticBody3D" parent="Intake" unique_id=3796570]
+[node name="Ceiling4" type="StaticBody3D" parent="Intake" unique_id=1682654241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 4.2, 45.5)
 script = ExtResource("12_t72cb")
 size = Vector3(1.2, 0.4, 3)
 surface = "plate"
 
-[node name="Shaft2" type="StaticBody3D" parent="Intake" unique_id=1797086249]
+[node name="Shaft2" type="StaticBody3D" parent="Intake" unique_id=1497088603]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 4.95, 45.5)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 1.1, 3)
 surface = "dark_brick"
 
-[node name="Shaft3" type="StaticBody3D" parent="Intake" unique_id=2077629483]
+[node name="Shaft3" type="StaticBody3D" parent="Intake" unique_id=1991165776]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.95, 43.8)
 script = ExtResource("12_t72cb")
 size = Vector3(3.2, 1.1, 0.4)
 surface = "dark_brick"
 
-[node name="Shaft4" type="StaticBody3D" parent="Intake" unique_id=765140166]
+[node name="Shaft4" type="StaticBody3D" parent="Intake" unique_id=1989647666]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.95, 47.2)
 script = ExtResource("12_t72cb")
 size = Vector3(3.2, 1.1, 0.4)
 surface = "dark_brick"
 
-[node name="Hole" type="Marker3D" parent="Intake" unique_id=231337507]
+[node name="Hole" type="Marker3D" parent="Intake" unique_id=1937825565]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 45.5)
 script = ExtResource("16_p0fv7")
 lines = PackedStringArray("A lit room up there. Nobody in it.")
 size = 1.2
 reach = 5.0
 
-[node name="Lamp" type="Node3D" parent="Intake" unique_id=1401879211]
+[node name="Lamp" type="Node3D" parent="Intake" unique_id=1793973343]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 50)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -937,7 +937,7 @@ light_energy = 3.0
 light_range = 8.0
 length = 0.6
 
-[node name="Lamp2" type="Node3D" parent="Intake" unique_id=1940167440]
+[node name="Lamp2" type="Node3D" parent="Intake" unique_id=2123664976]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 41)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -945,7 +945,7 @@ light_energy = 3.0
 light_range = 8.0
 length = 0.6
 
-[node name="Lamp3" type="Node3D" parent="Intake" unique_id=489731687]
+[node name="Lamp3" type="Node3D" parent="Intake" unique_id=159595199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 33)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -953,7 +953,7 @@ light_energy = 3.0
 light_range = 8.0
 length = 0.6
 
-[node name="Lamp4" type="Node3D" parent="Intake" unique_id=1622933564]
+[node name="Lamp4" type="Node3D" parent="Intake" unique_id=1619774714]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 25)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -961,32 +961,32 @@ light_energy = 3.0
 light_range = 8.0
 length = 0.6
 
-[node name="Figure" type="Node3D" parent="Intake" unique_id=1260903586]
+[node name="Figure" type="Node3D" parent="Intake" unique_id=530607669]
 transform = Transform3D(-0.64014435, 0, -0.76825464, 0, 1, 0, 0.76825464, 0, -0.64014435, 1.3, 4, 48)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 length = 0.5
 
-[node name="Figure2" type="Node3D" parent="Intake" unique_id=1541868491]
+[node name="Figure2" type="Node3D" parent="Intake" unique_id=2087290391]
 transform = Transform3D(0.95507365, 0, 0.29636857, 0, 1, 0, -0.29636857, 0, 0.95507365, -1.3, 4, 38)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 length = 0.5
 
-[node name="Figure3" type="Node3D" parent="Intake" unique_id=1545607804]
+[node name="Figure3" type="Node3D" parent="Intake" unique_id=926055923]
 transform = Transform3D(-0.74805754, 0, -0.6636339, 0, 1, 0, 0.6636339, 0, -0.74805754, 1.3, 4, 29)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 length = 0.5
 
-[node name="PastTheDoor" type="Area3D" parent="Intake" unique_id=1895727064]
+[node name="PastTheDoor" type="Area3D" parent="Intake" unique_id=558250655]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 47)
 monitorable = false
 
-[node name="Shape" type="CollisionShape3D" parent="Intake/PastTheDoor" unique_id=549473321]
+[node name="Shape" type="CollisionShape3D" parent="Intake/PastTheDoor" unique_id=840574232]
 shape = SubResource("BoxShape3D_etjq4")
 
-[node name="WayIn" type="Node3D" parent="Intake" unique_id=1163465780 node_paths=PackedStringArray("armed_by")]
+[node name="WayIn" type="Node3D" parent="Intake" unique_id=326064877 node_paths=PackedStringArray("armed_by")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 56)
 script = ExtResource("22_pwxey")
 bounds = AABB(0, 0, 0, 0, 0, 0)
@@ -994,9 +994,9 @@ armed_by = NodePath("../PastTheDoor")
 jolt = 0.2
 lines = PackedStringArray("Don\'t bother turning round.")
 
-[node name="Door" type="Node3D" parent="Intake/WayIn" unique_id=963769957]
+[node name="Door" type="Node3D" parent="Intake/WayIn" unique_id=977128113]
 
-[node name="Wall" type="StaticBody3D" parent="Intake/WayIn/Door" unique_id=835115289]
+[node name="Wall" type="StaticBody3D" parent="Intake/WayIn/Door" unique_id=360174041]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(4.8, 4, 0.4)
@@ -1004,16 +1004,16 @@ surface = "plate"
 flesh = 0.3
 blood = 0.8
 
-[node name="Door" type="StaticBody3D" parent="Intake/WayIn/Door" unique_id=1973719601]
+[node name="Door" type="StaticBody3D" parent="Intake/WayIn/Door" unique_id=2143718062]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.03)
 script = ExtResource("12_t72cb")
 size = Vector3(1.6, 2.8, 0.08)
 surface = "rust"
 solid = false
 
-[node name="Healed" type="Node3D" parent="Intake/WayIn" unique_id=51850317]
+[node name="Healed" type="Node3D" parent="Intake/WayIn" unique_id=1269270919]
 
-[node name="Wall" type="StaticBody3D" parent="Intake/WayIn/Healed" unique_id=769533773]
+[node name="Wall" type="StaticBody3D" parent="Intake/WayIn/Healed" unique_id=1441001463]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(4.8, 4, 0.4)
@@ -1021,29 +1021,29 @@ surface = "flesh"
 flesh = 1.6
 blood = 1.0
 
-[node name="FarDoor" type="Marker3D" parent="Intake" unique_id=439540728]
+[node name="FarDoor" type="Marker3D" parent="Intake" unique_id=1633677434]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 20)
 
-[node name="Stretch" type="Area3D" parent="Intake" unique_id=1659874375 node_paths=PackedStringArray("focus")]
+[node name="Stretch" type="Area3D" parent="Intake" unique_id=434033606 node_paths=PackedStringArray("focus")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 42)
 script = ExtResource("23_nwh7f")
 focus = NodePath("../FarDoor")
 strength = 0.85
 
-[node name="Shape" type="CollisionShape3D" parent="Intake/Stretch" unique_id=1669822513]
+[node name="Shape" type="CollisionShape3D" parent="Intake/Stretch" unique_id=535581895]
 shape = SubResource("BoxShape3D_hh7jq")
 
-[node name="Queue" type="Area3D" parent="Intake" unique_id=1497651451]
+[node name="Queue" type="Area3D" parent="Intake" unique_id=966537647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 38)
 script = ExtResource("24_ataxs")
 warp = 0.12
 split = 0.004
 breathe = 0.15
 
-[node name="Shape" type="CollisionShape3D" parent="Intake/Queue" unique_id=1999493334]
+[node name="Shape" type="CollisionShape3D" parent="Intake/Queue" unique_id=479621274]
 shape = SubResource("BoxShape3D_s45u7")
 
-[node name="IntakeFight" type="Node3D" parent="Intake" unique_id=1221951422 node_paths=PackedStringArray("trigger", "reward")]
+[node name="IntakeFight" type="Node3D" parent="Intake" unique_id=2950350 node_paths=PackedStringArray("trigger", "reward")]
 script = ExtResource("18_rhsge")
 enemies = PackedStringArray("believer", "believer", "frenzied")
 trigger = NodePath("Trigger")
@@ -1051,49 +1051,49 @@ reward = [NodePath("../../KillingFloor/IntakeDoor")]
 lines = PackedStringArray()
 health_drop = 0
 
-[node name="Spot" type="Marker3D" parent="Intake/IntakeFight" unique_id=943850097]
+[node name="Spot" type="Marker3D" parent="Intake/IntakeFight" unique_id=1432730229]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 24)
 
-[node name="Spot2" type="Marker3D" parent="Intake/IntakeFight" unique_id=211514006]
+[node name="Spot2" type="Marker3D" parent="Intake/IntakeFight" unique_id=1367884609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 25.5)
 
-[node name="Spot3" type="Marker3D" parent="Intake/IntakeFight" unique_id=584611951]
+[node name="Spot3" type="Marker3D" parent="Intake/IntakeFight" unique_id=1792990220]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 27)
 
-[node name="Trigger" type="Area3D" parent="Intake/IntakeFight" unique_id=1590214126]
+[node name="Trigger" type="Area3D" parent="Intake/IntakeFight" unique_id=1269195123]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 32.5)
 monitorable = false
 
-[node name="Shape" type="CollisionShape3D" parent="Intake/IntakeFight/Trigger" unique_id=1162739925]
+[node name="Shape" type="CollisionShape3D" parent="Intake/IntakeFight/Trigger" unique_id=564507807]
 shape = SubResource("BoxShape3D_4djld")
 
-[node name="ColdStore" type="Node3D" parent="." unique_id=811453999]
+[node name="ColdStore" type="Node3D" parent="." unique_id=101079616]
 
-[node name="Floor" type="StaticBody3D" parent="ColdStore" unique_id=110945992]
+[node name="Floor" type="StaticBody3D" parent="ColdStore" unique_id=1967062727]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, -0.25, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(3.6, 0.5, 3.8)
 surface = "floor"
 
-[node name="Roof" type="StaticBody3D" parent="ColdStore" unique_id=1390321542]
+[node name="Roof" type="StaticBody3D" parent="ColdStore" unique_id=1035929598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 3.4, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(3.6, 0.4, 3.8)
 surface = "plate"
 
-[node name="Side" type="StaticBody3D" parent="ColdStore" unique_id=207535443]
+[node name="Side" type="StaticBody3D" parent="ColdStore" unique_id=696493952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 1.6, -7.7)
 script = ExtResource("12_t72cb")
 size = Vector3(3.6, 3.2, 0.4)
 surface = "plate"
 
-[node name="Side2" type="StaticBody3D" parent="ColdStore" unique_id=35932203]
+[node name="Side2" type="StaticBody3D" parent="ColdStore" unique_id=872019447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 1.6, -4.3)
 script = ExtResource("12_t72cb")
 size = Vector3(3.6, 3.2, 0.4)
 surface = "plate"
 
-[node name="Trim" type="Node3D" parent="ColdStore" unique_id=1597396701]
+[node name="Trim" type="Node3D" parent="ColdStore" unique_id=816327865]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 0, -6)
 script = ExtResource("11_mmj4m")
 size = Vector3(44, 5, 12)
@@ -1102,14 +1102,14 @@ doors = {
 }
 style = "steel"
 
-[node name="Floor2" type="StaticBody3D" parent="ColdStore" unique_id=1559939270]
+[node name="Floor2" type="StaticBody3D" parent="ColdStore" unique_id=679620329]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, -0.25, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(44.8, 0.5, 12.8)
 surface = "floor"
 blood = 0.5
 
-[node name="Ceiling" type="StaticBody3D" parent="ColdStore" unique_id=1798042765]
+[node name="Ceiling" type="StaticBody3D" parent="ColdStore" unique_id=1922454228]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 5.2, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(44.8, 0.4, 12.8)
@@ -1117,7 +1117,7 @@ surface = "plate"
 flesh = 0.3
 blood = 0.5
 
-[node name="WallN" type="StaticBody3D" parent="ColdStore" unique_id=204932566]
+[node name="WallN" type="StaticBody3D" parent="ColdStore" unique_id=1169796297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 2.5, -12.2)
 script = ExtResource("12_t72cb")
 size = Vector3(44.8, 5, 0.4)
@@ -1126,7 +1126,7 @@ flesh = 0.3
 blood = 0.5
 wall_height = 5.0
 
-[node name="WallS" type="StaticBody3D" parent="ColdStore" unique_id=482753443]
+[node name="WallS" type="StaticBody3D" parent="ColdStore" unique_id=417482905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 2.5, 0.19999981)
 script = ExtResource("12_t72cb")
 size = Vector3(44.8, 5, 0.4)
@@ -1135,7 +1135,7 @@ flesh = 0.3
 blood = 0.5
 wall_height = 5.0
 
-[node name="WallEa" type="StaticBody3D" parent="ColdStore" unique_id=1701034001]
+[node name="WallEa" type="StaticBody3D" parent="ColdStore" unique_id=35285136]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 2.5, -9.75)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 5, 4.5)
@@ -1144,7 +1144,7 @@ flesh = 0.3
 blood = 0.5
 wall_height = 5.0
 
-[node name="WallEb" type="StaticBody3D" parent="ColdStore" unique_id=1068140579]
+[node name="WallEb" type="StaticBody3D" parent="ColdStore" unique_id=694969440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 2.5, -2.25)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 5, 4.5)
@@ -1153,7 +1153,7 @@ flesh = 0.3
 blood = 0.5
 wall_height = 5.0
 
-[node name="WallEtop" type="StaticBody3D" parent="ColdStore" unique_id=19768349]
+[node name="WallEtop" type="StaticBody3D" parent="ColdStore" unique_id=1321033009]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 4.1, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 1.8, 3)
@@ -1163,7 +1163,7 @@ blood = 0.5
 above_floor = 3.2
 wall_height = 5.0
 
-[node name="WallW" type="StaticBody3D" parent="ColdStore" unique_id=279573386]
+[node name="WallW" type="StaticBody3D" parent="ColdStore" unique_id=1665690298]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.2, 2.5, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 5, 12)
@@ -1172,7 +1172,7 @@ flesh = 0.3
 blood = 0.5
 wall_height = 5.0
 
-[node name="FarWall" type="Node3D" parent="ColdStore" unique_id=2127506626 node_paths=PackedStringArray("armed_by")]
+[node name="FarWall" type="Node3D" parent="ColdStore" unique_id=610855155 node_paths=PackedStringArray("armed_by")]
 script = ExtResource("22_pwxey")
 bounds = AABB(0, 0, 0, 0, 0, 0)
 armed_by = NodePath("../ColdIn")
@@ -1180,9 +1180,9 @@ once_per_visit = false
 jolt = 0.12
 lines = PackedStringArray("It was shorter a moment ago.", "", "Further every time you look away.")
 
-[node name="V0" type="Node3D" parent="ColdStore/FarWall" unique_id=2037913964]
+[node name="V0" type="Node3D" parent="ColdStore/FarWall" unique_id=1440578424]
 
-[node name="Wall" type="StaticBody3D" parent="ColdStore/FarWall/V0" unique_id=650774705]
+[node name="Wall" type="StaticBody3D" parent="ColdStore/FarWall/V0" unique_id=1211520349]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 2.5, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 5, 12)
@@ -1190,9 +1190,9 @@ surface = "plate"
 flesh = 0.8
 blood = 0.5
 
-[node name="V1" type="Node3D" parent="ColdStore/FarWall" unique_id=1346255855]
+[node name="V1" type="Node3D" parent="ColdStore/FarWall" unique_id=1629410238]
 
-[node name="Wall" type="StaticBody3D" parent="ColdStore/FarWall/V1" unique_id=576346541]
+[node name="Wall" type="StaticBody3D" parent="ColdStore/FarWall/V1" unique_id=418089834]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 2.5, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 5, 12)
@@ -1200,9 +1200,9 @@ surface = "plate"
 flesh = 0.8
 blood = 0.5
 
-[node name="V2" type="Node3D" parent="ColdStore/FarWall" unique_id=1272453514]
+[node name="V2" type="Node3D" parent="ColdStore/FarWall" unique_id=88862400]
 
-[node name="Wall" type="StaticBody3D" parent="ColdStore/FarWall/V2" unique_id=1932755226]
+[node name="Wall" type="StaticBody3D" parent="ColdStore/FarWall/V2" unique_id=632662085]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43, 2.5, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 5, 12)
@@ -1210,9 +1210,9 @@ surface = "plate"
 flesh = 0.8
 blood = 0.5
 
-[node name="V3" type="Node3D" parent="ColdStore/FarWall" unique_id=1777089423]
+[node name="V3" type="Node3D" parent="ColdStore/FarWall" unique_id=282029084]
 
-[node name="Wall" type="StaticBody3D" parent="ColdStore/FarWall/V3" unique_id=1183032639]
+[node name="Wall" type="StaticBody3D" parent="ColdStore/FarWall/V3" unique_id=2114540430]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 2.5, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 5, 12)
@@ -1220,274 +1220,274 @@ surface = "plate"
 flesh = 0.8
 blood = 0.5
 
-[node name="Gone" type="Node3D" parent="ColdStore/FarWall" unique_id=623535808]
+[node name="Gone" type="Node3D" parent="ColdStore/FarWall" unique_id=1349978626]
 
-[node name="ColdIn" type="Area3D" parent="ColdStore" unique_id=497954992]
+[node name="ColdIn" type="Area3D" parent="ColdStore" unique_id=25014152]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 1.5, -6)
 monitorable = false
 
-[node name="Shape" type="CollisionShape3D" parent="ColdStore/ColdIn" unique_id=584860272]
+[node name="Shape" type="CollisionShape3D" parent="ColdStore/ColdIn" unique_id=1989903564]
 shape = SubResource("BoxShape3D_t4vbq")
 
-[node name="Hog" type="Node3D" parent="ColdStore" unique_id=1569758889]
+[node name="Hog" type="Node3D" parent="ColdStore" unique_id=1428595339]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Side3" type="Node3D" parent="ColdStore" unique_id=1588112266]
+[node name="Side3" type="Node3D" parent="ColdStore" unique_id=384633189]
 transform = Transform3D(0.26749888, 0, 0.9635582, 0, 1, 0, -0.9635582, 0, 0.26749888, -19.5, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "side"
 length = 1.0
 
-[node name="Hog2" type="Node3D" parent="ColdStore" unique_id=1317441741]
+[node name="Hog2" type="Node3D" parent="ColdStore" unique_id=1267703266]
 transform = Transform3D(-0.8568887, 0, 0.51550144, 0, 1, 0, -0.51550144, 0, -0.8568887, -22, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Figure" type="Node3D" parent="ColdStore" unique_id=2093280882]
+[node name="Figure" type="Node3D" parent="ColdStore" unique_id=1702772221]
 transform = Transform3D(-0.72593224, 0, -0.68776625, 0, 1, 0, 0.68776625, 0, -0.72593224, -22, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 length = 1.0
 
-[node name="Hog3" type="Node3D" parent="ColdStore" unique_id=775186754]
+[node name="Hog3" type="Node3D" parent="ColdStore" unique_id=894221601]
 transform = Transform3D(0.4685165, 0, -0.88345474, 0, 1, 0, 0.88345474, 0, 0.4685165, -24.5, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Side4" type="Node3D" parent="ColdStore" unique_id=409540279]
+[node name="Side4" type="Node3D" parent="ColdStore" unique_id=2144596631]
 transform = Transform3D(0.97658765, 0, 0.21511999, 0, 1, 0, -0.21511999, 0, 0.97658765, -24.5, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "side"
 length = 1.0
 
-[node name="Hog4" type="Node3D" parent="ColdStore" unique_id=1655235413]
+[node name="Hog4" type="Node3D" parent="ColdStore" unique_id=1797182164]
 transform = Transform3D(0.05395523, 0, 0.9985434, 0, 1, 0, -0.9985434, 0, 0.05395523, -29.5, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Figure2" type="Node3D" parent="ColdStore" unique_id=298809347]
+[node name="Figure2" type="Node3D" parent="ColdStore" unique_id=415896070]
 transform = Transform3D(-0.9477217, 0, 0.319098, 0, 1, 0, -0.319098, 0, -0.9477217, -29.5, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 length = 1.0
 
-[node name="Hog5" type="Node3D" parent="ColdStore" unique_id=1738475564]
+[node name="Hog5" type="Node3D" parent="ColdStore" unique_id=317055977]
 transform = Transform3D(-0.56098455, 0, -0.82782626, 0, 1, 0, 0.82782626, 0, -0.56098455, -32, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Side5" type="Node3D" parent="ColdStore" unique_id=1556996007]
+[node name="Side5" type="Node3D" parent="ColdStore" unique_id=1519948469]
 transform = Transform3D(0.6475962, 0, -0.7619837, 0, 1, 0, 0.7619837, 0, 0.6475962, -32, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "side"
 length = 1.0
 
-[node name="Hog6" type="Node3D" parent="ColdStore" unique_id=870562917]
+[node name="Hog6" type="Node3D" parent="ColdStore" unique_id=548556798]
 transform = Transform3D(0.9074468, 0, 0.42016703, 0, 1, 0, -0.42016703, 0, 0.9074468, -37, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Figure3" type="Node3D" parent="ColdStore" unique_id=1180795848]
+[node name="Figure3" type="Node3D" parent="ColdStore" unique_id=844784214]
 transform = Transform3D(-0.16211462, 0, 0.98677194, 0, 1, 0, -0.98677194, 0, -0.16211462, -37, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 length = 1.0
 
-[node name="Hog7" type="Node3D" parent="ColdStore" unique_id=1505948569]
+[node name="Hog7" type="Node3D" parent="ColdStore" unique_id=1446210985]
 transform = Transform3D(-0.99417764, 0, 0.10775328, 0, 1, 0, -0.10775328, 0, -0.99417764, -39.5, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Side6" type="Node3D" parent="ColdStore" unique_id=897194684]
+[node name="Side6" type="Node3D" parent="ColdStore" unique_id=306127136]
 transform = Transform3D(-0.36976862, 0, -0.9291239, 0, 1, 0, 0.9291239, 0, -0.36976862, -39.5, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "side"
 length = 1.0
 
-[node name="Hog8" type="Node3D" parent="ColdStore" unique_id=411694229]
+[node name="Hog8" type="Node3D" parent="ColdStore" unique_id=1886639668]
 transform = Transform3D(0.7963529, 0, -0.60483223, 0, 1, 0, 0.60483223, 0, 0.7963529, -42, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Figure4" type="Node3D" parent="ColdStore" unique_id=1869473941]
+[node name="Figure4" type="Node3D" parent="ColdStore" unique_id=1505254075]
 transform = Transform3D(0.795815, 0, 0.60553986, 0, 1, 0, -0.60553986, 0, 0.795815, -42, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 length = 1.0
 
-[node name="Hog9" type="Node3D" parent="ColdStore" unique_id=1631850664]
+[node name="Hog9" type="Node3D" parent="ColdStore" unique_id=1005580133]
 transform = Transform3D(-0.37059262, 0, 0.9287955, 0, 1, 0, -0.9287955, 0, -0.37059262, -44.5, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Side7" type="Node3D" parent="ColdStore" unique_id=168575727]
+[node name="Side7" type="Node3D" parent="ColdStore" unique_id=1153588770]
 transform = Transform3D(-0.9940815, 0, -0.108636975, 0, 1, 0, 0.108636975, 0, -0.9940815, -44.5, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "side"
 length = 1.0
 
-[node name="Hog10" type="Node3D" parent="ColdStore" unique_id=1694546209]
+[node name="Hog10" type="Node3D" parent="ColdStore" unique_id=1333035522]
 transform = Transform3D(-0.16123834, 0, -0.98691547, 0, 1, 0, 0.98691547, 0, -0.16123834, -47, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Figure5" type="Node3D" parent="ColdStore" unique_id=1701792935]
+[node name="Figure5" type="Node3D" parent="ColdStore" unique_id=762432914]
 transform = Transform3D(0.9078199, 0, -0.41936022, 0, 1, 0, 0.41936022, 0, 0.9078199, -47, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 length = 1.0
 
-[node name="Hog11" type="Node3D" parent="ColdStore" unique_id=1549555134]
+[node name="Hog11" type="Node3D" parent="ColdStore" unique_id=1712856687]
 transform = Transform3D(0.6469193, 0, 0.76255846, 0, 1, 0, -0.76255846, 0, 0.6469193, -49.5, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Side8" type="Node3D" parent="ColdStore" unique_id=1797075495]
+[node name="Side8" type="Node3D" parent="ColdStore" unique_id=117579140]
 transform = Transform3D(-0.56171864, 0, 0.8273283, 0, 1, 0, -0.8273283, 0, -0.56171864, -49.5, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "side"
 length = 1.0
 
-[node name="Hog12" type="Node3D" parent="ColdStore" unique_id=1045255785]
+[node name="Hog12" type="Node3D" parent="ColdStore" unique_id=2121979239]
 transform = Transform3D(-0.9474377, 0, -0.31994033, 0, 1, 0, 0.31994033, 0, -0.9474377, -52, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Figure6" type="Node3D" parent="ColdStore" unique_id=1279984069]
+[node name="Figure6" type="Node3D" parent="ColdStore" unique_id=1807081582]
 transform = Transform3D(0.05484188, 0, -0.99849504, 0, 1, 0, 0.99849504, 0, 0.05484188, -52, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 length = 1.0
 
-[node name="Hog13" type="Node3D" parent="ColdStore" unique_id=2042680662]
+[node name="Hog13" type="Node3D" parent="ColdStore" unique_id=1807229177]
 transform = Transform3D(0.97677845, 0, -0.2142518, 0, 1, 0, 0.2142518, 0, 0.97677845, -54.5, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Side9" type="Node3D" parent="ColdStore" unique_id=1586406611]
+[node name="Side9" type="Node3D" parent="ColdStore" unique_id=200090207]
 transform = Transform3D(0.46773183, 0, 0.8838704, 0, 1, 0, -0.8838704, 0, 0.46773183, -54.5, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "side"
 length = 1.0
 
-[node name="Hog14" type="Node3D" parent="ColdStore" unique_id=962611357]
+[node name="Hog14" type="Node3D" parent="ColdStore" unique_id=939372393]
 transform = Transform3D(-0.72654235, 0, 0.6871217, 0, 1, 0, -0.6871217, 0, -0.72654235, -57, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Figure7" type="Node3D" parent="ColdStore" unique_id=1462364112]
+[node name="Figure7" type="Node3D" parent="ColdStore" unique_id=712423726]
 transform = Transform3D(-0.85643137, 0, -0.5162609, 0, 1, 0, 0.5162609, 0, -0.85643137, -57, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 length = 1.0
 
-[node name="Hog15" type="Node3D" parent="ColdStore" unique_id=1601535064]
+[node name="Hog15" type="Node3D" parent="ColdStore" unique_id=1258664592]
 transform = Transform3D(0.268356, 0, -0.96331984, 0, 1, 0, 0.96331984, 0, 0.268356, -59.5, 5, -9.5)
 script = ExtResource("13_pyq0c")
 kind = "hog"
 length = 1.0
 
-[node name="Side10" type="Node3D" parent="ColdStore" unique_id=1064459095]
+[node name="Side10" type="Node3D" parent="ColdStore" unique_id=1096278578]
 transform = Transform3D(0.9999996, 0, 0.00088891975, 0, 1, 0, -0.00088891975, 0, 0.9999996, -59.5, 5, -2.5)
 script = ExtResource("13_pyq0c")
 kind = "side"
 length = 1.0
 
-[node name="Light" type="OmniLight3D" parent="ColdStore" unique_id=1590602318]
+[node name="Light" type="OmniLight3D" parent="ColdStore" unique_id=1537974952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 4.4, -6)
 light_color = Color(0.55, 0.7, 1, 1)
 light_energy = 2.4
 omni_range = 9.0
 
-[node name="Light2" type="OmniLight3D" parent="ColdStore" unique_id=164804790]
+[node name="Light2" type="OmniLight3D" parent="ColdStore" unique_id=233792449]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 4.4, -6)
 light_color = Color(0.55, 0.7, 1, 1)
 light_energy = 2.4
 omni_range = 9.0
 
-[node name="Light3" type="OmniLight3D" parent="ColdStore" unique_id=71639695]
+[node name="Light3" type="OmniLight3D" parent="ColdStore" unique_id=909918960]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 4.4, -6)
 light_color = Color(0.55, 0.7, 1, 1)
 light_energy = 2.4
 omni_range = 9.0
 
-[node name="Light4" type="OmniLight3D" parent="ColdStore" unique_id=985837981]
+[node name="Light4" type="OmniLight3D" parent="ColdStore" unique_id=183443688]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47, 4.4, -6)
 light_color = Color(0.55, 0.7, 1, 1)
 light_energy = 2.4
 omni_range = 9.0
 
-[node name="Light5" type="OmniLight3D" parent="ColdStore" unique_id=1227610276]
+[node name="Light5" type="OmniLight3D" parent="ColdStore" unique_id=1785941972]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, 4.4, -6)
 light_color = Color(0.55, 0.7, 1, 1)
 light_energy = 2.4
 omni_range = 9.0
 
-[node name="Breath" type="Area3D" parent="ColdStore" unique_id=423130352]
+[node name="Breath" type="Area3D" parent="ColdStore" unique_id=1636881251]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 1.5, -6)
 script = ExtResource("20_05lb4")
 lines = PackedStringArray("Something is breathing behind you.")
 
-[node name="Shape" type="CollisionShape3D" parent="ColdStore/Breath" unique_id=1052160567]
+[node name="Shape" type="CollisionShape3D" parent="ColdStore/Breath" unique_id=7226615]
 shape = SubResource("BoxShape3D_ly41j")
 
-[node name="ColdFight" type="Node3D" parent="ColdStore" unique_id=1760024346]
+[node name="ColdFight" type="Node3D" parent="ColdStore" unique_id=2007330467]
 script = ExtResource("18_rhsge")
 enemies = PackedStringArray("frenzied", "believer", "frenzied", "believer", "fast")
 lines = PackedStringArray("Some of the meat was still standing.")
 
-[node name="Spot" type="Marker3D" parent="ColdStore/ColdFight" unique_id=1043744563]
+[node name="Spot" type="Marker3D" parent="ColdStore/ColdFight" unique_id=1724178453]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -6)
 
-[node name="Spot2" type="Marker3D" parent="ColdStore/ColdFight" unique_id=2081456526]
+[node name="Spot2" type="Marker3D" parent="ColdStore/ColdFight" unique_id=1494974127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41, 0, -4)
 
-[node name="Spot3" type="Marker3D" parent="ColdStore/ColdFight" unique_id=1507753872]
+[node name="Spot3" type="Marker3D" parent="ColdStore/ColdFight" unique_id=1261887782]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 0, -8)
 
-[node name="Spot4" type="Marker3D" parent="ColdStore/ColdFight" unique_id=1109326428]
+[node name="Spot4" type="Marker3D" parent="ColdStore/ColdFight" unique_id=567776500]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, -6)
 
-[node name="Spot5" type="Marker3D" parent="ColdStore/ColdFight" unique_id=128422806]
+[node name="Spot5" type="Marker3D" parent="ColdStore/ColdFight" unique_id=818430436]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0, -8)
 
-[node name="ColdSwitch" type="Node3D" parent="ColdStore" unique_id=184744237 node_paths=PackedStringArray("starts")]
+[node name="ColdSwitch" type="Node3D" parent="ColdStore" unique_id=861702374 node_paths=PackedStringArray("starts")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -60.98, 1.3, -6)
 script = ExtResource("25_povek")
 starts = NodePath("../ColdFight")
 lines = PackedStringArray()
 
-[node name="Boiler" type="Node3D" parent="." unique_id=1251927092]
+[node name="Boiler" type="Node3D" parent="." unique_id=1478769594]
 
-[node name="Floor" type="StaticBody3D" parent="Boiler" unique_id=556986617]
+[node name="Floor" type="StaticBody3D" parent="Boiler" unique_id=1153345185]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.7, -0.25, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(12.6, 0.5, 3.8)
 surface = "floor"
 
-[node name="Roof" type="StaticBody3D" parent="Boiler" unique_id=2043120343]
+[node name="Roof" type="StaticBody3D" parent="Boiler" unique_id=2032882343]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.7, 3.4, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(12.6, 0.4, 3.8)
 surface = "plate"
 
-[node name="Side" type="StaticBody3D" parent="Boiler" unique_id=546469519]
+[node name="Side" type="StaticBody3D" parent="Boiler" unique_id=358862914]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.7, 1.6, -7.7)
 script = ExtResource("12_t72cb")
 size = Vector3(12.6, 3.2, 0.4)
@@ -1495,14 +1495,14 @@ surface = "plate"
 flesh = 0.2
 blood = 0.5
 
-[node name="Pipe" type="StaticBody3D" parent="Boiler" unique_id=735535305]
+[node name="Pipe" type="StaticBody3D" parent="Boiler" unique_id=65970407]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.7, 2.9, -7.2)
 script = ExtResource("12_t72cb")
 size = Vector3(12.6, 0.22, 0.22)
 surface = "steel"
 solid = false
 
-[node name="Side2" type="StaticBody3D" parent="Boiler" unique_id=665039221]
+[node name="Side2" type="StaticBody3D" parent="Boiler" unique_id=534254180]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.7, 1.6, -4.3)
 script = ExtResource("12_t72cb")
 size = Vector3(12.6, 3.2, 0.4)
@@ -1510,14 +1510,14 @@ surface = "plate"
 flesh = 0.2
 blood = 0.5
 
-[node name="Pipe2" type="StaticBody3D" parent="Boiler" unique_id=797312457]
+[node name="Pipe2" type="StaticBody3D" parent="Boiler" unique_id=1982930332]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.7, 2.9, -4.8)
 script = ExtResource("12_t72cb")
 size = Vector3(12.6, 0.22, 0.22)
 surface = "steel"
 solid = false
 
-[node name="Ring" type="StaticBody3D" parent="Boiler" unique_id=1853396974]
+[node name="Ring" type="StaticBody3D" parent="Boiler" unique_id=285125857]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, -0.19999981, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1525,7 +1525,7 @@ surface = "rust"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring2" type="StaticBody3D" parent="Boiler" unique_id=1512691488]
+[node name="Ring2" type="StaticBody3D" parent="Boiler" unique_id=908637077]
 transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 33, 0.04533434, -4.136503)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1533,7 +1533,7 @@ surface = "plate"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring3" type="StaticBody3D" parent="Boiler" unique_id=1383359994]
+[node name="Ring3" type="StaticBody3D" parent="Boiler" unique_id=1747753110]
 transform = Transform3D(1, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, 33, 0.76461744, -2.4)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1541,7 +1541,7 @@ surface = "rust"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring4" type="StaticBody3D" parent="Boiler" unique_id=1172278531]
+[node name="Ring4" type="StaticBody3D" parent="Boiler" unique_id=1063749892]
 transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 33, 1.9088316, -0.9088316)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1549,7 +1549,7 @@ surface = "plate"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring5" type="StaticBody3D" parent="Boiler" unique_id=1355653094]
+[node name="Ring5" type="StaticBody3D" parent="Boiler" unique_id=1730938056]
 transform = Transform3D(1, 0, 0, 0, 0.49999997, 0.86602545, 0, -0.86602545, 0.49999997, 33, 3.4, 0.23538256)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1557,7 +1557,7 @@ surface = "rust"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring6" type="StaticBody3D" parent="Boiler" unique_id=1803803300]
+[node name="Ring6" type="StaticBody3D" parent="Boiler" unique_id=539594096]
 transform = Transform3D(1, 0, 0, 0, 0.25881907, 0.9659258, 0, -0.9659258, 0.25881907, 33, 5.136503, 0.95466566)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1565,7 +1565,7 @@ surface = "plate"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring7" type="StaticBody3D" parent="Boiler" unique_id=881027265]
+[node name="Ring7" type="StaticBody3D" parent="Boiler" unique_id=617770051]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 33, 7, 1.1999998)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1573,7 +1573,7 @@ surface = "rust"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring8" type="StaticBody3D" parent="Boiler" unique_id=1573710339]
+[node name="Ring8" type="StaticBody3D" parent="Boiler" unique_id=1588168025]
 transform = Transform3D(1, 0, 0, 0, -0.25881904, 0.9659258, 0, -0.9659258, -0.25881904, 33, 8.863497, 0.95466566)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1581,7 +1581,7 @@ surface = "plate"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring9" type="StaticBody3D" parent="Boiler" unique_id=929283382]
+[node name="Ring9" type="StaticBody3D" parent="Boiler" unique_id=1773149058]
 transform = Transform3D(1, 0, 0, 0, -0.50000006, 0.8660254, 0, -0.8660254, -0.50000006, 33, 10.6, 0.23538256)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1589,7 +1589,7 @@ surface = "rust"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring10" type="StaticBody3D" parent="Boiler" unique_id=823869287]
+[node name="Ring10" type="StaticBody3D" parent="Boiler" unique_id=1588356635]
 transform = Transform3D(1, 0, 0, 0, -0.70710677, 0.70710677, 0, -0.70710677, -0.70710677, 33, 12.091168, -0.9088316)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1597,7 +1597,7 @@ surface = "plate"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring11" type="StaticBody3D" parent="Boiler" unique_id=2095681845]
+[node name="Ring11" type="StaticBody3D" parent="Boiler" unique_id=1647860583]
 transform = Transform3D(1, 0, 0, 0, -0.8660254, 0.50000006, 0, -0.50000006, -0.8660254, 33, 13.235382, -2.4)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1605,7 +1605,7 @@ surface = "rust"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring12" type="StaticBody3D" parent="Boiler" unique_id=1035570349]
+[node name="Ring12" type="StaticBody3D" parent="Boiler" unique_id=1399932899]
 transform = Transform3D(1, 0, 0, 0, -0.9659258, 0.25881913, 0, -0.25881913, -0.9659258, 33, 13.954666, -4.136503)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1613,7 +1613,7 @@ surface = "plate"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring13" type="StaticBody3D" parent="Boiler" unique_id=429784070]
+[node name="Ring13" type="StaticBody3D" parent="Boiler" unique_id=1577136126]
 transform = Transform3D(1, 0, 0, 0, -1, -8.742278e-08, 0, 8.742278e-08, -1, 33, 14.2, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1621,7 +1621,7 @@ surface = "rust"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring14" type="StaticBody3D" parent="Boiler" unique_id=1550257948]
+[node name="Ring14" type="StaticBody3D" parent="Boiler" unique_id=970761769]
 transform = Transform3D(1, 0, 0, 0, -0.9659258, -0.25881907, 0, 0.25881907, -0.9659258, 33, 13.954666, -7.863497)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1629,7 +1629,7 @@ surface = "plate"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring15" type="StaticBody3D" parent="Boiler" unique_id=1685439737]
+[node name="Ring15" type="StaticBody3D" parent="Boiler" unique_id=699130834]
 transform = Transform3D(1, 0, 0, 0, -0.8660254, -0.49999997, 0, 0.49999997, -0.8660254, 33, 13.235382, -9.6)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1637,7 +1637,7 @@ surface = "rust"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring16" type="StaticBody3D" parent="Boiler" unique_id=2084852187]
+[node name="Ring16" type="StaticBody3D" parent="Boiler" unique_id=1216457562]
 transform = Transform3D(1, 0, 0, 0, -0.7071068, -0.7071067, 0, 0.7071067, -0.7071068, 33, 12.091168, -11.091168)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1645,7 +1645,7 @@ surface = "plate"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring17" type="StaticBody3D" parent="Boiler" unique_id=575762353]
+[node name="Ring17" type="StaticBody3D" parent="Boiler" unique_id=793025627]
 transform = Transform3D(1, 0, 0, 0, -0.4999999, -0.86602545, 0, 0.86602545, -0.4999999, 33, 10.6, -12.235382)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1653,7 +1653,7 @@ surface = "rust"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring18" type="StaticBody3D" parent="Boiler" unique_id=24532778]
+[node name="Ring18" type="StaticBody3D" parent="Boiler" unique_id=1840964179]
 transform = Transform3D(1, 0, 0, 0, -0.25881898, -0.9659259, 0, 0.9659259, -0.25881898, 33, 8.863497, -12.954666)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1661,7 +1661,7 @@ surface = "plate"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring19" type="StaticBody3D" parent="Boiler" unique_id=2016928923]
+[node name="Ring19" type="StaticBody3D" parent="Boiler" unique_id=951932131]
 transform = Transform3D(1, 0, 0, 0, 1.1924881e-08, -1, 0, 1, 1.1924881e-08, 33, 7, -13.2)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1669,7 +1669,7 @@ surface = "rust"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring20" type="StaticBody3D" parent="Boiler" unique_id=2026947291]
+[node name="Ring20" type="StaticBody3D" parent="Boiler" unique_id=1376797457]
 transform = Transform3D(1, 0, 0, 0, 0.258819, -0.9659258, 0, 0.9659258, 0.258819, 33, 5.136503, -12.954666)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1677,7 +1677,7 @@ surface = "plate"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring21" type="StaticBody3D" parent="Boiler" unique_id=2115200818]
+[node name="Ring21" type="StaticBody3D" parent="Boiler" unique_id=832607168]
 transform = Transform3D(1, 0, 0, 0, 0.4999999, -0.86602545, 0, 0.86602545, 0.4999999, 33, 3.4, -12.235382)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1685,7 +1685,7 @@ surface = "rust"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring22" type="StaticBody3D" parent="Boiler" unique_id=1916995559]
+[node name="Ring22" type="StaticBody3D" parent="Boiler" unique_id=1206087068]
 transform = Transform3D(1, 0, 0, 0, 0.70710665, -0.7071069, 0, 0.7071069, 0.70710665, 33, 1.9088316, -11.091168)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1693,7 +1693,7 @@ surface = "plate"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring23" type="StaticBody3D" parent="Boiler" unique_id=350564569]
+[node name="Ring23" type="StaticBody3D" parent="Boiler" unique_id=1337623113]
 transform = Transform3D(1, 0, 0, 0, 0.8660253, -0.5000002, 0, 0.5000002, 0.8660253, 33, 0.76461744, -9.6)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1701,7 +1701,7 @@ surface = "rust"
 flesh = 0.2
 blood = 0.4
 
-[node name="Ring24" type="StaticBody3D" parent="Boiler" unique_id=744104941]
+[node name="Ring24" type="StaticBody3D" parent="Boiler" unique_id=1139706232]
 transform = Transform3D(1, 0, 0, 0, 0.9659259, -0.25881884, 0, 0.25881884, 0.9659259, 33, 0.04533434, -7.863497)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.4, 1.95)
@@ -1709,45 +1709,45 @@ surface = "plate"
 flesh = 0.2
 blood = 0.4
 
-[node name="Pipe3" type="StaticBody3D" parent="Boiler" unique_id=1760503271]
+[node name="Pipe3" type="StaticBody3D" parent="Boiler" unique_id=1393869094]
 transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 33, 2.1916738, -1.1916738)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.3, 0.3)
 surface = "steel"
 solid = false
 
-[node name="Pipe4" type="StaticBody3D" parent="Boiler" unique_id=657899394]
+[node name="Pipe4" type="StaticBody3D" parent="Boiler" unique_id=766116018]
 transform = Transform3D(1, 0, 0, 0, -0.70710677, 0.70710677, 0, -0.70710677, -0.70710677, 33, 11.808327, -1.1916738)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.3, 0.3)
 surface = "steel"
 solid = false
 
-[node name="Pipe5" type="StaticBody3D" parent="Boiler" unique_id=1482470132]
+[node name="Pipe5" type="StaticBody3D" parent="Boiler" unique_id=1925398594]
 transform = Transform3D(1, 0, 0, 0, -0.7071068, -0.7071067, 0, 0.7071067, -0.7071068, 33, 11.808327, -10.808327)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.3, 0.3)
 surface = "steel"
 solid = false
 
-[node name="Pipe6" type="StaticBody3D" parent="Boiler" unique_id=1801765178]
+[node name="Pipe6" type="StaticBody3D" parent="Boiler" unique_id=121126994]
 transform = Transform3D(1, 0, 0, 0, 0.70710665, -0.7071069, 0, 0.7071069, 0.70710665, 33, 2.1916738, -10.808327)
 script = ExtResource("12_t72cb")
 size = Vector3(14, 0.3, 0.3)
 surface = "steel"
 solid = false
 
-[node name="WestCap" type="Node3D" parent="Boiler" unique_id=1016017621]
+[node name="WestCap" type="Node3D" parent="Boiler" unique_id=2072181306]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 26, 7, -6)
 
-[node name="Part" type="StaticBody3D" parent="Boiler/WestCap" unique_id=1042080779]
+[node name="Part" type="StaticBody3D" parent="Boiler/WestCap" unique_id=785638333]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -7.35, -0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(15.4, 0.6999998, 0.4)
 surface = "rust"
 wall_height = 15.4
 
-[node name="Part2" type="StaticBody3D" parent="Boiler/WestCap" unique_id=444831634]
+[node name="Part2" type="StaticBody3D" parent="Boiler/WestCap" unique_id=861934404]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, -5.4, -0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(6.2, 3.2, 0.4)
@@ -1755,7 +1755,7 @@ surface = "rust"
 above_floor = 0.6999998
 wall_height = 15.4
 
-[node name="Part3" type="StaticBody3D" parent="Boiler/WestCap" unique_id=837917371]
+[node name="Part3" type="StaticBody3D" parent="Boiler/WestCap" unique_id=1290984964]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, -5.4, -0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(6.2, 3.2, 0.4)
@@ -1763,7 +1763,7 @@ surface = "rust"
 above_floor = 0.6999998
 wall_height = 15.4
 
-[node name="Part4" type="StaticBody3D" parent="Boiler/WestCap" unique_id=1690360043]
+[node name="Part4" type="StaticBody3D" parent="Boiler/WestCap" unique_id=312178926]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9499999, -0.2)
 script = ExtResource("12_t72cb")
 size = Vector3(15.4, 11.5, 0.4)
@@ -1771,131 +1771,131 @@ surface = "rust"
 above_floor = 3.8999999
 wall_height = 15.4
 
-[node name="EastCap" type="StaticBody3D" parent="Boiler" unique_id=61921678]
+[node name="EastCap" type="StaticBody3D" parent="Boiler" unique_id=1600289256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.2, 7, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 15.4, 15.4)
 surface = "rust"
 
-[node name="Stand" type="Node3D" parent="Boiler" unique_id=144904351]
+[node name="Stand" type="Node3D" parent="Boiler" unique_id=776153085]
 transform = Transform3D(1, 0, 0, 0, 0.49999997, 0.86602545, 0, -0.86602545, 0.49999997, 28.5, 3.5, 0.062177658)
 
-[node name="Barrel" type="Node3D" parent="Boiler/Stand" unique_id=1199090736]
+[node name="Barrel" type="Node3D" parent="Boiler/Stand" unique_id=527745090]
 script = ExtResource("13_pyq0c")
 
-[node name="Stand2" type="Node3D" parent="Boiler" unique_id=753432752]
+[node name="Stand2" type="Node3D" parent="Boiler" unique_id=865708473]
 transform = Transform3D(1, 0, 0, 0, -0.50000006, 0.8660254, 0, -0.8660254, -0.50000006, 37.5, 10.5, 0.062177658)
 
-[node name="Barrel" type="Node3D" parent="Boiler/Stand2" unique_id=1193532404]
+[node name="Barrel" type="Node3D" parent="Boiler/Stand2" unique_id=539994313]
 script = ExtResource("13_pyq0c")
 
-[node name="Stand3" type="Node3D" parent="Boiler" unique_id=499615169]
+[node name="Stand3" type="Node3D" parent="Boiler" unique_id=904726742]
 transform = Transform3D(1, 0, 0, 0, -1, -8.742278e-08, 0, 8.742278e-08, -1, 29, 14, -6)
 
-[node name="Barrel" type="Node3D" parent="Boiler/Stand3" unique_id=324219983]
+[node name="Barrel" type="Node3D" parent="Boiler/Stand3" unique_id=1003162465]
 script = ExtResource("13_pyq0c")
 
-[node name="Stand4" type="Node3D" parent="Boiler" unique_id=1142711631]
+[node name="Stand4" type="Node3D" parent="Boiler" unique_id=95607998]
 transform = Transform3D(1, 0, 0, 0, -0.4999999, -0.86602545, 0, 0.86602545, -0.4999999, 36, 10.5, -12.062178)
 
-[node name="Barrel" type="Node3D" parent="Boiler/Stand4" unique_id=1950869661]
+[node name="Barrel" type="Node3D" parent="Boiler/Stand4" unique_id=1304662125]
 script = ExtResource("13_pyq0c")
 
-[node name="Stand5" type="Node3D" parent="Boiler" unique_id=392097342]
+[node name="Stand5" type="Node3D" parent="Boiler" unique_id=349272542]
 transform = Transform3D(1, 0, 0, 0, 0.4999999, -0.86602545, 0, 0.86602545, 0.4999999, 30.5, 3.5, -12.062178)
 
-[node name="Barrel" type="Node3D" parent="Boiler/Stand5" unique_id=663434987]
+[node name="Barrel" type="Node3D" parent="Boiler/Stand5" unique_id=81655876]
 script = ExtResource("13_pyq0c")
 
-[node name="Heart" type="StaticBody3D" parent="Boiler" unique_id=350321386]
+[node name="Heart" type="StaticBody3D" parent="Boiler" unique_id=1450444254]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 7, -6)
 script = ExtResource("12_t72cb")
 size = Vector3(1.2, 1.2, 1.2)
 surface = "hellfire"
 solid = false
 
-[node name="Light" type="OmniLight3D" parent="Boiler" unique_id=901312494]
+[node name="Light" type="OmniLight3D" parent="Boiler" unique_id=418985943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 7, -6)
 light_color = Color(1, 0.4, 0.2, 1)
 light_energy = 4.0
 omni_range = 14.0
 
-[node name="Drum" type="Area3D" parent="Boiler" unique_id=24371337]
+[node name="Drum" type="Area3D" parent="Boiler" unique_id=1029038273]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 33, 7, -6)
 script = ExtResource("19_huk07")
 mode = 1
 
-[node name="Shape" type="CollisionShape3D" parent="Boiler/Drum" unique_id=2052471669]
+[node name="Shape" type="CollisionShape3D" parent="Boiler/Drum" unique_id=1970441414]
 shape = SubResource("BoxShape3D_0q5jq")
 
-[node name="Heat" type="Area3D" parent="Boiler" unique_id=620420613]
+[node name="Heat" type="Area3D" parent="Boiler" unique_id=236411364]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 7, -6)
 script = ExtResource("24_ataxs")
 warp = 0.3
 split = 0.006
 reach = 9.0
 
-[node name="Shape" type="CollisionShape3D" parent="Boiler/Heat" unique_id=377464566]
+[node name="Shape" type="CollisionShape3D" parent="Boiler/Heat" unique_id=1022518252]
 shape = SubResource("BoxShape3D_yqq17")
 
-[node name="Round" type="Area3D" parent="Boiler" unique_id=470061574]
+[node name="Round" type="Area3D" parent="Boiler" unique_id=624378350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 1.5, -6)
 script = ExtResource("20_05lb4")
 lines = PackedStringArray("The floor goes all the way round.")
 
-[node name="Shape" type="CollisionShape3D" parent="Boiler/Round" unique_id=1871871804]
+[node name="Shape" type="CollisionShape3D" parent="Boiler/Round" unique_id=1235321086]
 shape = SubResource("BoxShape3D_bj8ln")
 
-[node name="BoilerFight" type="Node3D" parent="Boiler" unique_id=1349403828]
+[node name="BoilerFight" type="Node3D" parent="Boiler" unique_id=1955241175]
 script = ExtResource("18_rhsge")
 enemies = PackedStringArray("fast", "fast", "bloated", "believer")
 lines = PackedStringArray("They heard that.")
 
-[node name="Spot" type="Marker3D" parent="Boiler/BoilerFight" unique_id=268971869]
+[node name="Spot" type="Marker3D" parent="Boiler/BoilerFight" unique_id=2144950240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -6)
 
-[node name="Spot2" type="Marker3D" parent="Boiler/BoilerFight" unique_id=210350138]
+[node name="Spot2" type="Marker3D" parent="Boiler/BoilerFight" unique_id=1846796631]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -6)
 
-[node name="Spot3" type="Marker3D" parent="Boiler/BoilerFight" unique_id=1877819979]
+[node name="Spot3" type="Marker3D" parent="Boiler/BoilerFight" unique_id=171346621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -6)
 
-[node name="Spot4" type="Marker3D" parent="Boiler/BoilerFight" unique_id=489456861]
+[node name="Spot4" type="Marker3D" parent="Boiler/BoilerFight" unique_id=130974304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -6)
 
-[node name="BoilerSwitch" type="Node3D" parent="Boiler" unique_id=1901646058 node_paths=PackedStringArray("starts")]
+[node name="BoilerSwitch" type="Node3D" parent="Boiler" unique_id=1629921933 node_paths=PackedStringArray("starts")]
 transform = Transform3D(0, 0, -1, 0, -1, 0, -1, 0, 0, 39.98, 12.7, -6)
 script = ExtResource("25_povek")
 starts = NodePath("../BoilerFight")
 lines = PackedStringArray()
 
-[node name="Sorting" type="Node3D" parent="." unique_id=815361506]
+[node name="Sorting" type="Node3D" parent="." unique_id=1032928858]
 
-[node name="Floor" type="StaticBody3D" parent="Sorting" unique_id=907020869]
+[node name="Floor" type="StaticBody3D" parent="Sorting" unique_id=333009811]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -0.25, -21.6)
 script = ExtResource("12_t72cb")
 size = Vector3(3.8, 0.5, 2.4)
 surface = "floor"
 
-[node name="Roof" type="StaticBody3D" parent="Sorting" unique_id=513689659]
+[node name="Roof" type="StaticBody3D" parent="Sorting" unique_id=1020662685]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.4, -21.6)
 script = ExtResource("12_t72cb")
 size = Vector3(3.8, 0.4, 2.4)
 surface = "plate"
 
-[node name="Side" type="StaticBody3D" parent="Sorting" unique_id=2049342982]
+[node name="Side" type="StaticBody3D" parent="Sorting" unique_id=1954321294]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7, 1.6, -21.6)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 3.2, 2.4)
 surface = "plate"
 
-[node name="Side2" type="StaticBody3D" parent="Sorting" unique_id=1628807338]
+[node name="Side2" type="StaticBody3D" parent="Sorting" unique_id=841816522]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 1.6, -21.6)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 3.2, 2.4)
 surface = "plate"
 
-[node name="Trim" type="Node3D" parent="Sorting" unique_id=1482167176]
+[node name="Trim" type="Node3D" parent="Sorting" unique_id=1267843598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -28.8)
 script = ExtResource("11_mmj4m")
 size = Vector3(12, 16, 12)
@@ -1904,14 +1904,14 @@ doors = {
 }
 style = "steel"
 
-[node name="Floor2" type="StaticBody3D" parent="Sorting" unique_id=1976790779]
+[node name="Floor2" type="StaticBody3D" parent="Sorting" unique_id=1771384186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -0.25, -28.8)
 script = ExtResource("12_t72cb")
 size = Vector3(12.8, 0.5, 12.8)
 surface = "floor"
 blood = 0.6
 
-[node name="Ceiling" type="StaticBody3D" parent="Sorting" unique_id=31520624]
+[node name="Ceiling" type="StaticBody3D" parent="Sorting" unique_id=1289790207]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 16.2, -28.8)
 script = ExtResource("12_t72cb")
 size = Vector3(12.8, 0.4, 12.8)
@@ -1919,7 +1919,7 @@ surface = "plate"
 flesh = 0.5
 blood = 0.6
 
-[node name="WallN" type="StaticBody3D" parent="Sorting" unique_id=1027054095]
+[node name="WallN" type="StaticBody3D" parent="Sorting" unique_id=1181683295]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 8, -35)
 script = ExtResource("12_t72cb")
 size = Vector3(12.8, 16, 0.4)
@@ -1928,7 +1928,7 @@ flesh = 0.5
 blood = 0.6
 wall_height = 16.0
 
-[node name="WallSa" type="StaticBody3D" parent="Sorting" unique_id=847495530]
+[node name="WallSa" type="StaticBody3D" parent="Sorting" unique_id=620018917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.95, 8, -22.599998)
 script = ExtResource("12_t72cb")
 size = Vector3(4.9, 16, 0.4)
@@ -1937,7 +1937,7 @@ flesh = 0.5
 blood = 0.6
 wall_height = 16.0
 
-[node name="WallSb" type="StaticBody3D" parent="Sorting" unique_id=790964095]
+[node name="WallSb" type="StaticBody3D" parent="Sorting" unique_id=1031820716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.05, 8, -22.599998)
 script = ExtResource("12_t72cb")
 size = Vector3(4.9, 16, 0.4)
@@ -1946,7 +1946,7 @@ flesh = 0.5
 blood = 0.6
 wall_height = 16.0
 
-[node name="WallStop" type="StaticBody3D" parent="Sorting" unique_id=1484644617]
+[node name="WallStop" type="StaticBody3D" parent="Sorting" unique_id=111254734]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 9.6, -22.599998)
 script = ExtResource("12_t72cb")
 size = Vector3(3, 12.8, 0.4)
@@ -1956,7 +1956,7 @@ blood = 0.6
 above_floor = 3.2
 wall_height = 16.0
 
-[node name="WallE" type="StaticBody3D" parent="Sorting" unique_id=481363664]
+[node name="WallE" type="StaticBody3D" parent="Sorting" unique_id=782346300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8000002, 8, -28.8)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 16, 12)
@@ -1965,7 +1965,7 @@ flesh = 0.5
 blood = 0.6
 wall_height = 16.0
 
-[node name="WallW" type="StaticBody3D" parent="Sorting" unique_id=1361477610]
+[node name="WallW" type="StaticBody3D" parent="Sorting" unique_id=1074978995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.2, 8, -28.8)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 16, 12)
@@ -1974,91 +1974,91 @@ flesh = 0.5
 blood = 0.6
 wall_height = 16.0
 
-[node name="OnFloor" type="Area3D" parent="Sorting" unique_id=1389463988]
+[node name="OnFloor" type="Area3D" parent="Sorting" unique_id=459210411]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.3, -28.8)
 script = ExtResource("19_huk07")
 
-[node name="Shape" type="CollisionShape3D" parent="Sorting/OnFloor" unique_id=1659825436]
+[node name="Shape" type="CollisionShape3D" parent="Sorting/OnFloor" unique_id=1956886287]
 shape = SubResource("BoxShape3D_uvlil")
 
-[node name="OnWest" type="Area3D" parent="Sorting" unique_id=1099617682]
+[node name="OnWest" type="Area3D" parent="Sorting" unique_id=572657816]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -12.7, 8, -28.8)
 script = ExtResource("19_huk07")
 
-[node name="Shape" type="CollisionShape3D" parent="Sorting/OnWest" unique_id=1977343622]
+[node name="Shape" type="CollisionShape3D" parent="Sorting/OnWest" unique_id=552745001]
 shape = SubResource("BoxShape3D_ckqbs")
 
-[node name="OnCeiling" type="Area3D" parent="Sorting" unique_id=1139556272]
+[node name="OnCeiling" type="Area3D" parent="Sorting" unique_id=118121798]
 transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, -8, 14.7, -28.8)
 script = ExtResource("19_huk07")
 
-[node name="Shape" type="CollisionShape3D" parent="Sorting/OnCeiling" unique_id=1574588053]
+[node name="Shape" type="CollisionShape3D" parent="Sorting/OnCeiling" unique_id=1181457551]
 shape = SubResource("BoxShape3D_w47te")
 
-[node name="OnEast" type="Area3D" parent="Sorting" unique_id=428609095]
+[node name="OnEast" type="Area3D" parent="Sorting" unique_id=1013024924]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -3.3, 11, -28.8)
 script = ExtResource("19_huk07")
 
-[node name="Shape" type="CollisionShape3D" parent="Sorting/OnEast" unique_id=983404524]
+[node name="Shape" type="CollisionShape3D" parent="Sorting/OnEast" unique_id=522222696]
 shape = SubResource("BoxShape3D_pa7ue")
 
-[node name="Trail" type="StaticBody3D" parent="Sorting" unique_id=373524013]
+[node name="Trail" type="StaticBody3D" parent="Sorting" unique_id=1706697073]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.02, -28.8)
 script = ExtResource("12_t72cb")
 size = Vector3(6, 0.06, 1.6)
 surface = "flesh"
 solid = false
 
-[node name="Trail2" type="StaticBody3D" parent="Sorting" unique_id=1733000637]
+[node name="Trail2" type="StaticBody3D" parent="Sorting" unique_id=1322323852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.97, 8, -28.8)
 script = ExtResource("12_t72cb")
 size = Vector3(0.06, 16, 1.6)
 surface = "flesh"
 solid = false
 
-[node name="Trail3" type="StaticBody3D" parent="Sorting" unique_id=978512261]
+[node name="Trail3" type="StaticBody3D" parent="Sorting" unique_id=1468097069]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 15.97, -28.8)
 script = ExtResource("12_t72cb")
 size = Vector3(12, 0.06, 1.6)
 surface = "flesh"
 solid = false
 
-[node name="Trail4" type="StaticBody3D" parent="Sorting" unique_id=1599737002]
+[node name="Trail4" type="StaticBody3D" parent="Sorting" unique_id=1255429762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.03, 12.5, -28.8)
 script = ExtResource("12_t72cb")
 size = Vector3(0.06, 7, 1.6)
 surface = "flesh"
 solid = false
 
-[node name="Chute" type="StaticBody3D" parent="Sorting" unique_id=242543901]
+[node name="Chute" type="StaticBody3D" parent="Sorting" unique_id=1726551127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 5, -34.77)
 script = ExtResource("12_t72cb")
 size = Vector3(1.6, 1.6, 0.06)
 surface = "black"
 solid = false
 
-[node name="Chute2" type="StaticBody3D" parent="Sorting" unique_id=409818467]
+[node name="Chute2" type="StaticBody3D" parent="Sorting" unique_id=2015714486]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 9, -34.77)
 script = ExtResource("12_t72cb")
 size = Vector3(1.6, 1.6, 0.06)
 surface = "black"
 solid = false
 
-[node name="Chute3" type="StaticBody3D" parent="Sorting" unique_id=2066891857]
+[node name="Chute3" type="StaticBody3D" parent="Sorting" unique_id=942944528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 12.5, -34.77)
 script = ExtResource("12_t72cb")
 size = Vector3(1.6, 1.6, 0.06)
 surface = "black"
 solid = false
 
-[node name="Chute4" type="StaticBody3D" parent="Sorting" unique_id=1721796689]
+[node name="Chute4" type="StaticBody3D" parent="Sorting" unique_id=2143541926]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, -34.77)
 script = ExtResource("12_t72cb")
 size = Vector3(1.6, 1.6, 0.06)
 surface = "black"
 solid = false
 
-[node name="Eyes" type="MultiMeshInstance3D" parent="Sorting" unique_id=1971627970]
+[node name="Eyes" type="MultiMeshInstance3D" parent="Sorting" unique_id=2014659860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 9, -34.7)
 script = ExtResource("26_7itii")
 size = Vector2(10, 12)
@@ -2066,76 +2066,76 @@ count = 28
 eye_size = 0.25
 pattern = 3
 
-[node name="Light" type="OmniLight3D" parent="Sorting" unique_id=2101710409]
+[node name="Light" type="OmniLight3D" parent="Sorting" unique_id=1549273751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 4, -28.8)
 light_color = Color(1, 0.6, 0.4, 1)
 light_energy = 3.0
 omni_range = 11.0
 
-[node name="Light2" type="OmniLight3D" parent="Sorting" unique_id=1580772208]
+[node name="Light2" type="OmniLight3D" parent="Sorting" unique_id=845502603]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 12, -28.8)
 light_color = Color(1, 0.6, 0.4, 1)
 light_energy = 3.0
 omni_range = 11.0
 
-[node name="LongWay" type="Area3D" parent="Sorting" unique_id=2076432138]
+[node name="LongWay" type="Area3D" parent="Sorting" unique_id=627021513]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.5, -23.6)
 script = ExtResource("20_05lb4")
 lines = PackedStringArray("The switch is on the far wall. Go the long way round.")
 
-[node name="Shape" type="CollisionShape3D" parent="Sorting/LongWay" unique_id=139390341]
+[node name="Shape" type="CollisionShape3D" parent="Sorting/LongWay" unique_id=1047043604]
 shape = SubResource("BoxShape3D_s4xhn")
 
-[node name="SortFight" type="Node3D" parent="Sorting" unique_id=827476094]
+[node name="SortFight" type="Node3D" parent="Sorting" unique_id=824318998]
 script = ExtResource("18_rhsge")
 enemies = PackedStringArray("ranged", "ranged", "fast", "believer")
 lines = PackedStringArray("Something came in after you.")
 
-[node name="Spot" type="Marker3D" parent="Sorting/SortFight" unique_id=43067849]
+[node name="Spot" type="Marker3D" parent="Sorting/SortFight" unique_id=1404898938]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4, 4.33, 6)
 
-[node name="Spot2" type="Marker3D" parent="Sorting/SortFight" unique_id=1135106229]
+[node name="Spot2" type="Marker3D" parent="Sorting/SortFight" unique_id=1318633908]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 4.33, -2)
 
-[node name="Spot3" type="Marker3D" parent="Sorting/SortFight" unique_id=1376327443]
+[node name="Spot3" type="Marker3D" parent="Sorting/SortFight" unique_id=1199598580]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 
-[node name="Spot4" type="Marker3D" parent="Sorting/SortFight" unique_id=221003780]
+[node name="Spot4" type="Marker3D" parent="Sorting/SortFight" unique_id=36494961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 10)
 
-[node name="SortSwitch" type="Node3D" parent="Sorting" unique_id=1011525472 node_paths=PackedStringArray("starts")]
+[node name="SortSwitch" type="Node3D" parent="Sorting" unique_id=100483325 node_paths=PackedStringArray("starts")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.02, 9, -28.8)
 script = ExtResource("25_povek")
 starts = NodePath("../SortFight")
 lines = PackedStringArray()
 
-[node name="Workshop" type="Node3D" parent="." unique_id=1781447344]
+[node name="Workshop" type="Node3D" parent="." unique_id=744216593]
 
-[node name="Floor" type="StaticBody3D" parent="Workshop" unique_id=1521753614]
+[node name="Floor" type="StaticBody3D" parent="Workshop" unique_id=944297742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.25, -21.8)
 script = ExtResource("12_t72cb")
 size = Vector3(3.8, 0.5, 2.8)
 surface = "floor"
 
-[node name="Roof" type="StaticBody3D" parent="Workshop" unique_id=1328545958]
+[node name="Roof" type="StaticBody3D" parent="Workshop" unique_id=1264457320]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.4, -21.8)
 script = ExtResource("12_t72cb")
 size = Vector3(3.8, 0.4, 2.8)
 surface = "plate"
 
-[node name="Side" type="StaticBody3D" parent="Workshop" unique_id=1214661399]
+[node name="Side" type="StaticBody3D" parent="Workshop" unique_id=1012111159]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 1.6, -21.8)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 3.2, 2.8)
 surface = "plate"
 
-[node name="Side2" type="StaticBody3D" parent="Workshop" unique_id=776759024]
+[node name="Side2" type="StaticBody3D" parent="Workshop" unique_id=1067036493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 1.6, -21.8)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 3.2, 2.8)
 surface = "plate"
 
-[node name="Trim" type="Node3D" parent="Workshop" unique_id=483613158]
+[node name="Trim" type="Node3D" parent="Workshop" unique_id=2076125837]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -35.2)
 script = ExtResource("11_mmj4m")
 size = Vector3(28, 9, 24)
@@ -2144,14 +2144,14 @@ doors = {
 }
 style = "steel"
 
-[node name="Floor2" type="StaticBody3D" parent="Workshop" unique_id=1161405327]
+[node name="Floor2" type="StaticBody3D" parent="Workshop" unique_id=1613721083]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -0.25, -35.2)
 script = ExtResource("12_t72cb")
 size = Vector3(28.8, 0.5, 24.8)
 surface = "floor"
 blood = 0.8
 
-[node name="Ceiling" type="StaticBody3D" parent="Workshop" unique_id=1822399328]
+[node name="Ceiling" type="StaticBody3D" parent="Workshop" unique_id=288227396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 9.2, -35.2)
 script = ExtResource("12_t72cb")
 size = Vector3(28.8, 0.4, 24.8)
@@ -2159,7 +2159,7 @@ surface = "plate"
 flesh = 0.2
 blood = 0.8
 
-[node name="WallN" type="StaticBody3D" parent="Workshop" unique_id=1697738540]
+[node name="WallN" type="StaticBody3D" parent="Workshop" unique_id=509593951]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 4.5, -47.4)
 script = ExtResource("12_t72cb")
 size = Vector3(28.8, 9, 0.4)
@@ -2168,7 +2168,7 @@ flesh = 0.2
 blood = 0.8
 wall_height = 9.0
 
-[node name="WallSa" type="StaticBody3D" parent="Workshop" unique_id=1677231375]
+[node name="WallSa" type="StaticBody3D" parent="Workshop" unique_id=991866880]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.05, 4.5, -23)
 script = ExtResource("12_t72cb")
 size = Vector3(4.9, 9, 0.4)
@@ -2177,7 +2177,7 @@ flesh = 0.2
 blood = 0.8
 wall_height = 9.0
 
-[node name="WallSb" type="StaticBody3D" parent="Workshop" unique_id=1088639694]
+[node name="WallSb" type="StaticBody3D" parent="Workshop" unique_id=1268260594]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.95, 4.5, -23)
 script = ExtResource("12_t72cb")
 size = Vector3(20.9, 9, 0.4)
@@ -2186,7 +2186,7 @@ flesh = 0.2
 blood = 0.8
 wall_height = 9.0
 
-[node name="WallStop" type="StaticBody3D" parent="Workshop" unique_id=553708280]
+[node name="WallStop" type="StaticBody3D" parent="Workshop" unique_id=2032758408]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6.1, -23)
 script = ExtResource("12_t72cb")
 size = Vector3(3, 5.8, 0.4)
@@ -2196,7 +2196,7 @@ blood = 0.8
 above_floor = 3.2
 wall_height = 9.0
 
-[node name="WallE" type="StaticBody3D" parent="Workshop" unique_id=1091898158]
+[node name="WallE" type="StaticBody3D" parent="Workshop" unique_id=2030753731]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.2, 4.5, -35.2)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 9, 24)
@@ -2205,7 +2205,7 @@ flesh = 0.2
 blood = 0.8
 wall_height = 9.0
 
-[node name="WallW" type="StaticBody3D" parent="Workshop" unique_id=1357948004]
+[node name="WallW" type="StaticBody3D" parent="Workshop" unique_id=1799592066]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8000002, 4.5, -35.2)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 9, 24)
@@ -2214,72 +2214,72 @@ flesh = 0.2
 blood = 0.8
 wall_height = 9.0
 
-[node name="Bench" type="StaticBody3D" parent="Workshop" unique_id=33270587]
+[node name="Bench" type="StaticBody3D" parent="Workshop" unique_id=279619095]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.5, -30)
 script = ExtResource("12_t72cb")
 size = Vector3(3.2, 1, 1.2)
 surface = "steel"
 
-[node name="Top" type="StaticBody3D" parent="Workshop" unique_id=1080168977]
+[node name="Top" type="StaticBody3D" parent="Workshop" unique_id=883666051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.04, -30)
 script = ExtResource("12_t72cb")
 size = Vector3(3.4, 0.08, 1.4)
 surface = "rust"
 blood = 1.0
 
-[node name="Bench2" type="StaticBody3D" parent="Workshop" unique_id=2016220259]
+[node name="Bench2" type="StaticBody3D" parent="Workshop" unique_id=1364147536]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.5, -30)
 script = ExtResource("12_t72cb")
 size = Vector3(3.2, 1, 1.2)
 surface = "steel"
 
-[node name="Top2" type="StaticBody3D" parent="Workshop" unique_id=610704668]
+[node name="Top2" type="StaticBody3D" parent="Workshop" unique_id=179988959]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.04, -30)
 script = ExtResource("12_t72cb")
 size = Vector3(3.4, 0.08, 1.4)
 surface = "rust"
 blood = 1.0
 
-[node name="Bench3" type="StaticBody3D" parent="Workshop" unique_id=758382764]
+[node name="Bench3" type="StaticBody3D" parent="Workshop" unique_id=2033732702]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.5, -40)
 script = ExtResource("12_t72cb")
 size = Vector3(3.2, 1, 1.2)
 surface = "steel"
 
-[node name="Top3" type="StaticBody3D" parent="Workshop" unique_id=1618985489]
+[node name="Top3" type="StaticBody3D" parent="Workshop" unique_id=1312361256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.04, -40)
 script = ExtResource("12_t72cb")
 size = Vector3(3.4, 0.08, 1.4)
 surface = "rust"
 blood = 1.0
 
-[node name="Bench4" type="StaticBody3D" parent="Workshop" unique_id=222953433]
+[node name="Bench4" type="StaticBody3D" parent="Workshop" unique_id=1117417927]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.5, -40)
 script = ExtResource("12_t72cb")
 size = Vector3(3.2, 1, 1.2)
 surface = "steel"
 
-[node name="Top4" type="StaticBody3D" parent="Workshop" unique_id=820293815]
+[node name="Top4" type="StaticBody3D" parent="Workshop" unique_id=675337956]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 1.04, -40)
 script = ExtResource("12_t72cb")
 size = Vector3(3.4, 0.08, 1.4)
 surface = "rust"
 blood = 1.0
 
-[node name="Bench5" type="StaticBody3D" parent="Workshop" unique_id=1947888678]
+[node name="Bench5" type="StaticBody3D" parent="Workshop" unique_id=21582670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.5, -35)
 script = ExtResource("12_t72cb")
 size = Vector3(3.2, 1, 1.2)
 surface = "steel"
 
-[node name="Top5" type="StaticBody3D" parent="Workshop" unique_id=1967756411]
+[node name="Top5" type="StaticBody3D" parent="Workshop" unique_id=684042280]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1.04, -35)
 script = ExtResource("12_t72cb")
 size = Vector3(3.4, 0.08, 1.4)
 surface = "rust"
 blood = 1.0
 
-[node name="Machine" type="StaticBody3D" parent="Workshop" unique_id=1487061737]
+[node name="Machine" type="StaticBody3D" parent="Workshop" unique_id=989313438]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.3, -44)
 script = ExtResource("12_t72cb")
 size = Vector3(2.4, 2.6, 2.4)
@@ -2287,7 +2287,7 @@ surface = "rust"
 flesh = 0.3
 blood = 1.0
 
-[node name="Machine2" type="StaticBody3D" parent="Workshop" unique_id=682223273]
+[node name="Machine2" type="StaticBody3D" parent="Workshop" unique_id=456833874]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 1.3, -44)
 script = ExtResource("12_t72cb")
 size = Vector3(2.4, 2.6, 2.4)
@@ -2295,7 +2295,7 @@ surface = "rust"
 flesh = 0.3
 blood = 1.0
 
-[node name="Machine3" type="StaticBody3D" parent="Workshop" unique_id=1902783953]
+[node name="Machine3" type="StaticBody3D" parent="Workshop" unique_id=630206081]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.3, -27)
 script = ExtResource("12_t72cb")
 size = Vector3(2.4, 2.6, 2.4)
@@ -2303,7 +2303,7 @@ surface = "rust"
 flesh = 0.3
 blood = 1.0
 
-[node name="Machine4" type="StaticBody3D" parent="Workshop" unique_id=657508235]
+[node name="Machine4" type="StaticBody3D" parent="Workshop" unique_id=572388426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 1.3, -27)
 script = ExtResource("12_t72cb")
 size = Vector3(2.4, 2.6, 2.4)
@@ -2311,32 +2311,32 @@ surface = "rust"
 flesh = 0.3
 blood = 1.0
 
-[node name="Figure" type="Node3D" parent="Workshop" unique_id=886015806]
+[node name="Figure" type="Node3D" parent="Workshop" unique_id=1603713003]
 transform = Transform3D(0.84385395, 0, -0.53657293, 0, 1, 0, 0.53657293, 0, 0.84385395, 12, 9, -33)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 
-[node name="Figure2" type="Node3D" parent="Workshop" unique_id=2122246289]
+[node name="Figure2" type="Node3D" parent="Workshop" unique_id=14544628]
 transform = Transform3D(0.40808207, 0, 0.9129453, 0, 1, 0, -0.9129453, 0, 0.40808207, 20, 9, -37)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 
-[node name="Figure3" type="Node3D" parent="Workshop" unique_id=1040821134]
+[node name="Figure3" type="Node3D" parent="Workshop" unique_id=962290951]
 transform = Transform3D(-0.9576595, 0, -0.2879033, 0, 1, 0, 0.2879033, 0, -0.9576595, 16, 9, -28)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 
-[node name="Figure4" type="Node3D" parent="Workshop" unique_id=1055798857]
+[node name="Figure4" type="Node3D" parent="Workshop" unique_id=940005893]
 transform = Transform3D(-0.91113025, 0, 0.4121185, 0, 1, 0, -0.4121185, 0, -0.91113025, 9, 9, -36)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 
-[node name="Figure5" type="Node3D" parent="Workshop" unique_id=376895859]
+[node name="Figure5" type="Node3D" parent="Workshop" unique_id=1676671809]
 transform = Transform3D(-0.53283304, 0, -0.84622043, 0, 1, 0, 0.84622043, 0, -0.53283304, 23, 9, -34)
 script = ExtResource("13_pyq0c")
 kind = "figure"
 
-[node name="Lamp" type="Node3D" parent="Workshop" unique_id=562154412]
+[node name="Lamp" type="Node3D" parent="Workshop" unique_id=794318935]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 9, -29)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -2344,7 +2344,7 @@ light_energy = 6.0
 light_range = 14.0
 length = 1.0
 
-[node name="Lamp2" type="Node3D" parent="Workshop" unique_id=1083106353]
+[node name="Lamp2" type="Node3D" parent="Workshop" unique_id=1179727439]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 9, -29)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -2352,7 +2352,7 @@ light_energy = 6.0
 light_range = 14.0
 length = 1.0
 
-[node name="Lamp3" type="Node3D" parent="Workshop" unique_id=1941850018]
+[node name="Lamp3" type="Node3D" parent="Workshop" unique_id=2091306976]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 9, -41)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -2360,7 +2360,7 @@ light_energy = 6.0
 light_range = 14.0
 length = 1.0
 
-[node name="Lamp4" type="Node3D" parent="Workshop" unique_id=1171369083]
+[node name="Lamp4" type="Node3D" parent="Workshop" unique_id=1808447903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 9, -41)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -2368,34 +2368,34 @@ light_energy = 6.0
 light_range = 14.0
 length = 1.0
 
-[node name="FrameTop" type="StaticBody3D" parent="Workshop" unique_id=46281217]
+[node name="FrameTop" type="StaticBody3D" parent="Workshop" unique_id=745181932]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 7.7, -47.1)
 script = ExtResource("12_t72cb")
 size = Vector3(12.8, 0.4, 0.2)
 surface = "steel"
 
-[node name="FrameFoot" type="StaticBody3D" parent="Workshop" unique_id=1408324911]
+[node name="FrameFoot" type="StaticBody3D" parent="Workshop" unique_id=203427904]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1.3, -47.1)
 script = ExtResource("12_t72cb")
 size = Vector3(12.8, 0.4, 0.2)
 surface = "steel"
 
-[node name="FrameSide" type="StaticBody3D" parent="Workshop" unique_id=1089142696]
+[node name="FrameSide" type="StaticBody3D" parent="Workshop" unique_id=5409709]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 4.5, -47.1)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 6.8, 0.2)
 surface = "steel"
 
-[node name="FrameSide2" type="StaticBody3D" parent="Workshop" unique_id=332153370]
+[node name="FrameSide2" type="StaticBody3D" parent="Workshop" unique_id=520696125]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.2, 4.5, -47.1)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 6.8, 0.2)
 surface = "steel"
 
-[node name="MonitorEye" type="Marker3D" parent="Workshop" unique_id=660092819]
+[node name="MonitorEye" type="Marker3D" parent="Workshop" unique_id=323608470]
 transform = Transform3D(2.8, 0, 0, 0, 0, 2.8, 0, -2.8, 0, 16, 8.6, -35.2)
 
-[node name="Monitor" type="Node3D" parent="Workshop" unique_id=1665110735 node_paths=PackedStringArray("target")]
+[node name="Monitor" type="Node3D" parent="Workshop" unique_id=1893234446 node_paths=PackedStringArray("target")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 4.5, -47.15)
 script = ExtResource("27_fm4xe")
 target = NodePath("../MonitorEye")
@@ -2403,14 +2403,14 @@ size = Vector2(12, 6)
 traversable = false
 lines = PackedStringArray()
 
-[node name="Watching" type="Marker3D" parent="Workshop" unique_id=397329418]
+[node name="Watching" type="Marker3D" parent="Workshop" unique_id=808773247]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 4.5, -47)
 script = ExtResource("16_p0fv7")
 lines = PackedStringArray("It watches you here too.")
 size = 3.0
 reach = 30.0
 
-[node name="Work1" type="Node3D" parent="Workshop" unique_id=709682401 node_paths=PackedStringArray("trigger", "lock")]
+[node name="Work1" type="Node3D" parent="Workshop" unique_id=1768692207 node_paths=PackedStringArray("trigger", "lock")]
 script = ExtResource("18_rhsge")
 enemies = PackedStringArray("believer", "fast", "ranged", "frenzied", "believer", "bloated")
 trigger = NodePath("Trigger")
@@ -2418,32 +2418,32 @@ lock = [NodePath("../../KillingFloor/WorkDoor")]
 lines = PackedStringArray("This is where they make guards.")
 health_drop = 0
 
-[node name="Spot" type="Marker3D" parent="Workshop/Work1" unique_id=1638303553]
+[node name="Spot" type="Marker3D" parent="Workshop/Work1" unique_id=1693029262]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -45)
 
-[node name="Spot2" type="Marker3D" parent="Workshop/Work1" unique_id=1582300524]
+[node name="Spot2" type="Marker3D" parent="Workshop/Work1" unique_id=1419916223]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -45)
 
-[node name="Spot3" type="Marker3D" parent="Workshop/Work1" unique_id=1851482672]
+[node name="Spot3" type="Marker3D" parent="Workshop/Work1" unique_id=1645496972]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -46)
 
-[node name="Spot4" type="Marker3D" parent="Workshop/Work1" unique_id=931540475]
+[node name="Spot4" type="Marker3D" parent="Workshop/Work1" unique_id=418291301]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -34)
 
-[node name="Spot5" type="Marker3D" parent="Workshop/Work1" unique_id=968916371]
+[node name="Spot5" type="Marker3D" parent="Workshop/Work1" unique_id=1390594154]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -34)
 
-[node name="Spot6" type="Marker3D" parent="Workshop/Work1" unique_id=94019200]
+[node name="Spot6" type="Marker3D" parent="Workshop/Work1" unique_id=1887001090]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -38)
 
-[node name="Trigger" type="Area3D" parent="Workshop/Work1" unique_id=1419891796]
+[node name="Trigger" type="Area3D" parent="Workshop/Work1" unique_id=1793859458]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1.5, -26)
 monitorable = false
 
-[node name="Shape" type="CollisionShape3D" parent="Workshop/Work1/Trigger" unique_id=2079474074]
+[node name="Shape" type="CollisionShape3D" parent="Workshop/Work1/Trigger" unique_id=586554846]
 shape = SubResource("BoxShape3D_erw6v")
 
-[node name="Work2" type="Node3D" parent="Workshop" unique_id=1910926779 node_paths=PackedStringArray("after", "lock")]
+[node name="Work2" type="Node3D" parent="Workshop" unique_id=33362631 node_paths=PackedStringArray("after", "lock")]
 script = ExtResource("18_rhsge")
 enemies = PackedStringArray("fast", "fast", "ranged", "bound", "frenzied", "ranged")
 after = NodePath("../Work1")
@@ -2451,25 +2451,25 @@ lock = [NodePath("../../KillingFloor/WorkDoor")]
 first_delay = 1.5
 lines = PackedStringArray()
 
-[node name="Spot" type="Marker3D" parent="Workshop/Work2" unique_id=658954368]
+[node name="Spot" type="Marker3D" parent="Workshop/Work2" unique_id=1109545427]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -45)
 
-[node name="Spot2" type="Marker3D" parent="Workshop/Work2" unique_id=2087313496]
+[node name="Spot2" type="Marker3D" parent="Workshop/Work2" unique_id=930762258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -45)
 
-[node name="Spot3" type="Marker3D" parent="Workshop/Work2" unique_id=991019176]
+[node name="Spot3" type="Marker3D" parent="Workshop/Work2" unique_id=1505361051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -46)
 
-[node name="Spot4" type="Marker3D" parent="Workshop/Work2" unique_id=884707076]
+[node name="Spot4" type="Marker3D" parent="Workshop/Work2" unique_id=2130090005]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -34)
 
-[node name="Spot5" type="Marker3D" parent="Workshop/Work2" unique_id=1351021414]
+[node name="Spot5" type="Marker3D" parent="Workshop/Work2" unique_id=975196107]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -34)
 
-[node name="Spot6" type="Marker3D" parent="Workshop/Work2" unique_id=437155065]
+[node name="Spot6" type="Marker3D" parent="Workshop/Work2" unique_id=1399745689]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -38)
 
-[node name="Work3" type="Node3D" parent="Workshop" unique_id=230799679 node_paths=PackedStringArray("after", "lock")]
+[node name="Work3" type="Node3D" parent="Workshop" unique_id=1775988470 node_paths=PackedStringArray("after", "lock")]
 script = ExtResource("18_rhsge")
 enemies = PackedStringArray("choirmaster", "bloated", "ranged", "frenzied", "fast", "believer", "bound")
 after = NodePath("../Work2")
@@ -2478,45 +2478,45 @@ first_delay = 1.5
 lines = PackedStringArray("The last of the shift.")
 health_drop = 2
 
-[node name="Spot" type="Marker3D" parent="Workshop/Work3" unique_id=46072961]
+[node name="Spot" type="Marker3D" parent="Workshop/Work3" unique_id=1622869635]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -45)
 
-[node name="Spot2" type="Marker3D" parent="Workshop/Work3" unique_id=4755963]
+[node name="Spot2" type="Marker3D" parent="Workshop/Work3" unique_id=1686405359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -45)
 
-[node name="Spot3" type="Marker3D" parent="Workshop/Work3" unique_id=128259092]
+[node name="Spot3" type="Marker3D" parent="Workshop/Work3" unique_id=430346230]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -46)
 
-[node name="Spot4" type="Marker3D" parent="Workshop/Work3" unique_id=2050980961]
+[node name="Spot4" type="Marker3D" parent="Workshop/Work3" unique_id=1843085345]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -34)
 
-[node name="Spot5" type="Marker3D" parent="Workshop/Work3" unique_id=831647675]
+[node name="Spot5" type="Marker3D" parent="Workshop/Work3" unique_id=1332136900]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -34)
 
-[node name="Spot6" type="Marker3D" parent="Workshop/Work3" unique_id=1296564741]
+[node name="Spot6" type="Marker3D" parent="Workshop/Work3" unique_id=900259399]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -38)
 
-[node name="Upside" type="Node3D" parent="." unique_id=107977578]
+[node name="Upside" type="Node3D" parent="." unique_id=1882813]
 
-[node name="Ground" type="StaticBody3D" parent="Upside" unique_id=251781077]
+[node name="Ground" type="StaticBody3D" parent="Upside" unique_id=126876569]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.75, 32.2)
 script = ExtResource("12_t72cb")
 size = Vector3(10.8, 0.5, 23.6)
 surface = "floor"
 
-[node name="Ground2" type="StaticBody3D" parent="Upside" unique_id=1740302414]
+[node name="Ground2" type="StaticBody3D" parent="Upside" unique_id=449249939]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.75, 51.7)
 script = ExtResource("12_t72cb")
 size = Vector3(10.8, 0.5, 9.4)
 surface = "floor"
 
-[node name="Ground3" type="StaticBody3D" parent="Upside" unique_id=1798784009]
+[node name="Ground3" type="StaticBody3D" parent="Upside" unique_id=731166645]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 5.75, 45.5)
 script = ExtResource("12_t72cb")
 size = Vector3(4.2, 0.5, 3)
 surface = "floor"
 
-[node name="Wall" type="StaticBody3D" parent="Upside" unique_id=497091671]
+[node name="Wall" type="StaticBody3D" parent="Upside" unique_id=143320608]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 9.95, 38.4)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 8.9, 36)
@@ -2524,13 +2524,13 @@ surface = "plate"
 flesh = 0.4
 blood = 0.6
 
-[node name="Ground4" type="StaticBody3D" parent="Upside" unique_id=1069783978]
+[node name="Ground4" type="StaticBody3D" parent="Upside" unique_id=511912506]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 5.75, 45.5)
 script = ExtResource("12_t72cb")
 size = Vector3(4.2, 0.5, 3)
 surface = "floor"
 
-[node name="Wall2" type="StaticBody3D" parent="Upside" unique_id=1940048040]
+[node name="Wall2" type="StaticBody3D" parent="Upside" unique_id=2113831633]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 9.95, 38.4)
 script = ExtResource("12_t72cb")
 size = Vector3(0.4, 8.9, 36)
@@ -2538,7 +2538,7 @@ surface = "plate"
 flesh = 0.4
 blood = 0.6
 
-[node name="Top" type="StaticBody3D" parent="Upside" unique_id=533901718]
+[node name="Top" type="StaticBody3D" parent="Upside" unique_id=887520599]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.2, 38.4)
 script = ExtResource("12_t72cb")
 size = Vector3(10.8, 0.4, 36)
@@ -2546,7 +2546,7 @@ surface = "plate"
 flesh = 0.2
 blood = 0.4
 
-[node name="End" type="StaticBody3D" parent="Upside" unique_id=1231498805]
+[node name="End" type="StaticBody3D" parent="Upside" unique_id=510412503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.95, 56.2)
 script = ExtResource("12_t72cb")
 size = Vector3(10.8, 8.9, 0.4)
@@ -2554,144 +2554,144 @@ surface = "plate"
 flesh = 0.4
 blood = 0.6
 
-[node name="ExitDark" type="StaticBody3D" parent="Upside" unique_id=1201838880]
+[node name="ExitDark" type="StaticBody3D" parent="Upside" unique_id=1061563772]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.5, 55.95)
 script = ExtResource("12_t72cb")
 size = Vector3(2.4, 3, 0.1)
 surface = "black"
 solid = false
 
-[node name="ExitSide" type="StaticBody3D" parent="Upside" unique_id=1695982248]
+[node name="ExitSide" type="StaticBody3D" parent="Upside" unique_id=381467235]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 12.5, 55.9)
 script = ExtResource("12_t72cb")
 size = Vector3(0.3, 3, 0.2)
 surface = "wood"
 
-[node name="ExitSide2" type="StaticBody3D" parent="Upside" unique_id=768360109]
+[node name="ExitSide2" type="StaticBody3D" parent="Upside" unique_id=783972658]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 12.5, 55.9)
 script = ExtResource("12_t72cb")
 size = Vector3(0.3, 3, 0.2)
 surface = "wood"
 
-[node name="ExitHead" type="StaticBody3D" parent="Upside" unique_id=1299683138]
+[node name="ExitHead" type="StaticBody3D" parent="Upside" unique_id=1138142480]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.9, 55.9)
 script = ExtResource("12_t72cb")
 size = Vector3(3, 0.3, 0.2)
 surface = "wood"
 
-[node name="Bed" type="Node3D" parent="Upside" unique_id=435224754]
+[node name="Bed" type="Node3D" parent="Upside" unique_id=1287843885]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4, 6, 24)
 script = ExtResource("13_pyq0c")
 kind = "bed"
 
-[node name="Bed2" type="Node3D" parent="Upside" unique_id=1680259508]
+[node name="Bed2" type="Node3D" parent="Upside" unique_id=901689822]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4, 6, 24)
 script = ExtResource("13_pyq0c")
 kind = "bed"
 
-[node name="Bed3" type="Node3D" parent="Upside" unique_id=1306190845]
+[node name="Bed3" type="Node3D" parent="Upside" unique_id=980575905]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4, 6, 28)
 script = ExtResource("13_pyq0c")
 kind = "bed"
 
-[node name="Bed4" type="Node3D" parent="Upside" unique_id=1348137039]
+[node name="Bed4" type="Node3D" parent="Upside" unique_id=159339987]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4, 6, 28)
 script = ExtResource("13_pyq0c")
 kind = "bed"
 
-[node name="Bed5" type="Node3D" parent="Upside" unique_id=1148703869]
+[node name="Bed5" type="Node3D" parent="Upside" unique_id=83534973]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4, 6, 32)
 script = ExtResource("13_pyq0c")
 kind = "bed"
 
-[node name="Bed6" type="Node3D" parent="Upside" unique_id=246680545]
+[node name="Bed6" type="Node3D" parent="Upside" unique_id=1835194473]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4, 6, 32)
 script = ExtResource("13_pyq0c")
 kind = "bed"
 
-[node name="Bed7" type="Node3D" parent="Upside" unique_id=1721803650]
+[node name="Bed7" type="Node3D" parent="Upside" unique_id=834052755]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4, 6, 36)
 script = ExtResource("13_pyq0c")
 kind = "bed"
 
-[node name="Bed8" type="Node3D" parent="Upside" unique_id=1301296702]
+[node name="Bed8" type="Node3D" parent="Upside" unique_id=1158562831]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4, 6, 36)
 script = ExtResource("13_pyq0c")
 kind = "bed"
 
-[node name="Bed9" type="Node3D" parent="Upside" unique_id=2021769979]
+[node name="Bed9" type="Node3D" parent="Upside" unique_id=640138362]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4, 6, 40)
 script = ExtResource("13_pyq0c")
 kind = "bed"
 
-[node name="Bed10" type="Node3D" parent="Upside" unique_id=2023936275]
+[node name="Bed10" type="Node3D" parent="Upside" unique_id=1617876774]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4, 6, 40)
 script = ExtResource("13_pyq0c")
 kind = "bed"
 
-[node name="Bed11" type="Node3D" parent="Upside" unique_id=1779750218]
+[node name="Bed11" type="Node3D" parent="Upside" unique_id=720296236]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4, 6, 50)
 script = ExtResource("13_pyq0c")
 kind = "bed"
 
-[node name="Bed12" type="Node3D" parent="Upside" unique_id=1526082696]
+[node name="Bed12" type="Node3D" parent="Upside" unique_id=127428584]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4, 6, 50)
 script = ExtResource("13_pyq0c")
 kind = "bed"
 
-[node name="Bed13" type="Node3D" parent="Upside" unique_id=528279895]
+[node name="Bed13" type="Node3D" parent="Upside" unique_id=1681770595]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4, 6, 54)
 script = ExtResource("13_pyq0c")
 kind = "bed"
 
-[node name="Bed14" type="Node3D" parent="Upside" unique_id=1078055511]
+[node name="Bed14" type="Node3D" parent="Upside" unique_id=2061583692]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4, 6, 54)
 script = ExtResource("13_pyq0c")
 kind = "bed"
 
-[node name="Table" type="Node3D" parent="Upside" unique_id=509369041]
+[node name="Table" type="Node3D" parent="Upside" unique_id=693383343]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 30)
 script = ExtResource("13_pyq0c")
 kind = "table"
 
-[node name="Chair" type="Node3D" parent="Upside" unique_id=1858222783]
+[node name="Chair" type="Node3D" parent="Upside" unique_id=267316917]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.2, 6, 30)
 script = ExtResource("13_pyq0c")
 kind = "chair"
 
-[node name="Chair2" type="Node3D" parent="Upside" unique_id=994965802]
+[node name="Chair2" type="Node3D" parent="Upside" unique_id=268119952]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.2, 6, 30)
 script = ExtResource("13_pyq0c")
 kind = "chair"
 
-[node name="Candle" type="Node3D" parent="Upside" unique_id=1289546413]
+[node name="Candle" type="Node3D" parent="Upside" unique_id=2122287059]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.86, 30)
 script = ExtResource("13_pyq0c")
 kind = "candle"
 light_range = 7.0
 
-[node name="Table2" type="Node3D" parent="Upside" unique_id=485498422]
+[node name="Table2" type="Node3D" parent="Upside" unique_id=1928926742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 52)
 script = ExtResource("13_pyq0c")
 kind = "table"
 
-[node name="Chair3" type="Node3D" parent="Upside" unique_id=621419573]
+[node name="Chair3" type="Node3D" parent="Upside" unique_id=1799098353]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.2, 6, 52)
 script = ExtResource("13_pyq0c")
 kind = "chair"
 
-[node name="Chair4" type="Node3D" parent="Upside" unique_id=2090990567]
+[node name="Chair4" type="Node3D" parent="Upside" unique_id=287394608]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.2, 6, 52)
 script = ExtResource("13_pyq0c")
 kind = "chair"
 
-[node name="Candle2" type="Node3D" parent="Upside" unique_id=1467365985]
+[node name="Candle2" type="Node3D" parent="Upside" unique_id=1063774118]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.86, 52)
 script = ExtResource("13_pyq0c")
 kind = "candle"
 light_range = 7.0
 
-[node name="Lamp" type="Node3D" parent="Upside" unique_id=1072510867]
+[node name="Lamp" type="Node3D" parent="Upside" unique_id=939727218]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 26)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -2699,7 +2699,7 @@ light_energy = 3.0
 light_range = 10.0
 length = 1.4
 
-[node name="Lamp2" type="Node3D" parent="Upside" unique_id=256743878]
+[node name="Lamp2" type="Node3D" parent="Upside" unique_id=1762170663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 38)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -2707,7 +2707,7 @@ light_energy = 3.0
 light_range = 10.0
 length = 1.4
 
-[node name="Lamp3" type="Node3D" parent="Upside" unique_id=1998709966]
+[node name="Lamp3" type="Node3D" parent="Upside" unique_id=475411398]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 50)
 script = ExtResource("13_pyq0c")
 kind = "lamp"
@@ -2715,76 +2715,76 @@ light_energy = 3.0
 light_range = 10.0
 length = 1.4
 
-[node name="UpsideDown" type="Area3D" parent="Upside" unique_id=722957725 node_paths=PackedStringArray("after")]
+[node name="UpsideDown" type="Area3D" parent="Upside" unique_id=1095184812 node_paths=PackedStringArray("after")]
 transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, 0, 12.7, 38.2)
 script = ExtResource("19_huk07")
 after = NodePath("../../Workshop/Work3")
 
-[node name="Shape" type="CollisionShape3D" parent="Upside/UpsideDown" unique_id=1609572588]
+[node name="Shape" type="CollisionShape3D" parent="Upside/UpsideDown" unique_id=2048332548]
 shape = SubResource("BoxShape3D_q4s3u")
 
-[node name="ExitSpot" type="Marker3D" parent="Upside" unique_id=2089708559]
+[node name="ExitSpot" type="Marker3D" parent="Upside" unique_id=2104673958]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.6, 56)
 
-[node name="Rush" type="Area3D" parent="Upside" unique_id=949763600 node_paths=PackedStringArray("focus")]
+[node name="Rush" type="Area3D" parent="Upside" unique_id=140465863 node_paths=PackedStringArray("focus")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.7, 40)
 script = ExtResource("23_nwh7f")
 focus = NodePath("../ExitSpot")
 strength = -0.6
 
-[node name="Shape" type="CollisionShape3D" parent="Upside/Rush" unique_id=594266437]
+[node name="Shape" type="CollisionShape3D" parent="Upside/Rush" unique_id=968543064]
 shape = SubResource("BoxShape3D_4ql21")
 
-[node name="Sick" type="Area3D" parent="Upside" unique_id=1284032122]
+[node name="Sick" type="Area3D" parent="Upside" unique_id=281314767]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, 38)
 script = ExtResource("24_ataxs")
 warp = 0.25
 swirl = 0.15
 breathe = 0.12
 
-[node name="Shape" type="CollisionShape3D" parent="Upside/Sick" unique_id=96030265]
+[node name="Shape" type="CollisionShape3D" parent="Upside/Sick" unique_id=1222619630]
 shape = SubResource("BoxShape3D_tlvg1")
 
-[node name="WayIn" type="Marker3D" parent="Upside" unique_id=1792211689]
+[node name="WayIn" type="Marker3D" parent="Upside" unique_id=1778333930]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 45.5)
 script = ExtResource("16_p0fv7")
 lines = PackedStringArray("That is where you came in. Nobody ever looks up.")
 size = 1.2
 reach = 9.0
 
-[node name="Barracks" type="Node3D" parent="Upside" unique_id=2051198226 node_paths=PackedStringArray("trigger")]
+[node name="Barracks" type="Node3D" parent="Upside" unique_id=1725491913 node_paths=PackedStringArray("trigger")]
 script = ExtResource("18_rhsge")
 enemies = PackedStringArray("ranged", "ranged", "ranged", "choirmaster")
 trigger = NodePath("Trigger")
 lines = PackedStringArray("Back over the way you came in.")
 
-[node name="Spot" type="Marker3D" parent="Upside/Barracks" unique_id=191951671]
+[node name="Spot" type="Marker3D" parent="Upside/Barracks" unique_id=1632620033]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6, 38)
 
-[node name="Spot2" type="Marker3D" parent="Upside/Barracks" unique_id=1627204342]
+[node name="Spot2" type="Marker3D" parent="Upside/Barracks" unique_id=219356800]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 6, 49)
 
-[node name="Spot3" type="Marker3D" parent="Upside/Barracks" unique_id=1211887117]
+[node name="Spot3" type="Marker3D" parent="Upside/Barracks" unique_id=1228984801]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 6, 42)
 
-[node name="Spot4" type="Marker3D" parent="Upside/Barracks" unique_id=925658459]
+[node name="Spot4" type="Marker3D" parent="Upside/Barracks" unique_id=2010372757]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 6, 34)
 
-[node name="Trigger" type="Area3D" parent="Upside/Barracks" unique_id=1791335552]
+[node name="Trigger" type="Area3D" parent="Upside/Barracks" unique_id=2005765322]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.7, 26)
 monitorable = false
 
-[node name="Shape" type="CollisionShape3D" parent="Upside/Barracks/Trigger" unique_id=1212103418]
+[node name="Shape" type="CollisionShape3D" parent="Upside/Barracks/Trigger" unique_id=122743225]
 shape = SubResource("BoxShape3D_l134p")
 
-[node name="Exit" type="Area3D" parent="Upside" unique_id=350664308 node_paths=PackedStringArray("after")]
+[node name="Exit" type="Area3D" parent="Upside" unique_id=428899080 node_paths=PackedStringArray("after")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.6, 55.3)
 script = ExtResource("28_d5a5c")
 next_scene = "res://scenes/story/mansion.tscn"
 lines = PackedStringArray("Above the slaughterhouse there is a house. Clean windows. A fire in the grate.", "You are expected.")
 after = NodePath("../Barracks")
 
-[node name="Shape" type="CollisionShape3D" parent="Upside/Exit" unique_id=23282533]
+[node name="Shape" type="CollisionShape3D" parent="Upside/Exit" unique_id=570703479]
 shape = SubResource("BoxShape3D_r3keo")
 
 [connection signal="cleared" from="Workshop/Work1" to="Workshop/Work2" method="start"]

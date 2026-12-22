@@ -522,12 +522,10 @@ func _corridor_cell() -> GazePoint:
 
 
 # Someone lying on a bed: a hanging figure, laid down.
+# Somebody dead on their back, head at `at`, feet toward +Z (along a bed laid that way).
 func _lying(g: Node, at: Vector3) -> void:
-	var n := Node3D.new()
-	n.position = at
-	n.rotation.x = -PI * 0.5
-	_own(g, n, "Lying")
-	_prop(n, "figure", Vector3.ZERO, 0.0, {"length": 0.05})
+	var p := _prop(g, "body", at + Vector3(0, -0.06, 0.85), (fmod(absf(at.x * 2.3 + at.z * 1.7), 1.0) - 0.5) * 0.3)
+	p.name = "Lying"
 
 
 # The canteen: the end of the quiet. They were told you were coming.
@@ -1308,19 +1306,9 @@ func _mansion_dining(c: Node) -> void:
 
 # Somebody sitting on a chair at `at`, facing the way the chair does.
 func _sitter(g: Node, at: Vector3, yaw: float, n: int) -> void:
-	var s := Node3D.new()
-	s.position = at
-	s.rotation.y = yaw
-	_own(g, s, "Guest")
-	var lean := (n % 3 - 1) * 0.08
-	_block(s, "Lap", Vector3(0, 0.55, 0.08), Vector3(0.4, 0.16, 0.42), "black", 0, 0, false)
-	var body := _block(s, "Body", Vector3(0, 0.92, -0.06), Vector3(0.42, 0.62, 0.24), "black", 0, 0, false)
-	body.rotation.x = lean
-	_block(s, "Head", Vector3(0, 1.38, -0.02 + lean), Vector3(0.26, 0.3, 0.27), "sack", 0, 0.4, false)   # bagged
-	_block(s, "Cord", Vector3(0, 1.25, -0.02 + lean), Vector3(0.2, 0.04, 0.21), "cloth", 0, 0, false)
-	for side in [-1, 1]:
-		_block(s, "Shin", Vector3(side * 0.11, 0.24, 0.27), Vector3(0.13, 0.48, 0.13), "black", 0, 0, false)
-		_block(s, "Hand", Vector3(side * 0.16, 0.86, 0.3), Vector3(0.08, 0.05, 0.14), "flesh", 0.3, 0, false)
+	var p := _prop(g, "sitter", at, yaw)
+	p.name = "Guest"
+	p.rotation.z = (n % 3 - 1) * 0.04            # nobody sits quite straight
 
 
 func _breach() -> void:
