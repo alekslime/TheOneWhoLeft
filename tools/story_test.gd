@@ -156,6 +156,23 @@ func _won(nm: String, secs := 20.0) -> void:
 	await _die(nm)
 
 
+# Walk to `at` while looking at `look` (backwards, say); gives up after `secs`.
+func _back_to(at: Vector3, look: Vector3, secs: float) -> bool:
+	var t := 0.0
+	while t < secs:
+		var inv: Basis = player.grav_frame.inverse()
+		var to: Vector3 = inv * (at - player.global_position)
+		to.y = 0.0
+		if to.length() < 0.6:
+			return true
+		_face(look)
+		var d := to.normalized() * 4.0
+		player.velocity = player.grav_frame * Vector3(d.x, (inv * player.velocity).y, d.z)
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	return false
+
+
 func _stare(at: Vector3, secs: float) -> void:
 	for i in int(secs * Engine.physics_ticks_per_second):
 		_face(at)
@@ -384,6 +401,51 @@ func _mansion() -> void:
 func _breach() -> void:
 	await _route([Vector3(0, 1, 17)])
 	await _won("Keepers")
+	# The tower changes while it is not looked at.
+	var tower: UnseenSwap = level.find_child("Tower", true, false)
+	var before := tower.state
+	await _stare(Vector3(-14, 4, 22), 1.0)
+	await _stare(Vector3(10, 2, -20), 1.5)
+	_check("the tower is another night once you look away", tower.state != before, str(tower.state))
+	# The watch room: through the door that stands on its own, into the eye.
+	await _route([Vector3(16, 1, 18)])
+	await _go(Vector3(16, 1, 10), 4.0, func(): return player.global_position.x > 200)
+	_check("the freestanding door opens into the eye", player.global_position.x > 200, str(player.global_position))
+	var c := Vector3(300, 10, 0)
+	var round: Array = []
+	for deg in [-30.0, -70.0, -110.0, -150.0]:
+		round.append(c + Vector3(0, -cos(deg_to_rad(deg)), sin(deg_to_rad(deg))) * 9.3)
+	await _route(round)
+	var sw := level.find_child("EyeSwitch", true, false)
+	await _go(c + Vector3(sin(deg_to_rad(20.0)), cos(deg_to_rad(20.0)), 0) * 9.0, 10.0, func(): return sw.on)
+	_check("walked up the inside of the eye to its switch", sw.on, "%s %s" % [player.global_position, player.grav_frame.y])
+	round.reverse()
+	await _route(round)
+	await _go(c + Vector3(0, -9.3, 2), 4.0, func(): return player.global_position.x < 100)
+	await _frames(30)
+	_check("back out into the yard the right way up", player.global_position.x < 100 and player.grav_frame.y.y > 0.99, "%s %s" % [player.global_position, player.grav_frame.y])
+	await _won("EyeFight")
+	if player.global_position.x > 200:     # died, and the checkpoint was taken in the eye
+		var side := signf(player.global_position.x - c.x)
+		for deg in [60.0, 30.0, 0.0]:
+			await _go(c + Vector3(side * sin(deg_to_rad(deg)), -cos(deg_to_rad(deg)), -0.15 * deg / 30.0) * 9.3, 6.0)
+		await _go(c + Vector3(0, -9.3, -3), 4.0)
+		await _go(c + Vector3(0, -9.3, 2), 4.0, func(): return player.global_position.x < 100)
+		_check("out of the eye again", player.global_position.x < 100, str(player.global_position))
+	# The broken stairs: forward they are gone, backwards they hold.
+	await _route([Vector3(16, 1, 18), Vector3(-11, 1, 16), Vector3(-20, 1, 8), Vector3(-20, 1, 1)])
+	await _route([Vector3(-20, 1, -1), Vector3(-20, 7, -13.3)])
+	await _frames(20)
+	var gap: OnlyUnseen = level.find_child("MissingSteps", true, false)
+	_check("looking at the missing steps, there are none", not gap.get_child(1).visible)
+	await _stare(Vector3(-20, 8.5, 10), 0.8)
+	_check("looking away, they are back", gap.get_child(1).visible)
+	await _back_to(Vector3(-20, 8, -19.5), Vector3(-20, 8.5, 10), 10.0)
+	_check("walked up the missing steps backwards", player.global_position.y > 6.5 and player.global_position.z < -18.0, str(player.global_position))
+	var ss := level.find_child("StairSwitch", true, false)
+	await _go(Vector3(-20, 8, -23.4), 4.0, func(): return ss.on)
+	_check("the stair switch is thrown", ss.on)
+	await _won("StairFight")
 	await _won("Warden", 30.0)
 	await _route([Vector3(0, 1, -10)])
 	await _go(Vector3(0, 1, -27), 5.0, func(): return level.leaving)
