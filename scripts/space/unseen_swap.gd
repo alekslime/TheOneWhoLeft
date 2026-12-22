@@ -40,6 +40,8 @@ signal swapped(state: int)
 @export_range(0.0, 1.0) var jolt := 0.0
 ## Said after the first change, the second, and so on.
 @export var lines: PackedStringArray = []
+## A fight that begins when the last version comes in.
+@export var last_starts: Encounter
 ## Kept by checkpoints. Off for one that only dresses the place and keeps changing (wrap).
 @export var remember := true
 
@@ -127,11 +129,15 @@ func advance() -> void:
 	count += 1
 	if once_per_visit and armed_by:
 		armed = false
+	if not _ready_for_next():          # the next change waits for its own thing to be looked at
+		armed = false
 	if jolt > 0.0:
 		SpaceFX.jolt(self, jolt)
 	var level := StoryLevel.of(self)
 	if level and count <= lines.size() and lines[count - 1] != "":
 		level.say([lines[count - 1]])
+	if last_starts and state == _versions() - 1:
+		last_starts.start()
 	swapped.emit(state)
 
 
