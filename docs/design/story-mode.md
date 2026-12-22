@@ -25,13 +25,13 @@ where he is and who is in the way. No family, no war, no guilt.
 | Level | What it is | Space | Fight |
 |---|---|---|---|
 | **The House** | His hiding place. Somebody has been in it, and something is lying in his bed | | none |
-| **The Cellar** | The believers dig toward his house from here. They were promised freedom for him | loop: the stairs up lead back down | believers, one at a time |
-| **The Hall of Hooks** | Those who tried to follow him | bigger inside: a cupboard holds it | ambushes at three points |
+| **The Cellar** | The believers dig toward his house from here. They were promised freedom for him. Their tunnel stops one wall short of his hideout | loop: the stairs up lead back down; a tunnel whose end gets no nearer (dolly zoom) | believers, one at a time |
+| **The Hall of Hooks** | Those who tried to follow him. A hub: two levers open the far door; stairs scratched on the wall by one who remembered the way | bigger inside: a cupboard holds it; the tunnel they dug after him turns over every few seconds; the followers heaped into a ball with its own pull, walked right round to the lever underneath, out through a drain | ambushes at three points, one in the tunnel, one on the heap |
 | **The Corridor** | The letters they sent him | loop and gaze: the way out is behind you | none |
 | **The Rooms** | The part of Hell that was rebuilt | a pillar round into another room, two tunnels, a cube walked on all sides, a room in a box, a floor that keeps giving way | none |
 | **The Abattoir** | Prisoners go in, guards come out. Eight rooms round a hub: three switches start the line | the corridor that never ends (dolly zoom), the way in heals over (changes when you look away), a cold store that grows behind you, a drum walked all the way round, the long way round the sorting room's walls, a window that shows the workshop from above, then up the wall, over the ceiling and back over the intake upside down | the biggest of Hell: a fight in every room, three waves in the workshop |
-| **The Guest House** | A trap in the shape of a home | recursive: a hall with no ends; the wardrobe makes you small, the dollhouse is the ballroom | the Hostess: cannot be shot, only moves when you look away |
-| **The Breach** | The prison yard | open sky | the Warden, who was on duty that night and was punished for it |
+| **The Guest House** | A trap in the shape of a home. A guest book nobody signed out of; a dining room laid for sixteen and one at the head, with his name on the chair | recursive: a hall with no ends; the wardrobe makes you small, the dollhouse is the ballroom; the guests sit down while you look at the portraits | the Hostess: cannot be shot, only moves when you look away; then supper |
+| **The Breach** | The prison yard. Two keys wake the Warden: one in his watch room, one at the top of the stairs he had broken | open sky; his tower is that night again whenever you look away; a door standing alone in the yard opens into the inside of an eye, walked all round, its pupil showing the yard from above; the missing steps are there only while you are not looking at them (go up backwards) | a fight for each key, then the Warden, who was on duty that night and was punished for it |
 | **The Stairway** | The kid who climbed out behind him got this far. She knows the way up | loop: it climbs until you look down the middle | none |
 | **Heaven** | Nobody is in it. It was only ever the guard tower | the avenue's far arch is its near arch; a guard post for one holds the rotunda | two groups, then the Wheel |
 | **Ending** | Every door in Hell opens. They walk out past him, and he is the last to leave | | |
@@ -48,10 +48,12 @@ Names in the code are older than the story: `WifeScene` is the Hostess, `Daughte
 | Invisible portal | A portal as large as the whole cross-section, with the room built the same on both sides. No frame, so nobody sees it. | As above. |
 | Gravity shift | Rotate the player's up direction (and the camera) along authored surfaces. A zone can also pull toward an axis (walk the inside of a drum) or turn while you stand in it. | Free to render. |
 | Changes when you look away | `UnseenSwap`: one child per version of a place; it moves on to the next once the player's camera has not seen it for a moment. | Free. |
+| Only while unseen | `OnlyUnseen`: each child is there only while the camera is not on it (steps you climb backwards). | Free. |
+| A small world | `KitBall` with a `GravityZone` in SPHERE mode: walk all the way round it (outward pull), or round its inside (`hollow`, inward pull). | Free; the ball is one sphere mesh. |
 | Dolly zoom | `DollyZone`: the view angle changes as you walk so the thing ahead keeps its size, and the walls stretch. | Free (only the camera's angle). |
 | The picture going wrong | `WarpZone` (while inside) and a knock on portals, loops, swaps and turns (`jolt`): ripple, swirl, bulge, split colours, a flash of negative, all in the retro screen's pass. Scaled by the SHAKE setting, so shake 0 turns them off. | Nothing at 0; a few instructions in the one full-screen pass already there. |
 
-All of them are built as **reusable nodes** (`Portal`, `LoopTrigger`, `GravityZone`, `UnseenSwap`, `DollyZone`, `WarpZone`) that you drop
+All of them are built as **reusable nodes** (`Portal`, `LoopTrigger`, `GravityZone`, `UnseenSwap`, `OnlyUnseen`, `KitBall`, `DollyZone`, `WarpZone`) that you drop
 into a scene in the editor and wire with exported properties.
 
 ## Editing the levels
@@ -72,9 +74,11 @@ the inspector (add one with "Add Child Node" and its name):
 | `StoryTrigger` | lines said when you walk in |
 | `LevelExit` | the way to the next scene |
 | `Portal`, `LoopTrigger`, `GravityZone` | the space tricks |
-| `UnseenSwap` | a place in versions (its children); it changes to the next one when you are not looking. Set `state` in the inspector to edit each version |
+| `UnseenSwap` | a place in versions (its children); it changes to the next one when you are not looking. Set `state` in the inspector to edit each version. `needs_seen` makes each change wait for a GazePoint to be looked at; `last_starts` begins a fight at the last version; `remember` off leaves it out of checkpoints |
+| `OnlyUnseen` | its children are there only while you are not looking at them |
+| `KitBall` | a ball to stand on, or inside (`hollow`) |
 | `DollyZone`, `WarpZone` | the corridor that stretches; the picture that ripples and turns |
-| `PowerSwitch`, `Breaker` | a lever you walk up to (it can start a fight); the power that comes on when every switch is thrown |
+| `PowerSwitch`, `Breaker` | a lever you walk up to (it can start a fight); the power that comes on when every switch is thrown (opens doors, wakes machines, starts fights) |
 | `MeatLine` | carcasses riding overhead while it is `running` |
 | `Ghost`, `WifeScene`, `WheelFight`, `BehindYou`, `DaughterStairs` | one-off pieces of the story |
 
