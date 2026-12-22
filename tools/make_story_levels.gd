@@ -201,6 +201,9 @@ func _hooks() -> void:
 	_niche(h, Vector3(ox, 0, -30.4), N, Vector2(2.5, 3.0))
 	_pair(front, _portal(h, "HallSouth", Vector3(ox, 0, 30.1), FACE_N, Vector2(2.5, 3.0)))
 	_pair(back, _portal(h, "HallNorth", Vector3(ox, 0, -30.1), N, Vector2(2.5, 3.0)))
+	# The second ambush drops off the hooks: its markers are made with the carcasses below.
+	var f2 := _fight(h, "Ambush2", ["fast", "fast", "ranged", "believer", "fast"], [], Vector3.ZERO, Vector3.ZERO, [], [], 1)
+	f2.lines = PackedStringArray(["The hooks are moving. They were not all empty."])
 	for i in 5:
 		var z := 22.0 - i * 11.0
 		for s in [-1, 1]:
@@ -210,7 +213,13 @@ func _hooks() -> void:
 		_block(h, "Rail%d" % i, Vector3(ox, 9.0, z - 4), Vector3(26, 0.25, 0.25), "rust", 0, 0, false)
 		for k in 5:
 			if (i * 3 + k) % 4 != 1:
-				_prop(h, ["hog", "side", "figure", "side", "hog"][(i + k) % 5], Vector3(ox - 8 + k * 4, 9.0, z - 4), k * 1.3, {"length": 3.0 + (i * 2 + k) % 3})
+				var hung := Vector3(ox - 8 + k * 4, 9.0, z - 4)
+				var length := 3.0 + (i * 2 + k) % 3
+				var under: Node = h
+				if HOOK_DROPS.has(Vector2i(i, k)):     # one of them comes down in the second ambush
+					under = _marker(f2, hung - Vector3(0, length + 1.2, 0))
+					hung = Vector3(0, length + 1.2, 0)
+				_prop(under, ["hog", "side", "figure", "side", "hog"][(i + k) % 5], hung, k * 1.3, {"length": length})
 	_lamp(h, Vector3(ox, 8, -20), Color(1.0, 0.4, 0.25), 3.0, 22.0)
 	_hooks_hall_dress(h, ox)
 	var out := _door(h, "WayOut", Vector3(ox, 1.5, -29.6), Vector3(2.8, 3.0, 0.3))
@@ -218,10 +227,7 @@ func _hooks() -> void:
 		Vector3(ox, 1.5, 19), Vector3(26, 3, 2), [], [], 0)
 	f1.first_delay = 0.2
 	f1.lines = PackedStringArray(["Two levers hold the far door: one down their tunnel, one under what is left of them."])
-	var f2 := _fight(h, "Ambush2", ["fast", "fast", "ranged", "believer", "fast"], [Vector3(ox - 11, 0, -4), Vector3(ox + 11, 0, -4), Vector3(ox, 0, -14)],
-		Vector3.ZERO, Vector3.ZERO, [], [], 1)
-	f2.lines = PackedStringArray(["The hooks are moving. They were not all empty."])
-	var f3 := _fight(h, "Ambush3", ["bound", "frenzied", "frenzied", "ranged", "ranged", "believer"], [Vector3(ox, 0, -26), Vector3(ox - 8, 0, -27), Vector3(ox + 8, 0, -27)],
+	var f3 := _fight(h, "Ambush3", ["bound", "frenzied", "frenzied", "ranged", "ranged", "believer"], [Vector3(ox, 0, -26), Vector3(ox - 8, 0, -27), Vector3(ox + 8, 0, -27), Vector3(ox - 12.4, 6.15, -16), Vector3(ox + 12.4, 6.15, -16)],
 		Vector3.ZERO, Vector3.ZERO, [], [], 2)
 	_checkpoint(h, Vector3(ox, 1.5, 26), Vector3(26, 3, 2))
 	_gaze(h, "HungOne", Vector3(ox, 5.0, 18), ["Four words cut into every one of them.", "NOT THE ONE WHO LEFT."], 1.4, 14.0)
@@ -242,6 +248,10 @@ func _hooks() -> void:
 
 # The great hall above head height: arches from column to column, a gallery round the long walls
 # with dark windows over it, iron across the ceiling, a gutter down the floor. Nothing solid.
+# The carcasses (row, place on the rail) that come down in the hall's second ambush.
+const HOOK_DROPS := [Vector2i(2, 0), Vector2i(2, 2), Vector2i(2, 4), Vector2i(3, 1), Vector2i(3, 3)]
+
+
 func _hooks_hall_dress(h: Node, ox: float) -> void:
 	var d := Node3D.new()
 	_own(h, d, "Dressing")
@@ -254,7 +264,7 @@ func _hooks_hall_dress(h: Node, ox: float) -> void:
 			_prop(d, "vault", Vector3(x + s * 2.4, 9.6, z), N, {"length": 1.7})
 		# The gallery: a ledge on corbels, a balustrade along it.
 		var wx: float = ox + s * 12.4
-		_block(d, "Gallery", Vector3(wx, 6.0, 0), Vector3(1.2, 0.3, 59.8), "concrete", 0.2, 0.3, false)
+		_block(d, "Gallery", Vector3(wx, 6.0, 0), Vector3(1.2, 0.3, 59.8), "concrete", 0.2, 0.3)     # the third ambush shoots from it
 		_block(d, "GalleryRail", Vector3(wx - s * 0.55, 7.0, 0), Vector3(0.12, 0.1, 59.8), "rust", 0, 0, false)
 		for k in 30:
 			var z := -29.0 + k * 2.0
@@ -1837,6 +1847,60 @@ func _trim(g: Node, at: Vector3, size: Vector3, wall: String, doors: Dictionary)
 	_own(g, k, "Trim")
 
 
+# Keeps each room's piers (KitTrim) off the stretches of wall that have something against them:
+# a shelf, a portrait, a portal, a drawing scratched on it. Run on the finished level.
+func _trim_busy() -> void:
+	var trims := root.find_children("*", "KitTrim", true, false)
+	if trims.is_empty():
+		return
+	var things: Array[AABB] = []
+	for n in root.find_children("*", "Node3D", true, false):
+		var box := _thing_box(n)
+		if box.has_volume():
+			things.append(_to_root(n) * box)
+	for t: KitTrim in trims:
+		var inv := _to_root(t).affine_inverse()
+		var half := t.size * 0.5
+		var busy := {}
+		for b in things:
+			var l: AABB = inv * b
+			var c := l.get_center()
+			if absf(c.x) > half.x + 0.05 or absf(c.z) > half.z + 0.05 or c.y < -0.1 or c.y > t.size.y + 0.1:
+				continue                          # outside the room: its own walls, the next room
+			var near := {"n": l.position.z < -half.z + 1.0, "s": l.end.z > half.z - 1.0,
+				"w": l.position.x < -half.x + 1.0, "e": l.end.x > half.x - 1.0}
+			for side in near:
+				if near[side]:
+					var span := [l.position.x, l.end.x] if side in ["n", "s"] else [l.position.z, l.end.z]
+					busy[side] = busy.get(side, []) + [span]
+		t.busy = busy
+
+
+# What a placed piece takes up, in its own space (nothing for things you cannot see).
+func _thing_box(n: Node) -> AABB:
+	if n is KitTrim or n is Area3D:
+		return AABB()
+	if n is KitProp:
+		var r := maxf(0.6, n.length * 0.5)
+		var hgt := maxf(1.2, n.length)
+		return AABB(Vector3(-r, -hgt, -r), Vector3(r, hgt, r) * 2.0)
+	if n is Portal:
+		return AABB(Vector3(-n.size.x * 0.5, -n.size.y, -0.3), Vector3(n.size.x, n.size.y * 2.0, 0.6))
+	var sz = n.get("size")
+	if sz is Vector3 and n.get_script() != null:
+		return AABB(-sz * 0.5, sz)
+	return AABB()
+
+
+func _to_root(n: Node) -> Transform3D:
+	var xf := Transform3D()
+	while n != null and n != root:
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf
+
+
 # The small dark space behind a portal, so your body has somewhere to be while you step through.
 # `at` is the outer face of the wall, at the floor; `yaw` is the way the portal faces.
 func _niche(g: Node, at: Vector3, yaw: float, size: Vector2) -> void:
@@ -2019,10 +2083,11 @@ func _exit(g: Node, at: Vector3, size: Vector3, from: String, lines: Array) -> L
 	return x
 
 
-func _marker(g: Node, at: Vector3) -> void:
+func _marker(g: Node, at: Vector3) -> Marker3D:
 	var m := Marker3D.new()
 	m.position = at
 	_own(g, m, "Spot")
+	return m
 
 
 func _gaze(g: Node, nm: String, at: Vector3, lines: Array, size: float, reach: float, active := true) -> GazePoint:
@@ -2099,6 +2164,7 @@ func _switch(g: Node, nm: String, xf: Transform3D, starts: Encounter) -> PowerSw
 
 
 func _save(id: String) -> void:
+	_trim_busy()
 	var ps := PackedScene.new()
 	var err := ps.pack(root)
 	if err == OK:
