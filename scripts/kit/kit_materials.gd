@@ -9,6 +9,8 @@ const Hooks := preload("res://scripts/hooks_arena.gd")
 const TEX := "res://assets/arena/"
 ## Walls darken into corners and along the floor (see CONTACT). Off = the old flat look.
 const CONTACT_SHADING := true
+## Age on the kit's surfaces (see GRIME): how much each shader takes. Empty = none.
+const GRIME := {"gore": 1.0, "tiles": 0.9, "floor": 0.8, "wood": 0.6, "marble": 0.5, "paper": 0.45}
 
 # name -> [texture, tint, metres per repeat, how much of `flesh` and `blood` it takes]
 const WALLS := {
@@ -113,7 +115,7 @@ static func _shader(id: String, code: String) -> Shader:
 		for u in ["ground_y", "top_height"]:
 			code = code.replace("uniform float %s" % u, "instance uniform float %s" % u)
 		# The gore walls already darken toward floor and ceiling themselves.
-		_shaders[id] = ArenaNoise.make_shader(_with_contact(code, id != "gore"))
+		_shaders[id] = ArenaNoise.make_shader(_with_contact(code, id != "gore", GRIME.get(id, 0.0)))
 	return _shaders[id]
 
 
@@ -127,6 +129,7 @@ instance uniform vec3 kit_half = vec3(0.0);
 instance uniform vec2 kit_wall = vec2(0.0);   // x: floor below the block's bottom, y: whole wall height
 varying vec3 kit_lp;
 varying vec3 kit_ln;
+varying vec3 kit_wp;
 float kit_contact() {
 	if (kit_half.x <= 0.0) { return 1.0; }
 	vec3 kc_d = kit_half - abs(kit_lp);              // distance to the box's own edges, per axis
@@ -151,19 +154,51 @@ float kit_contact() {
 }
 """
 
+# Age, so a long wall stops looking like one texture repeated: its tone drifts, water has run down
+# from the ceiling in streaks, damp has crept up from the floor and left a tide mark; floors get
+# patches of dirt. World-placed noise, so it carries on across blocks; heights from the block's own
+# wall, so it is right in a room built on its side or upside down too.
+const GRIME_CODE := """
+vec3 kit_grime() {
+	if (kit_half.x <= 0.0 || KIT_GRIME <= 0.0) { return vec3(1.0); }
+	vec3 kg_n = abs(kit_ln);
+	vec3 kg = vec3(1.0);
+	if (kg_n.y > 0.7) {
+		vec2 kg_p = kit_wp.xz;
+		float kg_dirt = smoothstep(0.55, 0.8, fbm(kg_p * 0.45 + 7.0));
+		kg *= (0.62 + 0.7 * fbm(kg_p * 0.2)) * mix(1.0, 0.5, kg_dirt);
+	} else {
+		float kg_u = kg_n.x > kg_n.z ? kit_wp.z : kit_wp.x;
+		float kg_h = kit_lp.y + kit_half.y + kit_wall.x;
+		float kg_top = max(kit_wall.y, kit_half.y * 2.0);
+		kg *= 0.6 + 0.75 * fbm(vec2(kg_u, kit_wp.y) * 0.2);
+		float kg_len = 1.0 + 3.5 * vnoise(vec2(kg_u * 0.6, 9.0));
+		float kg_streak = smoothstep(0.55, 0.78, vnoise(vec2(kg_u * 1.7, 0.5)))
+			* smoothstep(kg_top - kg_len, kg_top - 0.2, kg_h) * (0.6 + 0.4 * vnoise(vec2(kg_u * 9.0, kg_h * 0.7)));
+		kg *= 1.0 - 0.62 * kg_streak;
+		float kg_line = 0.35 + 0.7 * fbm(vec2(kg_u * 0.35, 3.0));
+		float kg_damp = 1.0 - smoothstep(kg_line - 0.15, kg_line + 0.04, kg_h);
+		float kg_mark = 1.0 - smoothstep(0.0, 0.09, abs(kg_h - kg_line));
+		kg *= mix(vec3(1.0), vec3(0.5, 0.48, 0.4), kg_damp);
+		kg *= 1.0 - 0.35 * kg_mark;
+	}
+	return mix(vec3(1.0), kg, KIT_GRIME);
+}
+"""
 
-static func _with_contact(code: String, height: bool) -> String:
+
+static func _with_contact(code: String, height: bool, grime := 0.0) -> String:
 	var at := code.find("void vertex()")
 	var frag := code.find("void fragment()")
 	if frag < 0:
 		return code
-	var decl := "const bool KIT_HEIGHT = %s;\n%s" % ["true" if height else "false", CONTACT]
+	var decl := "const bool KIT_HEIGHT = %s;\nconst float KIT_GRIME = %.2f;\n%s%s" % ["true" if height else "false", grime if code.contains("//NOISE//") else 0.0, CONTACT, GRIME_CODE if code.contains("//NOISE//") else "vec3 kit_grime() { return vec3(1.0); }\n"]
 	if at < 0:                                     # no vertex function: give it one
-		code = code.insert(frag, decl + "void vertex() {\n\tkit_lp = VERTEX;\n\tkit_ln = NORMAL;\n}\n")
+		code = code.insert(frag, decl + "void vertex() {\n\tkit_lp = VERTEX;\n\tkit_ln = NORMAL;\n\tkit_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n}\n")
 	else:
 		code = code.insert(at, decl)
 		var open := code.find("{", code.find("void vertex()")) + 1
-		code = code.insert(open, "\n\tkit_lp = VERTEX;\n\tkit_ln = NORMAL;")
+		code = code.insert(open, "\n\tkit_lp = VERTEX;\n\tkit_ln = NORMAL;\n\tkit_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;")
 	# The end of fragment(): find its closing brace and darken whatever it ended up with.
 	var start := code.find("{", code.find("void fragment()"))
 	var depth := 0
@@ -174,7 +209,7 @@ static func _with_contact(code: String, height: bool) -> String:
 		elif ch == "}":
 			depth -= 1
 			if depth == 0:
-				return code.insert(i, "\tALBEDO *= kit_contact();\n")
+				return code.insert(i, "\tALBEDO *= kit_contact() * kit_grime();\n")
 	return code
 
 
