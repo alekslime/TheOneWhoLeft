@@ -718,6 +718,9 @@ func _rooms() -> void:
 	down.recursive = true
 	above.recursive = true
 	down.max_crossings = 14
+	down.jolt = 0.12
+	# Falling turns the world round you.
+	_warp(e, "Spin", ec + Vector3(0, 3, 0), Vector3(4, 10, 4), 0.35, 0.8, 0.012, 0.0)
 	down.lines = PackedStringArray(["It was meant to hold you forever.", "", "", "", "Forever has a bottom. You have found it before."])
 	for s in [-1, 1]:
 		_prop(e, "candle", ec + Vector3(s * 3.4, 0, 3.4), 0, {"light_energy": 2.6, "light_range": 10.0})
