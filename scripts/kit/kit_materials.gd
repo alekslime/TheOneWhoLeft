@@ -263,6 +263,7 @@ static func _make(name: String, flesh: float, blood: float) -> Material:
 		"bone": return _plain(Color(0.62, 0.57, 0.46), 0.85)
 		"cloth": return _plain(Color(0.78, 0.7, 0.56), 1.0)
 		"sack": return _plain(Color(0.3, 0.24, 0.15), 1.0)
+		"suit": return _plain(Color(0.055, 0.045, 0.045), 0.8)
 		"glass": return _plain(Color(0.05, 0.13, 0.07), 0.12)
 		"carpet": return _plain(Color(0.22, 0.02, 0.025), 1.0)
 		"gold": return _plain(Color(0.6, 0.42, 0.16), 0.4, 0.8)

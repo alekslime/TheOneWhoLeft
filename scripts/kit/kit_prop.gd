@@ -8,9 +8,10 @@ const Materials := preload("res://scripts/kit/kit_materials.gd")
 const Cellar := preload("res://scripts/cellar_arena.gd")
 const Hooks := preload("res://scripts/hooks_arena.gd")
 const Hell := preload("res://scripts/hell_arena.gd")
+const People := preload("res://scripts/kit/kit_people.gd")
 
 @export_enum("barrel", "sack", "bottle_rack", "table", "chair", "bed", "portrait", "torch", "lamp", "candle",
-		"brazier", "hog", "side", "figure", "column", "arch") var kind := "barrel":
+		"brazier", "hog", "side", "figure", "column", "arch", "sitter", "body", "slumped") var kind := "barrel":
 	set(v):
 		kind = v
 		_rebuild()
@@ -139,6 +140,12 @@ func _rebuild() -> void:
 			_into(_swing, _cyl(0.025, 0.025, length, "steel", Vector3(0, -length * 0.5, 0)))
 			var made: Callable = {"hog": Hooks._make_hog, "side": Hooks._make_side, "figure": Hooks._make_figure}[kind]
 			_into(_swing, _mesh(_shared(kind, made), "flesh", Vector3(0, -length, 0)))
+		"sitter", "body", "slumped":
+			# A guest at her table (suit, a sack over the head); the dead are left bare.
+			var pose: String = {"sitter": "sit", "body": "lie", "slumped": "slump"}[kind]
+			var parts: Array = _shared_pair(pose)
+			_mesh(parts[0], "suit" if kind == "sitter" else "flesh")
+			_mesh(parts[1], "sack" if kind == "sitter" else "flesh")
 		"column":
 			_mesh(Hooks._make_column(maxf(length, 2.0)), "marble")
 			_solid(Vector3(1.5, maxf(length, 2.0), 1.5), Vector3(0, maxf(length, 2.0) * 0.5, 0))
@@ -163,6 +170,12 @@ static func _shared(id: String, make: Callable) -> Mesh:
 	if not _meshes.has(id):
 		_meshes[id] = make.call()
 	return _meshes[id]
+
+
+static func _shared_pair(pose: String) -> Array:
+	if not _meshes.has("person_" + pose):
+		_meshes["person_" + pose] = People.make(pose)
+	return _meshes["person_" + pose]
 
 
 func _mesh(m: Mesh, surface: String, at := Vector3.ZERO) -> MeshInstance3D:
