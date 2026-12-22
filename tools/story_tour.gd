@@ -1,7 +1,8 @@
 extends Node
 # Pictures of the story levels from fixed spots, to check them by eye after an edit.
 #   godot --path . res://tools/story_tour.tscn -- out=/some/dir cellar hooks ...
-# With `portals` it takes the difficult angles on the portals instead. `clean` hides the HUD, for
+# With `portals` it takes the difficult angles on the portals instead. A view may give a third vector,
+# which way is up for the camera, for places walked upside down or on a wall. `clean` hides the HUD, for
 # pictures to show, and `fight` lets every encounter in the level begin. `view=mansion:0,1.7,8:0,1.6,-12` adds a spot of your own (camera, looking at).
 
 const VIEWS := {        # [camera, looking at]
@@ -12,7 +13,11 @@ const VIEWS := {        # [camera, looking at]
 	"rooms": [[Vector3(0, 1.7, 5.5), Vector3(2, 1.5, -5)], [Vector3(4.5, 1.7, 3), Vector3(3.5, 1.6, -4)], [Vector3(0, 1.8, 210), Vector3(0, 1.4, 200)], [Vector3(5, 1.7, 203.5), Vector3(5, 1.6, 190)],
 		[Vector3(-5, 1.7, 207.5), Vector3(-5, 1.6, 190)], [Vector3(3, 1.7, -196), Vector3(-2, 4, -205)], [Vector3(-3.3, 5, -197), Vector3(2, 4, -205)], [Vector3(0, 1.9, -397.8), Vector3(0, 0.8, -400.3)],
 		[Vector3(1.5, 1.7, -396.5), Vector3(-0.5, 5, -400)], [Vector3(0, 1.8, -596), Vector3(0, 0, -600)], [Vector3(0, 4, -600), Vector3(0.6, 0, -600.5)]],
-	"abattoir": [[Vector3(0, 1.8, 18), Vector3(0, 4, -18)], [Vector3(-9, 1.8, -4), Vector3(3, 8, -19)], [Vector3(0, 12, 8), Vector3(0, 12.4, 22)]],
+	"abattoir": [[Vector3(0, 1.7, 53), Vector3(0, 1.6, 20)], [Vector3(0, 1.7, 44), Vector3(0, 2, 57)], [Vector3(0, 1.7, 48.5), Vector3(0, 9, 45.5)],
+		[Vector3(0, 1.8, 18), Vector3(0, 5, -18)], [Vector3(-3, 1.8, 17), Vector3(8, 12, 4)], [Vector3(-18.5, 1.7, -6), Vector3(-40, 1.6, -6)],
+		[Vector3(27, 1.7, -6), Vector3(34, 8, -6)], [Vector3(38, 12.3, -6), Vector3(40, 12.7, -6), Vector3.DOWN], [Vector3(-8, 1.7, -23.5), Vector3(-8, 8, -34)],
+		[Vector3(-2.9, 13, -32), Vector3(-2.9, 2, -28.8), Vector3(-1, 0, 0)], [Vector3(16, 1.8, -24.5), Vector3(16, 4, -47)],
+		[Vector3(0, 12.3, 5), Vector3(0, 12.6, 30), Vector3.DOWN], [Vector3(0, 12.3, 24), Vector3(0, 12.5, 56), Vector3.DOWN], [Vector3(0, 12.3, 43), Vector3(0, 0, 46), Vector3.DOWN]],
 	"mansion": [[Vector3(0, 1.7, 8), Vector3(0, 1.6, -12)], [Vector3(1.5, 1.8, -3.6), Vector3(-3.4, 1.8, -4.2)], [Vector3(5, 1.7, 9.8), Vector3(10, 0.6, 5.5)],
 		[Vector3(9.2, 1.3, 8.2), Vector3(10.9, 0.45, 8.7)], [Vector3(5.9, 1.6, 5.5), Vector3(5.9, 1.4, 2)], [Vector3(306, 1.7, -24), Vector3(312, 5, 8)], [Vector3(304, 1.7, 8), Vector3(316, 3, 9.6)],
 		[Vector3(0, 1.8, -50), Vector3(0, 3, -43)], [Vector3(0, 1.8, -45.5), Vector3(0, 2, -70)]],
@@ -73,7 +78,7 @@ func _ready() -> void:
 		cam.make_current()
 		for i in views[id].size():
 			var v: Array = views[id][i]
-			cam.look_at_from_position(v[0], v[1])
+			cam.look_at_from_position(v[0], v[1], v[2] if v.size() > 2 else Vector3.UP)
 			level.player.global_position = v[0] - Vector3.UP
 			level.player.rotation.y = cam.rotation.y
 			for k in 25:
