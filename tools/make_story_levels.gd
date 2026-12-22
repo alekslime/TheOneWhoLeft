@@ -1279,9 +1279,11 @@ func _mansion_dining(c: Node) -> void:
 		var x: float = w[1] * -5.96
 		var z: float = cz + w[0]
 		_prop(d, "portrait", Vector3(x, 2.2, z), FACE_E if x < 0 else FACE_W)
-		looks.append(_gaze(d, "Portrait", Vector3(x, 2.2, z), w[2], 0.7, 5.0))
+		looks.append(_gaze(d, "Portrait", Vector3(x, 2.2, z), w[2], 0.8, 7.0))
 	var sw := _swap(d, "Guests", Vector3.ZERO, ["Empty", "Some", "Most", "All"])
 	sw.needs_seen.assign(looks)
+	sw.force_after = 4.0               # looked at the portrait, table still in view: they sit anyway
+	sw.jolt = 0.15
 	sw.lines = PackedStringArray(["Somebody sat down behind you.", "", "Every place is taken but one."])
 	var counts := [0, 5, 10, 16]
 	for k in 4:
@@ -1295,8 +1297,8 @@ func _mansion_dining(c: Node) -> void:
 	sw.last_starts = fight
 	var back := _door(d, "BackDoor", Vector3(0, 1.6, cz - 16.2), Vector3(2.8, 3.2, 0.3))
 	fight.reward.append(back)
-	_gaze(d, "HeadChair", head + Vector3(0, 1.0, 0), ["The head of the table. There is a name carved in the back of the chair: the one who left."], 0.5, 4.0)
-	_say(d, "Dine", Vector3(0, 1.5, cz + 14.5), Vector3(10, 3, 1.4), ["The dining room. Sixteen places laid, and one at the head."])
+	_gaze(d, "HeadChair", head + Vector3(0, 1.0, 0), ["The head of the table. There is a name carved in the back of the chair: the one who left.", "Supper waits until every guest is seated. Her pictures will bring them."], 0.5, 4.0)
+	_say(d, "Dine", Vector3(0, 1.5, cz + 14.5), Vector3(10, 3, 1.4), ["The dining room. Sixteen places laid, and one at the head.", "Her pictures hang on the walls. Look at them. Her guests are shy."])
 	_block(d, "Dark", Vector3(0, 1.6, cz - 18.4), Vector3(3.2, 3.4, 0.3), "hellfire")
 	_block(d, "Sill", Vector3(0, -0.25, cz - 17.5), Vector3(3.2, 0.5, 1.8), "wood")
 	var ex := _exit(d, Vector3(0, 1.6, cz - 17.4), Vector3(2.6, 3, 0.8), "mansion", ["Past the back door there is only the yard. The Warden is in it."])
