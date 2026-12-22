@@ -1,0 +1,141 @@
+@tool
+class_name UnseenSwap
+extends Node3D
+# A place that changes while you are not looking at it. Each child is one version of it; only
+# child number `state` exists (the others are hidden and take no part in physics). Once armed,
+# the moment the player has looked away from `bounds` for `delay` seconds it moves on to the next
+# version. Turn around: the door you came through is a wall, the corridor is longer, the chair has
+# moved, the room has one more door than before.
+#
+# "Looking" is the player's own camera only. Something seen through a Portal still counts as
+# unseen, so keep the box out of portal views or accept that it may change in plain sight there.
+# In the editor, set `state` to see and edit each version.
+
+signal swapped(state: int)
+
+@export var state := 0:
+	set(v):
+		state = v
+		if is_inside_tree():
+			_show()
+## The part of the world that must be out of sight, around this node.
+@export var bounds := AABB(Vector3(-4, 0, -4), Vector3(8, 4, 8))
+## Arms it when the player walks in. Without one, it is armed from the start (or by `after`).
+@export var armed_by: Area3D
+## Arms it once this fight is won.
+@export var after: Encounter
+## Seconds out of sight before it changes.
+@export var delay := 0.35
+## Stop at the last version, or go round to the first again.
+@export var wrap := false
+## Never change while the player stands inside `bounds`.
+@export var not_while_inside := true
+## Each change disarms it until `armed_by` is entered again (one change per visit).
+@export var once_per_visit := true
+## A shiver on the screen when it changes, felt rather than seen (0 = none).
+@export_range(0.0, 1.0) var jolt := 0.0
+## Said after the first change, the second, and so on.
+@export var lines: PackedStringArray = []
+
+var armed := false
+var count := 0
+var _unseen := 0.0
+
+
+func _ready() -> void:
+	_show()
+	if Engine.is_editor_hint():
+		set_physics_process(false)
+		return
+	armed = armed_by == null and after == null
+	if armed_by:
+		armed_by.body_entered.connect(_on_armer)
+	if after:
+		after.cleared.connect(func(): armed = armed_by == null)
+
+
+func _on_armer(body: Node3D) -> void:
+	if body.is_in_group("player") and (after == null or after.done):
+		armed = true
+		_unseen = 0.0
+
+
+func _show() -> void:
+	var i := 0
+	for c in get_children():
+		if not c is Node3D:
+			continue
+		var on := i == state
+		(c as Node3D).visible = on
+		if not Engine.is_editor_hint():
+			c.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+		i += 1
+
+
+func _versions() -> int:
+	var n := 0
+	for c in get_children():
+		if c is Node3D:
+			n += 1
+	return n
+
+
+func _physics_process(delta: float) -> void:
+	if not armed:
+		return
+	if not wrap and state >= _versions() - 1:
+		armed = false
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	if _seen(cam):
+		_unseen = 0.0
+		return
+	_unseen += delta
+	if _unseen >= delay:
+		advance()
+
+
+# Moves on now, seen or not (a level can call it from a fight or a trigger).
+func advance() -> void:
+	_unseen = 0.0
+	state = (state + 1) % _versions() if wrap else mini(state + 1, _versions() - 1)
+	count += 1
+	if once_per_visit and armed_by:
+		armed = false
+	if jolt > 0.0:
+		SpaceFX.jolt(self, jolt)
+	var level := StoryLevel.of(self)
+	if level and count <= lines.size() and lines[count - 1] != "":
+		level.say([lines[count - 1]])
+	swapped.emit(state)
+
+
+func _seen(cam: Camera3D) -> bool:
+	var xf := global_transform
+	var eye := xf.affine_inverse() * cam.global_position
+	if not_while_inside and bounds.grow(0.3).has_point(eye):
+		return true
+	if cam.is_position_in_frustum(xf * bounds.get_center()):
+		return true
+	for k in 8:
+		if cam.is_position_in_frustum(xf * bounds.get_endpoint(k)):
+			return true
+	# A box bigger than the view can be in sight with no corner in it: test along the look line.
+	var fwd := -cam.global_basis.z
+	for d in [2.0, 5.0, 10.0, 20.0]:
+		if bounds.has_point(xf.affine_inverse() * (cam.global_position + fwd * d)):
+			return true
+	return false
+
+
+# For checkpoints (story_level.gd).
+func checkpoint_state() -> Variant:
+	return [state, armed, count]
+
+
+func restore_checkpoint(was: Variant) -> void:
+	state = was[0]
+	armed = was[1]
+	count = was[2]
