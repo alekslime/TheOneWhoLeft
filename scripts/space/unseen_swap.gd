@@ -25,6 +25,9 @@ signal swapped(state: int)
 @export var armed_by: Area3D
 ## Arms it once this fight is won.
 @export var after: Encounter
+## Change number n waits until the n-th of these has been looked at (a clue found, a letter read).
+## Shorter than the number of changes: the rest wait for nothing.
+@export var needs_seen: Array[GazePoint] = []
 ## Seconds out of sight before it changes.
 @export var delay := 0.35
 ## Stop at the last version, or go round to the first again.
@@ -41,6 +44,7 @@ signal swapped(state: int)
 var armed := false
 var count := 0
 var _unseen := 0.0
+var _looked := 0                     # how many of needs_seen have been looked at
 
 
 func _ready() -> void:
@@ -52,11 +56,22 @@ func _ready() -> void:
 	if armed_by:
 		armed_by.body_entered.connect(_on_armer)
 	if after:
-		after.cleared.connect(func(): armed = armed_by == null)
+		after.cleared.connect(func(): armed = armed_by == null and _ready_for_next())
+	for g in needs_seen:
+		if g:
+			g.seen.connect(func(): _looked += 1; if armed_by == null: armed = _ready_for_next())
+	if armed and not _ready_for_next():
+		armed = false
+
+
+func _ready_for_next() -> bool:
+	if after and not after.done:
+		return false
+	return count >= needs_seen.size() or _looked > count
 
 
 func _on_armer(body: Node3D) -> void:
-	if body.is_in_group("player") and (after == null or after.done):
+	if body.is_in_group("player") and _ready_for_next():
 		armed = true
 		_unseen = 0.0
 
@@ -153,10 +168,12 @@ func _box() -> AABB:
 
 # For checkpoints (story_level.gd).
 func checkpoint_state() -> Variant:
-	return [state, armed, count]
+	return [state, armed, count, _looked]
 
 
 func restore_checkpoint(was: Variant) -> void:
 	state = was[0]
 	armed = was[1]
 	count = was[2]
+	if was.size() > 3:
+		_looked = was[3]
