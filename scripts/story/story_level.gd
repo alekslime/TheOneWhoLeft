@@ -145,7 +145,29 @@ func _restore() -> void:
 	player.head.rotation.x = player.pitch
 	player.weapon_manager._equip(checkpoint["weapon"])
 	player.reset_physics_interpolation()
+	_enter_zones_now()
 
+
+# The gravity zones the player was put back into. An Area only notices a body a frame later, and
+# by then someone saved standing on a wall would already have begun to turn back and fall off it.
+func _enter_zones_now() -> void:
+	var shape: CollisionShape3D = player.get("body_shape")
+	if shape == null or shape.shape == null:
+		return
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape.shape
+	q.transform = shape.global_transform
+	q.collide_with_areas = true
+	q.collide_with_bodies = false
+	var zones: Array = []
+	for hit in get_world_3d().direct_space_state.intersect_shape(q, 32):
+		if hit["collider"] is GravityZone and hit["collider"].monitoring:
+			zones.append(hit["collider"])
+	# The one that matches the way up that was saved goes last, so it wins.
+	var up: Vector3 = player.grav_frame.y
+	zones.sort_custom(func(a, b): return a.up_at(player.global_position).dot(up) < b.up_at(player.global_position).dot(up))
+	for z in zones:
+		player.enter_gravity_zone(z)
 
 
 func _open() -> void:
