@@ -16,7 +16,7 @@ extends Node3D
 	set(v):
 		doors = v
 		_refresh()
-@export_enum("stone", "wood", "steel", "tile") var style := "stone":
+@export_enum("stone", "wood", "steel", "tile", "marble") var style := "stone":
 	set(v):
 		style = v
 		_refresh()
@@ -35,6 +35,7 @@ const STYLES := {
 	"wood": [["wood", 0.2, 0.06], ["bone", 0.22, 0.14], ["wood", 0.16, 0.07], ["", 0.0]],
 	"steel": [["steel", 0.4, 0.06], ["steel", 0.16, 0.14], ["steel", 0.2, 0.1], ["steel", 0.34]],
 	"tile": [["concrete", 0.18, 0.06], ["", 0.0, 0.0], ["steel", 0.14, 0.07], ["", 0.0]],
+	"marble": [["marble", 0.26, 0.1], ["marble", 0.4, 0.24], ["marble", 0.3, 0.14], ["marble", 0.5]],
 }
 
 var _mesh: MeshInstance3D

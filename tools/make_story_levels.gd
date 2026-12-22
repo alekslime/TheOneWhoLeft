@@ -1786,7 +1786,7 @@ func _room(g: Node, at: Vector3, size: Vector3, wall: String, ground: String, ce
 
 # Skirting, cornice, door frames and beams for a room built by _room (see KitTrim).
 const TRIM_STYLE := {"brick": "stone", "dark_brick": "stone", "concrete": "stone", "plaster": "wood", "giant_paper": "wood",
-	"tiles": "tile", "rust": "steel", "plate": "steel", "steel": "steel"}
+	"tiles": "tile", "rust": "steel", "plate": "steel", "steel": "steel", "marble": "marble"}
 func _trim(g: Node, at: Vector3, size: Vector3, wall: String, doors: Dictionary) -> void:
 	if not TRIM or not TRIM_STYLE.has(wall):
 		return
