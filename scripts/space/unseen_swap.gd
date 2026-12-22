@@ -18,7 +18,8 @@ signal swapped(state: int)
 		state = v
 		if is_inside_tree():
 			_show()
-## The part of the world that must be out of sight, around this node.
+## The part of the world that must be out of sight, around this node. Size zero = whatever the
+## version showing now and the next one take up, worked out from their meshes.
 @export var bounds := AABB(Vector3(-4, 0, -4), Vector3(8, 4, 8))
 ## Arms it when the player walks in. Without one, it is armed from the start (or by `after`).
 @export var armed_by: Area3D
@@ -113,21 +114,41 @@ func advance() -> void:
 
 
 func _seen(cam: Camera3D) -> bool:
+	var box := bounds if bounds.size != Vector3.ZERO else _box()
 	var xf := global_transform
 	var eye := xf.affine_inverse() * cam.global_position
-	if not_while_inside and bounds.grow(0.3).has_point(eye):
+	if not_while_inside and box.grow(0.3).has_point(eye):
 		return true
-	if cam.is_position_in_frustum(xf * bounds.get_center()):
+	if cam.is_position_in_frustum(xf * box.get_center()):
 		return true
 	for k in 8:
-		if cam.is_position_in_frustum(xf * bounds.get_endpoint(k)):
+		if cam.is_position_in_frustum(xf * box.get_endpoint(k)):
 			return true
 	# A box bigger than the view can be in sight with no corner in it: test along the look line.
 	var fwd := -cam.global_basis.z
-	for d in [2.0, 5.0, 10.0, 20.0]:
-		if bounds.has_point(xf.affine_inverse() * (cam.global_position + fwd * d)):
+	for d in [2.0, 5.0, 10.0, 20.0, 40.0]:
+		if box.has_point(xf.affine_inverse() * (cam.global_position + fwd * d)):
 			return true
 	return false
+
+
+# What the version showing now and the next one take up, in this node's space.
+func _box() -> AABB:
+	var out := AABB()
+	var first := true
+	var i := 0
+	var next := (state + 1) % maxi(_versions(), 1)
+	var inv := global_transform.affine_inverse()
+	for c in get_children():
+		if not c is Node3D:
+			continue
+		if i == state or i == next:
+			for v: VisualInstance3D in c.find_children("*", "VisualInstance3D", true, false):
+				var b := inv * v.global_transform * v.get_aabb()
+				out = b if first else out.merge(b)
+				first = false
+		i += 1
+	return out.grow(0.2)
 
 
 # For checkpoints (story_level.gd).
