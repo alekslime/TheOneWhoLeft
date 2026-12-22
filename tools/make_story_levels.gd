@@ -200,6 +200,7 @@ func _corridor() -> void:
 		if i % 2 == 0:
 			_prop(c, "candle", Vector3(1.75, 1.0, z - 4.0), 0, {"light_energy": 2.4, "light_range": 7.5})
 			_block(c, "Shelf", Vector3(1.85, 0.97, z - 4.0), Vector3(0.3, 0.05, 0.3), "wood", 0, 0, false)
+	_warp(c, "Wrong", Vector3(0, 1.6, mid), Vector3(4, 3.2, 75), 0.1, 0.0, 0.003, 0.08)
 	var loop := _loop(c, "Loop", Vector3(0, 1.6, -33), Vector3(0, 1.6, -13), Vector3(4, 3.2, 0.3), -1, [
 		"\"Come back and we will let the others rest.\"",
 		"\"Come back. Your cell is just as you left it.\"",
