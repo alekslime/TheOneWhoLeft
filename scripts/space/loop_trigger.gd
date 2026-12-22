@@ -15,6 +15,8 @@ signal looped(count: int)
 
 ## Said on the first pass, the second, and so on.
 @export var lines: PackedStringArray = []
+## A knock on the screen at each pass (0 = none: the loop stays a secret).
+@export_range(0.0, 1.0) var jolt := 0.0
 
 var count := 0
 
@@ -34,6 +36,8 @@ func _on_enter(body: Node3D) -> void:
 	var level := StoryLevel.of(self)
 	if level and count <= lines.size():
 		level.say([lines[count - 1]])
+	if jolt > 0.0:
+		SpaceFX.jolt(self, jolt)
 	looped.emit(count)
 
 

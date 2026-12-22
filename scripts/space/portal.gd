@@ -31,6 +31,8 @@ const DEPTH := 0.6                   # the screen is a box this deep, so it neve
 @export var max_crossings := -1
 ## Said on the first crossing, the second, and so on.
 @export var lines: PackedStringArray = []
+## A knock on the screen when you go through (0 = none, which keeps an invisible portal invisible).
+@export_range(0.0, 1.0) var jolt := 0.0
 
 static var all: Array[Portal] = []
 
@@ -148,6 +150,8 @@ func try_cross() -> void:
 			level.say([lines[count - 1]])
 		if max_crossings >= 0 and count >= max_crossings:
 			open = false
+		if jolt > 0.0:
+			SpaceFX.jolt(self, jolt)
 		crossed.emit(count)
 	_prev = local
 
