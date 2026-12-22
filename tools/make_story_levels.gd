@@ -1213,12 +1213,21 @@ func _breach() -> void:
 	var first := _fight(g, "Keepers", ["believer", "frenzied", "ranged", "fast", "believer", "ranged"],
 		[Vector3(-16, 0, 2), Vector3(16, 0, 2), Vector3(-12, 0, -8), Vector3(12, 0, -8)],
 		Vector3(0, 1.5, 18), Vector3(50, 3, 2), [], [], 2)
+	first.lines = PackedStringArray(["Two keys to the Warden: one in his watch room, one at the top of the broken stairs."])
 	var boss := _fight(g, "Warden", ["warden", "frenzied", "frenzied", "choirmaster"],
 		[Vector3(0, 0, -20), Vector3(-12, 0, -18), Vector3(12, 0, -18), Vector3(0, 0, -28)],
 		Vector3.ZERO, Vector3.ZERO, [], [], 2)
 	boss.first_delay = 3.0
 	boss.lines = PackedStringArray(["You cost me everything. Get back in your cell."])
-	first.cleared.connect(boss.start, CONNECT_PERSIST)
+	_breach_tower(g)
+	var eye := _breach_eye(g)
+	var stairs := _breach_stairs(g)
+	var br := Breaker.new()
+	_own(g, br, "Breaker")
+	br.switches.assign([eye, stairs])
+	br.starts.assign([boss])
+	br.left_lines = PackedStringArray(["One key left."])
+	br.lines = PackedStringArray(["Both keys. Somewhere in the yard, something that was punished for nine years gets up."])
 	_gaze(g, "Watching", Vector3(0, 6, -31), ["The Wheel blinked once. You got out. It has not closed an eye since."], 4.0, 40.0)
 	# The way up, once he is dead.
 	var beam := _group("Beam")
@@ -1230,6 +1239,119 @@ func _breach() -> void:
 		_block(beam, "Stair%d" % i, Vector3(0, 0.3 + i * 0.2, -0.6 - i * 0.5), Vector3(3.4, 0.2, 0.5), "marble", 0, 0, false)
 	var ex := _exit(beam, Vector3(0, 1.5, -1.0), Vector3(3.6, 3, 2.5), "breach", ["Nine years he was punished for you. It is over now.", "Hell has no warden. Up there is the thing that built it."])
 	ex.after = boss
+
+
+# By the gate: the Warden's tower, now a stump. Look away and it is that night again.
+func _breach_tower(g: Node) -> void:
+	var at := Vector3(-14, 0, 22)
+	var t := _swap(g, "Tower", at, ["Now", "ThatNight"])
+	t.wrap = true
+	t.once_per_visit = false
+	t.remember = false
+	_block(t.get_node("Now"), "Stump", Vector3(0, 1.25, 0), Vector3(3, 2.5, 3), "dark_brick", 1.0, 0.8)
+	var n: Node = t.get_node("ThatNight")
+	_block(n, "Tower", Vector3(0, 4.5, 0), Vector3(3, 9, 3), "dark_brick")
+	_block(n, "Post", Vector3(0, 9.15, 0), Vector3(4.5, 0.3, 4.5), "wood")
+	_block(n, "Hut", Vector3(0, 10.6, 0), Vector3(3.4, 2.6, 3.4), "wood")
+	_block(n, "Window", Vector3(0, 10.8, 1.72), Vector3(2.2, 1.0, 0.04), "light", 0, 0, false)
+	_lamp(n, Vector3(0, 10.8, 2.6), Color(1.0, 0.85, 0.55), 4.0, 16.0)
+	_gaze(g, "TowerSays", at + Vector3(0, 4, 0), ["The Warden's tower. Each time you look away it is that night again: the lamp lit, nobody at the window."], 2.0, 22.0)
+
+
+# The watch room: a door standing on its own in the yard. Through it, the inside of an eye.
+func _breach_eye(g: Node) -> PowerSwitch:
+	var door := Vector2(2.4, 3.0)
+	var frame := func(parent: Node, xf: Transform3D) -> void:
+		var f := Node3D.new()
+		f.transform = xf
+		_own(parent, f, "Frame")
+		for s in [-1, 1]:
+			_block(f, "Post", Vector3(s * 1.35, 1.55, 0), Vector3(0.3, 3.3, 0.3), "dark_brick", 0.5, 0.5)
+		_block(f, "Lintel", Vector3(0, 3.15, 0), Vector3(3.0, 0.3, 0.3), "dark_brick", 0.5, 0.5)
+	var yard_xf := _at(Vector3(16, 0, 14), Vector3.BACK)
+	frame.call(g, yard_xf)
+	var yard := _door_at(g, "WatchDoor", yard_xf, door)
+	_gaze(g, "Freestanding", Vector3(16, 1.6, 14), ["A door, standing on its own in the yard. There is a room behind it that is not behind it."], 1.2, 12.0)
+	var e := _group("WatchRoom")
+	var c := Vector3(300, 10, 0)
+	var r := 10.0
+	var shell := KitBall.new()
+	shell.radius = r
+	shell.hollow = true
+	shell.surface = "flesh"
+	shell.flesh = 1.4
+	shell.position = c
+	_own(e, shell, "Eye")
+	var pull := _gravity(e, "Pull", c, Vector3(20.4, 20.4, 20.4), Vector3.ZERO)
+	pull.mode = GravityZone.Mode.SPHERE
+	_lamp(e, c, Color(1.0, 0.7, 0.55), 4.0, 15.0)
+	var in_xf := _at(c + Vector3(0, -r, 0), Vector3.FORWARD)
+	frame.call(e, in_xf)
+	var inner := _door_at(e, "WayBack", in_xf, door)
+	_pair(yard, inner)
+	yard.lines = PackedStringArray(["The watch room, built in the shape of what it serves."])
+	# The watchmen's tables, on every side of it.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var k := 0
+	while k < 9:
+		var n := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)).normalized()
+		if n.y < -0.75 or n.y > 0.8:
+			continue                      # keep the door and the pupil clear
+		var spot := Node3D.new()
+		var out := n.cross(Vector3.UP).normalized()
+		spot.transform = _at(c + n * r * 0.985, out, -n)
+		_own(e, spot, "Desk")
+		_prop(spot, "table", Vector3.ZERO)
+		_prop(spot, "chair", Vector3(0, 0, 1.1), PI)
+		if k % 3 == 0:
+			_prop(spot, "candle", Vector3(0, 0.86, 0), 0, {"light_energy": 1.6, "light_range": 6.0})
+		k += 1
+	# The pupil: a window onto the yard from above, the way the Wheel sees it.
+	var look := Marker3D.new()
+	look.transform = Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0)) * Basis.from_scale(Vector3.ONE * 6.0), Vector3(0, 30, 0))
+	_own(e, look, "PupilView")
+	var pupil := _portal(e, "Pupil", Vector3.ZERO, 0.0, Vector2(4, 4))
+	pupil.transform = Transform3D(Basis(Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(0, -1, 0)), c + Vector3(0, r - 0.5, 0))
+	pupil.traversable = false
+	pupil.target = look
+	# Rounded off by a black rim, then the iris round that.
+	for i in 8:
+		var ang := i * TAU / 8.0 + TAU / 16.0
+		var rim := _block(e, "Rim", c + Vector3(cos(ang) * 2.25, r - 0.62, sin(ang) * 2.25), Vector3(0.9, 0.3, 1.9), "black", 0, 0, false)
+		rim.rotation.y = -ang
+		var d := 4.0
+		var iris := _block(e, "Iris", c + Vector3(cos(ang) * d, sqrt(r * r - d * d) - 0.2, sin(ang) * d), Vector3(2.0, 0.3, 3.4), "blood", 0.5, 0.5, false)
+		iris.rotation.y = -ang
+		iris.rotate_object_local(Vector3.BACK, -asin(d / r))
+	_gaze(e, "Below", c + Vector3(0, r - 0.6, 0), ["The yard, the way the Wheel sees it. Somebody small is crossing it. You."], 1.8, 20.0)
+	var fight := _fight(g, "EyeFight", ["fast", "fast", "ranged", "believer", "frenzied"],
+		[Vector3(10, 0, 8), Vector3(-10, 0, 8), Vector3(0, 0, -4), Vector3(18, 0, -10)], Vector3.ZERO, Vector3.ZERO, [], [], 1)
+	fight.lines = PackedStringArray(["Down in the yard, the cells are emptying."])
+	var p := c + Vector3(sin(deg_to_rad(20.0)), cos(deg_to_rad(20.0)), 0) * r
+	var inward := (c - p).normalized()
+	var along := Vector3(0, 0, 1)
+	return _switch(e, "EyeSwitch", Transform3D(Basis(along.cross(inward), along, inward), p), fight)
+
+
+# The broken staircase. The Warden had the last steps torn out; some of them are still there
+# while nobody looks at them.
+func _breach_stairs(g: Node) -> PowerSwitch:
+	var s := _group("BrokenStairs")
+	_stairs(s, Vector3(-20, 0, 0), N, 14.0, 7.0, 2.4, "dark_brick")
+	var gap := OnlyUnseen.new()
+	_own(s, gap, "MissingSteps")
+	for i in 4:
+		_block(gap, "Step", Vector3(-20, 6.85, -14.5 - i * 1.0), Vector3(2.4, 0.3, 1.0), "dark_brick", 0.5, 0.5)
+	_block(s, "Landing", Vector3(-20, 3.5, -21), Vector3(3, 7, 6), "dark_brick", 1.0, 0.8)
+	_block(s, "Back", Vector3(-20, 8.5, -24.2), Vector3(3, 3, 0.4), "dark_brick", 1.0, 0.8)
+	_prop(s, "brazier", Vector3(-21, 7, -22.5), 0, {"light_energy": 3.0, "light_range": 10.0})
+	_say(s, "Backwards", Vector3(-20, 8, -13.2), Vector3(2.4, 3, 1), ["The steps end here. Some are still there while nobody looks at them.", "Go up backwards."])
+	_gaze(s, "Gap", Vector3(-20, 6.8, -16), ["Nothing. Four steps of nothing."], 1.2, 8.0)
+	var fight := _fight(g, "StairFight", ["ranged", "ranged", "choirmaster", "believer"],
+		[Vector3(-8, 0, -14), Vector3(6, 0, -20), Vector3(-14, 0, 6), Vector3(10, 0, 0)], Vector3.ZERO, Vector3.ZERO, [], [], 1)
+	fight.lines = PackedStringArray(["They saw you up there."])
+	return _switch(s, "StairSwitch", Transform3D(Basis(), Vector3(-20, 8.3, -23.98)), fight)
 
 
 func _stairway() -> void:
