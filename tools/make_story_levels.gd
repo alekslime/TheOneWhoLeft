@@ -149,7 +149,7 @@ func _hooks() -> void:
 	# Inside it.
 	var h := _group("GreatHall")
 	var ox := 60.0
-	_room(h, Vector3(ox, 0, 0), Vector3(26, 13, 60), "concrete", "tiles", "ceiling", {"s": [0, 2.5, 3.0], "n": [0, 2.5, 3.0]}, 1.0, 1.0)
+	_room(h, Vector3(ox, 0, 0), Vector3(26, 13, 60), "concrete", "tiles", "ceiling", {"s": [0, 2.5, 3.0], "n": [0, 2.5, 3.0], "w": [10, 3.0, 3.2], "e": [-10, 3.0, 3.2]}, 1.0, 1.0)
 	_niche(h, Vector3(ox, 0, 30.4), FACE_N, Vector2(2.5, 3.0))
 	_niche(h, Vector3(ox, 0, -30.4), N, Vector2(2.5, 3.0))
 	_pair(front, _portal(h, "HallSouth", Vector3(ox, 0, 30.1), FACE_N, Vector2(2.5, 3.0)))
@@ -168,13 +168,116 @@ func _hooks() -> void:
 	var out := _door(h, "WayOut", Vector3(ox, 1.5, -29.6), Vector3(2.8, 3.0, 0.3))
 	var f1 := _fight(h, "Ambush1", ["believer", "believer", "fast", "believer"], [Vector3(ox - 10, 0, 12), Vector3(ox + 10, 0, 12), Vector3(ox, 0, 4)],
 		Vector3(ox, 1.5, 19), Vector3(26, 3, 2), [], [], 0)
-	_fight(h, "Ambush2", ["fast", "fast", "ranged", "believer", "fast"], [Vector3(ox - 11, 0, -4), Vector3(ox + 11, 0, -4), Vector3(ox, 0, -14)],
-		Vector3(ox, 1.5, 2), Vector3(26, 3, 2), [], [], 1)
-	_fight(h, "Ambush3", ["bound", "frenzied", "frenzied", "ranged", "ranged", "believer"], [Vector3(ox, 0, -26), Vector3(ox - 8, 0, -27), Vector3(ox + 8, 0, -27)],
-		Vector3(ox, 1.5, -13), Vector3(26, 3, 2), [], [out], 2)
 	f1.first_delay = 0.2
+	f1.lines = PackedStringArray(["Two levers hold the far door: one down their tunnel, one under what is left of them."])
+	var f2 := _fight(h, "Ambush2", ["fast", "fast", "ranged", "believer", "fast"], [Vector3(ox - 11, 0, -4), Vector3(ox + 11, 0, -4), Vector3(ox, 0, -14)],
+		Vector3.ZERO, Vector3.ZERO, [], [], 1)
+	f2.lines = PackedStringArray(["The hooks are moving. They were not all empty."])
+	var f3 := _fight(h, "Ambush3", ["bound", "frenzied", "frenzied", "ranged", "ranged", "believer"], [Vector3(ox, 0, -26), Vector3(ox - 8, 0, -27), Vector3(ox + 8, 0, -27)],
+		Vector3.ZERO, Vector3.ZERO, [], [], 2)
 	_checkpoint(h, Vector3(ox, 1.5, 26), Vector3(26, 3, 2))
 	_gaze(h, "HungOne", Vector3(ox, 5.0, 18), ["Four words cut into every one of them.", "NOT THE ONE WHO LEFT."], 1.4, 14.0)
+	# The staircase, scratched into the wall by someone who remembered it.
+	for i in 9:
+		_block(h, "Tread", Vector3(ox + 12.93, 0.5 + i * 0.5, 20.0 - i * 1.0), Vector3(0.05, 0.1, 1.0), "bone", 0, 0, false)
+		_block(h, "Riser", Vector3(ox + 12.93, 0.25 + i * 0.5, 20.5 - i * 1.0), Vector3(0.05, 0.5, 0.1), "bone", 0, 0, false)
+	_gaze(h, "Drawn", Vector3(ox + 12.9, 2.5, 16), ["Stairs, scratched into the wall step by step.", "Somebody here remembered the way up. They scratched it in so they would not forget."], 1.4, 8.0)
+	var tumble := _hooks_tunnel(f2)
+	var heap := _hooks_heap(f3)
+	var br := Breaker.new()
+	_own(h, br, "Breaker")
+	br.switches.assign([tumble, heap])
+	br.opens.assign([out])
+	br.left_lines = PackedStringArray(["One lever left."])
+	br.lines = PackedStringArray(["Somewhere at the far end, a door lifts."])
+
+
+# West: the tunnel the followers dug after you. It will not stay the right way up.
+func _hooks_tunnel(fight: Encounter) -> PowerSwitch:
+	var t := _group("Tunnel")
+	var z := 10.0
+	_block(t, "Floor", Vector3(29.55, -0.25, z), Vector3(34.1, 0.5, 5), "dark_brick", 0.2, 0.6)
+	_block(t, "Roof", Vector3(29.55, 4.25, z), Vector3(34.1, 0.5, 5), "dark_brick", 0.2, 0.6)
+	for s in [-1, 1]:
+		_block(t, "Side", Vector3(29.55, 2, z + s * 2.25), Vector3(34.1, 4, 0.5), "dark_brick", 0.2, 0.6)
+	_block(t, "End", Vector3(12.25, 2, z), Vector3(0.5, 4, 4), "dark_brick", 0.6, 0.6)
+	var roll := _gravity(t, "Roll", Vector3(27.0, 2, z), Vector3(28, 4, 4), Vector3.ZERO)
+	roll.spin_axis = Vector3(1, 0, 0)
+	roll.turn_every = 3.5
+	roll.turn_step = 90.0
+	roll.turn_jolt = 0.3
+	for x in [16.0, 24.0, 32.0, 40.0]:
+		_lamp(t, Vector3(x, 2, z), Color(1.0, 0.5, 0.3), 2.0, 6.0)
+	# What they left on every side of it: it was the floor for each of them in turn.
+	for k in 4:
+		var n := Node3D.new()
+		n.position = Vector3(20.0 + k * 5.5, 2, z)
+		n.rotation.x = k * PI * 0.5
+		_own(t, n, "Face")
+		_prop(n, ["sack", "barrel", "sack", "barrel"][k], Vector3(0, -2, 1.1), k)
+		_lying(n, Vector3(-1.0, -1.9, -1.3))
+	_say(t, "Dug", Vector3(44.5, 1.5, z), Vector3(1, 3, 3), ["They dug this to follow you. Then it turned over, with them in it."])
+	_gaze(t, "Shovel", Vector3(31.0, 0.3, z - 1.0), ["A shovel worn down to the handle. Your map, folded small, in a dead hand."], 0.6, 4.0)
+	return _switch(t, "TunnelSwitch", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(12.52, 2.0, z)), fight)
+
+
+# East: the ones who followed you, heaped up until the heap pulled like a world. Drop onto it; the
+# lever is underneath, and a drain there spits you back out.
+func _hooks_heap(fight: Encounter) -> PowerSwitch:
+	var g := _group("Heap")
+	var z := -10.0
+	_block(g, "Floor", Vector3(83.3, -0.25, z), Vector3(20.6, 0.5, 3.4), "wood")
+	_block(g, "Roof", Vector3(76.7, 3.4, z), Vector3(7.4, 0.4, 3.4), "concrete")
+	for s in [-1, 1]:
+		_block(g, "Side", Vector3(76.7, 1.6, z + s * 1.7), Vector3(7.4, 3.2, 0.4), "concrete", 0.5, 0.5)
+	_room(g, Vector3(97, -30, z), Vector3(34, 50, 30), "dark_brick", "slabs", "ceiling", {"w": [0, 3.0, 3.2, 30.0]}, 1.0, 0.8)
+	var c := Vector3(95, -9, z)
+	var r := 6.0
+	var ball := KitBall.new()
+	ball.radius = r
+	ball.position = c
+	_own(g, ball, "Heap")
+	var zone := _gravity(g, "Pull", c, Vector3(17, 17, 17), Vector3.ZERO)
+	zone.mode = GravityZone.Mode.SPHERE
+	zone.inward = false                  # stand on the outside of it, like a small world
+	_lamp(g, c + Vector3(-4, 8, 0), Color(1.0, 0.55, 0.35), 6.0, 20.0)
+	_lamp(g, c + Vector3(0, -10, 0), Color(1.0, 0.15, 0.08), 3.0, 14.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for k in 10:
+		var n := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)).normalized()
+		if n.y > 0.85 or n.y < -0.8:
+			continue                      # keep the top (where you land) and the lever clear
+		var out := n.cross(Vector3.UP).normalized() if absf(n.y) < 0.95 else Vector3.RIGHT
+		var on := Node3D.new()
+		on.transform = _at(c + n * r, out, n)
+		_own(g, on, "OnHeap")
+		if k % 3 == 0:
+			_prop(on, "barrel", Vector3(0, -0.05, 0))
+		else:
+			_lying(on, Vector3(0, 0.05, -0.8))
+	for k in 6:
+		var a := k * TAU / 6.0
+		_prop(g, "figure", Vector3(c.x + cos(a) * 10, 20, c.z + sin(a) * 10), a, {"length": 9.0 + k % 3})
+	_say(g, "Edge", Vector3(84, 1.5, z), Vector3(1, 3, 3), ["Everyone who came after you. They kept them all in one place."])
+	_gaze(g, "Heavy", c + Vector3(0, r, 0), ["It got heavy enough to pull. Step off the edge."], 2.0, 14.0)
+	# The drain, part way round the underside: in, and out by the door you came in at.
+	var n2 := Vector3(0, -cos(deg_to_rad(40.0)), sin(deg_to_rad(40.0)))
+	var mark := Node3D.new()
+	mark.transform = _at(c + n2 * r, Vector3.RIGHT, n2)
+	_own(g, mark, "Drain")
+	_block(mark, "Hole", Vector3(0, 0.03, 0), Vector3(1.8, 0.06, 1.8), "black", 0, 0, false)
+	var drain := _area(LoopTrigger.new(), g, "DrainOut", Vector3.ZERO, Vector3(1.6, 1.4, 1.6)) as LoopTrigger
+	drain.transform = _at(c + n2 * (r + 0.7), Vector3.RIGHT, n2)
+	var back := Marker3D.new()
+	back.transform = _at(Vector3(81, 0.7, z), Vector3.LEFT)
+	_own(g, back, "DrainTarget")
+	drain.target = back
+	drain.jolt = 0.6
+	drain.arrive_up = Vector3.UP
+	drain.lines = PackedStringArray(["Out through the drain, the way they throw the rest away."])
+	var up := Basis(Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(0, -1, 0))   # on the very bottom
+	return _switch(g, "HeapSwitch", Transform3D(up, c + Vector3(0, -r, 0)), fight)
 
 
 # The Corridor: the letters they sent him. One hallway with no end is the hub, and a different door
