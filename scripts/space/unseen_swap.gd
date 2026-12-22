@@ -40,11 +40,14 @@ signal swapped(state: int)
 @export_range(0.0, 1.0) var jolt := 0.0
 ## Said after the first change, the second, and so on.
 @export var lines: PackedStringArray = []
+## Kept by checkpoints. Off for one that only dresses the place and keeps changing (wrap).
+@export var remember := true
 
 var armed := false
 var count := 0
 var _unseen := 0.0
 var _looked := 0                     # how many of needs_seen have been looked at
+var _since_seen := true              # a wrapping one changes once per look away, not on and on
 
 
 func _ready() -> void:
@@ -107,6 +110,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if _seen(cam):
 		_unseen = 0.0
+		_since_seen = true
+		return
+	if wrap and not _since_seen:
 		return
 	_unseen += delta
 	if _unseen >= delay:
@@ -116,6 +122,7 @@ func _physics_process(delta: float) -> void:
 # Moves on now, seen or not (a level can call it from a fight or a trigger).
 func advance() -> void:
 	_unseen = 0.0
+	_since_seen = false
 	state = (state + 1) % _versions() if wrap else mini(state + 1, _versions() - 1)
 	count += 1
 	if once_per_visit and armed_by:
@@ -147,7 +154,8 @@ func _seen(cam: Camera3D) -> bool:
 	return false
 
 
-# What the version showing now and the next one take up, in this node's space.
+# What the version showing now and the next one take up, in this node's space (meshes only:
+# a light's reach is not where it is).
 func _box() -> AABB:
 	var out := AABB()
 	var first := true
@@ -158,7 +166,7 @@ func _box() -> AABB:
 		if not c is Node3D:
 			continue
 		if i == state or i == next:
-			for v: VisualInstance3D in c.find_children("*", "VisualInstance3D", true, false):
+			for v: GeometryInstance3D in c.find_children("*", "GeometryInstance3D", true, false):
 				var b := inv * v.global_transform * v.get_aabb()
 				out = b if first else out.merge(b)
 				first = false
@@ -168,10 +176,12 @@ func _box() -> AABB:
 
 # For checkpoints (story_level.gd).
 func checkpoint_state() -> Variant:
-	return [state, armed, count, _looked]
+	return [state, armed, count, _looked] if remember else null
 
 
 func restore_checkpoint(was: Variant) -> void:
+	if not was is Array:
+		return
 	state = was[0]
 	armed = was[1]
 	count = was[2]
