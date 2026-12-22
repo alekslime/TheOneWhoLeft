@@ -75,7 +75,7 @@ func _cellar() -> void:
 
 	# The table laid for three.
 	var c := _group("Table")
-	_room(c, Vector3(5, 0, -32.6), Vector3(12, 3.6, 14), "brick", "slabs", "ceiling", {"s": [0, 2.4, 2.8], "n": [0, 3.0, 3.0]}, 0.6, 0.4)
+	_room(c, Vector3(5, 0, -32.6), Vector3(12, 3.6, 14), "brick", "slabs", "ceiling", {"s": [0, 2.4, 2.8], "n": [0, 3.0, 3.0], "e": [1.6, 2.0, 2.4]}, 0.6, 0.4)
 	_prop(c, "table", Vector3(5, 0, -32))
 	for p in [[Vector3(3.2, 0, -32), FACE_E], [Vector3(6.8, 0, -32), FACE_W], [Vector3(5, 0, -33.3), N]]:
 		_prop(c, "chair", p[0], p[1])
@@ -90,6 +90,8 @@ func _cellar() -> void:
 	var down := _door(c, "DarkDoor", Vector3(5, 1.5, -40.0), Vector3(3.0, 3.0, 0.3))
 	_fight(c, "Guests", ["believer", "fast", "believer", "fast", "believer"], [Vector3(1, 0, -38), Vector3(9, 0, -38), Vector3(10, 0, -29)],
 		Vector3(5, 1.5, -29.2), Vector3(11, 3, 1.5), [to_table], [down], 1)
+
+	_cellar_dig()
 
 	# Down. Three times past the same lamp before the dark lets you through.
 	var d := _group("Down")
@@ -117,6 +119,50 @@ func _cellar() -> void:
 	_prop(e, "figure", Vector3(3.2, by + 3.4, bz - 6.5), 0.3, {"length": 0.6})
 	_lamp(e, Vector3(5, by + 2.6, bz - 7.2), Color(1.0, 0.25, 0.15), 2.5, 8.0)
 	_exit(e, Vector3(5, by + 1.3, bz - 9.4), Vector3(2, 2.6, 0.8), "cellar", ["The believers get one promise: bring him back, and you can go.", "It is a lie. They will still shoot."])
+
+
+# Off the table room: the tunnel they were digging toward his house. However far you walk, the end
+# gets no nearer; at the end there is a crack, and wallpaper on the other side.
+func _cellar_dig() -> void:
+	var t := _group("Dig")
+	var z := -31.0
+	var x0 := 11.2
+	var x1 := 35.0
+	var mid := (x0 + x1) * 0.5
+	var long := x1 - x0
+	_block(t, "Floor", Vector3(mid, -0.25, z), Vector3(long, 0.5, 2.6), "slabs", 0.3, 0.2)
+	_block(t, "Roof", Vector3(mid, 2.6, z), Vector3(long, 0.4, 2.6), "dark_brick", 0.3)
+	for s in [-1, 1]:
+		_block(t, "Side", Vector3(mid, 1.2, z + s * 1.3), Vector3(long, 2.4, 0.4), "dark_brick", 0.3, 0.2)
+	# Shoring, every three metres, worse the further it goes.
+	for i in 7:
+		var x := x0 + 1.5 + i * 3.2
+		for s in [-1, 1]:
+			var post := _block(t, "Post", Vector3(x, 1.1, z + s * 0.95), Vector3(0.18, 2.2, 0.18), "wood", 0, 0, false)
+			post.rotation.x = s * i * 0.02
+		_block(t, "Beam", Vector3(x, 2.3, z), Vector3(0.2, 0.2, 2.2), "wood", 0, 0, false).rotation.x = i * 0.03
+	_lamp(t, Vector3(x0 + 4, 2.0, z), Color(1.0, 0.6, 0.3), 1.6, 7.0)
+	_lamp(t, Vector3(x1 - 3, 1.8, z), Color(1.0, 0.55, 0.3), 1.2, 6.0)
+	_prop(t, "sack", Vector3(x0 + 7, 0, z + 0.8))
+	_prop(t, "barrel", Vector3(x0 + 13, 0, z - 0.8))
+	_lying(t, Vector3(x1 - 6, 0.1, z + 0.6))
+	# A pick, worn down, left where the digging stopped.
+	var pick := Node3D.new()
+	pick.position = Vector3(x1 - 1.6, 0.06, z - 0.5)
+	pick.rotation.y = 0.5
+	_own(t, pick, "Pick")
+	_block(pick, "Handle", Vector3(0, 0.04, 0), Vector3(0.9, 0.06, 0.06), "wood", 0, 0, false)
+	_block(pick, "Head", Vector3(0.45, 0.06, 0), Vector3(0.08, 0.08, 0.5), "steel", 0, 0, false)
+	# The end, and the crack in it. Behind: the wallpaper of the House.
+	_sheet(t, "End", Transform3D(Basis(Vector3.UP, FACE_W), Vector3(x1 + 0.2, 1.2, z)), Vector2(2.6, 2.4), [Rect2(-0.12, -0.35, 0.24, 1.0)], "dark_brick")
+	_block(t, "Paper", Vector3(x1 + 0.9, 1.3, z), Vector3(0.1, 2.0, 1.4), "plaster", 0, 0, false)
+	_lamp(t, Vector3(x1 + 0.6, 1.6, z), Color(1.0, 0.85, 0.6), 0.8, 1.5)
+	var crack := Marker3D.new()
+	crack.position = Vector3(x1 + 0.2, 1.3, z)
+	_own(t, crack, "Crack")
+	_dolly(t, "NoNearer", Vector3(mid + 2, 1.2, z), Vector3(long - 6, 2.4, 2.2), crack, 0.6)
+	_gaze(t, "Wallpaper", crack.position, ["Through the crack: wallpaper, and a lamp left on. Your hideout.", "They were one wall away from you."], 0.35, 3.0)
+	_say(t, "Dug", Vector3(x0 + 1.5, 1.2, z), Vector3(1, 2.4, 2.2), ["A tunnel. They have been digging this for a long time."])
 
 
 func _hooks() -> void:
