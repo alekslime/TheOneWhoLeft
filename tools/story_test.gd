@@ -410,8 +410,12 @@ func _mansion() -> void:
 	var look := func(stand: Vector3, at: Vector3) -> void:
 		await _route([stand])
 		await _stare(at, 3.0)
-	await look.call(Vector3(4.6, 1, -94.6), Vector3(5.96, 2.2, -94.6))
-	_check("someone sat down while you looked at the Hostess", guests.state == 1, str(guests.state))
+	# From an angle, the table still in view, the way a player does it: they sit down anyway.
+	await _route([Vector3(2.6, 1, -91.6)])
+	_face(Vector3(5.96, 2.2, -94.6))
+	var table_seen: bool = guests._seen(player.camera)
+	await _stare(Vector3(5.96, 2.2, -94.6), 14.0)      # the room's lines are said first
+	_check("someone sat down while you looked at the Hostess (table in view: %s)" % table_seen, guests.state == 1, str(guests.state))
 	await _route([Vector3(4.5, 1, -87.5), Vector3(-4.5, 1, -87.5)])
 	await look.call(Vector3(-4.6, 1, -106.6), Vector3(-5.96, 2.2, -106.6))
 	await _route([Vector3(-4.5, 1, -87.5), Vector3(4.5, 1, -87.5)])
