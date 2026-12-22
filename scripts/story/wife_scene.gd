@@ -46,6 +46,7 @@ func start() -> void:
 	if state != State.WAITING:
 		return
 	state = State.HAUNT
+	add_to_group("fight")              # full speed and red light for the whole scene (story/pace.gd)
 	_next_round()
 
 
@@ -141,6 +142,7 @@ func _move() -> void:
 
 func _let_go() -> void:
 	state = State.GONE
+	remove_from_group("fight")
 	await ghost.fade(0.0, 4.0).finished
 	_level.say(after_lines)
 	for d in reward:

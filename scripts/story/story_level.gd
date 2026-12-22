@@ -12,6 +12,7 @@ const StoryUI := preload("res://scripts/story/story_ui.gd")
 const Gaze := preload("res://scripts/story/gaze.gd")
 const TheOne := preload("res://scripts/story/the_one.gd")
 const ArenaAudio := preload("res://scripts/arena_audio.gd")
+const Pace := preload("res://scripts/story/pace.gd")
 
 @export var title := ""
 @export var opening: PackedStringArray = []
@@ -20,6 +21,9 @@ const ArenaAudio := preload("res://scripts/arena_audio.gd")
 ## No weapons, walking pace: for places with nothing to fight.
 @export var calm := false
 @export var bake_navigation := true
+## Exploring is a walk with the gun down and the light low; a fight brings back speed and red light
+## (story/pace.gd). Off: full speed everywhere, as before.
+@export var dread := true
 
 # Outlives the scene. Empty = begin at the beginning.
 static var checkpoint := {}
@@ -52,6 +56,11 @@ func _ready() -> void:
 		gaze.enable(id, p.active)
 	gaze.seen.connect(_on_seen)
 	_add_dust()
+	if dread:
+		var pace := Pace.new()
+		pace.name = "Pace"
+		add_child(pace)
+		pace.setup(self, player)
 	if ambience > -2:
 		audio = ArenaAudio.new()
 		add_child(audio)

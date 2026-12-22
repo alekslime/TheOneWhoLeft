@@ -42,6 +42,7 @@ func start() -> void:
 	for d in lock:
 		d.close()
 	wheel.wake(strength)
+	add_to_group("fight")              # full speed and red light (story/pace.gd)
 	StoryLevel.of(self).say(["Put out its eyes."])
 
 
@@ -52,6 +53,7 @@ func _on_ring_broken(left: int) -> void:
 
 
 func _on_died() -> void:
+	remove_from_group("fight")
 	await get_tree().create_timer(4.0, false).timeout
 	StoryLevel.of(self).say(after_lines)
 	for d in lock + reward:
