@@ -734,10 +734,15 @@ func _rotate_frame(r: Basis) -> void:
 
 
 # Called by a Portal or LoopTrigger: move the player through `m` (no scale), keeping momentum.
-func pass_through(m: Transform3D) -> void:
+# `up`, if given, is the way up once through (where a trick leaves a gravity zone for good).
+func pass_through(m: Transform3D, up := Vector3.ZERO) -> void:
 	var r := m.basis.orthonormalized()
+	var was_up := gravity_up()
 	global_transform = Transform3D((r * global_transform.basis).orthonormalized(), m * global_position)
 	velocity = r * velocity
 	grav_frame = (r * grav_frame).orthonormalized()
-	default_up = (r * default_up).normalized()
+	# Inside a gravity zone the up you stand by is the zone's: carry that one, not the old default.
+	default_up = (r * (was_up if not _grav_zones.is_empty() else default_up)).normalized()
+	if up != Vector3.ZERO:
+		default_up = up.normalized()
 	reset_physics_interpolation()
