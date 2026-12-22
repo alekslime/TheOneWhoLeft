@@ -212,6 +212,7 @@ func _hooks() -> void:
 			if (i * 3 + k) % 4 != 1:
 				_prop(h, ["hog", "side", "figure", "side", "hog"][(i + k) % 5], Vector3(ox - 8 + k * 4, 9.0, z - 4), k * 1.3, {"length": 3.0 + (i * 2 + k) % 3})
 	_lamp(h, Vector3(ox, 8, -20), Color(1.0, 0.4, 0.25), 3.0, 22.0)
+	_hooks_hall_dress(h, ox)
 	var out := _door(h, "WayOut", Vector3(ox, 1.5, -29.6), Vector3(2.8, 3.0, 0.3))
 	var f1 := _fight(h, "Ambush1", ["believer", "believer", "fast", "believer"], [Vector3(ox - 10, 0, 12), Vector3(ox + 10, 0, 12), Vector3(ox, 0, 4)],
 		Vector3(ox, 1.5, 19), Vector3(26, 3, 2), [], [], 0)
@@ -237,6 +238,44 @@ func _hooks() -> void:
 	br.opens.assign([out])
 	br.left_lines = PackedStringArray(["One lever left."])
 	br.lines = PackedStringArray(["Somewhere at the far end, a door lifts."])
+
+
+# The great hall above head height: arches from column to column, a gallery round the long walls
+# with dark windows over it, iron across the ceiling, a gutter down the floor. Nothing solid.
+func _hooks_hall_dress(h: Node, ox: float) -> void:
+	var d := Node3D.new()
+	_own(h, d, "Dressing")
+	var zs := [22.0, 11.0, 0.0, -11.0, -22.0]
+	for s in [-1, 1]:
+		var x: float = ox + s * 9
+		for i in zs.size() - 1:
+			_prop(d, "vault", Vector3(x, 8.6, (zs[i] + zs[i + 1]) * 0.5), FACE_E, {"length": 4.6})
+		for z in zs:                          # and across, from each column to its wall
+			_prop(d, "vault", Vector3(x + s * 2.4, 9.6, z), N, {"length": 1.7})
+		# The gallery: a ledge on corbels, a balustrade along it.
+		var wx: float = ox + s * 12.4
+		_block(d, "Gallery", Vector3(wx, 6.0, 0), Vector3(1.2, 0.3, 59.8), "concrete", 0.2, 0.3, false)
+		_block(d, "GalleryRail", Vector3(wx - s * 0.55, 7.0, 0), Vector3(0.12, 0.1, 59.8), "rust", 0, 0, false)
+		for k in 30:
+			var z := -29.0 + k * 2.0
+			_block(d, "Baluster", Vector3(wx - s * 0.55, 6.5, z), Vector3(0.08, 0.9, 0.08), "rust", 0, 0, false)
+			if k % 2 == 0:
+				_block(d, "Corbel", Vector3(wx + s * 0.2, 5.55, z), Vector3(0.8, 0.6, 0.4), "concrete", 0.2, 0, false)
+		# Windows into nothing, between the columns, over the gallery.
+		for i in zs.size() - 1:
+			var z: float = (zs[i] + zs[i + 1]) * 0.5
+			_block(d, "Window", Vector3(ox + s * 12.97, 9.4, z), Vector3(0.06, 3.6, 1.6), "black", 0, 0, false)
+			_block(d, "WindowSill", Vector3(ox + s * 12.85, 7.5, z), Vector3(0.3, 0.16, 2.0), "concrete", 0, 0, false)
+			_prop(d, "arch", Vector3(ox + s * 12.9, 11.2, z), FACE_E, {"length": 0.8})
+	# Iron across the ceiling.
+	for k in 11:
+		_block(d, "Girder", Vector3(ox, 12.6, -27.5 + k * 5.5), Vector3(26, 0.5, 0.35), "rust", 0, 0.2, false)
+	for s in [-1, 1]:
+		_block(d, "Purlin", Vector3(ox + s * 5, 12.25, 0), Vector3(0.3, 0.3, 60), "rust", 0, 0, false)
+	# The gutter: where all of it runs.
+	_block(d, "Gutter", Vector3(ox, 0.02, -1), Vector3(0.7, 0.04, 56), "blood", 0, 0, false)
+	for s in [-1, 1]:
+		_block(d, "GutterLip", Vector3(ox + s * 0.42, 0.04, -1), Vector3(0.12, 0.08, 56), "steel", 0, 0, false)
 
 
 # West: the tunnel the followers dug after you. It will not stay the right way up.
