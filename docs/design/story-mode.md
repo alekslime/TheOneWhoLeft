@@ -67,6 +67,7 @@ the inspector (add one with "Add Child Node" and its name):
 | `KitStairs` | a flight of stairs with a smooth ramp under it |
 | `KitDoor` | a block that slides up; fights open and close it |
 | `KitProp` | barrel, sack, bottle rack, table, chair, bed, portrait, torch, lamp, candle, brazier, carcasses, column, arch, and people: a seated guest (suit, sack over the head), a body on its back, a body slumped against a wall |
+| `DustMotes` | dust drifting in the air round the player; every story level adds one (`StoryLevel._add_dust`), tinted by its light. Hanging lamps cast a faint shaft of lit air; LOW GRAPHICS hides the shafts and halves the dust |
 | `KitTrim` | a room's skirting, cornice, door frames, corner pillars and ceiling beams, one mesh, nothing solid. The generator adds one to every room (`TRIM`); style follows the wall: stone, wood, steel or tile |
 | `EyeSwarm` | eyes on a wall that follow you |
 | `Encounter` | a fight: who (`enemies`), where (its Marker3D children), what starts it (`trigger`), which doors shut (`lock`) and open (`reward`), which fight must come first (`after`), what is said when it begins (`lines`) |
