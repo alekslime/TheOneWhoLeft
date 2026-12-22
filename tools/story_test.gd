@@ -208,9 +208,63 @@ func _corridor() -> void:
 
 
 func _abattoir() -> void:
-	await _route([Vector3(2.5, 1, 11.5)])
+	# The intake: the way in heals over while you look ahead.
+	await _route([Vector3(0, 1, 40), Vector3(0, 1, 31)])
+	_check("the way in has healed over", level.find_child("WayIn", true, false).state == 1)
+	await _won("IntakeFight")
+	await _route([Vector3(0, 1, 17), Vector3(2.5, 1, 11)])
 	await _won("FloorFight")
-	await _route([Vector3(3.5, 1, 4), Vector3(3.5, 1, -8), Vector3(0, 1, -14)])
+	# The cold store: the far wall moves back each time you look away.
+	await _route([Vector3(-3, 1, 2), Vector3(-11, 1, -3), Vector3(-11, 1, -6), Vector3(-16, 1, -6), Vector3(-20, 1, -6)])
+	var far: UnseenSwap = level.find_child("FarWall", true, false)
+	for x in [-25.0, -33.0, -41.0, -49.0]:
+		await _route([Vector3(x, 1, -6)])
+		await _stare(Vector3(-15, 1.5, -6), 0.7)
+	_check("the cold store grew four times", far.state == 4, str(far.state))
+	await _route([Vector3(-59.6, 1, -6)])
+	_check("the cold switch is thrown", level.find_child("ColdSwitch", true, false).on)
+	await _won("ColdFight")
+	# The boiler: all the way round the inside of the drum.
+	await _route([Vector3(-20, 1, -6), Vector3(-14, 1, -6), Vector3(-11, 1, -3.5), Vector3(11, 1, -4), Vector3(11, 1, -6), Vector3(25, 1, -6), Vector3(28, 1, -6)])
+	var c := Vector3(33, 7, -6)
+	var round: Array = []
+	for k in [[45.0, 34.0], [90.0, 35.0], [135.0, 36.0], [180.0, 38.5]]:
+		var a2 := deg_to_rad(k[0])
+		round.append(Vector3(k[1], c.y, c.z) + Vector3(0, -cos(a2), sin(a2)) * 6.0)
+	await _route(round)
+	_check("upside down at the top of the drum", player.grav_frame.y.y < -0.9, str(player.grav_frame.y))
+	_check("the boiler switch is thrown", level.find_child("BoilerSwitch", true, false).on)
+	await _won("BoilerFight")
+	round.reverse()
+	await _route(round.slice(1) + [Vector3(28, 1, -6), Vector3(20, 1, -6), Vector3(11, 1, -6)])
+	_check("back on the floor", player.grav_frame.y.y > 0.99, str(player.grav_frame.y))
+	# The sorting room: the west wall, the ceiling, then down the east wall to the switch.
+	var cz := -28.8
+	await _route([Vector3(11, 1, -12), Vector3(-8, 1, -15), Vector3(-8, 1, -21), Vector3(-8, 1, -25)])
+	await _go(Vector3(-13.6, 1, cz), 6.0, func(): return player.grav_frame.y.x > 0.9)
+	_check("on the west wall", player.grav_frame.y.x > 0.9, str(player.grav_frame.y))
+	await _go(Vector3(-13.2, 15.5, cz), 8.0, func(): return player.grav_frame.y.y < -0.9)
+	await _frames(40)
+	_check("on the ceiling", player.grav_frame.y.y < -0.9, str(player.grav_frame.y))
+	await _go(Vector3(-2.6, 15.5, cz), 8.0, func(): return player.grav_frame.y.x < -0.9)
+	await _frames(40)
+	_check("on the east wall", player.grav_frame.y.x < -0.9, str(player.grav_frame.y))
+	await _frames(40)
+	await _go(Vector3(-2.6, 8.5, cz), 6.0, func(): return level.find_child("SortSwitch", true, false).on)
+	_check("the sorting switch is thrown", level.find_child("SortSwitch", true, false).on, str(player.global_position))
+	await _go(Vector3(-2.6, 3.0, cz), 4.0, func(): return player.grav_frame.y.y > 0.9)
+	await _frames(90)
+	_check("dropped back onto the floor", player.grav_frame.y.y > 0.99 and player.global_position.y < 1.5, "%s %s" % [player.grav_frame.y, player.global_position])
+	await _won("SortFight")
+	_check("the power is on", level.find_child("Breaker", true, false).done)
+	_check("the line is running", level.find_child("MeatLine", true, false).running)
+	# The workshop: three waves.
+	await _route([Vector3(-6, 1, -25), Vector3(-8, 1, -21), Vector3(-8, 1, -16), Vector3(8, 1, -16), Vector3(8, 1, -21), Vector3(8, 1, -24.5), Vector3(14, 1, -27)])
+	await _won("Work1")
+	await _won("Work2")
+	await _won("Work3")
+	# Up the wall, over the ceiling, and back over the intake upside down.
+	await _route([Vector3(8, 1, -24.5), Vector3(8, 1, -21), Vector3(8, 1, -16), Vector3(0, 1, -14)])
 	await _go(Vector3(0, 1, -19.4), 4.0, func(): return player.grav_frame.y.z > 0.9)
 	await _frames(40)
 	_check("the wall is a floor", player.grav_frame.y.z > 0.9, str(player.grav_frame.y))
@@ -220,8 +274,10 @@ func _abattoir() -> void:
 	await _go(Vector3(1, 13, -12))
 	await _won("FromBelow")
 	_check("standing on the ceiling", player.global_position.y > 11.5, str(player.global_position))
-	await _route([Vector3(0, 13, 17)])
-	await _go(Vector3(0, 13, 21.5), 4.0, func(): return level.leaving)
+	await _route([Vector3(0, 13, 17), Vector3(0, 13, 22), Vector3(0, 13, 27)])
+	_check("through the door into the barracks, still upside down", player.global_position.z > 24 and player.grav_frame.y.y < -0.9, "%s %s" % [player.grav_frame.y, player.global_position])
+	await _won("Barracks")
+	await _go(Vector3(0, 13, 55.6), 10.0, func(): return level.leaving)
 
 
 func _mansion() -> void:
