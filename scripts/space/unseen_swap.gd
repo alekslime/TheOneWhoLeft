@@ -40,6 +40,9 @@ signal swapped(state: int)
 @export_range(0.0, 1.0) var jolt := 0.0
 ## Said after the first change, the second, and so on.
 @export var lines: PackedStringArray = []
+## Once ready, change after this many seconds even if it is still in view (0 = never). For a change
+## the level cannot go on without: a player who never looks away must not be stuck.
+@export var force_after := 0.0
 ## A fight that begins when the last version comes in.
 @export var last_starts: Encounter
 ## Kept by checkpoints. Off for one that only dresses the place and keeps changing (wrap).
@@ -50,6 +53,7 @@ var count := 0
 var _unseen := 0.0
 var _looked := 0                     # how many of needs_seen have been looked at
 var _since_seen := true              # a wrapping one changes once per look away, not on and on
+var _waiting := 0.0                  # seconds armed and ready, for force_after
 
 
 func _ready() -> void:
@@ -107,6 +111,10 @@ func _physics_process(delta: float) -> void:
 	if not wrap and state >= _versions() - 1:
 		armed = false
 		return
+	_waiting += delta
+	if force_after > 0.0 and _waiting >= force_after:
+		advance()
+		return
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
@@ -124,6 +132,7 @@ func _physics_process(delta: float) -> void:
 # Moves on now, seen or not (a level can call it from a fight or a trigger).
 func advance() -> void:
 	_unseen = 0.0
+	_waiting = 0.0
 	_since_seen = false
 	state = (state + 1) % _versions() if wrap else mini(state + 1, _versions() - 1)
 	count += 1
