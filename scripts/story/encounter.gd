@@ -3,6 +3,10 @@ extends Node3D
 # A placed fight. Put Marker3D children where the enemies should appear, list who they are, and
 # give it the Area3D that starts it (or call start()). Doors in `lock` shut while it lasts.
 # Chain fights by connecting one's `cleared` to the next one's start().
+#
+# Each arrival is announced: a tear of ash and sparks opens at the marker (and a wet sound), and the
+# enemy steps out of it `warn` seconds later, so the player sees where a fight comes from. Anything
+# placed under a marker (a carcass on a hook, say) is hidden the moment its enemy arrives.
 
 signal started
 signal cleared
@@ -10,6 +14,8 @@ signal cleared
 const Waves := preload("res://scripts/wave_spawner.gd")
 const Variants := preload("res://scripts/enemy_variants.gd")
 const PICKUP := preload("res://pickupable/HealthPickup.tscn")
+const DustMotes := preload("res://scripts/kit/dust_motes.gd")
+const ARRIVE_SOUND := "res://assets/sounds/arena/wet.ogg"
 
 ## Who appears, one per marker in order (going round again if there are more enemies than
 ## markers): believer, fast, ranged, bound, frenzied, bloated, choirmaster, warden.
@@ -22,6 +28,8 @@ const PICKUP := preload("res://pickupable/HealthPickup.tscn")
 @export var reward: Array[KitDoor] = []
 @export var delay := 0.35                    # seconds between arrivals
 @export var first_delay := 0.5
+## Seconds between the tear opening and the enemy stepping out. 0: they simply appear.
+@export var warn := 0.8
 ## Winning it is a checkpoint. Off for the waves inside a boss fight.
 @export var checkpoint := true
 ## Said when it begins.
@@ -60,9 +68,80 @@ func start() -> void:
 		if not is_inside_tree():
 			return
 		var at: Node3D = markers[i % markers.size()] if not markers.is_empty() else self
-		_spawn(enemies[i], at)
-		_left -= 1
+		_arrive(enemies[i], at)
 		await get_tree().create_timer(delay, false).timeout
+
+
+func _arrive(id: String, at: Node3D) -> void:
+	if warn > 0.0:
+		_tear(at)
+		await get_tree().create_timer(warn, false).timeout
+		if not is_inside_tree():
+			return
+	_spawn(id, at)
+	for c in at.get_children():
+		if c is Node3D:
+			c.visible = false
+	_left -= 1
+
+
+# Where the next one comes from: dark ash rising, a few sparks. Frees itself.
+func _tear(at: Node3D) -> void:
+	var fx := Node3D.new()
+	get_parent().add_child(fx)
+	fx.global_transform = Transform3D(at.global_basis.orthonormalized(), at.global_position)
+	fx.add_child(_puff(28, 0.7, Color(0.03, 0.01, 0.01, 0.85), Vector2(0.8, 2.2), false))
+	fx.add_child(_puff(18, 0.07, Color(1.0, 0.35, 0.12), Vector2(2.0, 4.5), true))
+	var snd := AudioStreamPlayer3D.new()
+	snd.stream = load(ARRIVE_SOUND)
+	snd.unit_size = 6.0
+	snd.volume_db = -4.0
+	snd.pitch_scale = randf_range(0.8, 1.05)
+	if AudioServer.get_bus_index("ArenaSFX") >= 0:
+		snd.bus = "ArenaSFX"
+	fx.add_child(snd)
+	snd.play()
+	get_tree().create_timer(warn + 2.0, false).timeout.connect(fx.queue_free)
+
+
+func _puff(n: int, size: float, c: Color, speed: Vector2, glow: bool) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = n
+	p.lifetime = warn + 0.6
+	p.one_shot = true
+	p.explosiveness = 0.2
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.45
+	p.position = Vector3.UP * 0.2
+	p.direction = Vector3.UP
+	p.spread = 25.0 if glow else 15.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = speed.x
+	p.initial_velocity_max = speed.y
+	p.damping_min = 1.0
+	p.damping_max = 2.0
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.4
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 1))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+	var quad := QuadMesh.new()
+	quad.size = Vector2(size, size)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if glow:
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true
+	m.vertex_color_use_as_albedo = true
+	m.albedo_color = c
+	m.albedo_texture = DustMotes._dot()
+	quad.material = m
+	p.mesh = quad
+	p.emitting = true
+	return p
 
 
 static func entry(id: String) -> Dictionary:
@@ -130,5 +209,10 @@ func checkpoint_state() -> Variant:
 
 func restore_checkpoint(was: Variant) -> void:
 	done = was[0]
+	if done:                                  # what they came out of stays gone
+		for m in find_children("*", "Marker3D", false):
+			for c in m.get_children():
+				if c is Node3D:
+					c.visible = false
 	if was[1]:
 		start.call_deferred()
