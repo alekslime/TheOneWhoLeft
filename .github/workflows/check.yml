@@ -28,5 +28,8 @@ jobs:
           unzip -q /tmp/godot.zip -d ~/godot
           mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
 
-      - name: Compile scripts and load scenes
+      - name: Virtual display and software GL (for the shader check)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends xvfb xauth libgl1 libgl1-mesa-dri libxcursor1 libxinerama1 libxi6 libxrandr2 libxkbcommon0 libfontconfig1 libdbus-1-3
+
+      - name: Compile scripts, load scenes, compile shaders
         run: GODOT=~/godot/godot tools/check.sh
