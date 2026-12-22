@@ -1181,9 +1181,97 @@ func _mansion() -> void:
 	_checkpoint(c, Vector3(0, 1.5, -16.6), Vector3(26, 3, 1.4))
 	var start := _say(c, "SheTurns", Vector3(0, 1.5, -20), Vector3(20, 3, 2), ["She cannot be shot, and she only moves when you look away.", "So do not look away."])
 	start.entered.connect(w.start, CONNECT_PERSIST)
-	_block(c, "Dark", Vector3(0, 1.6, -48.4), Vector3(3.2, 3.4, 0.3), "hellfire")
-	_block(c, "Sill", Vector3(0, -0.25, -47.5), Vector3(3.2, 0.5, 1.8), "marble")
-	_exit(c, Vector3(0, 1.6, -47.4), Vector3(2.6, 3, 0.8), "mansion", ["Past the back door there is only the yard. The Warden is in it."])
+	_mansion_vestibule(c)
+	_mansion_dining(c)
+
+
+# Behind the ballroom: where the guests leave their coats, and sign the book.
+func _mansion_vestibule(c: Node) -> void:
+	var v := _group("Vestibule")
+	v.position = c.position
+	_room(v, Vector3(0, 0, -50.6), Vector3(6, 4, 8), "plaster", "wood", "ceiling", {"s": [0, 2.8, 3.2], "n": [0, 2.4, 3.0]})
+	_block(v, "Runner", Vector3(0, 0.01, -50.6), Vector3(1.6, 0.04, 8), "carpet", 0, 0, false)
+	for i in 6:
+		var z := -47.6 - i * 1.15
+		_block(v, "Peg", Vector3(-2.9, 1.9, z), Vector3(0.2, 0.06, 0.06), "gold", 0, 0, false)
+		if i != 3:
+			_block(v, "Coat", Vector3(-2.82, 1.35, z), Vector3(0.14, 1.1, 0.5), "cloth", 0, 0.3, false)
+	_block(v, "Lectern", Vector3(2.4, 0.55, -51), Vector3(0.6, 1.1, 0.8), "wood")
+	_block(v, "Book", Vector3(2.4, 1.13, -51), Vector3(0.45, 0.06, 0.6), "paper", 0, 0, false)
+	_prop(v, "candle", Vector3(2.45, 1.16, -51.45), 0, {"light_energy": 1.8, "light_range": 6.0})
+	_gaze(v, "GuestBook", Vector3(2.4, 1.15, -51), ["The guest book. Hundreds of names signed in. Not one signed out.",
+		"One line is scratched through so hard the pen went through the page. Yours."], 0.5, 3.0)
+	_gaze(v, "Coats", Vector3(-2.8, 1.4, -50), ["A coat on every peg. Their owners never needed them again.", "One peg is empty. It was yours."], 0.8, 3.5)
+
+
+# The dining room. She lays a place for everyone she keeps, and they sit down whenever you look
+# at something else. When the last of them is seated, supper starts.
+func _mansion_dining(c: Node) -> void:
+	var d := _group("Dining")
+	d.position = c.position
+	var cz := -70.6
+	_room(d, Vector3(0, 0, cz), Vector3(12, 5, 32), "plaster", "wood", "ceiling", {"s": [0, 2.4, 3.0], "n": [0, 2.8, 3.2]})
+	_block(d, "Table", Vector3(0, 0.78, cz - 1), Vector3(2.2, 0.08, 24), "wood", 0, 0.3)
+	_block(d, "TableFoot", Vector3(0, 0.37, cz - 1), Vector3(1.2, 0.74, 23), "wood")
+	_block(d, "Cloth", Vector3(0, 0.83, cz - 1), Vector3(1.0, 0.02, 24), "cloth", 0, 0.6, false)
+	for z in [cz + 8, cz, cz - 8]:
+		_prop(d, "candle", Vector3(0, 0.84, z), 0, {"light_energy": 2.2, "light_range": 9.0})
+	var place := []
+	for i in 8:
+		for s in [-1, 1]:
+			place.append(Vector3(s * 1.5, 0, cz + 10 - i * 3.0))
+	var head := Vector3(0, 0, cz - 13.8)
+	for p in place:
+		_prop(d, "chair", p, -signf(p.x) * PI * 0.5)
+	_prop(d, "chair", head, 0.0)
+	# The portraits: look at one, and while you do, more of them sit down.
+	var looks: Array[GazePoint] = []
+	var walls := [[6, -1, ["The Hostess, younger, smiling at a guest who is still here."]],
+		[-6, 1, ["A supper, painted. Every guest has a sack over their head. So she never has to see them leave."]],
+		[-2, -1, ["An empty chair at the head of a table, painted with great care."]]]
+	for w in walls:
+		var x: float = w[1] * -5.96
+		var z: float = cz + w[0]
+		_prop(d, "portrait", Vector3(x, 2.2, z), FACE_E if x < 0 else FACE_W)
+		looks.append(_gaze(d, "Portrait", Vector3(x, 2.2, z), w[2], 0.7, 5.0))
+	var sw := _swap(d, "Guests", Vector3.ZERO, ["Empty", "Some", "Most", "All"])
+	sw.needs_seen.assign(looks)
+	sw.lines = PackedStringArray(["Somebody sat down behind you.", "", "Every place is taken but one."])
+	var counts := [0, 5, 10, 16]
+	for k in 4:
+		var ver: Node = sw.get_node(["Empty", "Some", "Most", "All"][k])
+		for i in counts[k]:
+			var p: Vector3 = place[(i * 7) % 16]
+			_sitter(ver, p, -signf(p.x) * PI * 0.5, i)
+	var fight := _fight(d, "Supper", ["believer", "believer", "frenzied", "fast", "believer", "ranged"],
+		[Vector3(-4, 0, cz + 6), Vector3(4, 0, cz + 6), Vector3(-4, 0, cz - 8), Vector3(4, 0, cz - 8)], Vector3.ZERO, Vector3.ZERO, [], [], 2)
+	fight.lines = PackedStringArray(["They are getting up. Nobody leaves the table."])
+	sw.last_starts = fight
+	var back := _door(d, "BackDoor", Vector3(0, 1.6, cz - 16.2), Vector3(2.8, 3.2, 0.3))
+	fight.reward.append(back)
+	_gaze(d, "HeadChair", head + Vector3(0, 1.0, 0), ["The head of the table. There is a name carved in the back of the chair: the one who left."], 0.5, 4.0)
+	_say(d, "Dine", Vector3(0, 1.5, cz + 14.5), Vector3(10, 3, 1.4), ["The dining room. Sixteen places laid, and one at the head."])
+	_block(d, "Dark", Vector3(0, 1.6, cz - 18.4), Vector3(3.2, 3.4, 0.3), "hellfire")
+	_block(d, "Sill", Vector3(0, -0.25, cz - 17.5), Vector3(3.2, 0.5, 1.8), "wood")
+	var ex := _exit(d, Vector3(0, 1.6, cz - 17.4), Vector3(2.6, 3, 0.8), "mansion", ["Past the back door there is only the yard. The Warden is in it."])
+	ex.after = fight
+
+
+# Somebody sitting on a chair at `at`, facing the way the chair does.
+func _sitter(g: Node, at: Vector3, yaw: float, n: int) -> void:
+	var s := Node3D.new()
+	s.position = at
+	s.rotation.y = yaw
+	_own(g, s, "Guest")
+	var lean := (n % 3 - 1) * 0.08
+	_block(s, "Lap", Vector3(0, 0.55, 0.08), Vector3(0.4, 0.16, 0.42), "black", 0, 0, false)
+	var body := _block(s, "Body", Vector3(0, 0.92, -0.06), Vector3(0.42, 0.62, 0.24), "black", 0, 0, false)
+	body.rotation.x = lean
+	_block(s, "Head", Vector3(0, 1.38, -0.02 + lean), Vector3(0.26, 0.3, 0.27), "sack", 0, 0.4, false)   # bagged
+	_block(s, "Cord", Vector3(0, 1.25, -0.02 + lean), Vector3(0.2, 0.04, 0.21), "cloth", 0, 0, false)
+	for side in [-1, 1]:
+		_block(s, "Shin", Vector3(side * 0.11, 0.24, 0.27), Vector3(0.13, 0.48, 0.13), "black", 0, 0, false)
+		_block(s, "Hand", Vector3(side * 0.16, 0.86, 0.3), Vector3(0.08, 0.05, 0.14), "flesh", 0.3, 0, false)
 
 
 func _breach() -> void:
