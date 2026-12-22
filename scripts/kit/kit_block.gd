@@ -68,5 +68,8 @@ func _refresh() -> void:
 	_mesh.material_override = Materials.surface(surface, flesh, blood)
 	_mesh.set_instance_shader_parameter("ground_y", global_position.y - size.y * 0.5 - above_floor)
 	_mesh.set_instance_shader_parameter("top_height", maxf(wall_height if wall_height > 0.0 else size.y, 3.0))
+	if Materials.CONTACT_SHADING:
+		_mesh.set_instance_shader_parameter("kit_half", size * 0.5)
+		_mesh.set_instance_shader_parameter("kit_wall", Vector2(above_floor, wall_height if wall_height > 0.0 else size.y))
 	(_shape.shape as BoxShape3D).size = size
 	_shape.disabled = not solid

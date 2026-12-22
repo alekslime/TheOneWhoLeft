@@ -7,6 +7,8 @@ const Shaders := preload("res://scripts/arena_shaders.gd")
 const Cellar := preload("res://scripts/cellar_arena.gd")
 const Hooks := preload("res://scripts/hooks_arena.gd")
 const TEX := "res://assets/arena/"
+## Walls darken into corners and along the floor (see CONTACT). Off = the old flat look.
+const CONTACT_SHADING := true
 
 # name -> [texture, tint, metres per repeat, how much of `flesh` and `blood` it takes]
 const WALLS := {
@@ -110,8 +112,70 @@ static func _shader(id: String, code: String) -> Shader:
 		# Per block, so a room below ground is not "under" the blood line of the one above it.
 		for u in ["ground_y", "top_height"]:
 			code = code.replace("uniform float %s" % u, "instance uniform float %s" % u)
-		_shaders[id] = ArenaNoise.make_shader(code)
+		# The gore walls already darken toward floor and ceiling themselves.
+		_shaders[id] = ArenaNoise.make_shader(_with_contact(code, id != "gore"))
 	return _shaders[id]
+
+
+# Contact shading, the cheap kind: a room's walls darken where they meet the floor, the ceiling and
+# each other, and its floor and ceiling darken toward the walls. No extra pass and no geometry
+# lookups: each KitBlock tells its shader its own size (kit_half) and where its wall's floor and top
+# are (kit_wall), and the darkening is worked out from where the pixel sits on the box. Blocks that
+# do not set kit_half (stairs, balls, props) are left as they were.
+const CONTACT := """
+instance uniform vec3 kit_half = vec3(0.0);
+instance uniform vec2 kit_wall = vec2(0.0);   // x: floor below the block's bottom, y: whole wall height
+varying vec3 kit_lp;
+varying vec3 kit_ln;
+float kit_contact() {
+	if (kit_half.x <= 0.0) { return 1.0; }
+	vec3 kc_d = kit_half - abs(kit_lp);              // distance to the box's own edges, per axis
+	vec3 kc_n = abs(kit_ln);
+	float kc_ao = 1.0;
+	if (kc_n.y > 0.7) {                              // a floor or a ceiling: the walls stand on its edges
+		if (min(kit_half.x, kit_half.z) < 1.25) { return 1.0; }
+		kc_ao = smoothstep(0.1, 1.9, kc_d.x) * smoothstep(0.1, 1.9, kc_d.z);
+	} else {                                      // a wall: floor, ceiling and the corners
+		float kc_along = kc_n.x > kc_n.z ? kit_half.z : kit_half.x;
+		float kc_da = kc_n.x > kc_n.z ? kc_d.z : kc_d.x;
+		if (kit_half.y < 0.75 || kc_along < 0.6) { return 1.0; }
+		float kc_corner = mix(0.35, 1.0, smoothstep(0.2, 1.6, kc_da));
+		if (KIT_HEIGHT) {
+			float kc_h = kit_lp.y + kit_half.y + kit_wall.x;
+			float kc_top = max(kit_wall.y, kit_half.y * 2.0);
+			kc_corner *= mix(0.3, 1.0, smoothstep(0.0, 1.4, kc_h)) * mix(0.5, 1.0, smoothstep(0.0, 1.0, kc_top - kc_h));
+		}
+		kc_ao = kc_corner;
+	}
+	return mix(0.3, 1.0, kc_ao);
+}
+"""
+
+
+static func _with_contact(code: String, height: bool) -> String:
+	var at := code.find("void vertex()")
+	var frag := code.find("void fragment()")
+	if frag < 0:
+		return code
+	var decl := "const bool KIT_HEIGHT = %s;\n%s" % ["true" if height else "false", CONTACT]
+	if at < 0:                                     # no vertex function: give it one
+		code = code.insert(frag, decl + "void vertex() {\n\tkit_lp = VERTEX;\n\tkit_ln = NORMAL;\n}\n")
+	else:
+		code = code.insert(at, decl)
+		var open := code.find("{", code.find("void vertex()")) + 1
+		code = code.insert(open, "\n\tkit_lp = VERTEX;\n\tkit_ln = NORMAL;")
+	# The end of fragment(): find its closing brace and darken whatever it ended up with.
+	var start := code.find("{", code.find("void fragment()"))
+	var depth := 0
+	for i in range(start, code.length()):
+		var ch := code[i]
+		if ch == "{":
+			depth += 1
+		elif ch == "}":
+			depth -= 1
+			if depth == 0:
+				return code.insert(i, "\tALBEDO *= kit_contact();\n")
+	return code
 
 
 static func _make(name: String, flesh: float, blood: float) -> Material:
