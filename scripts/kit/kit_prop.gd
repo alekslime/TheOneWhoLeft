@@ -11,7 +11,7 @@ const Hell := preload("res://scripts/hell_arena.gd")
 const People := preload("res://scripts/kit/kit_people.gd")
 
 @export_enum("barrel", "sack", "bottle_rack", "table", "chair", "bed", "portrait", "torch", "lamp", "candle",
-		"brazier", "hog", "side", "figure", "column", "arch", "sitter", "body", "slumped") var kind := "barrel":
+		"brazier", "hog", "side", "figure", "column", "arch", "vault", "sitter", "body", "slumped") var kind := "barrel":
 	set(v):
 		kind = v
 		_rebuild()
@@ -23,7 +23,7 @@ const People := preload("res://scripts/kit/kit_people.gd")
 	set(v):
 		light_range = v
 		_rebuild()
-## Chain length of hanging things, height of columns, half width of arches.
+## Chain length of hanging things, height of columns, half width of arches and vaults.
 @export var length := 1.2:
 	set(v):
 		length = v
@@ -151,6 +151,8 @@ func _rebuild() -> void:
 			_solid(Vector3(1.5, maxf(length, 2.0), 1.5), Vector3(0, maxf(length, 2.0) * 0.5, 0))
 		"arch":
 			_mesh(Cellar._flat_arch(length, 0.9, 0.35, 0.6), "dark_brick")
+		"vault":                         # a tall arch for a tall hall: rises half its span
+			_mesh(Cellar._flat_arch(length, length * 0.5, 0.5, 0.9), "concrete")
 	set_process(_light != null or _swing != null)
 
 
