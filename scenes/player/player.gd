@@ -101,6 +101,7 @@ const FOV_SPEED_BONUS = 3.0   # extra FOV at dash speed
 const FOV_SMOOTH = 18.0         # was 10 (tighter, less soft)
 const FOV_ADS_MULTIPLIER := 0.65
 var is_ads := false
+var space_fov := 0.0            # above 0 a space trick sets the view angle (DollyZone)
 
 # --- STATE ---
 var current_speed := RUN_SPEED
@@ -493,6 +494,8 @@ func _handle_camera_fov(delta: float) -> void:
 		var horiz_speed := Vector3(velocity.x, 0.0, velocity.z).length()
 		var speed_t := clampf((horiz_speed - RUN_SPEED) / (DASH_SPEED - RUN_SPEED), 0.0, 1.0)
 		target_fov = base_fov + speed_t * FOV_SPEED_BONUS + fov_kick
+		if space_fov > 0.0:
+			target_fov = space_fov + fov_kick
 	camera.fov = lerp(camera.fov, target_fov, clampf(delta * FOV_SMOOTH, 0.0, 1.0))
 
 
