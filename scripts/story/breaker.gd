@@ -1,7 +1,8 @@
 class_name Breaker
 extends Node
 # Counts PowerSwitches. When every one in `switches` is thrown, the power comes on: doors in
-# `opens` open, every node in `wakes` gets `running = true` (a MeatLine, say), and `lines` are said.
+# `opens` open, every node in `wakes` gets `running = true` (a MeatLine, say), the fights in `starts`
+# begin, and `lines` are said.
 # Until then each throw says how many are left (`left_lines`, from the most left down to one).
 
 signal powered
@@ -9,6 +10,8 @@ signal powered
 @export var switches: Array[PowerSwitch] = []
 @export var opens: Array[KitDoor] = []
 @export var wakes: Array[Node] = []
+## Fights that begin when the power comes on.
+@export var starts: Array[Encounter] = []
 @export var lines: PackedStringArray = []
 ## Said after a throw while some are still off: entry 0 when one is left, 1 when two are, ...
 @export var left_lines: PackedStringArray = []
@@ -52,6 +55,10 @@ func _power(say_it: bool) -> void:
 	var level := StoryLevel.of(self)
 	if say_it and level and not lines.is_empty():
 		level.say(lines)
+	if say_it:                         # after a checkpoint the fights put themselves back
+		for e in starts:
+			if e:
+				e.start()
 	powered.emit()
 
 
