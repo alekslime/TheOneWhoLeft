@@ -147,14 +147,10 @@ func die() -> void:
 		death_sound.play()
 	$CollisionShape3D.set_deferred("disabled", true)
 
-	# Only freeze if no freeze is already running AND cooldown has expired
-	if not GameManager.is_freeze_active and GameManager.freeze_cooldown <= 0.0:
-		GameManager.is_freeze_active = true
+	# A short freeze on a kill, at most once per FREEZE_COOLDOWN_TIME
+	if GameManager.freeze_cooldown <= 0.0:
 		GameManager.freeze_cooldown = GameManager.FREEZE_COOLDOWN_TIME
-		Engine.time_scale = 0.05
-		await get_tree().create_timer(0.06 * 0.05).timeout
-		Engine.time_scale = 1.0
-		GameManager.is_freeze_active = false
+		await GameManager.hitstop(0.06)
 
 	await get_tree().create_timer(corpse_time).timeout
 	queue_free()

@@ -143,9 +143,7 @@ func _execute(target: Node) -> void:
 		player.shake(0.12)
 
 	# Hitstop — longer for execute
-	Engine.time_scale = 0.05
-	await get_tree().create_timer(0.09).timeout
-	Engine.time_scale = 1.0
+	await GameManager.hitstop(0.09)
 
 	# Gold flash — same as fire regen, divine power
 	var hud = get_tree().get_first_node_in_group("hud")
@@ -159,9 +157,7 @@ func _execute(target: Node) -> void:
 
 func _hit_effects(target: Node, is_kill: bool) -> void:
 	# Hitstop
-	Engine.time_scale = 0.05
-	await get_tree().create_timer(0.05 if not is_kill else 0.07).timeout
-	Engine.time_scale = 1.0
+	await GameManager.hitstop(0.07 if is_kill else 0.05)
 
 	# Hitmarker
 	var hud = get_tree().get_first_node_in_group("hud")
@@ -234,9 +230,7 @@ func _parry_direction(origin: Vector3, forward: Vector3) -> Vector3:
 
 
 func _hitstop(duration: float) -> void:
-	Engine.time_scale = 0.05
-	await get_tree().create_timer(duration, true, false, true).timeout
-	Engine.time_scale = 1.0
+	GameManager.hitstop(duration)
 
 
 func _play_whiff() -> void:

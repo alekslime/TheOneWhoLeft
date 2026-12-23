@@ -19,7 +19,7 @@ var _curtain: ColorRect
 func _ready() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	get_tree().paused = false
-	Engine.time_scale = 1.0
+	GameManager.reset_time()
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 	var bg := ColorRect.new()

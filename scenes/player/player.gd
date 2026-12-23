@@ -14,7 +14,6 @@ extends CharacterBody3D
 var weapon_manager = null
 var footstep_timer := 0.0
 var is_dead := false
-var time_scale_target := 1.0
 var current_audio_pitch := 1.0
 
 # --- HEALTH ---
@@ -151,6 +150,11 @@ var grav_frame := Basis()
 var default_up := Vector3.UP              # up when no GravityZone holds the player
 var _grav_zones: Array = []
 
+# Slow motion is the player's; it must not outlive them into the next scene.
+func _exit_tree() -> void:
+	GameManager.reset_time()
+
+
 func _ready() -> void:
 	weapon_manager = $Head/Camera3D/WeaponHolder
 	if weapon_manager == null:
@@ -198,9 +202,12 @@ func _input(event: InputEvent) -> void:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 
+const AUDIO_PITCH_EASE := 5.0   # per real second
+
+# GameManager owns the time scale; the player's sounds follow its slow motion.
 func _process(delta: float) -> void:
-	Engine.time_scale = lerp(Engine.time_scale, time_scale_target, 0.05)
-	current_audio_pitch = lerp(current_audio_pitch, time_scale_target, 0.08)
+	var real := delta / maxf(Engine.time_scale, 0.001)
+	current_audio_pitch = lerpf(current_audio_pitch, GameManager.slowmo_target, 1.0 - exp(-AUDIO_PITCH_EASE * real))
 	footstep_sound.pitch_scale = current_audio_pitch
 	rage_breathing_sound.pitch_scale = current_audio_pitch
 	rage_activate_sound.pitch_scale = current_audio_pitch
@@ -549,8 +556,7 @@ func die() -> void:
 		return
 	is_dead = true
 	current_health = 0
-	time_scale_target = 1.0
-	Engine.time_scale = 1.0
+	GameManager.reset_time()
 	velocity.x = 0.0
 	velocity.z = 0.0
 	if death_sound:
@@ -650,7 +656,7 @@ func _activate_rage() -> void:
 		hud.flash_damage()
 	rage_activate_sound.play()
 	rage_breathing_sound.play()
-	time_scale_target = 0.4
+	GameManager.set_slowmo(0.4)
 
 
 func _handle_rage(delta: float) -> void:
@@ -667,7 +673,7 @@ func _handle_rage(delta: float) -> void:
 			rage = 0.0
 			rage_vignette_alpha = 0.0
 			rage_breathing_sound.stop()
-			time_scale_target = 1.0
+			GameManager.set_slowmo(1.0)
 			if hud:
 				hud.set_rage_vignette(0.0)
 				hud.update_rage(0.0)

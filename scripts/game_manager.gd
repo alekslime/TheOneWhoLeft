@@ -21,9 +21,19 @@ var health_drop_toggle: bool = false
 var last_melee_time: float = -10.0
 
 # --- KILL FREEZE GATE ---
-var is_freeze_active: bool = false
 var freeze_cooldown: float = 0.0
-const FREEZE_COOLDOWN_TIME: float = 1.0  # seconds before another freeze can trigger
+const FREEZE_COOLDOWN_TIME: float = 1.0  # real seconds before another kill freeze can trigger
+
+# --- TIME SCALE ---
+# The only place that sets Engine.time_scale. Two things slow the game down: slow motion (rage),
+# which eases in and out, and hit-stops, which freeze it for a few real milliseconds. The slower
+# of the two wins, and overlapping hit-stops keep the one that ends last.
+const HITSTOP_SCALE := 0.05
+const SLOWMO_EASE := 3.0          # per real second
+var slowmo_target := 1.0
+var _slowmo := 1.0
+var _hitstop_left := 0.0          # real seconds
+var _last_usec := 0
 
 
 func _ready() -> void:
@@ -42,8 +52,37 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if is_timing:
 		time_elapsed += delta
+	# Real time since the last frame: delta is scaled. Capped, so a pause or a hitch does not count.
+	var now := Time.get_ticks_usec()
+	var real := minf((now - _last_usec) / 1_000_000.0, 0.1) if _last_usec > 0 else 0.0
+	_last_usec = now
 	if freeze_cooldown > 0.0:
-		freeze_cooldown -= delta
+		freeze_cooldown -= real
+	_hitstop_left = maxf(_hitstop_left - real, 0.0)
+	_slowmo = lerpf(_slowmo, slowmo_target, 1.0 - exp(-SLOWMO_EASE * real))
+	if absf(_slowmo - slowmo_target) < 0.001:
+		_slowmo = slowmo_target
+	Engine.time_scale = minf(_slowmo, HITSTOP_SCALE if _hitstop_left > 0.0 else 1.0)
+
+
+# Freezes the game for `duration` real seconds. Await the returned signal to act once it is over.
+func hitstop(duration: float) -> Signal:
+	_hitstop_left = maxf(_hitstop_left, duration)
+	Engine.time_scale = minf(Engine.time_scale, HITSTOP_SCALE)
+	return get_tree().create_timer(duration, true, false, true).timeout
+
+
+# Eases the game toward this speed (1.0 = normal) until it is set again.
+func set_slowmo(target: float) -> void:
+	slowmo_target = target
+
+
+# Back to normal speed at once: on death, restart, leaving a level, the title screen.
+func reset_time() -> void:
+	slowmo_target = 1.0
+	_slowmo = 1.0
+	_hitstop_left = 0.0
+	Engine.time_scale = 1.0
 
 
 func start_run() -> void:
@@ -52,7 +91,6 @@ func start_run() -> void:
 	score = 0
 	time_elapsed = 0.0
 	is_timing = true
-	is_freeze_active = false
 	freeze_cooldown = 0.0
 	last_melee_time = -10.0
 	kills_changed.emit(kills)

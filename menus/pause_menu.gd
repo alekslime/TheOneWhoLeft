@@ -278,7 +278,7 @@ func _on_restart() -> void:
 
 func _reload() -> void:
 	get_tree().paused = false
-	Engine.time_scale = 1.0
+	GameManager.reset_time()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	get_tree().reload_current_scene()
 
@@ -286,7 +286,7 @@ func _reload() -> void:
 func _travel(scene: String) -> void:
 	StoryLevel.checkpoint = {}
 	get_tree().paused = false
-	Engine.time_scale = 1.0
+	GameManager.reset_time()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	get_tree().change_scene_to_file(scene)
 

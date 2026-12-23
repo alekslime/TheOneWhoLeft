@@ -234,7 +234,7 @@ func _do_restart() -> void:
 	var tween: Tween = create_tween()
 	tween.tween_method(_set_stepped.bind("blackout", 5.0), current, 1.0, 0.3)
 	await tween.finished
-	Engine.time_scale = 1.0
+	GameManager.reset_time()
 	get_tree().reload_current_scene()
 
 
