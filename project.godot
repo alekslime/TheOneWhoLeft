@@ -24,10 +24,6 @@ GoreManager="*uid://drl3sa6yg26h8"
 GameManager="*uid://d1pe3m27f3dq6"
 MusicManager="*uid://1a5brlttxmhf"
 
-[debug]
-
-settings/stdout/print_fps=true
-
 [display]
 
 window/size/viewport_width=1920
