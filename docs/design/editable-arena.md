@@ -64,7 +64,9 @@ dump after, compare).
    script, called by the builder. Materials done: `arena_materials.gd`. Atmosphere and backdrop
    done: `arena_atmosphere.gd`. The fingerprint, which now also records every material's
    parameters, the environment, the sun and the screen grade, was identical before and after
-   each; the halls' fades were compared after entering hall 2 and the Breach. Progression is next. The builder becomes "plan the layout, then place pieces".
+   each; the halls' fades were compared after entering hall 2 and the Breach. Progression done:
+   `arena_progression.gd`, compared hall by hall (doors, held waves, lights, sun) through a
+   whole run. Step 1 is complete; the builder now plans the layout and places pieces. The builder becomes "plan the layout, then place pieces".
 2. Route every placement through one function, `_place(kind, xform, params)`. In normal mode it
    builds the mesh as now; this is the only step that touches many lines.
 3. Add `ArenaPiece` and record mode for **one hall** (the Cellar) and try editing it.

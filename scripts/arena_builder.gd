@@ -90,8 +90,11 @@ var _drng := RandomNumberGenerator.new()   # its own dice for the dressing, so i
 var _motes: Array = []           # one particle emitter of drifting air per hall, same order as STAGES
 var _time: float = 0.0
 
-var _stage: int = 0
-var _gate_open: bool = false
+var _run = preload("res://scripts/arena_progression.gd").new(self)   # halls, doors, waves held and let go
+var _stage: int:
+	get: return _run.stage
+var _gate_open: bool:
+	get: return _run.gate_open
 var _atmo = preload("res://scripts/arena_atmosphere.gd").new(self)   # sun, sky, fog, grade, skyline
 var _env: Environment:
 	get: return _atmo.env
@@ -103,7 +106,6 @@ var _sun_base: float:
 	get: return _atmo.sun_base
 var _backdrop_mats: Array:
 	get: return _atmo.backdrop_mats
-var _audio: Node
 var _cellar: Node3D              # the first hall's dressing, null when cellar_upgrade is off
 var _hooks: Node3D               # the Hall of Hooks' dressing, null when hooks_upgrade is off
 var _abattoir: Node3D            # the Abattoir's dressing, null when abattoir_upgrade is off
@@ -1810,108 +1812,15 @@ func _build_backdrop() -> void:
 	_atmo.build_backdrop()
 
 
-# ── Progression ──────────────────────────────────────────────────────────────
+# ── Progression (scripts/arena_progression.gd) ───────────────────────────────
 
 func _start_progression() -> void:
-	if _spawner.has_signal("wave_cleared"):
-		_spawner.wave_cleared.connect(_on_wave_cleared)
-	var c: Dictionary = _chambers[0]
-	_spawner.set("arena_rect", c["rect"])
-	_spawner.set("full_clear_wave", int(c["st"]["last_wave"]))
-	if sound:
-		_audio = preload("res://scripts/arena_audio.gd").new()
-		_audio.name = "ArenaAudio"
-		add_child(_audio)
-		_audio.setup(arena_root)
-		_audio.set_state(0)
-	_refresh_lights()
-	_announce(String(c["st"]["name"]), String(c["st"].get("sub", "")))
+	_run.start()
 
 
-# The last wave of a hall was cleared: open the way on and hold the next wave until you get there.
-func _on_wave_cleared(wave: int) -> void:
-	if _stage >= _chambers.size() - 1 or _gate_open:
-		return
-	if wave < int(_chambers[_stage]["st"]["last_wave"]):
-		return
-	_gate_open = true
-	if _cathedral != null and _stage + 1 == _chambers.size() - 1:
-		_cathedral.set_active(true)      # the Breach shows up through the open door
-	_spawner.set("hold_waves", true)
-	_spawner.set("hold_message", "THE WAY FORWARD IS OPEN")
-	_set_door(_chambers[_stage]["exit_door"], true)
-	if _audio != null:
-		_audio.door_open(_chambers[_stage]["exit_door"])
-	_refresh_lights()
-	_announce("THE DOOR OPENS")
-
-
-# You walked into the next hall: seal the way back, start its waves.
 func _enter_stage(k: int) -> void:
-	_stage = k
-	_gate_open = false
-	if _cathedral != null:
-		_cathedral.set_active(k >= _chambers.size() - 1)
-	if _hooks != null and k >= 2:
-		_hooks.visible = false          # left behind: stop drawing it
-		_hooks.set_process(false)
-	if _cellar != null and k >= 1:
-		_cellar.visible = false         # the way back is sealed: stop drawing the cellar
-		_cellar.set_process(false)
-	var c: Dictionary = _chambers[k]
-	_set_door(c["entry_door"], false)
-	if _audio != null:
-		_audio.door_seal(c["entry_door"])
-	_spawner.set("arena_rect", c["rect"])
-	_spawner.set("hold_waves", false)
-	_spawner.set("hold_message", "")
-	_spawner.set("time_left", 3.5)
-	_spawner.set("full_clear_wave", int(c["st"]["last_wave"]))
-	_apply_look(k, false)
-	_refresh_lights()
-	_announce(String(c["st"]["name"]), String(c["st"].get("sub", "")))
+	_run.enter_stage(k)
 
 
 func _track_player(delta: float) -> void:
-	if _player == null or not is_instance_valid(_player):
-		return
-	var lp: Vector3 = arena_root.to_local(_player.global_position)
-
-	# Haze on the skyline is measured from the player.
-	var ctr := Vector3(_player.global_position.x, ground_y, _player.global_position.z)
-	for m in _backdrop_mats:
-		(m as ShaderMaterial).set_shader_parameter("arena_center", ctr)
-
-	if _gate_open and _stage + 1 < _chambers.size():
-		var nxt: Dictionary = _chambers[_stage + 1]
-		if lp.z > float(nxt["v0"]) + 3.0 and absf(lp.x) < float(nxt["w"]) / 2.0:
-			_enter_stage(_stage + 1)
-
-	if _audio != null:
-		_audio.set_state(_hall_at(lp.z))
-
-	# The sun has no shadows, so it would shine straight through roofs: fade it out indoors.
-	if _sun != null:
-		var target: float = 0.0 if _is_enclosed(lp.z) else _sun_base
-		_sun.light_energy = move_toward(_sun.light_energy, target, delta * 1.5)
-
-
-# Index of the hall at this distance along the chain, or -1 (the audio's CORRIDOR) between halls.
-func _hall_at(v: float) -> int:
-	for c in _chambers:
-		if v >= float(c["v0"]) and v <= float(c["v1"]):
-			return int(c["i"])
-	return -1
-
-
-func _is_enclosed(v: float) -> bool:
-	for c in _chambers:
-		if v >= float(c["v0"]) and v <= float(c["v1"]):
-			return float(c["st"]["ceiling"]) > 0.0
-	return true     # in a corridor (or a doorway)
-
-
-func _announce(text: String, sub: String = "") -> void:
-	var hud: Node = _spawner.get_node_or_null("WaveHUD")
-	if hud != null and hud.has_method("announce"):
-		hud.announce(text, sub)
+	_run.track_player(delta)
