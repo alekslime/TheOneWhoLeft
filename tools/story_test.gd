@@ -17,7 +17,7 @@ var met := {}                        # encounter -> most enemies alive at once
 
 
 func _ready() -> void:
-	var ids := Array(OS.get_cmdline_user_args())
+	var ids := Array(OS.get_cmdline_user_args()).filter(func(a: String) -> bool: return not a.contains("="))   # out=... is not a level
 	dying = ids.has("die")
 	ids.erase("die")
 	for id in ids if not ids.is_empty() else ALL:
