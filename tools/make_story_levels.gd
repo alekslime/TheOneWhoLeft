@@ -1604,121 +1604,74 @@ func _stairway() -> void:
 
 
 func _plaza() -> void:
-	_level("HEAVEN", ["Heaven. There is nobody in it. There never was."], -1,
-		Vector3(0, 1, 24), Color(0.8, 0.74, 0.7), 0.42, Color(0.86, 0.82, 0.76), 0.004, true)
-	var Arena := preload("res://scripts/heaven_arena.gd")
-	var sun: DirectionalLight3D = root.get_node("Sun")
+	# The wave arena's Heaven (heaven_arena.gd), with the story's fights in it: two in the plaza,
+	# then the gate, the rotunda and the Wheel, then everybody it kept. See story/heaven_story.gd.
+	_level("HEAVEN", ["Heaven. There is nobody in it. There never was."], -2,
+		Vector3(0, 1, 44), Color(0.8, 0.74, 0.7), 0.3, Color(0.93, 0.9, 0.85), 0.0035)
+	var env := (root.get_node("WorldEnvironment") as WorldEnvironment).environment
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.fog_sky_affect = 0.0
+	# Heaven's own screen: the story grade is tuned for Hell.
+	var hell_grade := root.get_node("CanvasLayer")
+	root.remove_child(hell_grade)
+	hell_grade.free()
+	var heaven: Node = load("res://scenes/levels/heaven.tscn").instantiate()
+	var layer := heaven.get_node("CanvasLayer")
+	heaven.remove_child(layer)
+	heaven.free()
+	_own(root, layer, "CanvasLayer")
+	for c in layer.get_children():
+		c.owner = root
+		c.material = c.material.duplicate()      # its own, not heaven.tscn's
+	var sun := DirectionalLight3D.new()
 	sun.light_color = Color(1, 0.93, 0.84)
-	sun.light_energy = 0.9
-	sun.rotation = Vector3(-0.35, 0.5, 0)
-	var sky := (root.get_node("WorldEnvironment") as WorldEnvironment).environment.sky.sky_material as ShaderMaterial
-	sky.shader = preload("res://scripts/arena_noise.gd").make_shader(Arena.SKY_SHADER)
-	sky.set_shader_parameter("sun_dir", Basis.from_euler(sun.rotation) * Vector3.BACK)
+	sun.light_energy = 0.8
+	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	_own(root, sun, "Sun")
+	var city := Node3D.new()
+	city.set_script(preload("res://scripts/heaven_arena.gd"))
+	city.set("story", true)
+	_own(root, city, "Heaven")
 
-	# One avenue. The arch at its far end is the arch at its near end.
-	var g := _group("Avenue")
-	_block(g, "Floor", Vector3(0, -0.5, 0), Vector3(34, 1, 68), "marble")
-	for s in [-1, 1]:
-		for i in 7:
-			var z := 27.0 - i * 9.0
-			_prop(g, "column", Vector3(s * 8.5, 0, z), 0, {"length": 9.0})
-		_block(g, "Lintel%d" % s, Vector3(s * 8.5, 9.4, 0), Vector3(2.0, 0.8, 58), "marble")
-		if s > 0:
-			_block(g, "ParapetR", Vector3(16.6, 0.6, 0), Vector3(0.8, 1.2, 68), "marble")
-		else:
-			_block(g, "ParapetL1", Vector3(-16.6, 0.6, 18.5), Vector3(0.8, 1.2, 31), "marble")
-			_block(g, "ParapetL2", Vector3(-16.6, 0.6, -18.5), Vector3(0.8, 1.2, 31), "marble")
-		_block(g, "Bound%d" % s, Vector3(s * 16.6, 12, 0), Vector3(0.8, 24, 68), "black").visible = false
-		for end in [-1, 1]:
-			_block(g, "ArchPier", Vector3(s * 10.0, 5.5, end * 31.0), Vector3(14, 11, 2.0), "marble")
-			_eyes(g, Vector3(s * 9.0, 5.5, end * 29.95), N if end < 0 else FACE_N, Vector2(10, 8), 18, 0.9, 10 + s + end * 2)
-	for end in [-1, 1]:
-		_block(g, "ArchTop", Vector3(0, 8.5, end * 31.0), Vector3(6, 5, 2.0), "marble")
-	var far := _portal(g, "FarArch", Vector3(0, 0, -30.2), N, Vector2(5.9, 6))
-	var near := _portal(g, "NearArch", Vector3(0, 0, 30.2), FACE_N, Vector2(5.9, 6))
-	_pair(far, near)
-	for p in [far, near]:
-		p.recursive = true
-		p.render_distance = 80.0
-	for p in [Vector3(-4, 0, 8), Vector3(5, 0, -1), Vector3(-5, 0, -10), Vector3(4, 0, -19)]:
-		_block(g, "Fallen", p + Vector3(0, 0.6, 0), Vector3(4.5, 1.2, 1.4), "marble").rotation.y = p.z * 0.3
-	var f1 := _fight(g, "Choir", ["ranged", "believer", "ranged", "believer", "fast"],
-		[Vector3(-6, 0, -12), Vector3(6, 0, -12), Vector3(0, 0, -20)], Vector3(0, 1.5, 12), Vector3(32, 3, 2), [], [], 1)
-	_say(g, "SameAvenue", Vector3(0, 1.5, -27), Vector3(16, 3, 1.5), ["They promised people this place. It is one street, and it goes round."])
-	var f2 := _fight(g, "ChoirAgain", ["choirmaster", "ranged", "bound", "fast", "fast", "ranged", "frenzied"],
-		[Vector3(0, 0, -8), Vector3(-6, 0, -3), Vector3(6, 0, -3), Vector3(-12, 0, -14), Vector3(12, 0, -14)], Vector3(0, 1.5, 22), Vector3(32, 3, 2), [], [], 2)
+	# Enemies go in here, so the city gives them shadows and reflections.
+	var e := _group("Enemies")
+	var f1 := _fight(e, "Faithful", ["ranged", "believer", "ranged", "believer", "fast", "believer", "fast"],
+		[Vector3(-8, 0, 8), Vector3(8, 0, 6), Vector3(0, 0, -4), Vector3(-16, 0, -6), Vector3(16, 0, -10)],
+		Vector3(0, 1.5, 38), Vector3(60, 3, 2), [], [], 1)
+	var f2 := _fight(e, "FaithfulAgain", ["choirmaster", "ranged", "bound", "fast", "fast", "ranged", "frenzied", "believer", "believer"],
+		[Vector3(-6, 0, -20), Vector3(10, 0, -14), Vector3(-22, 0, 22), Vector3(22, 0, 24), Vector3(0, 0, -34)],
+		Vector3.ZERO, Vector3.ZERO, [], [], 2)
 	f2.after = f1
-	# The shrine at the edge: four steps across, from the outside.
-	var h := _group("Shrine")
-	var shut := _door(h, "ShrineDoor", Vector3(-13.6, 1.9, 0), Vector3(0.3, 3.8, 3.0))
-	f2.reward.append(shut)
-	for s in [-1, 1]:
-		_block(h, "Side%d" % s, Vector3(-15.6, 2.5, s * 2.1), Vector3(4.0, 5.0, 1.0), "marble")
-	_block(h, "Roof", Vector3(-15.6, 4.6, 0), Vector3(4.4, 1.6, 5.6), "marble")
-	_block(h, "Back", Vector3(-17.5, 2.5, 0), Vector3(0.4, 5, 4), "marble")
-	_gaze(h, "ShrineSign", Vector3(-13.5, 4.4, 0), ["A guard post with room for one. Something very large is turning inside it."], 1.0, 9.0)
-	var small := _portal(h, "ShrinePortal", Vector3(-14.2, 0, 0), FACE_E, Vector2(3.0, 3.8))
-	# The rotunda inside it.
-	var r := _group("Rotunda")
-	var c := Vector3(200, 0, 0)
-	var radius := 30.0
-	_block(r, "Floor", c + Vector3(0, -0.5, 0), Vector3(64, 1, 64), "marble")
-	_block(r, "Dome", c + Vector3(0, 24.5, 0), Vector3(64, 1, 64), "marble")
-	for i in 16:
-		var a := TAU * i / 16.0
-		var d := Vector3(sin(a), 0, cos(a))
-		var width := 2.0 * radius * tan(PI / 16.0) + 0.5
-		if i == 4 or i == 12:           # the way in (+X side) and the way on (-X side)
-			for s in [-1, 1]:
-				var w := (width - 3.0) * 0.5
-				var b := _block(r, "Wall%d%d" % [i, s], c + d * radius + Vector3(0, 12, s * (1.5 + w * 0.5)), Vector3(w, 24, 1), "marble")
-				b.rotation.y = a
-			_block(r, "WallTop%d" % i, c + d * radius + Vector3(0, 13.9, 0), Vector3(3.0, 20.2, 1), "marble").rotation.y = a
-		else:
-			_block(r, "Wall%d" % i, c + d * radius + Vector3(0, 12, 0), Vector3(width, 24, 1), "marble").rotation.y = a
-			_eyes(r, c + d * (radius - 0.55) + Vector3(0, 9, 0), a + PI, Vector2(width - 1, 14), 9, 1.5, i)
-		if i % 2 == 1:
-			_prop(r, "column", c + d * 24.0, a, {"length": 24.0})
-	for p in [Vector3(9, 0, 9), Vector3(-9, 0, 9), Vector3(9, 0, -9), Vector3(-9, 0, -9)]:
-		_block(r, "Cover", c + p + Vector3(0, 1.1, 0), Vector3(3.6, 2.2, 1.6), "marble").rotation.y = p.x * p.z * 0.01
-	_lamp(r, c + Vector3(0, 17, 0), Color(1.0, 0.94, 0.84), 6.0, 34.0)
-	_niche(r, c + Vector3(30.5, 0, 0), FACE_W, Vector2(3.0, 3.8))
-	var inside := _portal(r, "RotundaDoor", c + Vector3(30.1, 0, 0), FACE_W, Vector2(3.0, 3.8))
-	_pair(small, inside)
-	var gate_in := _door(r, "GateIn", c + Vector3(29.2, 1.9, 0), Vector3(0.3, 3.8, 3.4), true)
-	var gate_on := _door(r, "GateOn", c + Vector3(-29.8, 1.9, 0), Vector3(0.4, 3.8, 3.2))
-	var w := WheelFight.new()
-	_own(root, w, "WheelFight")
-	w.position = c
-	w.lock.append(gate_in)
-	w.reward.append(gate_on)
-	_checkpoint(r, c + Vector3(26.5, 1.5, 0), Vector3(2, 3, 8))
-	var t := _area(Area3D.new(), w, "Trigger", Vector3(20, 1.5, 0), Vector3(3, 3, 30))
-	t.monitorable = false
-	w.trigger = t
+	var calls: Array[Encounter] = []
 	for i in 2:
-		_fight(w, "Called%d" % (i + 1), [["ranged", "believer", "ranged"], ["fast", "frenzied", "fast", "ranged"]][i],
-			[Vector3(-14, 0, -12), Vector3(-14, 0, 12), Vector3(-18, 0, 0)], Vector3.ZERO, Vector3.ZERO, [], [], 1)
-	# Behind it, the two of them, and the light.
-	var e := _group("TheWayOn")
-	_block(e, "Floor", c + Vector3(-36, -0.25, 0), Vector3(12, 0.5, 5), "marble")
-	for s in [-1, 1]:
-		_block(e, "Wall%d" % s, c + Vector3(-36, 2.5, s * 2.7), Vector3(12, 5, 0.4), "marble")
-	_block(e, "Roof", c + Vector3(-36, 5.2, 0), Vector3(12, 0.4, 5.8), "marble")
-	_block(e, "Light", c + Vector3(-42.1, 2.5, 0), Vector3(0.2, 5, 5), "light")
-	_lamp(e, c + Vector3(-40, 3, 0), Color(1, 0.95, 0.85), 2.5, 9.0)
-	# Everybody who was ever kept here, with the kid in front.
-	var crowd := [["Kid", 1.1, Vector3(-38.2, 0, 0.1)]]
+		calls.append(_fight(e, "Called%d" % (i + 1), [["ranged", "believer", "ranged"], ["fast", "frenzied", "fast", "ranged"]][i],
+			[Vector3(-14, 0, 124), Vector3(14, 0, 124), Vector3(0, 0, 134)], Vector3.ZERO, Vector3.ZERO, [], [], 1))
+
+	# Everybody who was ever kept here, with the kid in front, on the causeway behind the rotunda's gate.
+	var t := _group("TheWayOn")
+	var crowd: Array[Ghost] = []
+	var who := [["Kid", 1.1, Vector3(0.1, 0, 78.4)]]
 	for i in 11:
-		crowd.append(["Freed%d" % i, 1.5 + 0.11 * float(i * 5 % 4), Vector3(-39.1 - 0.28 * i, 0, (-1.0 if i % 2 else 1.0) * (0.45 + 0.42 * float(i * 3 % 4)))])
-	for who in crowd:
+		who.append(["Freed%d" % i, 1.5 + 0.11 * float(i * 5 % 4), Vector3((-1.0 if i % 2 else 1.0) * (0.5 + 0.55 * float(i * 3 % 5)), 0, 77.2 - 0.45 * i)])
+	for w in who:
 		var ghost := Ghost.new()
-		_own(e, ghost, who[0])
-		ghost.height = who[1]
+		_own(t, ghost, w[0])
+		ghost.height = w[1]
 		ghost.solid = 0.8
-		ghost.position = c + who[2]
-	_gaze(e, "Them", c + Vector3(-38.8, 1.2, 0.1), ["They are coming up the stairs. All of them.", "The kid is in front."], 0.9, 8.0)
-	_exit(e, c + Vector3(-40.6, 1.6, 0), Vector3(1.5, 3, 4.6), "", ["You hold the door."]).next_scene = "res://scenes/levels/ending.tscn"
+		ghost.position = w[2]
+		crowd.append(ghost)
+	var them := _gaze(t, "Them", Vector3(0.1, 1.2, 78.0), ["They are coming up the stairs. All of them.", "The kid is in front."], 1.2, 16.0, false)
+	var out := _exit(t, Vector3(0, 1.6, 80.6), Vector3(10, 3, 1.4), "", ["You hold the door."])
+	out.next_scene = "res://scenes/levels/ending.tscn"
+
+	var story := HeavenStory.new()
+	_own(root, story, "HeavenStory")
+	story.arena = city
+	story.fights.assign([f1, f2])
+	story.calls = calls
+	story.crowd = crowd
+	story.them = them
+	story.exit = out
 
 
 # ── Pieces ───────────────────────────────────────────────────────────────────

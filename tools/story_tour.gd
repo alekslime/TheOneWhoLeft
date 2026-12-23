@@ -31,15 +31,14 @@ const VIEWS := {        # [camera, looking at]
 		[Vector3(300, 1.7, 6), Vector3(300, 8, -4)], [Vector3(303, 3, 0), Vector3(300, 19.5, 0)], [Vector3(-20, 1.8, 6), Vector3(-20, 6, -16)],
 		[Vector3(-20, 8.7, -13.5), Vector3(-20, 7.5, -20)], [Vector3(-20, 8.7, -13.5), Vector3(-20, 7.5, 0)], [Vector3(0, 1.8, -12), Vector3(0, 2, -26)]],
 	"stairway": [[Vector3(0, 1.7, 15), Vector3(0, 2, 4)], [Vector3(0, 1.6, 5), Vector3(1, 12, -2)], [Vector3(4, 13.8, 2.5), Vector3(0, 6.6, 0)], [Vector3(5.2, 31.7, 4), Vector3(5.2, 31.4, -5)]],
-	"plaza": [[Vector3(0, 1.8, 24), Vector3(0, 3, -10)], [Vector3(-4, 1.8, -20), Vector3(0, 3, -30)], [Vector3(-6, 1.8, 7), Vector3(-14, 2.2, 0)],
-		[Vector3(226, 1.8, 0), Vector3(200, 10, 0)], [Vector3(166.5, 1.7, 0), Vector3(161, 1.2, 0)]],
+	"plaza": [[Vector3(0, 1.8, 44), Vector3(0, 4, 0)], [Vector3(0, 1.8, 20), Vector3(0, 12, 58)], [Vector3(0, 1.8, 76), Vector3(0, 10, 112)],
+		[Vector3(0, 1.8, 92), Vector3(0, 18, 112)], [Vector3(0, 1.8, 86), Vector3(0, 1.2, 76)]],
 }
 
 
 # Portals from the side, close up and far away: where they break if they break.
 const PORTALS := {
 	"mansion": [[Vector3(-2.2, 1.7, -2.6), Vector3(-3.6, 1.7, -4.4)], [Vector3(-2.9, 1.7, -6.5), Vector3(-3.5, 1.8, -4)], [Vector3(8.9, 1.5, 10.2), Vector3(10.5, 1.2, 7.6)]],
-	"plaza": [[Vector3(-2.6, 1.8, -27.5), Vector3(0.5, 2.6, -30.6)], [Vector3(1, 1.8, -29.7), Vector3(-1.5, 2, -30.6)], [Vector3(9, 1.8, -28), Vector3(0, 2.6, -30.6)]],
 	"hooks": [[Vector3(1.9, 1.7, 1.5), Vector3(0, 1.5, 0)], [Vector3(0.6, 1.7, 0.9), Vector3(-0.6, 1.6, 0)], [Vector3(60, 1.7, 29.8), Vector3(59.3, 1.6, 31)]],
 	"cellar": [[Vector3(0.5, 4.7, 12.4), Vector3(-0.4, 4.4, 14)], [Vector3(-6.5, 1.7, -18), Vector3(-8.2, 1.5, -20)]],
 }

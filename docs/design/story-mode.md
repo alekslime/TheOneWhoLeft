@@ -33,7 +33,7 @@ where he is and who is in the way. No family, no war, no guilt.
 | **The Guest House** | A trap in the shape of a home. A guest book nobody signed out of; a dining room laid for sixteen and one at the head, with his name on the chair | recursive: a hall with no ends; the wardrobe makes you small, the dollhouse is the ballroom; the guests sit down while you look at the portraits | the Hostess: cannot be shot, only moves when you look away; then supper |
 | **The Breach** | The prison yard. Two keys wake the Warden: one in his watch room, one at the top of the stairs he had broken | open sky; his tower is that night again whenever you look away; a door standing alone in the yard opens into the inside of an eye, walked all round, its pupil showing the yard from above; the missing steps are there only while you are not looking at them (go up backwards) | a fight for each key, then the Warden, who was on duty that night and was punished for it |
 | **The Stairway** | The kid who climbed out behind him got this far. She knows the way up | loop: it climbs until you look down the middle | none |
-| **Heaven** | Nobody is in it. It was only ever the guard tower | the avenue's far arch is its near arch; a guard post for one holds the rotunda | two groups, then the Wheel |
+| **Heaven** | Nobody is in it. It was only ever the guard tower | the endless mode's drowned marble city (heaven_arena.gd in story mode, run by story/heaven_story.gd): the gate opens behind you, the rotunda shuts on you | two groups in the plaza, then the Wheel; after it, everybody it kept on the causeway |
 | **Ending** | Every door in Hell opens. They walk out past him, and he is the last to leave | | |
 
 ## How each space trick works (and what it costs)

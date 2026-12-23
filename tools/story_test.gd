@@ -505,34 +505,40 @@ func _stairway() -> void:
 
 
 func _plaza() -> void:
-	await _route([Vector3(2, 1, 11)])
-	await _won("Choir")
-	await _route([Vector3(0, 1, 2), Vector3(0, 1, -24)])
-	await _go(Vector3(0, 1, -34), 4.0, func(): return player.global_position.z > 0)
-	_check("the far arch is the near arch", player.global_position.z > 15.0, str(player.global_position))
-	await _route([Vector3(0, 1, 21)])
-	await _won("ChoirAgain")
-	await _route([Vector3(-1, 1, 4), Vector3(-12, 1, 3), Vector3(-12, 1, 0)])
-	await _go(Vector3(-17, 1, 0), 4.0, func(): return player.global_position.x > 100)
-	_check("the rotunda is inside the shrine", player.global_position.x > 100, str(player.global_position))
-	await _route([Vector3(226, 1, 0)])
+	await _route([Vector3(0, 1, 36)])
+	await _won("Faithful")
+	await _won("FaithfulAgain", 30.0)
+	await _frames(120)
+	var city: Node3D = level.get_node("Heaven")      # after the deaths: the level is loaded again
+	_check("the gate opens behind you", city._way_open, "")
+	await _route([Vector3(0, 1, 56), Vector3(0, 1, 70), Vector3(0, 1, 90)])
+	await _frames(30)
+	_check("the gate shuts behind you in the rotunda", city._room == 1 and not city._way_open, "room %d" % city._room)
+	await _frames(240)
+	var wheel: Node3D = city.wheel()
+	_check("the wheel wakes", wheel.is_awake(), str(wheel.state))
 	await _die("the Wheel")
-	await _route([Vector3(219, 1, 0)])
-	var w: WheelFight = level.get_node("WheelFight")
+	city = level.get_node("Heaven")
+	await _frames(240)
+	wheel = city.wheel()
+	_check("the wheel wakes again", wheel.is_awake(), str(wheel.state))
 	var t := 0.0
-	while not w.wheel.is_dead and t < 60.0:
-		for r in w.wheel._rings:
+	while not wheel.is_dead and t < 60.0:
+		for r in wheel._rings:
 			for eye in r[4]:
 				if eye.awake and not eye.is_dead:
 					eye.take_damage(1000.0)
-		if w.wheel._heart_body.collision_layer:
-			w.wheel._heart_body.take_damage(1000.0)
+		if wheel._heart_body.collision_layer:
+			wheel._heart_body.take_damage(1000.0)
 		await _frames(5)
 		t += 5.0 / Engine.physics_ticks_per_second
-	_check("the wheel goes blind (%.0f s)" % t, w.wheel.is_dead, str(w.wheel.state))
+	_check("the wheel goes blind (%.0f s)" % t, wheel.is_dead, str(wheel.state))
 	await _frames(400)
-	await _route([Vector3(212, 1, 14), Vector3(186, 1, 14), Vector3(178, 1, 0), Vector3(166, 1, 0)])
-	await _go(Vector3(159.5, 1, 0), 5.0, func(): return level.leaving)
+	var kid: Ghost = level.get_node("TheWayOn/Kid")
+	_check("they are on the causeway", kid.visible and kid.presence > 0.5, str(kid.presence))
+	await _route([Vector3(0, 1, 86)])
+	await _go(Vector3(0, 1, 76), 5.0, func(): return level.leaving)
+	_check("you hold the door", level.leaving)
 
 
 func _rooms() -> void:
