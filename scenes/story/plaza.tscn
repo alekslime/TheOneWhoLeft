@@ -1,23 +1,25 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/story/story_level.gd" id="1_ns5r6"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_7usqh"]
-[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="3_chjuo"]
-[ext_resource type="PackedScene" path="res://menus/PauseMenu.tscn" id="4_5nios"]
-[ext_resource type="Script" path="res://menus/pause_menu.gd" id="5_rwsve"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="6_10xaj"]
-[ext_resource type="Script" path="res://scenes/player/player.gd" id="7_bvd8u"]
-[ext_resource type="PackedScene" path="res://assets/ui/DeathScreenOverlay.tscn" id="8_opdkm"]
-[ext_resource type="Script" path="res://shaders/death_screen_overlay.gd" id="9_djnbj"]
-[ext_resource type="Shader" path="res://scenes/player/crt.gdshader" id="10_ijcdd"]
-[ext_resource type="Script" path="res://scripts/heaven_arena.gd" id="11_fjbke"]
-[ext_resource type="Script" path="res://scripts/story/encounter.gd" id="12_u5rhk"]
-[ext_resource type="Script" path="res://scripts/story/ghost.gd" id="13_fktc1"]
-[ext_resource type="Script" path="res://scripts/story/gaze_point.gd" id="14_3woyp"]
-[ext_resource type="Script" path="res://scripts/story/level_exit.gd" id="15_26g1p"]
-[ext_resource type="Script" path="res://scripts/story/heaven_story.gd" id="16_8n6vv"]
+[ext_resource type="Script" path="res://scripts/story/story_level.gd" id="1_chjuo"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_5nios"]
+[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="3_rwsve"]
+[ext_resource type="PackedScene" path="res://menus/PauseMenu.tscn" id="4_10xaj"]
+[ext_resource type="Script" path="res://menus/pause_menu.gd" id="5_bvd8u"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="6_opdkm"]
+[ext_resource type="Script" path="res://scenes/player/player.gd" id="7_djnbj"]
+[ext_resource type="PackedScene" path="res://assets/ui/DeathScreenOverlay.tscn" id="8_ijcdd"]
+[ext_resource type="Script" path="res://shaders/death_screen_overlay.gd" id="9_fjbke"]
+[ext_resource type="Shader" path="res://scenes/player/crt.gdshader" id="10_u5rhk"]
+[ext_resource type="Script" path="res://scripts/heaven_arena.gd" id="11_fktc1"]
+[ext_resource type="Script" path="res://scripts/space/portal.gd" id="12_3woyp"]
+[ext_resource type="Script" path="res://scripts/story/impossible_triangle.gd" id="13_26g1p"]
+[ext_resource type="Script" path="res://scripts/story/encounter.gd" id="14_8n6vv"]
+[ext_resource type="Script" path="res://scripts/story/ghost.gd" id="15_vap7x"]
+[ext_resource type="Script" path="res://scripts/story/gaze_point.gd" id="16_6avnw"]
+[ext_resource type="Script" path="res://scripts/story/level_exit.gd" id="17_nhwj3"]
+[ext_resource type="Script" path="res://scripts/story/heaven_story.gd" id="18_1xq1w"]
 
-[sub_resource type="Environment" id="Environment_vap7x"]
+[sub_resource type="Environment" id="Environment_31cbg"]
 background_mode = 1
 background_color = Color(0.93, 0.9, 0.85, 1)
 ambient_light_source = 2
@@ -29,8 +31,8 @@ fog_light_color = Color(0.93, 0.9, 0.85, 1)
 fog_density = 0.0035
 fog_sky_affect = 0.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_6avnw"]
-shader = ExtResource("10_ijcdd")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6mhlv"]
+shader = ExtResource("10_u5rhk")
 shader_parameter/resolution_x = 793
 shader_parameter/resolution_y = 484
 shader_parameter/color_bit_depth = 5
@@ -62,41 +64,41 @@ shader_parameter/pinch = null
 shader_parameter/split = null
 shader_parameter/negative = null
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_nhwj3"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_yekw6"]
 size = Vector3(60, 3, 2)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_1xq1w"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_06ole"]
 size = Vector3(10, 3, 1.4)
 
-[node name="Level" type="Node3D" unique_id=1084049751]
-script = ExtResource("1_ns5r6")
+[node name="Level" type="Node3D" unique_id=1275991098]
+script = ExtResource("1_chjuo")
 title = "HEAVEN"
 opening = PackedStringArray("Heaven. There is nobody in it. There never was.")
 ambience = -2
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=464664150 groups=["hud"] instance=ExtResource("2_7usqh")]
-script = ExtResource("3_chjuo")
+[node name="HUD" type="CanvasLayer" parent="." unique_id=464664150 groups=["hud"] instance=ExtResource("2_5nios")]
+script = ExtResource("3_rwsve")
 
-[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=252563126 instance=ExtResource("4_5nios")]
+[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=252563126 instance=ExtResource("4_10xaj")]
 layer = 5
 visible = false
-script = ExtResource("5_rwsve")
+script = ExtResource("5_bvd8u")
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=2004408079 groups=["player"] instance=ExtResource("6_10xaj")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=2004408079 groups=["player"] instance=ExtResource("6_opdkm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 44)
-script = ExtResource("7_bvd8u")
+script = ExtResource("7_djnbj")
 
-[node name="DeathScreenOverlay" type="CanvasLayer" parent="." unique_id=2101101841 groups=["death_overlay"] instance=ExtResource("8_opdkm")]
-script = ExtResource("9_djnbj")
+[node name="DeathScreenOverlay" type="CanvasLayer" parent="." unique_id=2101101841 groups=["death_overlay"] instance=ExtResource("8_ijcdd")]
+script = ExtResource("9_fjbke")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=463703916]
-environment = SubResource("Environment_vap7x")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1969648187]
+environment = SubResource("Environment_31cbg")
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=231756151]
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1930581005]
 layer = 0
 
-[node name="Grade" type="ColorRect" parent="CanvasLayer" unique_id=862940096]
-material = SubResource("ShaderMaterial_6avnw")
+[node name="Grade" type="ColorRect" parent="CanvasLayer" unique_id=1875435652]
+material = SubResource("ShaderMaterial_6mhlv")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -104,188 +106,210 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=440424743]
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=234478435]
 light_color = Color(1, 0.93, 0.84, 1)
 light_energy = 0.8
 sky_mode = 1
 
-[node name="Heaven" type="Node3D" parent="." unique_id=329093818]
-script = ExtResource("11_fjbke")
+[node name="Heaven" type="Node3D" parent="." unique_id=290242953]
+script = ExtResource("11_fktc1")
 story = true
 
-[node name="Enemies" type="Node3D" parent="." unique_id=1890748194]
+[node name="Causeway" type="Node3D" parent="." unique_id=138581369 node_paths=PackedStringArray("target")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 10, 76.5)
+script = ExtResource("12_3woyp")
+target = NodePath("../CausewayBack")
+size = Vector2(60, 60)
+recursive = true
+render_distance = 22.0
+max_crossings = 3
+lines = PackedStringArray("The gate is no closer.", "You have walked this stretch before. Just now.", "It lets you through. It wants you inside.")
 
-[node name="Faithful" type="Node3D" parent="Enemies" unique_id=1059211587 node_paths=PackedStringArray("trigger")]
-script = ExtResource("12_u5rhk")
+[node name="CausewayBack" type="Node3D" parent="." unique_id=595985748 node_paths=PackedStringArray("target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 62.5)
+script = ExtResource("12_3woyp")
+target = NodePath("../Causeway")
+size = Vector2(60, 60)
+recursive = true
+render_distance = 22.0
+lines = PackedStringArray()
+
+[node name="ImpossibleTriangle" type="Node3D" parent="." unique_id=223238164]
+script = ExtResource("13_26g1p")
+
+[node name="Enemies" type="Node3D" parent="." unique_id=1536579879]
+
+[node name="Faithful" type="Node3D" parent="Enemies" unique_id=688462555 node_paths=PackedStringArray("trigger")]
+script = ExtResource("14_8n6vv")
 enemies = PackedStringArray("ranged", "believer", "ranged", "believer", "fast", "believer", "fast")
 trigger = NodePath("Trigger")
 lines = PackedStringArray()
 
-[node name="Spot" type="Marker3D" parent="Enemies/Faithful" unique_id=1177930222]
+[node name="Spot" type="Marker3D" parent="Enemies/Faithful" unique_id=1006716678]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 8)
 
-[node name="Spot2" type="Marker3D" parent="Enemies/Faithful" unique_id=1378625120]
+[node name="Spot2" type="Marker3D" parent="Enemies/Faithful" unique_id=647267749]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 6)
 
-[node name="Spot3" type="Marker3D" parent="Enemies/Faithful" unique_id=2044088177]
+[node name="Spot3" type="Marker3D" parent="Enemies/Faithful" unique_id=1911049454]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
 
-[node name="Spot4" type="Marker3D" parent="Enemies/Faithful" unique_id=1186998199]
+[node name="Spot4" type="Marker3D" parent="Enemies/Faithful" unique_id=643928815]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -6)
 
-[node name="Spot5" type="Marker3D" parent="Enemies/Faithful" unique_id=50635614]
+[node name="Spot5" type="Marker3D" parent="Enemies/Faithful" unique_id=1785133002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -10)
 
-[node name="Trigger" type="Area3D" parent="Enemies/Faithful" unique_id=1766949318]
+[node name="Trigger" type="Area3D" parent="Enemies/Faithful" unique_id=416340640]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 38)
 monitorable = false
 
-[node name="Shape" type="CollisionShape3D" parent="Enemies/Faithful/Trigger" unique_id=981462778]
-shape = SubResource("BoxShape3D_nhwj3")
+[node name="Shape" type="CollisionShape3D" parent="Enemies/Faithful/Trigger" unique_id=1651947441]
+shape = SubResource("BoxShape3D_yekw6")
 
-[node name="FaithfulAgain" type="Node3D" parent="Enemies" unique_id=1732198256 node_paths=PackedStringArray("after")]
-script = ExtResource("12_u5rhk")
+[node name="FaithfulAgain" type="Node3D" parent="Enemies" unique_id=1768601810 node_paths=PackedStringArray("after")]
+script = ExtResource("14_8n6vv")
 enemies = PackedStringArray("choirmaster", "ranged", "bound", "fast", "fast", "ranged", "frenzied", "believer", "believer")
 after = NodePath("../Faithful")
 lines = PackedStringArray()
 health_drop = 2
 
-[node name="Spot" type="Marker3D" parent="Enemies/FaithfulAgain" unique_id=1587820541]
+[node name="Spot" type="Marker3D" parent="Enemies/FaithfulAgain" unique_id=1843963400]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -20)
 
-[node name="Spot2" type="Marker3D" parent="Enemies/FaithfulAgain" unique_id=530254798]
+[node name="Spot2" type="Marker3D" parent="Enemies/FaithfulAgain" unique_id=1315830635]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -14)
 
-[node name="Spot3" type="Marker3D" parent="Enemies/FaithfulAgain" unique_id=1915775223]
+[node name="Spot3" type="Marker3D" parent="Enemies/FaithfulAgain" unique_id=1292773494]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 22)
 
-[node name="Spot4" type="Marker3D" parent="Enemies/FaithfulAgain" unique_id=2013861100]
+[node name="Spot4" type="Marker3D" parent="Enemies/FaithfulAgain" unique_id=581341220]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 24)
 
-[node name="Spot5" type="Marker3D" parent="Enemies/FaithfulAgain" unique_id=277423438]
+[node name="Spot5" type="Marker3D" parent="Enemies/FaithfulAgain" unique_id=933800329]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -34)
 
-[node name="Called1" type="Node3D" parent="Enemies" unique_id=2010399206]
-script = ExtResource("12_u5rhk")
+[node name="Called1" type="Node3D" parent="Enemies" unique_id=784191860]
+script = ExtResource("14_8n6vv")
 enemies = PackedStringArray("ranged", "believer", "ranged")
 lines = PackedStringArray()
 
-[node name="Spot" type="Marker3D" parent="Enemies/Called1" unique_id=993720078]
+[node name="Spot" type="Marker3D" parent="Enemies/Called1" unique_id=1987593200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 124)
 
-[node name="Spot2" type="Marker3D" parent="Enemies/Called1" unique_id=199654745]
+[node name="Spot2" type="Marker3D" parent="Enemies/Called1" unique_id=1218172067]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 124)
 
-[node name="Spot3" type="Marker3D" parent="Enemies/Called1" unique_id=1745453371]
+[node name="Spot3" type="Marker3D" parent="Enemies/Called1" unique_id=801063401]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 134)
 
-[node name="Called2" type="Node3D" parent="Enemies" unique_id=1082890777]
-script = ExtResource("12_u5rhk")
+[node name="Called2" type="Node3D" parent="Enemies" unique_id=1259131937]
+script = ExtResource("14_8n6vv")
 enemies = PackedStringArray("fast", "frenzied", "fast", "ranged")
 lines = PackedStringArray()
 
-[node name="Spot" type="Marker3D" parent="Enemies/Called2" unique_id=246318364]
+[node name="Spot" type="Marker3D" parent="Enemies/Called2" unique_id=1881389640]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 124)
 
-[node name="Spot2" type="Marker3D" parent="Enemies/Called2" unique_id=1962106116]
+[node name="Spot2" type="Marker3D" parent="Enemies/Called2" unique_id=103936695]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 124)
 
-[node name="Spot3" type="Marker3D" parent="Enemies/Called2" unique_id=1336253930]
+[node name="Spot3" type="Marker3D" parent="Enemies/Called2" unique_id=2072386016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 134)
 
-[node name="TheWayOn" type="Node3D" parent="." unique_id=737697796]
+[node name="TheWayOn" type="Node3D" parent="." unique_id=1887934841]
 
-[node name="Kid" type="Node3D" parent="TheWayOn" unique_id=1946324228]
+[node name="Kid" type="Node3D" parent="TheWayOn" unique_id=249187359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 78.4)
-script = ExtResource("13_fktc1")
+script = ExtResource("15_vap7x")
 height = 1.1
 solid = 0.8
 
-[node name="Freed0" type="Node3D" parent="TheWayOn" unique_id=2085540564]
+[node name="Freed0" type="Node3D" parent="TheWayOn" unique_id=2053148744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 77.2)
-script = ExtResource("13_fktc1")
+script = ExtResource("15_vap7x")
 height = 1.5
 solid = 0.8
 
-[node name="Freed1" type="Node3D" parent="TheWayOn" unique_id=2102918478]
+[node name="Freed1" type="Node3D" parent="TheWayOn" unique_id=1105815990]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, 0, 76.75)
-script = ExtResource("13_fktc1")
+script = ExtResource("15_vap7x")
 height = 1.61
 solid = 0.8
 
-[node name="Freed2" type="Node3D" parent="TheWayOn" unique_id=464179273]
+[node name="Freed2" type="Node3D" parent="TheWayOn" unique_id=1837399278]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0, 76.3)
-script = ExtResource("13_fktc1")
+script = ExtResource("15_vap7x")
 height = 1.72
 solid = 0.8
 
-[node name="Freed3" type="Node3D" parent="TheWayOn" unique_id=304595087]
+[node name="Freed3" type="Node3D" parent="TheWayOn" unique_id=790154143]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0, 75.85)
-script = ExtResource("13_fktc1")
+script = ExtResource("15_vap7x")
 height = 1.83
 solid = 0.8
 
-[node name="Freed4" type="Node3D" parent="TheWayOn" unique_id=2017975096]
+[node name="Freed4" type="Node3D" parent="TheWayOn" unique_id=908163093]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, 75.4)
-script = ExtResource("13_fktc1")
+script = ExtResource("15_vap7x")
 height = 1.5
 solid = 0.8
 
-[node name="Freed5" type="Node3D" parent="TheWayOn" unique_id=302321308]
+[node name="Freed5" type="Node3D" parent="TheWayOn" unique_id=1747884831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 74.95)
-script = ExtResource("13_fktc1")
+script = ExtResource("15_vap7x")
 height = 1.61
 solid = 0.8
 
-[node name="Freed6" type="Node3D" parent="TheWayOn" unique_id=64507861]
+[node name="Freed6" type="Node3D" parent="TheWayOn" unique_id=324234956]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.15, 0, 74.5)
-script = ExtResource("13_fktc1")
+script = ExtResource("15_vap7x")
 height = 1.72
 solid = 0.8
 
-[node name="Freed7" type="Node3D" parent="TheWayOn" unique_id=328516699]
+[node name="Freed7" type="Node3D" parent="TheWayOn" unique_id=1221071866]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0, 74.05)
-script = ExtResource("13_fktc1")
+script = ExtResource("15_vap7x")
 height = 1.83
 solid = 0.8
 
-[node name="Freed8" type="Node3D" parent="TheWayOn" unique_id=1241742547]
+[node name="Freed8" type="Node3D" parent="TheWayOn" unique_id=1919262989]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, 73.6)
-script = ExtResource("13_fktc1")
+script = ExtResource("15_vap7x")
 height = 1.5
 solid = 0.8
 
-[node name="Freed9" type="Node3D" parent="TheWayOn" unique_id=2059169642]
+[node name="Freed9" type="Node3D" parent="TheWayOn" unique_id=378919112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, 73.15)
-script = ExtResource("13_fktc1")
+script = ExtResource("15_vap7x")
 height = 1.61
 solid = 0.8
 
-[node name="Freed10" type="Node3D" parent="TheWayOn" unique_id=881140838]
+[node name="Freed10" type="Node3D" parent="TheWayOn" unique_id=688948340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 72.7)
-script = ExtResource("13_fktc1")
+script = ExtResource("15_vap7x")
 height = 1.72
 solid = 0.8
 
-[node name="Them" type="Marker3D" parent="TheWayOn" unique_id=2083881060]
+[node name="Them" type="Marker3D" parent="TheWayOn" unique_id=545979360]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.2, 78)
-script = ExtResource("14_3woyp")
+script = ExtResource("16_6avnw")
 lines = PackedStringArray("They are coming up the stairs. All of them.", "The kid is in front.")
 size = 1.2
 reach = 16.0
 active = false
 
-[node name="Exit" type="Area3D" parent="TheWayOn" unique_id=2026189593]
+[node name="Exit" type="Area3D" parent="TheWayOn" unique_id=635580328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 80.6)
-script = ExtResource("15_26g1p")
+script = ExtResource("17_nhwj3")
 next_scene = "res://scenes/levels/ending.tscn"
 lines = PackedStringArray("You hold the door.")
 
-[node name="Shape" type="CollisionShape3D" parent="TheWayOn/Exit" unique_id=2109751739]
-shape = SubResource("BoxShape3D_1xq1w")
+[node name="Shape" type="CollisionShape3D" parent="TheWayOn/Exit" unique_id=607434775]
+shape = SubResource("BoxShape3D_06ole")
 
-[node name="HeavenStory" type="Node" parent="." unique_id=1499605918 node_paths=PackedStringArray("arena", "fights", "calls", "crowd", "them", "exit")]
-script = ExtResource("16_8n6vv")
+[node name="HeavenStory" type="Node" parent="." unique_id=1419449023 node_paths=PackedStringArray("arena", "fights", "calls", "crowd", "them", "exit", "triangle")]
+script = ExtResource("18_1xq1w")
 arena = NodePath("../Heaven")
 fights = [NodePath("../Enemies/Faithful"), NodePath("../Enemies/FaithfulAgain")]
 calls = [NodePath("../Enemies/Called1"), NodePath("../Enemies/Called2")]
@@ -295,3 +319,4 @@ after_lines = PackedStringArray("The Wheel is blind.", "Listen. Every door in He
 crowd = [NodePath("../TheWayOn/Kid"), NodePath("../TheWayOn/Freed0"), NodePath("../TheWayOn/Freed1"), NodePath("../TheWayOn/Freed2"), NodePath("../TheWayOn/Freed3"), NodePath("../TheWayOn/Freed4"), NodePath("../TheWayOn/Freed5"), NodePath("../TheWayOn/Freed6"), NodePath("../TheWayOn/Freed7"), NodePath("../TheWayOn/Freed8"), NodePath("../TheWayOn/Freed9"), NodePath("../TheWayOn/Freed10")]
 them = NodePath("../TheWayOn/Them")
 exit = NodePath("../TheWayOn/Exit")
+triangle = NodePath("../ImpossibleTriangle")

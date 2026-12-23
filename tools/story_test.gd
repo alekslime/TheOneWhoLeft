@@ -511,7 +511,10 @@ func _plaza() -> void:
 	await _frames(120)
 	var city: Node3D = level.get_node("Heaven")      # after the deaths: the level is loaded again
 	_check("the gate opens behind you", city._way_open, "")
-	await _route([Vector3(0, 1, 56), Vector3(0, 1, 70), Vector3(0, 1, 90)])
+	await _route([Vector3(0, 1, 56), Vector3(0, 1, 70)])
+	var causeway: Portal = level.get_node("Causeway")
+	await _go(Vector3(0, 1, 90), 40.0)
+	_check("the causeway goes round three times", causeway.count == 3, str(causeway.count))
 	await _frames(30)
 	_check("the gate shuts behind you in the rotunda", city._room == 1 and not city._way_open, "room %d" % city._room)
 	await _frames(240)

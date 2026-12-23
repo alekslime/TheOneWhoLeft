@@ -1633,6 +1633,19 @@ func _plaza() -> void:
 	city.set("story", true)
 	_own(root, city, "Heaven")
 
+	# The causeway does not end: two portals as big as the view, one stretch of it apart (the columns
+	# repeat every 14 m), and recursive, so the gate is always at the far end. Through on the third time.
+	var loop := _portal(root, "Causeway", Vector3(0, -20, 76.5), FACE_N, Vector2(60, 60))
+	var back := _portal(root, "CausewayBack", Vector3(0, -20, 62.5), N, Vector2(60, 60))
+	_pair(loop, back)
+	for p in [loop, back]:
+		p.recursive = true
+		p.render_distance = 22.0      # not from the plaza, through the shut gate
+	loop.max_crossings = 3
+	loop.lines = PackedStringArray(["The gate is no closer.", "You have walked this stretch before. Just now.", "It lets you through. It wants you inside."])
+	var tri := ImpossibleTriangle.new()
+	_own(root, tri, "ImpossibleTriangle")
+
 	# Enemies go in here, so the city gives them shadows and reflections.
 	var e := _group("Enemies")
 	var f1 := _fight(e, "Faithful", ["ranged", "believer", "ranged", "believer", "fast", "believer", "fast"],
@@ -1672,6 +1685,7 @@ func _plaza() -> void:
 	story.crowd = crowd
 	story.them = them
 	story.exit = out
+	story.triangle = tri
 
 
 # ── Pieces ───────────────────────────────────────────────────────────────────
