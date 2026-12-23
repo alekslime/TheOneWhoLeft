@@ -13,6 +13,7 @@ const Gaze := preload("res://scripts/story/gaze.gd")
 const TheOne := preload("res://scripts/story/the_one.gd")
 const ArenaAudio := preload("res://scripts/arena_audio.gd")
 const Pace := preload("res://scripts/story/pace.gd")
+const StorySave := preload("res://scripts/story/story_save.gd")
 
 @export var title := ""
 @export var opening: PackedStringArray = []
@@ -74,6 +75,7 @@ func _ready() -> void:
 		_restore()
 		ui.curtain(0.0, 0.9)
 	else:
+		_record()
 		_open()
 
 
@@ -136,7 +138,15 @@ func save_checkpoint() -> void:
 		"pitch": player.pitch,
 		"weapon": player.weapon_manager.current_index,
 	}
+	_record()
 	ui.note("CHECKPOINT")
+
+
+# On disk, for CONTINUE after the game is closed: this level, and its checkpoint if it has one.
+# Only for the level being played, not one a test or a tour has loaded.
+func _record() -> void:
+	if get_tree().current_scene == self:
+		StorySave.write(scene_file_path, checkpoint if has_checkpoint() else {})
 
 
 # Health and ammunition are not kept: you come back with all of both.

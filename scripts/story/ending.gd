@@ -18,6 +18,7 @@ var _logo: TextureRect
 
 
 func _ready() -> void:
+	preload("res://scripts/story/story_save.gd").clear()   # the story is over: nothing to continue
 	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var bg := ColorRect.new()

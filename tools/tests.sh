@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
 TIMEOUT="${TEST_TIMEOUT:-600}"   # seconds per test (per level for story_test)
 TESTS=("$@")
-[ ${#TESTS[@]} -eq 0 ] && TESTS=(house_test death_test body_test space_test story_test)
+[ ${#TESTS[@]} -eq 0 ] && TESTS=(house_test death_test save_test body_test space_test story_test)
 
 RUN=("$GODOT")
 if [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then

@@ -1,6 +1,7 @@
 extends Control
 # The title screen: the butterfly, and the way in. Everything is built here in code.
-# BEGIN starts the story in the House, CHAPTERS jumps to any place in it (story/chapters.gd) and
+# CONTINUE (when there is a save) goes back to the last level and checkpoint reached, even after
+# the game was closed (story/story_save.gd). BEGIN starts the story over in the House, CHAPTERS jumps to any place in it (story/chapters.gd) and
 # ENDLESS is the wave arenas.
 
 const FONT := preload("res://assets/font/DeadSecretary.ttf")
@@ -9,6 +10,7 @@ const BONE := Color(0.92, 0.89, 0.82)
 const BLOOD := Color(0.9, 0.12, 0.08)
 const INK := Color8(13, 14, 18)          # the logo's own background
 const Places := preload("res://scripts/story/chapters.gd")
+const StorySave := preload("res://scripts/story/story_save.gd")
 
 var _main: VBoxContainer
 var _chapters: VBoxContainer
@@ -48,7 +50,10 @@ func _ready() -> void:
 	_chapters = _column(menus)
 	_endless = _column(menus)
 
-	_button(_main, "BEGIN", _go.bind(Places.STORY["THE HOUSE"]))
+	var saved := StorySave.read()
+	if not saved.is_empty():
+		_button(_main, "CONTINUE", _continue.bind(saved))
+	_button(_main, "BEGIN", _begin)
 	_button(_main, "CHAPTERS", _show.bind(_chapters))
 	_button(_main, "ENDLESS", _show.bind(_endless))
 	_button(_main, "QUIT", get_tree().quit)
@@ -80,8 +85,17 @@ func _show(page: VBoxContainer) -> void:
 	first.grab_focus.call_deferred()
 
 
-func _go(scene: String) -> void:
-	StoryLevel.checkpoint = {}
+func _begin() -> void:
+	StorySave.clear()
+	_go(Places.STORY["THE HOUSE"])
+
+
+func _continue(saved: Dictionary) -> void:
+	_go(saved["scene"], saved["checkpoint"])
+
+
+func _go(scene: String, checkpoint := {}) -> void:
+	StoryLevel.checkpoint = checkpoint
 	for page in [_main, _chapters, _endless]:
 		page.visible = false
 	_curtain.mouse_filter = MOUSE_FILTER_STOP
