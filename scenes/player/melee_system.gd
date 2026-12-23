@@ -233,11 +233,44 @@ func _hitstop(duration: float) -> void:
 	GameManager.hitstop(duration)
 
 
+# A swing that hits nothing. A child AudioStreamPlayer named WhiffSound wins if there is one;
+# otherwise a short whoosh is made once, in code: noise through a low-pass that opens and closes.
+static var _whoosh: AudioStreamWAV
+
 func _play_whiff() -> void:
-	# Whoosh sound placeholder — add AudioStreamPlayer named WhiffSound as child
-	var whiff = get_node_or_null("WhiffSound")
-	if whiff:
-		whiff.play()
+	var whiff := get_node_or_null("WhiffSound") as AudioStreamPlayer
+	if whiff == null:
+		whiff = AudioStreamPlayer.new()
+		whiff.name = "WhiffSound"
+		whiff.stream = _make_whoosh()
+		whiff.volume_db = -10.0
+		add_child(whiff)
+	whiff.pitch_scale = randf_range(0.9, 1.12)
+	whiff.play()
+
+
+static func _make_whoosh() -> AudioStreamWAV:
+	if _whoosh:
+		return _whoosh
+	const RATE := 22050
+	const LENGTH := 0.2
+	var n := int(RATE * LENGTH)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var low := 0.0
+	for i in n:
+		var t := float(i) / n
+		var swell := sin(PI * pow(t, 0.6))              # quick rise, longer tail
+		var cutoff := 0.04 + 0.22 * swell               # brighter in the middle of the swing
+		low += (rng.randf_range(-1.0, 1.0) - low) * cutoff
+		data.encode_s16(i * 2, int(clampf(low * swell * 2.2, -1.0, 1.0) * 32767.0))
+	_whoosh = AudioStreamWAV.new()
+	_whoosh.format = AudioStreamWAV.FORMAT_16_BITS
+	_whoosh.mix_rate = RATE
+	_whoosh.data = data
+	return _whoosh
 
 
 func _get_melee_target() -> Node:
