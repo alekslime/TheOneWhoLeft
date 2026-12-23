@@ -32,7 +32,20 @@ func _run() -> void:
 		lines.append(l)
 	var env: Environment = b._env
 	if env and env.sky and env.sky.sky_material is ShaderMaterial:
-		lines.append("sky=" + str(env.sky.sky_material.shader.code.hash()))
+		lines.append("sky=" + str(env.sky.sky_material.shader.code.hash()) + " p=" + _params(env.sky.sky_material))
+	if env:
+		var e := []
+		for prop in ["background_mode", "ambient_light_source", "ambient_light_color", "ambient_light_energy", "fog_enabled",
+				"fog_light_color", "fog_density", "fog_sky_affect", "fog_height", "fog_height_density", "ssr_enabled",
+				"ssr_max_steps", "glow_enabled", "glow_hdr_threshold", "glow_intensity", "glow_strength", "glow_bloom", "glow_blend_mode"]:
+			e.append("%s=%s" % [prop, env.get(prop)])
+		lines.append("env " + ",".join(e))
+	var sun := scene.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	if sun:
+		lines.append("sun %s %s e=%.3f sky=%d" % [sun.light_color, sun.rotation_degrees, sun.light_energy, sun.sky_mode])
+	var crt := scene.get_node_or_null("CanvasLayer/ColorRect2") as ColorRect
+	if crt and crt.material is ShaderMaterial:
+		lines.append("grade " + _params(crt.material))
 	var f := FileAccess.open(OS.get_cmdline_user_args()[0], FileAccess.WRITE)
 	f.store_string("\n".join(lines))
 	f.close()
