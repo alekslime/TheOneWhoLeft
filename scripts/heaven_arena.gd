@@ -9,6 +9,11 @@ extends Node3D
 #    real sun and ambient light are weak and only reach guns and enemies, so those read dark.
 #  - The wet floor is a half see-through sheet with a mirrored copy of the buildings under it and
 #    a sky that repeats below the horizon. That replaces screen-space reflections.
+#
+# STORY. The story's Heaven (scenes/story/plaza.tscn) is this same place: there the node is a child
+# of the StoryLevel, `story` is on, there are no waves, and story/heaven_story.gd opens the gate
+# and wakes the wheel. The nodes it needs (Player, Sun, Enemies...) are its own children here and
+# its siblings there.
 
 const ArenaNoise := preload("res://scripts/arena_noise.gd")
 const UI := preload("res://ui/hud/occult_ui.gd")
@@ -20,6 +25,10 @@ const SUN_ELEVATION := 19.0                   # degrees
 const MARBLE_LAYER := 2                       # visual layer the sun light skips
 
 @export var seed_value: int = 7
+## Part of a story level: no waves, no announcements (story/heaven_story.gd runs the fights).
+@export var story := false
+
+signal entered_room(room: int)
 
 const MARBLE_SHADER := """
 shader_type spatial;
@@ -298,9 +307,16 @@ var _room: int = 0                 # 0 = plaza, 1 = rotunda
 var _way_open: bool = false
 var _shadow_mesh: PlaneMesh
 
-@onready var _spawner: Node = $WaveSpawner
-@onready var _player: CharacterBody3D = $Player
-@onready var _grade: ShaderMaterial = $CanvasLayer/Grade.material
+@onready var _spawner: Node = _find("WaveSpawner")             # null in the story
+@onready var _player: CharacterBody3D = _find("Player")
+@onready var _grade: ShaderMaterial = _find("CanvasLayer/Grade").material
+@onready var _sun: DirectionalLight3D = _find("Sun")
+
+
+# Its own child in the wave arena, a sibling in the story level.
+func _find(path: String) -> Node:
+	var n := get_node_or_null(path)
+	return n if n else get_parent().get_node_or_null(path)
 
 
 # Runs before the HUD builds itself.
@@ -340,6 +356,8 @@ func _ready() -> void:
 	_build_shadows()
 	_build_feathers()
 	_build_sound()
+	if story:
+		return
 
 	_spawner.arena_rect = Rect2(-HALF, HALF * 2.0)
 	_spawner.full_clear_wave = WAVES_PER_ROOM
@@ -364,11 +382,9 @@ func _announce() -> void:
 func _on_wave_cleared(wave: int) -> void:
 	if wave < _spawner.full_clear_wave or _way_open:
 		return
-	_way_open = true
+	open_way()
 	_spawner.hold_waves = true
 	_spawner.hold_message = "THE WAY FORWARD IS OPEN"
-	_rotunda.set_way(true)
-	_show_rooms(true, true)
 	_spawner.get_node("WaveHUD").announce("THE GATE OPENS", "Behind you." if _room == 0 and _player.global_position.z < 40.0 else "")
 
 
@@ -380,6 +396,28 @@ func _on_wheel_died() -> void:
 	_spawner.get_node("WaveHUD").announce("THE WHEEL IS BLIND", "Nothing is watching now.")
 	for i in 2:
 		_spawner._drop_health(_spawner._spot_near_player(), 2)      # two large ones
+
+
+# Both gates slide open; walking through them moves you to the other room.
+func open_way() -> void:
+	if _way_open:
+		return
+	_way_open = true
+	_rotunda.set_way(true)
+	_show_rooms(true, true)
+
+
+func wheel() -> Node3D:
+	return _rotunda.wheel
+
+
+# Straight into the rotunda with the gates shut, as if you had just walked in (a story checkpoint).
+func put_in_rotunda() -> void:
+	_room = 1
+	_way_open = false
+	_rotunda.wheel.reset()
+	_rotunda.set_way(false)
+	_show_rooms(false, true)
 
 
 # The spawner asks for its boss. Every return it has more health.
@@ -396,15 +434,17 @@ func _enter_room(room: int) -> void:
 		_rotunda.wheel.warm_up.call_deferred()
 	_way_open = false
 	_rotunda.set_way(false)
-	_spawner.arena_rect = _rotunda.rect() if room == 1 else Rect2(-HALF, HALF * 2.0)
-	_spawner.hold_waves = false
-	_spawner.hold_message = ""
-	_spawner.time_left = 3.5
-	_spawner.full_clear_wave = _spawner.wave + WAVES_PER_ROOM
-	if room == 1:
-		_spawner.get_node("WaveHUD").announce("THE ROTUNDA", "It has not blinked since you left.")
-	else:
-		_spawner.get_node("WaveHUD").announce("HEAVEN", "The sun has not moved.")
+	entered_room.emit(room)
+	if _spawner:
+		_spawner.arena_rect = _rotunda.rect() if room == 1 else Rect2(-HALF, HALF * 2.0)
+		_spawner.hold_waves = false
+		_spawner.hold_message = ""
+		_spawner.time_left = 3.5
+		_spawner.full_clear_wave = _spawner.wave + WAVES_PER_ROOM
+		if room == 1:
+			_spawner.get_node("WaveHUD").announce("THE ROTUNDA", "It has not blinked since you left.")
+		else:
+			_spawner.get_node("WaveHUD").announce("HEAVEN", "The sun has not moved.")
 	await get_tree().create_timer(1.6).timeout      # once the doors have met
 	if _room == room and not _way_open:
 		_show_rooms(room == 0, room == 1)
@@ -419,7 +459,7 @@ func _show_rooms(plaza: bool, rotunda: bool) -> void:
 
 func _track_rooms() -> void:
 	var at := _player.global_position
-	$Sun.light_energy = move_toward($Sun.light_energy, 0.12 if _rotunda.is_inside(at) else 0.8, 0.02)
+	_sun.light_energy = move_toward(_sun.light_energy, 0.12 if _rotunda.is_inside(at) else 0.8, 0.02)
 	if not _way_open:
 		return
 	if _room == 0 and _rotunda.is_inside(at):
@@ -438,14 +478,14 @@ func _material(code: String) -> ShaderMaterial:
 
 
 func _build_light() -> void:
-	var sun: DirectionalLight3D = $Sun
+	var sun := _sun
 	sun.look_at_from_position(sun_dir * 10.0, Vector3.ZERO)
 	sun.light_cull_mask = 0xFFFFF & ~MARBLE_LAYER
 
 	var sky := Sky.new()
 	sky.sky_material = _material(SKY_SHADER)
 	sky.radiance_size = Sky.RADIANCE_SIZE_32
-	var env: Environment = $WorldEnvironment.environment
+	var env: Environment = (_find("WorldEnvironment") as WorldEnvironment).environment
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 
@@ -760,7 +800,7 @@ func _build_shadows() -> void:
 	m.shader.code = SHADOW_SHADER
 	m.render_priority = -10
 	_shadow_mesh.material = m
-	$Enemies.child_entered_tree.connect(_add_enemy)
+	_find("Enemies").child_entered_tree.connect(_add_enemy)
 
 	# The columns throw the same kind of shadow.
 	var mm := MultiMesh.new()

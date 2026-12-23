@@ -74,7 +74,8 @@ func build(arena: Node3D) -> void:
 	_build_dome()
 	_build_light()
 	_build_wheel()
-	_a._spawner.wave_started.connect(func(_wave, _count): wheel.anger = 1.0)
+	if _a._spawner:
+		_a._spawner.wave_started.connect(func(_wave, _count): wheel.anger = 1.0)
 	show_inside(false)
 	_place_leaves()
 
