@@ -1,4 +1,4 @@
-class_name DaughterStairs
+class_name KidStairs
 extends Node
 # The Stairway climbs forever until you look down. The kid stands one floor below, always
 # (the loop brings you back over her). Seeing her ends the loop.

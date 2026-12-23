@@ -389,24 +389,24 @@ func _mansion() -> void:
 	await _route([Vector3(0, 1, -47)])
 	await _die("the Hostess")
 	await _route([Vector3(0, 1, -50.5)])
-	var w: WifeScene = level.get_node("WifeScene")
+	var w: HostessScene = level.get_node("HostessScene")
 	await _frames(5)
-	_check("the scene starts", w.state == WifeScene.State.HAUNT, str(w.state))
+	_check("the scene starts", w.state == HostessScene.State.HAUNT, str(w.state))
 	player.current_health = 60.0
 	killing = false
 	var t := 0.0
-	while w.state != WifeScene.State.RUSH and t < 10.0:     # ignore her
+	while w.state != HostessScene.State.RUSH and t < 10.0:     # ignore her
 		_face(player.global_position + Vector3(0, 0, 50))
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
-	_check("ignored, she comes for you", w.state == WifeScene.State.RUSH)
+	_check("ignored, she comes for you", w.state == HostessScene.State.RUSH)
 	killing = true
 	t = 0.0
-	while w.state != WifeScene.State.GONE and t < 60.0:
+	while w.state != HostessScene.State.GONE and t < 60.0:
 		_face(w.ghost.global_position + Vector3.UP * 1.2)
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
-	_check("looked at, she lets go (%.0f s)" % t, w.state == WifeScene.State.GONE, "round %d" % w.round_no)
+	_check("looked at, she lets go (%.0f s)" % t, w.state == HostessScene.State.GONE, "round %d" % w.round_no)
 	await _frames(330)
 	await _route([Vector3(0, 1, -74), Vector3(0, 1, -80), Vector3(0, 1, -87.5)])
 	_check("through the vestibule into the dining room", player.global_position.z < -85.0, str(player.global_position))
@@ -494,7 +494,7 @@ func _stairway() -> void:
 	_check("the stair loops", loop.count >= 1, str(loop.count))
 	_check("between the second turn and the third", absf(player.global_position.y - 16.0) < 5.0, str(player.global_position))
 	await _go(Vector3(3.4, 0, 3.4), 3.0)
-	var kid: Ghost = level.get_node("Daughter")
+	var kid: Ghost = level.get_node("Kid")
 	await _stare(kid.global_position + Vector3.UP * 0.8, 12.0)
 	_check("she is seen from above", not loop.enabled, str(player.global_position))
 	await _route([Vector3(5.2, 0, 5.2)])

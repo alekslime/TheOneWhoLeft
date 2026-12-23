@@ -19,7 +19,7 @@
 [ext_resource type="Script" path="res://scripts/kit/kit_door.gd" id="17_t7sdp"]
 [ext_resource type="Script" path="res://scripts/story/checkpoint.gd" id="18_b0hgt"]
 [ext_resource type="Script" path="res://scripts/story/story_trigger.gd" id="19_8f3l8"]
-[ext_resource type="Script" path="res://scripts/story/wife_scene.gd" id="20_0g4ra"]
+[ext_resource type="Script" path="res://scripts/story/hostess_scene.gd" id="20_0g4ra"]
 [ext_resource type="Script" path="res://scripts/story/ghost.gd" id="21_rifh8"]
 [ext_resource type="Script" path="res://scripts/story/encounter.gd" id="22_njlvl"]
 [ext_resource type="Script" path="res://scripts/space/unseen_swap.gd" id="23_snkut"]
@@ -1141,88 +1141,88 @@ lines = PackedStringArray("She cannot be shot, and she only moves when you look 
 [node name="Shape" type="CollisionShape3D" parent="Ballroom/SheTurns" unique_id=2126987745]
 shape = SubResource("BoxShape3D_e1wlm")
 
-[node name="WifeScene" type="Node3D" parent="." unique_id=711948397 node_paths=PackedStringArray("ghost", "reward")]
+[node name="HostessScene" type="Node3D" parent="." unique_id=711948397 node_paths=PackedStringArray("ghost", "reward")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -62)
 script = ExtResource("20_0g4ra")
-ghost = NodePath("Wife")
+ghost = NodePath("Hostess")
 reward = [NodePath("../Ballroom/WayOut"), NodePath("../Ballroom/WayIn")]
 round_lines = PackedStringArray("Sit down. Everybody sits down in the end.", "I have a room for you. It has been ready for nine years.", "It only blinked because I made it look at me. You owe me, guest.")
 last_lines = PackedStringArray("Stop looking at me.", "STOP LOOKING AT ME.")
 after_lines = PackedStringArray("Nobody had ever looked at her for that long.", "The Guest House has no hostess. You can check out.")
 
-[node name="Wife" type="Node3D" parent="WifeScene" unique_id=472629601]
+[node name="Hostess" type="Node3D" parent="HostessScene" unique_id=472629601]
 script = ExtResource("21_rifh8")
 
-[node name="Spot" type="Marker3D" parent="WifeScene" unique_id=1578281105]
+[node name="Spot" type="Marker3D" parent="HostessScene" unique_id=1578281105]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -6)
 
-[node name="Spot2" type="Marker3D" parent="WifeScene" unique_id=365158713]
+[node name="Spot2" type="Marker3D" parent="HostessScene" unique_id=365158713]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -6)
 
-[node name="Spot3" type="Marker3D" parent="WifeScene" unique_id=297968704]
+[node name="Spot3" type="Marker3D" parent="HostessScene" unique_id=297968704]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 6)
 
-[node name="Spot4" type="Marker3D" parent="WifeScene" unique_id=1602509256]
+[node name="Spot4" type="Marker3D" parent="HostessScene" unique_id=1602509256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 6)
 
-[node name="Spot5" type="Marker3D" parent="WifeScene" unique_id=557776151]
+[node name="Spot5" type="Marker3D" parent="HostessScene" unique_id=557776151]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
 
-[node name="Spot6" type="Marker3D" parent="WifeScene" unique_id=204051095]
+[node name="Spot6" type="Marker3D" parent="HostessScene" unique_id=204051095]
 
-[node name="Guests1" type="Node3D" parent="WifeScene" unique_id=889143849 node_paths=PackedStringArray("lock")]
+[node name="Guests1" type="Node3D" parent="HostessScene" unique_id=889143849 node_paths=PackedStringArray("lock")]
 script = ExtResource("22_njlvl")
 enemies = PackedStringArray("believer", "believer")
 lock = [NodePath("../../Ballroom/WayIn")]
 first_delay = 2.0
 lines = PackedStringArray()
 
-[node name="Spot" type="Marker3D" parent="WifeScene/Guests1" unique_id=397780084]
+[node name="Spot" type="Marker3D" parent="HostessScene/Guests1" unique_id=397780084]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -12)
 
-[node name="Spot2" type="Marker3D" parent="WifeScene/Guests1" unique_id=1289981066]
+[node name="Spot2" type="Marker3D" parent="HostessScene/Guests1" unique_id=1289981066]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -12)
 
-[node name="Spot3" type="Marker3D" parent="WifeScene/Guests1" unique_id=1419495942]
+[node name="Spot3" type="Marker3D" parent="HostessScene/Guests1" unique_id=1419495942]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 9)
 
-[node name="Spot4" type="Marker3D" parent="WifeScene/Guests1" unique_id=939529799]
+[node name="Spot4" type="Marker3D" parent="HostessScene/Guests1" unique_id=939529799]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 9)
 
-[node name="Guests2" type="Node3D" parent="WifeScene" unique_id=2108035688]
+[node name="Guests2" type="Node3D" parent="HostessScene" unique_id=2108035688]
 script = ExtResource("22_njlvl")
 enemies = PackedStringArray("believer", "fast", "believer", "frenzied")
 first_delay = 2.0
 lines = PackedStringArray()
 
-[node name="Spot" type="Marker3D" parent="WifeScene/Guests2" unique_id=1490180751]
+[node name="Spot" type="Marker3D" parent="HostessScene/Guests2" unique_id=1490180751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -12)
 
-[node name="Spot2" type="Marker3D" parent="WifeScene/Guests2" unique_id=2006036991]
+[node name="Spot2" type="Marker3D" parent="HostessScene/Guests2" unique_id=2006036991]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -12)
 
-[node name="Spot3" type="Marker3D" parent="WifeScene/Guests2" unique_id=835077642]
+[node name="Spot3" type="Marker3D" parent="HostessScene/Guests2" unique_id=835077642]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 9)
 
-[node name="Spot4" type="Marker3D" parent="WifeScene/Guests2" unique_id=315070577]
+[node name="Spot4" type="Marker3D" parent="HostessScene/Guests2" unique_id=315070577]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 9)
 
-[node name="Guests3" type="Node3D" parent="WifeScene" unique_id=982412450]
+[node name="Guests3" type="Node3D" parent="HostessScene" unique_id=982412450]
 script = ExtResource("22_njlvl")
 enemies = PackedStringArray("ranged", "fast", "believer", "fast", "bound")
 first_delay = 2.0
 lines = PackedStringArray()
 
-[node name="Spot" type="Marker3D" parent="WifeScene/Guests3" unique_id=1873008046]
+[node name="Spot" type="Marker3D" parent="HostessScene/Guests3" unique_id=1873008046]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -12)
 
-[node name="Spot2" type="Marker3D" parent="WifeScene/Guests3" unique_id=1450624122]
+[node name="Spot2" type="Marker3D" parent="HostessScene/Guests3" unique_id=1450624122]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -12)
 
-[node name="Spot3" type="Marker3D" parent="WifeScene/Guests3" unique_id=1850166042]
+[node name="Spot3" type="Marker3D" parent="HostessScene/Guests3" unique_id=1850166042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 9)
 
-[node name="Spot4" type="Marker3D" parent="WifeScene/Guests3" unique_id=757405711]
+[node name="Spot4" type="Marker3D" parent="HostessScene/Guests3" unique_id=757405711]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 9)
 
 [node name="Vestibule" type="Node3D" parent="." unique_id=1846286489]
@@ -1916,4 +1916,4 @@ after = NodePath("../Supper")
 [node name="Shape" type="CollisionShape3D" parent="Dining/Exit" unique_id=1433509330]
 shape = SubResource("BoxShape3D_4map1")
 
-[connection signal="entered" from="Ballroom/SheTurns" to="WifeScene" method="start"]
+[connection signal="entered" from="Ballroom/SheTurns" to="HostessScene" method="start"]

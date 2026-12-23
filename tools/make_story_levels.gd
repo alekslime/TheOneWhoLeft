@@ -1257,11 +1257,11 @@ func _mansion() -> void:
 	view.transform = Transform3D(Basis.from_scale(Vector3.ONE * k), Vector3(0, doll.y * k * 0.5, -13.9))
 	_own(c, view, "DollhouseView")
 	small.target = view
-	var w := WifeScene.new()
-	_own(root, w, "WifeScene")
+	var w := HostessScene.new()
+	_own(root, w, "HostessScene")
 	w.position = Vector3(0, 0, -62)
 	var ghost := Ghost.new()
-	_own(w, ghost, "Wife")
+	_own(w, ghost, "Hostess")
 	w.ghost = ghost
 	for p in [Vector3(-7, 0, -6), Vector3(7, 0, -6), Vector3(-7, 0, 6), Vector3(7, 0, 6), Vector3(0, 0, -10), Vector3(0, 0, 0)]:
 		_marker(w, p)
@@ -1581,7 +1581,7 @@ func _stairway() -> void:
 	var loop := _loop(root, "Loop", Vector3(5.25, turn * 3 + 2.2, 1.0), Vector3(5.25, turn * 2 + 2.2, 1.0), Vector3(3.5, 4.0, 0.3), -1,
 		["Another turn. The same turn.", "The eyes are not on you. They are looking past you, down.", "Look down.", "Look down the middle. She is right there."])
 	var kid := Ghost.new()
-	_own(root, kid, "Daughter")
+	_own(root, kid, "Kid")
 	kid.height = 1.1
 	kid.solid = 1.0
 	kid.position = Vector3(0, turn + 0.2, 0)
@@ -1589,8 +1589,8 @@ func _stairway() -> void:
 	var p := _gaze(root, "Her", Vector3(0, turn + 1.0, 0), [], 1.3, 24.0)
 	p.hold = 1.6
 	p.urgent = true
-	var s := DaughterStairs.new()
-	_own(root, s, "DaughterStairs")
+	var s := KidStairs.new()
+	_own(root, s, "KidStairs")
 	s.loop = loop
 	s.ghost = kid
 	s.point = p

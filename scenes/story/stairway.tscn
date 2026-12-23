@@ -18,7 +18,7 @@
 [ext_resource type="Script" path="res://scripts/space/loop_trigger.gd" id="16_r8vnm"]
 [ext_resource type="Script" path="res://scripts/story/ghost.gd" id="17_hkhfd"]
 [ext_resource type="Script" path="res://scripts/story/gaze_point.gd" id="18_u1cte"]
-[ext_resource type="Script" path="res://scripts/story/daughter_stairs.gd" id="19_ym3rh"]
+[ext_resource type="Script" path="res://scripts/story/kid_stairs.gd" id="19_ym3rh"]
 
 [sub_resource type="Environment" id="Environment_4lpfs"]
 background_mode = 1
@@ -837,7 +837,7 @@ shape = SubResource("BoxShape3D_4uuhy")
 [node name="LoopTarget" type="Marker3D" parent="." unique_id=2054238154]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 14.2, 1)
 
-[node name="Daughter" type="Node3D" parent="." unique_id=1187390928]
+[node name="Kid" type="Node3D" parent="." unique_id=1187390928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0)
 script = ExtResource("17_hkhfd")
 height = 1.1
@@ -858,9 +858,9 @@ reach = 24.0
 hold = 1.6
 urgent = true
 
-[node name="DaughterStairs" type="Node" parent="." unique_id=959369180 node_paths=PackedStringArray("loop", "ghost", "point")]
+[node name="KidStairs" type="Node" parent="." unique_id=959369180 node_paths=PackedStringArray("loop", "ghost", "point")]
 script = ExtResource("19_ym3rh")
 loop = NodePath("../Loop")
-ghost = NodePath("../Daughter")
+ghost = NodePath("../Kid")
 point = NodePath("../Her")
 lines = PackedStringArray("The kid. She followed you out, and you never looked back to check.", "She points up. She has known the way for nine years.")

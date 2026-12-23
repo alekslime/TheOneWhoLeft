@@ -36,8 +36,6 @@ where he is and who is in the way. No family, no war, no guilt.
 | **Heaven** | Nobody is in it. It was only ever the guard tower | the avenue's far arch is its near arch; a guard post for one holds the rotunda | two groups, then the Wheel |
 | **Ending** | Every door in Hell opens. They walk out past him, and he is the last to leave | | |
 
-Names in the code are older than the story: `WifeScene` is the Hostess, `DaughterStairs` the kid.
-
 ## How each space trick works (and what it costs)
 
 | Trick | How | Cost on integrated GPUs |
@@ -82,7 +80,7 @@ the inspector (add one with "Add Child Node" and its name):
 | `DollyZone`, `WarpZone` | the corridor that stretches; the picture that ripples and turns |
 | `PowerSwitch`, `Breaker` | a lever you walk up to (it can start a fight); the power that comes on when every switch is thrown (opens doors, wakes machines, starts fights) |
 | `MeatLine` | carcasses riding overhead while it is `running` |
-| `Ghost`, `WifeScene`, `WheelFight`, `BehindYou`, `DaughterStairs` | one-off pieces of the story |
+| `Ghost`, `HostessScene`, `WheelFight`, `BehindYou`, `KidStairs` | one-off pieces of the story |
 
 The root is a `StoryLevel` (title, opening lines, ambience). The retro screen of all of them is
 `scenes/story/grade.tscn`.
