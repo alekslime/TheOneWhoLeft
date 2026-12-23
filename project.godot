@@ -10,9 +10,11 @@ config_version=5
 
 [application]
 
-config/name="GodsBlood"
+config/name="The One Who Left"
+config/version="0.1.0"
 run/main_scene="res://menus/TitleMenu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
+config/icon="res://assets/icon/icon.png"
 
 [audio]
 
