@@ -22,7 +22,9 @@ func _run() -> void:
 			l += " aabb=" + str(n.mesh.get_aabb())
 			var m = n.material_override if n.material_override else n.mesh.surface_get_material(0)
 			if m is ShaderMaterial and m.shader:
-				l += " sh=" + str(m.shader.code.hash())
+				l += " sh=" + str(m.shader.code.hash()) + " p=" + str(_params(m).hash())
+			elif m is BaseMaterial3D:
+				l += " std=" + str(str([m.albedo_color, m.emission, m.roughness, m.metallic]).hash())
 		if n is MultiMeshInstance3D and n.multimesh:
 			l += " mm=%d" % n.multimesh.instance_count
 		if n is Light3D:
@@ -36,3 +38,12 @@ func _run() -> void:
 	f.close()
 	print("DUMPED ", lines.size())
 	get_tree().quit()
+
+
+# Every uniform's value (a texture by its path), so a change in what a material is given shows up.
+static func _params(m: ShaderMaterial) -> String:
+	var out := []
+	for u in m.shader.get_shader_uniform_list():
+		var v = m.get_shader_parameter(u["name"])
+		out.append("%s=%s" % [u["name"], v.resource_path if v is Resource else str(v)])
+	return ",".join(out)

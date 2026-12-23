@@ -81,9 +81,7 @@ var _chambers: Array = []        # one Dictionary per hall, see _plan_layout()
 var _corridors: Array = []
 var _shared: Dictionary = {}     # materials every hall uses
 var _m: Dictionary = {}          # materials of the hall (or corridor) being built right now
-var _gore_shader: Shader
-var _flesh_shader: Shader
-var _floor_shader: Shader
+var _mats = preload("res://scripts/arena_materials.gd").new()
 var _cover_pos: Array = []       # Vector2 (local) of cover already placed in the hall being built
 var _chain_xf: Array = []
 var _carcasses: Array = []
@@ -172,7 +170,6 @@ func _build() -> void:
 	arena_root.global_position = Vector3(start.x, ground_y, start.z)
 	arena_root.rotation.y = atan2(dir.x, dir.y)
 
-	_floor_shader = ArenaNoise.make_shader(FLOOR_SHADER)
 	_make_shared()
 
 	if atmosphere and hell_upgrade:
@@ -302,160 +299,26 @@ func _place_player(pos: Vector3) -> void:
 
 
 func _make_shared() -> void:
-	_gore_shader = ArenaNoise.make_shader(GORE_SHADER)
-	_flesh_shader = ArenaNoise.make_shader(FLESH_SHADER)
-
-	var steel := StandardMaterial3D.new()
-	steel.albedo_color = Color(0.12, 0.1, 0.1)
-	steel.metallic = 0.8
-	steel.roughness = 0.45
-	_shared["steel"] = steel
-
-	var meat := StandardMaterial3D.new()
-	meat.albedo_color = Color(0.3, 0.025, 0.03)
-	meat.roughness = 0.25
-	_shared["gib_meat"] = meat
-
-	var bone := StandardMaterial3D.new()
-	bone.albedo_color = Color(0.62, 0.57, 0.46)
-	bone.roughness = 0.85
-	_shared["gib_bone"] = bone
-
-	var wood := StandardMaterial3D.new()    # burnt beams and pews
-	wood.albedo_color = Color(0.1, 0.065, 0.05)
-	wood.roughness = 0.95
-	_shared["wood"] = wood
-
-	var flame := StandardMaterial3D.new()    # fire on braziers and sconces
-	flame.albedo_color = Color(0.2, 0.2, 0.2)
-	flame.emission_enabled = true
-	flame.emission = Color(0.95, 0.92, 0.85)
-	flame.emission_energy_multiplier = 4.0
-	_shared["flame"] = flame
-
-	var flame_red := StandardMaterial3D.new()    # hell fire
-	flame_red.albedo_color = Color(0.2, 0.0, 0.0)
-	flame_red.emission_enabled = true
-	flame_red.emission = Color(1.0, 0.05, 0.02)
-	flame_red.emission_energy_multiplier = 4.5
-	_shared["flame_red"] = flame_red
-
-	var bulb := StandardMaterial3D.new()
-	bulb.albedo_color = Color(0.3, 0.05, 0.04)
-	bulb.emission_enabled = true
-	bulb.emission = Color(1.0, 0.1, 0.05)
-	bulb.emission_energy_multiplier = 5.0
-	_shared["bulb"] = bulb
-
-	# One soft unlit quad for every particle (dust, ash, embers, sparks). Size comes from the emitter.
-	var mote := StandardMaterial3D.new()
-	mote.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mote.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mote.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	mote.billboard_keep_scale = true
-	mote.vertex_color_use_as_albedo = true
-	mote.disable_receive_shadows = true
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1, 1)
-	quad.material = mote
-	_shared["mote_mesh"] = quad
-
-	# Wet blood on the floor, dried blood on walls, black drain plates.
-	var pool := ShaderMaterial.new()
-	pool.shader = ArenaNoise.make_shader(POOL_SHADER)
-	_shared["blood_pool"] = pool
-	var wall_blood := StandardMaterial3D.new()
-	wall_blood.albedo_color = Color(0.42, 0.02, 0.035)
-	wall_blood.roughness = 0.35
-	_shared["blood_wall"] = wall_blood
-	var drain := StandardMaterial3D.new()
-	drain.albedo_color = Color(0.02, 0.02, 0.025)
-	drain.roughness = 0.9
-	_shared["drain"] = drain
-	var sheet := PlaneMesh.new()
-	sheet.size = Vector2(2.6, 2.6)      # the shader's ragged edge stays well inside this
-	_shared["pool_mesh"] = sheet
-
-	# Stained glass: bone white and blood red mostly, a little silver and dried blood.
-	var glass: Array = []
-	for col in [Color(0.85, 0.88, 0.95), Color(0.85, 0.05, 0.04), Color(0.5, 0.55, 0.65), Color(0.45, 0.02, 0.03)]:
-		var gm := StandardMaterial3D.new()
-		gm.albedo_color = col * 0.25
-		gm.emission_enabled = true
-		gm.emission = col
-		gm.emission_energy_multiplier = 1.6
-		glass.append(gm)
-	_shared["glass"] = glass
-	_shared["glass_colors"] = [Color(0.85, 0.88, 0.95), Color(0.85, 0.05, 0.04), Color(0.5, 0.55, 0.65), Color(0.45, 0.02, 0.03)]
+	_mats.make_shared()
+	_shared = _mats.shared
 
 
-# ── Materials ────────────────────────────────────────────────────────────────
+# ── Materials (scripts/arena_materials.gd makes them) ────────────────────────
 
 func _make_mats(flesh: float, blood: float, top_override: float = -1.0) -> Dictionary:
-	# Tile sizes are metres per texture repeat, picked so the photo textures come out at real
-	# scale: a brick ~0.25m, a diamond-plate group ~0.5m. They used to be 4-8m, which made every
-	# brick over a metre long and everything in the arena look tiny next to the player.
-	var top: float = wall_height - 12.0
-	if top_override > 0.0:
-		top = top_override
-	var m: Dictionary = {}
-	m["wall_ns"] = _gore_mat("wall_concrete", Color(0.85, 0.78, 0.74), 2.4, flesh, blood, top)
-	m["wall_ew"] = _gore_mat("wall_brick", Color(0.9, 0.8, 0.76), 1.15, flesh, blood, top)
-	m["rust"] = _gore_mat("cover_rust", Color(0.9, 0.8, 0.72), 2.0, flesh * 0.2, blood * 0.8, top)
-	m["brick"] = _gore_mat("wall_brick", Color(0.85, 0.75, 0.7), 1.0, flesh * 0.2, blood, top)
-	m["concrete"] = _gore_mat("wall_concrete", Color(0.8, 0.72, 0.68), 2.0, flesh * 0.15, blood, top)
-	m["corrugated"] = _gore_mat("cover_corrugated", Color(0.8, 0.72, 0.68), 0.9, flesh * 0.2, blood * 0.9, top)
-	m["plate"] = _gore_mat("cover_plate", Color(0.75, 0.68, 0.65), 0.9, 0.0, blood * 0.8, top)
-	m["rail"] = _gore_mat("cover_rust", Color(0.4, 0.3, 0.28), 1.0, 0.0, blood * 0.3, top)
-	# Ceilings: dark stained concrete. Flesh only in a few patches (top_height 999 turns off the
-	# "flesh creeps down from the top" band, which swallowed a low ceiling whole) and fewer blood splats.
-	m["ceiling"] = _gore_mat("wall_concrete", Color(0.4, 0.35, 0.34), 2.4, flesh * 0.4, blood * 0.35, 999.0)
-	m["ceiling"].set_shader_parameter("patch_lo", 0.8)
-	# Ribs and beams under the ceiling: dry dark brick. hellstone is wet flesh (gloss + pulsing
-	# emission), which lit up like neon against the red lights up there.
-	m["rib"] = _gore_mat("wall_brick", Color(0.38, 0.3, 0.28), 1.4, 0.15, 0.25, 999.0)
-	m["rib"].set_shader_parameter("patch_lo", 0.82)
-	m["hellstone"] = _gore_mat("wall_brick", Color(0.65, 0.5, 0.46), 1.4, 1.0, 1.0, top)
-	return m
+	return _mats.make_mats(wall_height, ground_y, _patch_lo, flesh, blood, top_override)
 
 
 func _gore_mat(tex_name: String, tint: Color, tile: float, flesh: float, blood: float, top: float) -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = _gore_shader
-	var path: String = TEX_DIR + tex_name + ".png"
-	if ResourceLoader.exists(path):
-		mat.set_shader_parameter("tex", load(path))
-	mat.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
-	mat.set_shader_parameter("tile", tile)
-	mat.set_shader_parameter("ground_y", ground_y)
-	mat.set_shader_parameter("flesh_amount", flesh)
-	mat.set_shader_parameter("blood_amount", blood)
-	mat.set_shader_parameter("top_height", top)
-	mat.set_shader_parameter("patch_lo", _patch_lo)
-	return mat
+	return _mats.gore_mat(tex_name, tint, tile, flesh, blood, top, ground_y, _patch_lo)
 
 
 func _flesh_mat(pulse: float, phase: float) -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = _flesh_shader
-	mat.set_shader_parameter("pulse", pulse)
-	mat.set_shader_parameter("phase", phase)
-	return mat
+	return _mats.flesh_mat(pulse, phase)
 
 
 func _floor_mat(blood: float, crack: float, ritual: float, centre_local: Vector3, slab: float = 0.0) -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = _floor_shader
-	var path: String = TEX_DIR + "floor.png"
-	if ResourceLoader.exists(path):
-		mat.set_shader_parameter("tex", load(path))
-	var wc: Vector3 = arena_root.to_global(centre_local)
-	mat.set_shader_parameter("ritual_center", Vector2(wc.x, wc.z))
-	mat.set_shader_parameter("ritual_on", ritual)
-	mat.set_shader_parameter("blood_amount", blood)
-	mat.set_shader_parameter("crack_energy", crack)
-	mat.set_shader_parameter("slab", slab)
-	return mat
+	return _mats.floor_mat(blood, crack, ritual, arena_root.to_global(centre_local), slab)
 
 
 # ── Geometry helpers (all positions are local to the Arena node, floor at y = 0) ──
