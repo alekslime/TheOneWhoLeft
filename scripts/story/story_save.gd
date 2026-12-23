@@ -6,9 +6,15 @@ extends RefCounted
 const PATH := "user://story.save"
 const VERSION := 1
 
+# Benchmarks, tours and tests (res://tools/...) load levels as if played; they must not overwrite
+# the player's place. tools/save_test.gd turns this on for itself.
+static var allow_tools := false
+
 
 # A level began, or a checkpoint was reached in it.
 static func write(scene: String, checkpoint: Dictionary) -> void:
+	if not allow_tools and Array(OS.get_cmdline_args()).any(func(a: String) -> bool: return a.begins_with("res://tools/")):
+		return
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f == null:
 		push_warning("story save: cannot write %s (%s)" % [PATH, error_string(FileAccess.get_open_error())])

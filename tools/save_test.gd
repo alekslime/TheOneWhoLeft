@@ -14,6 +14,7 @@ func _ready() -> void:
 
 func _run() -> void:
 	var backup := FileAccess.get_file_as_bytes(StorySave.PATH) if FileAccess.file_exists(StorySave.PATH) else PackedByteArray()
+	StorySave.allow_tools = true
 	StorySave.clear()
 	get_tree().current_scene = null              # so this is not thrown out with the scene
 
