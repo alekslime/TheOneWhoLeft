@@ -107,10 +107,17 @@ func _cellar() -> void:
 		_block(d, "SideWall%d" % s, mid + Vector3(s * 1.7, 1.8, 0), Vector3(0.4, drop * 5 + 6.0, run * 5 + 0.2), "dark_brick")
 	var roof := _block(d, "Roof", mid + Vector3(0, 3.6, 0), Vector3(3.4, 0.4, run * 5 / cos(tilt) + 0.4), "ceiling")
 	roof.rotation.x = -tilt
-	var loop := _loop(d, "Loop", Vector3(5, -drop * 3 + 1.2, -40.4 - run * 3), Vector3(5, -drop + 1.2, -40.4 - run), Vector3(3, 6, 0.3), 3,
-		["The same step, worn in the same place.", "You could go back up and hide. You have tried hiding.", "Keep going. The Wheel is at the far end of this."])
-	loop.max_loops = 3
-	loop.jolt = 0.15                 # a shiver each time round: you feel it before you see it
+	# Two invisible portals, as wide and tall as the stairwell, two flights apart: going down
+	# through the lower one comes out of the upper one, and each sees the other, so the stairs below
+	# go on and on. After three times round the lower one is gone and the real bottom is there.
+	var size := Vector2(3.2, 4.4)
+	var loop := _portal(d, "Loop", Vector3(5, -drop * 3 - 0.4, -40.4 - run * 3), 0.0, size)
+	var back := _portal(d, "LoopBack", Vector3(5, -drop - 0.4, -40.4 - run), FACE_N, size)   # two flights up
+	_pair(loop, back)
+	loop.recursive = true
+	back.recursive = true
+	loop.max_crossings = 3
+	loop.lines = PackedStringArray(["The same step, worn in the same place.", "You could go back up and hide. You have tried hiding.", "Keep going. The Wheel is at the far end of this."])
 	var e := _group("Bottom")
 	var by := -drop * 5
 	var bz := -40.4 - run * 5

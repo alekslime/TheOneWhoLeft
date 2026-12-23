@@ -20,7 +20,6 @@
 [ext_resource type="Script" path="res://scripts/kit/kit_door.gd" id="18_u3eal"]
 [ext_resource type="Script" path="res://scripts/story/encounter.gd" id="19_h5qcj"]
 [ext_resource type="Script" path="res://scripts/space/dolly_zone.gd" id="20_7itku"]
-[ext_resource type="Script" path="res://scripts/space/loop_trigger.gd" id="21_upjvi"]
 [ext_resource type="Script" path="res://scripts/story/level_exit.gd" id="22_mkxrk"]
 
 [sub_resource type="Environment" id="Environment_7y5t1"]
@@ -47,9 +46,6 @@ size = Vector3(17.8, 2.4, 2.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_76v3k"]
 size = Vector3(1, 2.4, 2.2)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_1diak"]
-size = Vector3(3, 6, 0.3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tfnj1"]
 size = Vector3(2, 2.6, 0.8)
@@ -1144,19 +1140,21 @@ script = ExtResource("12_lj4xw")
 size = Vector3(3.4, 0.4, 34.881878)
 surface = "ceiling"
 
-[node name="Loop" type="Area3D" parent="Down" unique_id=702626239 node_paths=PackedStringArray("target")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -9, -58.4)
-script = ExtResource("21_upjvi")
-target = NodePath("../LoopTarget")
-max_loops = 3
+[node name="Loop" type="Node3D" parent="Down" unique_id=702626239 node_paths=PackedStringArray("target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -8.4, -58.4)
+script = ExtResource("16_m2hao")
+target = NodePath("../LoopBack")
+size = Vector2(3.2, 4.4)
+recursive = true
+max_crossings = 3
 lines = PackedStringArray("The same step, worn in the same place.", "You could go back up and hide. You have tried hiding.", "Keep going. The Wheel is at the far end of this.")
-jolt = 0.15
 
-[node name="Shape" type="CollisionShape3D" parent="Down/Loop" unique_id=1178420837]
-shape = SubResource("BoxShape3D_1diak")
-
-[node name="LoopTarget" type="Marker3D" parent="Down" unique_id=2125923671]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -2.2, -46.4)
+[node name="LoopBack" type="Node3D" parent="Down" unique_id=2125923671 node_paths=PackedStringArray("target")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5, -1.6, -46.4)
+script = ExtResource("16_m2hao")
+target = NodePath("../Loop")
+size = Vector2(3.2, 4.4)
+recursive = true
 
 [node name="Bottom" type="Node3D" parent="." unique_id=785005527]
 

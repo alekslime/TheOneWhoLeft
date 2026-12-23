@@ -203,7 +203,7 @@ func _cellar() -> void:
 	_check("the wallpaper through the crack is seen", not level.gaze.is_on("Dig/Wallpaper"))
 	await _route([Vector3(12, 1, -31), Vector3(6, 1, -33)])
 	await _route([Vector3(2, 1, -37), Vector3(5, 1, -38.5)])
-	var loop: LoopTrigger = level.find_child("Loop", true, false)
+	var loop: Portal = level.find_child("Loop", true, false)
 	await _go(Vector3(5, 1, -76), 30.0)
 	_check("the stairs down loop three times", loop.count == 3, str(loop.count))
 	await _go(Vector3(5, 1, -80), 4.0, func(): return level.leaving)
