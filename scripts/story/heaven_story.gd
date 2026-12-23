@@ -5,6 +5,10 @@ extends Node
 # you. Walking into the rotunda shuts it and wakes the wheel; each ring it loses calls in the
 # next of `calls`. When it is blind the gates open again and everybody it kept is standing on
 # the causeway, the kid in front: walking back to the doorway holds the door, and the game ends.
+#
+# What Heaven does to your eyes: the impossible triangle over the plaza (impossible_triangle.gd),
+# the kid standing in the water where nobody stands, and the causeway that does not end (a pair of
+# portals in the scene).
 
 ## The city: heaven_arena.gd, with `story` on.
 @export var arena: Node3D
@@ -22,10 +26,15 @@ extends Node
 @export var them: GazePoint
 ## Only works once the wheel is blind.
 @export var exit: LevelExit
+@export var triangle: ImpossibleTriangle
+## Where the kid stands in the reflection, with nothing above. Gone when you come near.
+@export var in_the_water := Vector3(1.8, 0.0, 37.5)
 
 enum Stage { PLAZA, GATE, WHEEL, FREE }
 var stage := Stage.PLAZA
 var _calls_left: Array = []
+var _reflection: Ghost
+var _reflection_mat: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -41,9 +50,46 @@ func _ready() -> void:
 		g.visible = false
 	exit.set_deferred("monitoring", false)
 	arena.entered_room.connect(_on_entered_room)
+	if triangle:
+		triangle.arena = arena
+		triangle.build()
+		if not StoryLevel.of(self).has_checkpoint():
+			_look_up.call_deferred()
+	_reflection = Ghost.new()
+	_reflection.name = "InTheWater"
+	_reflection.height = 1.1
+	_reflection.solid = 0.8
+	_reflection.faces_player = false
+	_reflection.position = in_the_water
+	_reflection.rotation.y = PI
+	arena._mirror.add_child(_reflection)        # the city upside down under the water
+	# The floor mirrors what was on screen before anything see-through was drawn, so the figure is
+	# solid (dithered to fade), and dark on the white water. No glow: nothing is there to give it.
+	_reflection_mat = StandardMaterial3D.new()
+	_reflection_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_reflection_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
+	_reflection_mat.albedo_color = Color(0.07, 0.055, 0.05)
+	_reflection._mesh.material_override = _reflection_mat
+	_reflection._light.visible = false
 	var wheel: Node3D = arena.wheel()
 	wheel.ring_broken.connect(_on_ring_broken)
 	wheel.died.connect(_on_died)
+
+
+# You come in looking up, at the triangle, while it still closes.
+func _look_up() -> void:
+	var player := StoryLevel.of(self).player
+	player.pitch = deg_to_rad(13.0)
+	player.head.rotation.x = player.pitch
+
+
+func _process(_delta: float) -> void:
+	if _reflection and _reflection_mat.albedo_color.a > 0.99:
+		var me := StoryLevel.of(self).player.global_position
+		if Vector2(me.x - in_the_water.x, me.z - in_the_water.z).length() < 4.0:
+			var t := create_tween()
+			t.tween_property(_reflection_mat, "albedo_color:a", 0.0, 1.4)
+			t.tween_callback(_reflection.hide)
 
 
 func _open_gate() -> void:
