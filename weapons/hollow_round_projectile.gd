@@ -83,7 +83,7 @@ func _implode() -> void:
 		GameManager.juice.boom(global_position)
 	# Play explosion sound at implosion point
 	var explosion_audio = AudioStreamPlayer3D.new()
-	get_tree().current_scene.add_child(explosion_audio)
+	GameManager.world().add_child(explosion_audio)
 	explosion_audio.global_position = global_position
 	explosion_audio.stream = load("res://assets/audio/weapons/explosion.mp3")
 	explosion_audio.pitch_scale = randf_range(1.4, 1.6)
@@ -100,7 +100,7 @@ func _spawn_implosion_effect() -> void:
 
 	# ── Wave 1 — massive inward suck (dark void particles) ───────────────────
 	var suck = GPUParticles3D.new()
-	get_tree().current_scene.add_child(suck)
+	GameManager.world().add_child(suck)
 	suck.global_position = pos
 	var mat1 = ParticleProcessMaterial.new()
 	mat1.spread = 180.0
@@ -126,7 +126,7 @@ func _spawn_implosion_effect() -> void:
 	# ── Wave 2 — enormous outward explosion (red/black) ──────────────────────
 	await get_tree().create_timer(0.15).timeout
 	var blast = GPUParticles3D.new()
-	get_tree().current_scene.add_child(blast)
+	GameManager.world().add_child(blast)
 	blast.global_position = pos
 	var mat2 = ParticleProcessMaterial.new()
 	mat2.spread = 180.0
@@ -151,7 +151,7 @@ func _spawn_implosion_effect() -> void:
 
 	# ── Wave 3 — dark debris chunks ──────────────────────────────────────────
 	var debris = GPUParticles3D.new()
-	get_tree().current_scene.add_child(debris)
+	GameManager.world().add_child(debris)
 	debris.global_position = pos
 	var mat3 = ParticleProcessMaterial.new()
 	mat3.spread = 180.0

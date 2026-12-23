@@ -14,7 +14,7 @@ var spread := 0.0          # 0 = tight, 1 = fully spread
 var on_enemy := false
 var crit_flash := 0.0      # 0-1, decays quickly
 
-@onready var player = get_tree().current_scene.get_node_or_null("Player")
+@onready var player = get_tree().get_first_node_in_group("player")
 
 func _ready() -> void:
 	# An 80 px box exactly around the middle of the screen, which is where the shots go.

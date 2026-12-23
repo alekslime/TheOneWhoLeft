@@ -170,7 +170,7 @@ func drop_from(origin: Vector3) -> void:
 
 func _spawn_collect_particles() -> void:
 	var particles = GPUParticles3D.new()
-	get_tree().current_scene.add_child(particles)
+	GameManager.world().add_child(particles)
 	particles.global_position = global_position
 
 	var pmat = ParticleProcessMaterial.new()

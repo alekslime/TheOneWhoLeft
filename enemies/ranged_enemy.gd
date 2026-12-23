@@ -348,7 +348,7 @@ func _fire_projectile() -> void:
 		push_warning("CorruptedClergy: projectile_scene not assigned!")
 		return
 	var proj = projectile_scene.instantiate()
-	get_tree().current_scene.add_child(proj)
+	GameManager.world().add_child(proj)
 	proj.global_position = shoot_point.global_position
 	var travel_time = shoot_point.global_position.distance_to(player.global_position) / projectile_speed
 	var predicted_pos = player.global_position + player.velocity * travel_time * 0.4

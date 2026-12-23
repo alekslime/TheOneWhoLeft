@@ -292,7 +292,7 @@ func _eject_shell(muzzle_pos: Vector3, cam: Camera3D) -> void:
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shell.add_child(mi)
-	get_tree().current_scene.add_child(shell)
+	GameManager.world().add_child(shell)
 	var b: Basis = cam.global_transform.basis
 	shell.global_position = muzzle_pos + b.z * 0.35 + b.x * 0.1
 	var vel: Vector3 = b.x * randf_range(1.8, 3.0) + b.y * randf_range(1.5, 2.6) + b.z * randf_range(0.0, 0.8)

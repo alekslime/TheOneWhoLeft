@@ -55,7 +55,7 @@ func _fire() -> void:
 			var forward: Vector3 = -cam.global_transform.basis.z
 			var spawn_pos: Vector3 = fire_point.global_position if fire_point else cam.global_position
 			var projectile = projectile_scene.instantiate()
-			get_tree().current_scene.add_child(projectile)
+			GameManager.world().add_child(projectile)
 			projectile.global_position = spawn_pos
 			projectile.look_at(spawn_pos + forward, Vector3.UP)
 			var player_node = get_tree().get_first_node_in_group("player")

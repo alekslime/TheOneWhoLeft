@@ -357,7 +357,7 @@ func _try_drop_health() -> void:
 		return
 	var pickup = health_pickup_scene.instantiate()
 	pickup.setup(0, global_position)
-	get_tree().current_scene.add_child(pickup)
+	GameManager.world().add_child(pickup)
 
 
 func _spawn_death_particles() -> void:

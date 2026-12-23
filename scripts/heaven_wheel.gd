@@ -841,7 +841,7 @@ func _volley(count: int) -> void:
 	var aim := from.direction_to(player.global_position)
 	for i in count:
 		var shot: Area3D = SHOT.instantiate()
-		get_tree().current_scene.add_child(shot)
+		GameManager.world().add_child(shot)
 		var dir := aim.rotated(Vector3.UP, (i - (count - 1) / 2.0) * 0.16)
 		shot.global_position = from + dir * 2.0
 		shot.initialize(dir, 13.0, SHOT_DAMAGE)

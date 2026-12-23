@@ -140,7 +140,7 @@ func _destroy() -> void:
 
 func _spawn_impact_particles() -> void:
 	var particles = GPUParticles3D.new()
-	get_tree().current_scene.add_child(particles)
+	GameManager.world().add_child(particles)
 	particles.global_position = global_position
 
 	var mat = ParticleProcessMaterial.new()

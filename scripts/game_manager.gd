@@ -65,6 +65,13 @@ func _process(delta: float) -> void:
 	Engine.time_scale = minf(_slowmo, HITSTOP_SCALE if _hitstop_left > 0.0 else 1.0)
 
 
+# Where to put things spawned into the world (projectiles, shells, pickups, effects): the level, or
+# the root for the moment between two scenes, when there is no level.
+func world() -> Node:
+	var tree := get_tree()
+	return tree.current_scene if tree.current_scene else tree.root
+
+
 # Freezes the game for `duration` real seconds. Await the returned signal to act once it is over.
 func hitstop(duration: float) -> Signal:
 	_hitstop_left = maxf(_hitstop_left, duration)
