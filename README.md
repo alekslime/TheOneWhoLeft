@@ -296,6 +296,7 @@ Status:
 Checks:
 
 - `GODOT=/path/to/godot tools/check.sh` compiles every script, loads every scene and fails on any engine error.
+- `GODOT=/path/to/godot tools/tests.sh` plays the story, the House, a death and the space lab with real physics, and fails if any check does (needs a display or `xvfb-run`).
 
 Third-party assets:
 
