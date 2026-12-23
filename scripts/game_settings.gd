@@ -80,6 +80,8 @@ static func apply(key: String, tree: SceneTree) -> void:
 #  - the screen shader skips its sharpen pass (four extra full-screen reads)
 #  - the Breach's bloom stays off
 #  - particle systems emit half as much
+#  - the endless Breach is built lean (arena_builder.gd reads this when it builds)
+# Where the rest of the time goes: docs/design/performance.md.
 const LOW_LIGHT_FADE_BEGIN := 22.0
 const LOW_LIGHT_FADE_LENGTH := 6.0
 

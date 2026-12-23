@@ -67,6 +67,7 @@ const HooksArena := preload("res://scripts/hooks_arena.gd")
 const AbattoirArena := preload("res://scripts/abattoir_arena.gd")
 
 const ArenaNoise := preload("res://scripts/arena_noise.gd")
+const GameSettings := preload("res://scripts/game_settings.gd")
 
 # ── State ────────────────────────────────────────────────────────────────────
 
@@ -93,8 +94,10 @@ var _time: float = 0.0
 var _run = preload("res://scripts/arena_progression.gd").new(self)   # halls, doors, waves held and let go
 var _stage: int:
 	get: return _run.stage
+	set(v): _run.stage = v
 var _gate_open: bool:
 	get: return _run.gate_open
+	set(v): _run.gate_open = v
 var _atmo = preload("res://scripts/arena_atmosphere.gd").new(self)   # sun, sky, fog, grade, skyline
 var _env: Environment:
 	get: return _atmo.env
@@ -106,6 +109,8 @@ var _sun_base: float:
 	get: return _atmo.sun_base
 var _backdrop_mats: Array:
 	get: return _atmo.backdrop_mats
+var _hell: float:                # read by GameSettings' LOW GRAPHICS
+	get: return _atmo.hell_level
 var _cellar: Node3D              # the first hall's dressing, null when cellar_upgrade is off
 var _hooks: Node3D               # the Hall of Hooks' dressing, null when hooks_upgrade is off
 var _abattoir: Node3D            # the Abattoir's dressing, null when abattoir_upgrade is off
@@ -142,6 +147,11 @@ func _process(delta: float) -> void:
 # ── Build ────────────────────────────────────────────────────────────────────
 
 func _build() -> void:
+	# LOW GRAPHICS builds the Breach lean: fewer lights, chains and embers. Read once, at build
+	# time; switching it in the pause menu takes effect the next time the arena is built.
+	GameSettings.load_all()
+	if GameSettings.values.get("low_graphics", false):
+		hell_quality = 0
 	# Wait for the level's physics bodies to be registered before casting rays.
 	await get_tree().physics_frame
 	await get_tree().physics_frame

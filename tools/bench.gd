@@ -114,7 +114,18 @@ func _jump(spawner: Node, k: int) -> void:
 # Switches one suspect off, to see what it costs. Not used by the game.
 func _experiment(scene: Node, e: String) -> void:
 	var all := scene.find_children("*", "", true, false)
+	if e.begins_with("crt:"):       # crt:name=value sets a screen shader parameter (repeatable)
+		var kv := e.substr(4).split("=")
+		for n in all:
+			if n is CanvasItem and n.material is ShaderMaterial and str(n.material.shader.resource_path).ends_with("crt.gdshader"):
+				n.material.set_shader_parameter(kv[0], str_to_var(kv[1]))
+		return
 	match e:
+		"half2d":      # the 2D layer (screen shader, HUD) at half size; the 3D keeps its pixel count
+			var root := get_tree().root
+			var s3 := root.scaling_3d_scale
+			root.content_scale_size = Vector2i(960, 540)
+			root.scaling_3d_scale = minf(s3 * 2.0, 1.0)
 		"nocrt":
 			for n in all:
 				if n is ColorRect and n.material is ShaderMaterial:
