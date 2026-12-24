@@ -45,10 +45,6 @@ After you got out, Hell was rebuilt so that no road leads out of it. The world i
 <td width="50%"><img alt="A huge eye looking through the door of a nursery" src="docs/screenshots/space-eye.jpg" width="100%"><br><sub><b>The nursery,</b> once you are that small.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img alt="A square brick room with a tiny believer at the back left and huge ones on the right" src="docs/screenshots/space-ames.jpg" width="100%"><br><sub><b>A room measured wrong.</b> From the door it is square. Over on the left they shrink to dolls, and they come out of it giants.</sub></td>
-<td width="50%"><img alt="The same room from inside, its walls leaning and the doorway too small" src="docs/screenshots/space-ames-inside.jpg" width="100%"><br><sub>Step in and look back. The doorway is the only thing in it that is the right size.</sub></td>
-</tr>
-<tr>
 <td width="50%"><img alt="An oil painting of a studio in a gilt frame on a gallery wall" src="docs/screenshots/space-painting.jpg" width="100%"><br><sub><b>A painting of a studio.</b> The candles in it are burning. Come close and the paint thins away.</sub></td>
 <td width="50%"><img alt="A painter's studio with an easel and pale guests standing still" src="docs/screenshots/space-studio.jpg" width="100%"><br><sub><b>Step in.</b> Her guests are still sitting for her. The one on the easel is you.</sub></td>
 </tr>
@@ -64,7 +60,7 @@ How it behaves:
 - **Inside and outside disagree.** A cupboard holds a cathedral.
 - **Down is a matter of opinion.** Gravity turns with you, and some fights happen on the ceiling.
 - **Some places only change when you look,** or when you stop looking. One corridor lets you out only if you turn around.
-- **Your eyes are part of the trap.** Rooms built in forced perspective, a painting that is a door, a triangle that only closes from one spot, a causeway that goes on until you have walked it three times.
+- **Your eyes are part of the trap.** A painting that is a door, a triangle that only closes from one spot, a causeway that goes on until you have walked it three times.
 
 How it works: each doorway has its own camera that draws what lies beyond it, and crossing it moves you without a cut. Doorways can be seen through other doorways, up to four deep. It is all written in GDScript, and runs on integrated graphics.
 
