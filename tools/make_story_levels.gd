@@ -1215,7 +1215,7 @@ func _mansion() -> void:
 	var doll := Vector2(1.38, 0.96)          # the front of the dollhouse
 	# Gallery: it has no ends. That is you, down there.
 	var a := _group("Gallery")
-	_room(a, Vector3(0, 0, 0), Vector3(7, 4.6, 32), "plaster", "wood", "ceiling", {"e": [7, 1.6, 2.6]})
+	_room(a, Vector3(0, 0, 0), Vector3(7, 4.6, 32), "plaster", "wood", "ceiling", {"e": [7, 1.6, 2.6], "w": [-1.3, 1.6, 2.2, 0.35]})
 	_block(a, "Runner", Vector3(0, 0.01, 0), Vector3(2.4, 0.04, 32), "carpet", 0, 0, false)
 	for z in [9.5, 3.5, -8.5]:
 		_prop(a, "portrait", Vector3(-3.46, 2.0, z), FACE_E)
@@ -1244,6 +1244,7 @@ func _mansion() -> void:
 			_block(a, "MirrorFrame", Vector3(sx * 3.42, y, -4), Vector3(0.16, 0.16, 2.1), "gold", 0, 0, false)
 	_gaze(a, "Faceless", Vector3(-3.4, 2.0, 3.5), ["A family. They left a space in the middle for you."], 0.6, 4.0)
 	_gaze(a, "Mirror", Vector3(-3.4, 1.9, -4), ["Even the mirrors are only guessing at your face."], 0.9, 4.5)
+	_mansion_studio(a)
 	# The nursery, and the nursery from inside the wardrobe.
 	var b := _group("Nursery")
 	var bc := Vector3(8.82, 0, 7)
@@ -1318,6 +1319,65 @@ func _mansion() -> void:
 
 
 # Behind the ballroom: where the guests leave their coats, and sign the book.
+# A painting in the gallery that is a doorway (space/painting.gd over a portal): her studio, where
+# every guest sat for her before she kept them. The way back hangs in the studio as a painting too.
+func _mansion_studio(a: Node) -> void:
+	var size := Vector2(1.6, 2.2)
+	var sill := 0.35                       # it hangs on the wall: two steps up into it
+	_niche(a, Vector3(-3.9, sill, -1.3), FACE_E, size)
+	var into := _portal(a, "IntoThePainting", Vector3(-3.6, sill, -1.3), FACE_E, size)
+	into.lines = PackedStringArray(["You step into the paint. It is still wet."])
+	_frame(a, Vector3(-3.42, sill, -1.3), FACE_E, size)
+	_lamp(a, Vector3(-3.1, sill + size.y + 0.35, -1.3), Color(1.0, 0.8, 0.55), 1.6, 3.5)
+	_stairs(a, Vector3(-2.7, 0, -1.3), PI * 0.5, 0.8, sill, size.x, "wood")
+	_gaze(a, "PaintingSays", Vector3(-3.4, 1.5, -1.3), ["A painting of a studio. The candles in it are burning."], 0.9, 5.0)
+	var s := _group("Studio")
+	var c := Vector3(600, 0, 0)
+	_room(s, c, Vector3(8, 3.6, 8), "plaster", "wood", "ceiling", {"e": [0, size.x, size.y, sill]})
+	_niche(s, c + Vector3(4.4, sill, 0), FACE_W, size)
+	var back := _portal(s, "OutOfThePainting", c + Vector3(4.1, sill, 0), FACE_W, size)
+	_frame(s, c + Vector3(3.92, sill, 0), FACE_W, size)
+	_lamp(s, c + Vector3(3.6, sill + size.y + 0.35, 0), Color(1.0, 0.8, 0.55), 1.2, 3.0)
+	_stairs(s, c + Vector3(3.2, 0, 0), -PI * 0.5, 0.8, sill, size.x, "wood")
+	_pair(into, back)
+	for p in [into, back]:
+		p.render_distance = 14.0
+		var paint := Painting.new()
+		paint.size = size
+		paint.transform = p.transform
+		_own(p.get_parent(), paint, p.name + "Paint")
+	for x in [-2.4, 0.0, 2.4]:
+		_prop(s, "portrait", c + Vector3(x, 2.1, -3.96), N)
+		_prop(s, "portrait", c + Vector3(-3.96, 2.1, x), FACE_E)
+	_prop(s, "table", c + Vector3(0.5, 0, 1.6))
+	_prop(s, "candle", c + Vector3(0.2, 0.86, 1.6), 0, {"light_energy": 1.6, "light_range": 6.0})
+	_prop(s, "candle", c + Vector3(0.9, 0.86, 1.4), 0, {"light_energy": 1.2, "light_range": 5.0})
+	_prop(s, "chair", c + Vector3(-2.0, 0, -0.4), FACE_E)
+	_prop(s, "sitter", c + Vector3(-2.0, 0, -0.4), FACE_E)
+	# The easel, and on it the one she has not finished.
+	for sx in [-0.35, 0.35]:
+		_block(s, "EaselLeg", c + Vector3(0.6, 0.85, -0.6 + sx), Vector3(0.06, 1.7, 0.06), "wood", 0, 0, false).rotation.z = 0.12
+	_block(s, "Canvas", c + Vector3(0.52, 1.35, -0.6), Vector3(0.04, 1.0, 0.8), "paper", 0, 0, false).rotation.z = 0.12
+	_gaze(s, "Unfinished", c + Vector3(0.52, 1.35, -0.6), ["This one is you. She began it nine years ago.", "The face is still empty."], 0.6, 3.5)
+	for i in 3:
+		var ghost := Ghost.new()
+		_own(s, ghost, "Sitting%d" % i)
+		ghost.height = 1.55 + 0.08 * i
+		ghost.solid = 0.4
+		ghost.position = c + Vector3(-1.6 + i * 1.6, 0, -3.0)
+	_gaze(s, "Posed", c + Vector3(0, 1.4, -3.0), ["Her guests. They are still sitting for her.", "They are not allowed to move."], 1.2, 5.0)
+	_lamp(s, c + Vector3(0, 3.0, 0), Color(1.0, 0.75, 0.5), 2.0, 9.0)
+
+
+# A gilt frame on a wall around a doorway `size` big. `at`: middle of the sill on the wall's face.
+func _frame(g: Node, at: Vector3, yaw: float, size: Vector2) -> void:
+	var b := Basis(Vector3.UP, yaw)
+	for sx in [-1, 1]:
+		_block(g, "Frame", at + b * Vector3(sx * (size.x * 0.5 + 0.09), size.y * 0.5, 0), Vector3(0.18, size.y + 0.36, 0.14), "gold", 0, 0, false).rotation.y = yaw
+	_block(g, "Frame", at + b * Vector3(0, size.y + 0.09, 0), Vector3(size.x + 0.36, 0.18, 0.14), "gold", 0, 0, false).rotation.y = yaw
+	_block(g, "Frame", at + b * Vector3(0, 0.02, 0), Vector3(size.x + 0.36, 0.04, 0.14), "gold", 0, 0, false).rotation.y = yaw
+
+
 func _mansion_vestibule(c: Node) -> void:
 	var v := _group("Vestibule")
 	v.position = c.position
