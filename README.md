@@ -138,8 +138,12 @@ How it works: each doorway has its own camera that draws what lies beyond it, an
 </tr>
 </table>
 
-<img alt="A marble causeway between columns running out into white haze, a small figure far down it" src="docs/screenshots/heaven-causeway.jpg" width="100%">
-<sub><b>The causeway.</b> Everybody it kept is waiting at the end of it. It goes on, and on, until the third time.</sub>
+<table>
+<tr>
+<td width="50%"><img alt="The reflection of a child in the still water, with nobody standing above it" src="docs/screenshots/heaven-water.jpg" width="100%"><br><sub><b>In the water.</b> A kid, upside down. Look up: there is nobody there.</sub></td>
+<td width="50%"><img alt="A marble causeway between columns running out into white haze, a small figure far down it" src="docs/screenshots/heaven-causeway.jpg" width="100%"><br><sub><b>The causeway.</b> Everybody it kept is waiting at the end. It goes on, and on, until the third time.</sub></td>
+</tr>
+</table>
 
 ---
 
@@ -320,7 +324,7 @@ Building:
 Third-party assets:
 
 - Each asset folder has a `CREDITS.txt` with sources and licenses.
-- Not cleared for a public release yet: three weapon models (the revolver, AR-15 and M32) are under the Sketchfab Standard license, and the revolver is fan art of a model from *Team Fortress 2*. They need replacing, or permission, before the game is distributed. See `assets/gun/CREDITS.txt`.
+- The game is shared privately, with friends. Three weapon models (the revolver, AR-15 and M32) are under the Sketchfab Standard license, and the revolver is fan art of a model from *Team Fortress 2*, so they would need replacing before any public release. See `assets/gun/CREDITS.txt`.
 
 ---
 
