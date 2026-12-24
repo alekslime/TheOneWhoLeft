@@ -44,6 +44,18 @@ After you got out, Hell was rebuilt so that no road leads out of it. The world i
 <td width="50%"><img alt="A ballroom with a ghost in it, seen inside a doll house" src="docs/screenshots/space-dollhouse.jpg" width="100%"><br><sub><b>The dollhouse.</b> The ballroom inside it is real, and so is whoever is standing there. Get small enough and you can walk in.</sub></td>
 <td width="50%"><img alt="A huge eye looking through the door of a nursery" src="docs/screenshots/space-eye.jpg" width="100%"><br><sub><b>The nursery,</b> once you are that small.</sub></td>
 </tr>
+<tr>
+<td width="50%"><img alt="A square brick room with a tiny believer at the back left and huge ones on the right" src="docs/screenshots/space-ames.jpg" width="100%"><br><sub><b>A room measured wrong.</b> From the door it is square. Over on the left they shrink to dolls, and they come out of it giants.</sub></td>
+<td width="50%"><img alt="The same room from inside, its walls leaning and the doorway too small" src="docs/screenshots/space-ames-inside.jpg" width="100%"><br><sub>Step in and look back. The doorway is the only thing in it that is the right size.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img alt="An oil painting of a studio in a gilt frame on a gallery wall" src="docs/screenshots/space-painting.jpg" width="100%"><br><sub><b>A painting of a studio.</b> The candles in it are burning. Come close and the paint thins away.</sub></td>
+<td width="50%"><img alt="A painter's studio with an easel and pale guests standing still" src="docs/screenshots/space-studio.jpg" width="100%"><br><sub><b>Step in.</b> Her guests are still sitting for her. The one on the easel is you.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img alt="A brick stairwell going down out of sight" src="docs/screenshots/space-stairs.jpg" width="100%"><br><sub><b>The stairs.</b> They go down, and down, and are the same stairs every time.</sub></td>
+<td width="50%"><img alt="An impossible triangle hanging over a marble city" src="docs/screenshots/heaven-triangle.jpg" width="100%"><br><sub><b>Over Heaven.</b> It closes from exactly where you come in. Take a step and it comes apart.</sub></td>
+</tr>
 </table>
 
 How it behaves:
@@ -52,6 +64,7 @@ How it behaves:
 - **Inside and outside disagree.** A cupboard holds a cathedral.
 - **Down is a matter of opinion.** Gravity turns with you, and some fights happen on the ceiling.
 - **Some places only change when you look,** or when you stop looking. One corridor lets you out only if you turn around.
+- **Your eyes are part of the trap.** Rooms built in forced perspective, a painting that is a door, a triangle that only closes from one spot, a causeway that goes on until you have walked it three times.
 
 How it works: each doorway has its own camera that draws what lies beyond it, and crossing it moves you without a cut. Doorways can be seen through other doorways, up to four deep. It is all written in GDScript, and runs on integrated graphics.
 
@@ -111,10 +124,8 @@ How it works: each doorway has its own camera that draws what lies beyond it, an
 
 ### Heaven
 
-<img alt="A wheel of eyes hanging in a tall marble hall with eyes on its walls" src="docs/screenshots/story-wheel.jpg" width="100%">
-<sub><b>The Wheel.</b> From the outside, this is a guard post with room for one.</sub>
-
 <img alt="Dark figures in front of a huge sun in a white marble plaza" src="docs/screenshots/heaven-plaza.jpg" width="100%">
+<sub><b>Heaven.</b> A city of marble on still water, and the faithful waiting in it.</sub>
 
 <table>
 <tr>
@@ -127,11 +138,15 @@ How it works: each doorway has its own camera that draws what lies beyond it, an
 </tr>
 </table>
 
+<img alt="A marble causeway between columns running out into white haze, a small figure far down it" src="docs/screenshots/heaven-causeway.jpg" width="100%">
+<sub><b>The causeway.</b> Everybody it kept is waiting at the end of it. It goes on, and on, until the third time.</sub>
+
 ---
 
 ## How to play
 
 - **Story** starts in the House and goes down through Hell, the Guest House and the Stairway to Heaven. **CHAPTERS** on the title screen jumps to any part of it.
+- The story saves at every checkpoint. **CONTINUE** on the title screen picks up where you died or quit.
 - **ENDLESS** is the arenas: wave after wave, in Hell or in Heaven.
 - **LOW GRAPHICS** in the pause menu helps on slower machines.
 
@@ -296,7 +311,11 @@ Status:
 Checks:
 
 - `GODOT=/path/to/godot tools/check.sh` compiles every script, loads every scene and fails on any engine error.
-- `GODOT=/path/to/godot tools/tests.sh` plays the story, the House, a death and the space lab with real physics, and fails if any check does (needs a display or `xvfb-run`).
+- `GODOT=/path/to/godot tools/tests.sh` plays the story, the House, a death, saving and the space lab with real physics, and fails if any check does (needs a display or `xvfb-run`).
+
+Building:
+
+- `godot --headless --path . --export-release "Windows Desktop" build/windows/TheOneWhoLeft.exe` makes a single Windows executable (the `Linux` preset works the same way). It needs Godot's export templates installed.
 
 Third-party assets:
 
