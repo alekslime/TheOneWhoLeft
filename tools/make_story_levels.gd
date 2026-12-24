@@ -76,7 +76,7 @@ func _cellar() -> void:
 
 	# The table laid for three.
 	var c := _group("Table")
-	_room(c, Vector3(5, 0, -32.6), Vector3(12, 3.6, 14), "brick", "slabs", "ceiling", {"s": [0, 2.4, 2.8], "n": [0, 3.0, 3.0], "e": [1.6, 2.0, 2.4], "w": [2.6, 2.4, 3.0]}, 0.6, 0.4)
+	_room(c, Vector3(5, 0, -32.6), Vector3(12, 3.6, 14), "brick", "slabs", "ceiling", {"s": [0, 2.4, 2.8], "n": [0, 3.0, 3.0], "e": [1.6, 2.0, 2.4]}, 0.6, 0.4)
 	_prop(c, "table", Vector3(5, 0, -32))
 	for p in [[Vector3(3.2, 0, -32), FACE_E], [Vector3(6.8, 0, -32), FACE_W], [Vector3(5, 0, -33.3), N]]:
 		_prop(c, "chair", p[0], p[1])
@@ -93,7 +93,6 @@ func _cellar() -> void:
 		Vector3(5, 1.5, -29.2), Vector3(11, 3, 1.5), [to_table], [down], 1)
 
 	_cellar_dig()
-	_cellar_measured(c)
 
 	# Down. Three times past the same lamp before the dark lets you through.
 	var d := _group("Down")
@@ -128,36 +127,6 @@ func _cellar() -> void:
 	_prop(e, "figure", Vector3(3.2, by + 3.4, bz - 6.5), 0.3, {"length": 0.6})
 	_lamp(e, Vector3(5, by + 2.6, bz - 7.2), Color(1.0, 0.25, 0.15), 2.5, 8.0)
 	_exit(e, Vector3(5, by + 1.3, bz - 9.4), Vector3(2, 2.6, 0.8), "cellar", ["The believers get one promise: bring him back, and you can go.", "It is a lie. They will still shoot."])
-
-
-# Off the table room, through the west wall: a room that is square only from its doorway (an Ames
-# room, space/ames_room.gd). Its far left corner is twice as far and twice as tall, and a ScaleZone
-# makes whoever walks there smaller still: from the door the believers shrink to dolls over there and
-# come out of it giants.
-func _cellar_measured(c: Node) -> void:
-	_niche(c, Vector3(-1.4, 0, -30), FACE_E, Vector2(2.4, 3.0))
-	var here := _portal(c, "MeasuredDoor", Vector3(-1.1, 0, -30), FACE_E, Vector2(2.4, 3.0))
-	_gaze(c, "Measured", Vector3(-1.2, 1.6, -30), ["A square room. Look at it again."], 0.9, 6.0)
-	var g := _group("Measured")
-	var at := Vector3(-200, 0, -30)
-	var room := AmesRoom.new()
-	room.position = at
-	_own(g, room, "AmesRoom")
-	var there := _portal(g, "Doorway", at, FACE_N, Vector2(2.4, 3.0))
-	_pair(here, there)
-	for s in [-1, 1]:
-		_block(g, "Jamb", at + Vector3(s * 1.45, 1.7, -0.15), Vector3(0.5, 3.4, 0.5), "dark_brick")
-	_block(g, "Lintel", at + Vector3(0, 3.2, -0.15), Vector3(3.4, 0.4, 0.5), "dark_brick")
-	_block(g, "Sill", at + Vector3(0, -0.09, -0.35), Vector3(2.4, 0.2, 0.7), "slabs")
-	for p in [[Vector3(0, 3.2, -5), 3.0, 14.0], [Vector3(-3.5, 3.2, -8), 3.5, 18.0], [Vector3(3.5, 3.2, -8), 2.0, 9.0]]:
-		_lamp(g, at + room.to_real(p[0]), Color(1.0, 0.6, 0.35), p[1], p[2])
-	var zone := _area(ScaleZone.new(), g, "ScaleZone", at + Vector3(-2.5, 2.0, -10.5), Vector3(16, 10, 21))
-	zone.monitorable = false
-	var spots := []
-	for p in [Vector3(-3.8, 0, -8.8), Vector3(3.8, 0, -8.8), Vector3(-3.4, 0, -4.5), Vector3(2.6, 0, -5.5)]:
-		spots.append(at + room.to_real(p))
-	var f := _fight(g, "Measurers", ["believer", "fast", "believer", "believer", "frenzied"], spots, at + Vector3(0, 1.5, -1.8), Vector3(2.8, 3, 1.0), [], [], 2)
-	f.lines = PackedStringArray(["They measured this room for you. They measured it wrong."])
 
 
 # Off the table room: the tunnel they were digging toward his house. However far you walk, the end
