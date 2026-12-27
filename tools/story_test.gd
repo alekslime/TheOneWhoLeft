@@ -6,7 +6,7 @@ extends Node
 # checkpoint.
 # Prints PASS/FAIL per check and "RESULT n failed".
 
-const ALL := ["cellar", "hooks", "corridor", "rooms", "abattoir", "mansion", "breach", "stairway", "plaza"]
+const ALL := ["cellar", "hooks", "corridor", "rooms", "abattoir", "mansion", "breach", "blind_spot", "stairway", "plaza"]
 
 var level: StoryLevel
 var player: CharacterBody3D
@@ -483,6 +483,82 @@ func _breach() -> void:
 	await _won("Warden", 30.0)
 	await _route([Vector3(0, 1, -10)])
 	await _go(Vector3(0, 1, -27), 5.0, func(): return level.leaving)
+
+
+func _blink() -> void:
+	while not player.blink.can_blink():
+		await _frames(5)
+	player.blink.close_eyes()
+	await _frames(30)
+	player.blink.open_eyes()
+	await _frames(6)
+
+
+func _blind_spot() -> void:
+	var gap: AfterBlock = level.find_child("After*", true, false)
+	await _route([Vector3(0, 1, -4)])
+	_check("there is no floor while you look", not AfterImage.there())
+	await _go(Vector3(0, 1, -9), 3.0, func(): return player.global_position.y < -3.0)
+	await _frames(90)
+	_check("falling brings you back to the edge", player.global_position.y > 0.0 and player.global_position.z > -7.0, str(player.global_position))
+	await _route([Vector3(0, 1, -5)])
+	await _blink()
+	_check("the afterimage has a floor", AfterImage.there() and gap != null)
+	await _route([Vector3(0, 1, -20)])
+	_check("across on it", player.global_position.z < -17.5 and player.global_position.y > 0.0, str(player.global_position))
+	var nm: HiddenName = level.find_child("HiddenName", true, false)
+	await _route([Vector3(-2, 1, -25), Vector3(3, 1, -25.6)])
+	await _stare(nm.global_position, 0.5)
+	_check("no name while you have not blinked", not nm.found)
+	await _blink()
+	await _stare(nm.global_position, 1.6)
+	_check("the name is found in the afterimage", nm.found)
+	await _route([Vector3(-2, 1, -25), Vector3(-3.5, 1, -22)])
+	await _blink()
+	await _route([Vector3(-13.4, 1, -22)])
+	await _blink()
+	await _route([Vector3(-13.4, 1, -30)])
+	_check("over to the doors", player.global_position.z < -28.0, str(player.global_position))
+	var c := Vector3(-13.4, 1, -40)
+	var logic: FollowHim = level.find_child("FollowHim", true, false)
+	await _route([c + Vector3(0, 0, 4)])
+	await _go(c + Vector3(-10.5, 0, 0), 5.0, func(): return player.global_position.z > -34.0)
+	_check("a wrong door comes back", logic.step == 0 and player.global_position.x < 0.0, str(player.global_position))
+	for i in 3:
+		await _route([c + Vector3(0, 0, 3)])
+		var door: LoopTrigger = logic.doors[logic.order[i]]
+		var inside := Vector3(door.global_position.x, 1, door.global_position.z)
+		if absf(inside.x - c.x) > 1.0:
+			await _route([Vector3(c.x, 1, c.z)])
+		await _go(inside + (inside - c).normalized() * 1.5, 5.0, func(): return logic.step > i)
+		await _frames(10)
+	_check("the third right door leads on", player.global_position.x > 40.0, str(player.global_position))
+	var h := Vector3(60, 1, -60)
+	killing = false
+	await _route([h + Vector3(0, 0, 7)])
+	var first: Encounter = level.find_child("Missed", true, false)
+	for i in 40:
+		await _frames(10)
+		if not first.alive.is_empty():
+			break
+	await _frames(10)
+	var foe: Node3D = first.alive[0]
+	var mesh: MeshInstance3D = foe.get_node("Model").find_children("*", "MeshInstance3D", true, false)[0]
+	_check("its guards are not seen", mesh.layers == AfterImage.BIT, str(mesh.layers))
+	killing = true
+	await _won("Missed")
+	await _won("MissedMore", 30.0)
+	await _route([h + Vector3(4, 0, -8), h + Vector3(0, 0, -11), h + Vector3(0, 0, -19)])
+	var years: UnseenSwap = level.find_child("Years", true, false)
+	for i in 4:
+		await _blink()
+		_check("blink %d is year %d of the room" % [i + 1, i + 1], years.state == i + 1, str(years.state))
+	await _route([h + Vector3(0, 0, -21), h + Vector3(0, 0, -27), h + Vector3(0, 0, -39)])
+	var eye: BlindDoor = level.find_child("Eye", true, false)
+	await _go(h + Vector3(0, 0, -46), 2.0, func(): return level.leaving)
+	_check("the eye is shut", not level.leaving and eye.open < 0.1, str(eye.open))
+	await _blink()
+	await _go(h + Vector3(0, 0, -50), 4.0, func(): return level.leaving)
 
 
 func _stairway() -> void:

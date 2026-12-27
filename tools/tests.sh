@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
 TIMEOUT="${TEST_TIMEOUT:-600}"   # seconds per test (per level for story_test)
 TESTS=("$@")
-[ ${#TESTS[@]} -eq 0 ] && TESTS=(house_test death_test save_test body_test space_test story_test)
+[ ${#TESTS[@]} -eq 0 ] && TESTS=(house_test death_test save_test body_test space_test combat_test story_test)
 
 RUN=("$GODOT")
 if [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
@@ -18,7 +18,7 @@ OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 
 # story_test runs one level per process: each starts clean, and a failure names its level.
-STORY_LEVELS=(cellar hooks corridor rooms abattoir mansion breach stairway plaza)
+STORY_LEVELS=(cellar hooks corridor rooms abattoir mansion breach blind_spot stairway plaza)
 RUNS=()
 for t in "${TESTS[@]}"; do
 	if [ "$t" = story_test ]; then

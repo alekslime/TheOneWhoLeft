@@ -5,6 +5,7 @@ extends Node
 # which way is up for the camera, for places walked upside down or on a wall. `clean` hides the HUD, for
 # pictures to show, and `fight` lets every encounter in the level begin. `view=mansion:0,1.7,8:0,1.6,-12` adds a spot of your own (camera, looking at).
 # `pace=dread` or `pace=fight` shows the level as it looks exploring, or in a fight (story/pace.gd).
+# `blink` shows what is only there in the afterimage (space/after_image.gd).
 # `set=Guests:state:3` sets a property on the first node of that name first (an UnseenSwap's version, say).
 
 const VIEWS := {        # [camera, looking at]
@@ -30,6 +31,8 @@ const VIEWS := {        # [camera, looking at]
 	"breach": [[Vector3(0, 1.8, 28), Vector3(0, 4, 0)], [Vector3(-6, 1.8, 26), Vector3(-14, 6, 22)], [Vector3(16, 1.8, 20), Vector3(16, 1.6, 12)],
 		[Vector3(300, 1.7, 6), Vector3(300, 8, -4)], [Vector3(303, 3, 0), Vector3(300, 19.5, 0)], [Vector3(-20, 1.8, 6), Vector3(-20, 6, -16)],
 		[Vector3(-20, 8.7, -13.5), Vector3(-20, 7.5, -20)], [Vector3(-20, 8.7, -13.5), Vector3(-20, 7.5, 0)], [Vector3(0, 1.8, -12), Vector3(0, 2, -26)]],
+	"blind_spot": [[Vector3(0, 1.7, 3), Vector3(0, 0.4, -22)], [Vector3(-1, 1.7, -19), Vector3(-13.4, 0.5, -24)], [Vector3(-13.4, 1.7, -34.5), Vector3(-13.4, 1.4, -46)],
+		[Vector3(60, 1.7, -49), Vector3(59, 1.6, -72)], [Vector3(60, 1.7, -77.6), Vector3(60, 1.2, -84)], [Vector3(60, 1.8, -90), Vector3(60, 1.6, -106)], [Vector3(3.4, 1.6, -26), Vector3(2.8, 1.7, -23)]],
 	"stairway": [[Vector3(0, 1.7, 15), Vector3(0, 2, 4)], [Vector3(0, 1.6, 5), Vector3(1, 12, -2)], [Vector3(4, 13.8, 2.5), Vector3(0, 6.6, 0)], [Vector3(5.2, 31.7, 4), Vector3(5.2, 31.4, -5)]],
 	"plaza": [[Vector3(0, 1.8, 44), Vector3(0, 4, 0)], [Vector3(0, 1.8, 20), Vector3(0, 12, 58)], [Vector3(0, 1.8, 76), Vector3(0, 10, 112)],
 		[Vector3(0, 1.8, 92), Vector3(0, 18, 112)], [Vector3(0, 1.8, 86), Vector3(0, 1.2, 76)]],
@@ -70,6 +73,9 @@ func _ready() -> void:
 		level.player.set_calm(true)
 		level.ui.hush()
 		level.ui.visible = false
+		if "blink" in OS.get_cmdline_user_args():
+			level.player.blink.process_mode = Node.PROCESS_MODE_DISABLED
+			Blink.after = 0.95
 		if clean:
 			for hud in get_tree().get_nodes_in_group("hud"):
 				hud.hide()

@@ -10,7 +10,7 @@ func _ready() -> void:
 			out = a.substr(4)
 	DirAccess.make_dir_recursive_absolute(out)
 	var failed := 0
-	for id in ["cellar", "hooks", "corridor", "rooms", "abattoir", "mansion", "breach", "stairway", "plaza"]:
+	for id in ["cellar", "hooks", "corridor", "rooms", "abattoir", "mansion", "breach", "blind_spot", "stairway", "plaza"]:
 		var level: StoryLevel = load("res://scenes/story/%s.tscn" % id).instantiate()
 		add_child(level)
 		level.ui.hide()

@@ -117,6 +117,8 @@ static func _load_best() -> void:
 
 
 static func _save_best() -> void:
+	if preload("res://scripts/story/story_save.gd").from_tools():     # a test died, not the player
+		return
 	var cfg: ConfigFile = ConfigFile.new()
 	cfg.set_value("best", "score", best_score)
 	var err: Error = cfg.save(SAVE_PATH)
