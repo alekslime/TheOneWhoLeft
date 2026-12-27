@@ -25,6 +25,7 @@
 [ext_resource type="Script" path="res://scripts/space/only_unseen.gd" id="23_5jwdf"]
 [ext_resource type="Script" path="res://scripts/story/story_trigger.gd" id="24_afuo2"]
 [ext_resource type="Script" path="res://scripts/story/level_exit.gd" id="25_vv6v0"]
+[ext_resource type="Script" path="res://scripts/story/hidden_name.gd" id="new_hidden_name"]
 
 [sub_resource type="Shader" id="Shader_8jkah"]
 code = "
@@ -1145,3 +1146,8 @@ after = NodePath("../../Breach/Warden")
 
 [node name="Shape" type="CollisionShape3D" parent="Beam/Exit" unique_id=1175264280]
 shape = SubResource("BoxShape3D_ic704")
+
+[node name="HiddenName" type="Node3D" parent="."]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 9, 1.8, 31.8)
+script = ExtResource("new_hidden_name")
+who = "CORPORAL WREN"

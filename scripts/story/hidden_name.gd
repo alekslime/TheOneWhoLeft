@@ -40,9 +40,9 @@ func _ready() -> void:
 
 func _text(c: Color) -> Label3D:
 	var l := Label3D.new()
-	l.text = who
+	l.text = " ".join(Array(who.split(" ")).map(preload("res://menus/menu_kit.gd").ink))
 	l.font = SCRAWL
-	l.font_size = 160
+	l.font_size = 180
 	l.pixel_size = 0.0032
 	l.outline_size = 0
 	l.shaded = false

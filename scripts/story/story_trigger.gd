@@ -6,7 +6,7 @@ extends Area3D
 signal entered
 
 @export var lines: PackedStringArray = []
-## Shown small at the top instead of spoken: a key and what it does.
+## Shown small at the top instead of spoken: a key and what it does. {blink} is the key it is on.
 @export var note := ""
 @export var god := false
 @export var once := true
@@ -21,6 +21,8 @@ var _used := false
 func _ready() -> void:
 	monitorable = false
 	body_entered.connect(_on_enter)
+	if after:                            # won while you stand here
+		after.cleared.connect(func(): get_overlapping_bodies().map(_on_enter))
 
 
 func _on_enter(body: Node3D) -> void:
@@ -36,7 +38,7 @@ func _on_enter(body: Node3D) -> void:
 	if level:
 		level.say(lines, god)
 		if note != "":
-			level.ui.note(note, 6.0)
+			level.ui.note(preload("res://menus/menu_kit.gd").keys(note), 6.0)
 
 
 # For checkpoints (story_level.gd).

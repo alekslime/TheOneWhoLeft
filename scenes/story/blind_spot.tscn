@@ -169,7 +169,7 @@ reach = 5.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -3.6)
 script = ExtResource("14_e28rq")
 lines = PackedStringArray("Nothing. Now shut your eyes, and look at what is left.")
-note = "HOLD  Q     SHUT YOUR EYES"
+note = "HOLD  {blink}     SHUT YOUR EYES"
 
 [node name="Shape" type="CollisionShape3D" parent="FirstDark/ShutThem" unique_id=2091545072]
 shape = SubResource("BoxShape3D_tbf1k")

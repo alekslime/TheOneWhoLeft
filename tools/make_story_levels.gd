@@ -1610,7 +1610,7 @@ func _blind_spot() -> void:
 	_lamp(a, Vector3(0, 4.5, -3), cold, 1.6, 12.0)
 	_gaze(a, "Slumped", Vector3(-4.1, 0.6, 2.6), ["He was on the wall that night. It blinked, and he was here. Nobody came to look for him."], 0.7, 5.0)
 	var q := _say(a, "ShutThem", Vector3(0, 1.5, -3.6), Vector3(10, 3, 1.5), ["Nothing. Now shut your eyes, and look at what is left."])
-	q.note = "HOLD  Q     SHUT YOUR EYES"
+	q.note = "HOLD  {blink}     SHUT YOUR EYES"
 	for i in 5:
 		_after(a, Vector3(0, -0.15, -7.15 - 2.3 * i), Vector3(2.6, 0.3, 2.2))
 	_block(a, "Landing", Vector3(0, -0.5, -22), Vector3(10, 1, 9), "marble")
