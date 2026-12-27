@@ -31,6 +31,7 @@ var _level: StoryLevel
 var _ignored := 0.0
 var _spots: Array = []
 var _fights: Array = []
+var _warned := false
 var _busy := false                        # between rounds
 
 
@@ -46,8 +47,36 @@ func start() -> void:
 	if state != State.WAITING:
 		return
 	state = State.HAUNT
+	add_to_group("boss")
 	add_to_group("fight")              # full speed and red light for the whole scene (story/pace.gd)
+	MusicManager.at_least(0.45, self)
+	_level.player.blink.shut_eyes.connect(_on_blink)
 	_next_round()
+
+
+func boss_title() -> String:
+	return "THE HOSTESS"
+
+
+# Every round is one share of it, the last one included.
+func boss_left() -> float:
+	var need := look_needed if state != State.LAST else look_needed * 1.8
+	var now := 0.0 if _busy else clampf(looked / need, 0.0, 1.0)
+	return 1.0 - (round_no + now) / float(_fights.size() + 1)
+
+
+func boss_marks() -> Array:
+	return range(1, _fights.size() + 1).map(func(i): return i / float(_fights.size() + 1))
+
+
+# She has waited nine years for you to look away.
+func _on_blink() -> void:
+	if state != State.HAUNT or _busy:
+		return
+	_ignored = patience + 1.0
+	if not _warned:
+		_warned = true
+		_level.say(["Do not shut your eyes. She moves when you do."])
 
 
 func _next_round() -> void:
@@ -60,6 +89,8 @@ func _next_round() -> void:
 
 # How directly the player looks at her, and nothing in the way.
 func seen() -> bool:
+	if Blink.shut:
+		return false
 	var cam: Camera3D = _level.player.camera
 	var at := ghost.global_position + Vector3.UP * ghost.height * 0.75
 	var to := at - cam.global_position
@@ -104,7 +135,7 @@ func _rush(delta: float) -> void:
 	to.y = 0.0
 	ghost.global_position += to.normalized() * 8.5 * delta
 	if to.length() < 1.3:
-		_level.player.take_damage(damage)
+		_level.player.take_damage(damage, ghost.global_position, true)
 		_level.player.shake(0.3)
 		state = State.HAUNT
 		_ignored = 0.0
@@ -127,6 +158,7 @@ func _round_won() -> void:
 	while _fights.any(func(f): return not f.done):
 		await get_tree().create_timer(0.3, false).timeout
 	state = State.LAST
+	MusicManager.at_least(0.9, self)
 	ghost.global_position = global_position
 	_level.say(last_lines)
 	_next_round()
@@ -143,6 +175,8 @@ func _move() -> void:
 func _let_go() -> void:
 	state = State.GONE
 	remove_from_group("fight")
+	remove_from_group("boss")
+	MusicManager.release(self)
 	await ghost.fade(0.0, 4.0).finished
 	_level.say(after_lines)
 	for d in reward:

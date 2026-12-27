@@ -6,7 +6,7 @@ extends Node
 const DIR := "res://scenes/story/"
 const NEXT := {
 	"cellar": "hooks", "hooks": "corridor", "corridor": "rooms", "rooms": "abattoir", "abattoir": "mansion",
-	"mansion": "breach", "breach": "stairway", "stairway": "plaza",
+	"mansion": "breach", "breach": "blind_spot", "blind_spot": "stairway", "stairway": "plaza",
 }
 const TRIM := true            # rooms get skirting, cornices, door frames (KitTrim); false = bare boxes
 const N := 0.0               # yaw of something facing +Z, -Z, +X, -X
@@ -1478,7 +1478,7 @@ func _breach() -> void:
 	l.name = "BeamLight"
 	for i in 5:
 		_block(beam, "Stair%d" % i, Vector3(0, 0.3 + i * 0.2, -0.6 - i * 0.5), Vector3(3.4, 0.2, 0.5), "marble", 0, 0, false)
-	var ex := _exit(beam, Vector3(0, 1.5, -1.0), Vector3(3.6, 3, 2.5), "breach", ["Nine years he was punished for you. It is over now.", "Hell has no warden. Up there is the thing that built it."])
+	var ex := _exit(beam, Vector3(0, 1.5, -1.0), Vector3(3.6, 3, 2.5), "breach", ["Nine years he was punished for you. It is over now.", "Hell has no warden. Between here and the way up is the place the Wheel missed."])
 	ex.after = boss
 
 
@@ -1593,6 +1593,224 @@ func _breach_stairs(g: Node) -> PowerSwitch:
 		[Vector3(-8, 0, -14), Vector3(6, 0, -20), Vector3(-14, 0, 6), Vector3(10, 0, 0)], Vector3.ZERO, Vector3.ZERO, [], [], 1)
 	fight.lines = PackedStringArray(["They saw you up there."])
 	return _switch(s, "StairSwitch", Transform3D(Basis(), Vector3(-20, 8.3, -23.98)), fight)
+
+
+# What the Wheel missed the one time it blinked: scraps of Hell adrift in the dark. Its floors, its
+# guards and the man who ran through it are only there in the afterimage (scripts/space/after_image.gd).
+func _blind_spot() -> void:
+	_level("THE BLIND SPOT", ["The Wheel blinked once. This is what it did not see.", "No eyes on the walls. The first time in nine years."], -1,
+		Vector3(0, 1, 3.5), Color(0.42, 0.5, 0.62), 0.75, Color(0.006, 0.008, 0.014), 0.012)
+	var cold := Color(0.55, 0.72, 1.0)
+	var a := _group("FirstDark")
+	_block(a, "Yard", Vector3(0, -0.5, 0), Vector3(10, 1, 12), "slabs", 0.4)
+	_block(a, "YardWall", Vector3(-4.6, 1.6, 1.5), Vector3(0.5, 3.2, 7), "dark_brick", 0.6, 0.4)
+	_block(a, "YardWall2", Vector3(1.4, 1.2, 5.8), Vector3(7, 2.4, 0.5), "dark_brick", 0.6, 0.4)
+	_prop(a, "brazier", Vector3(3.6, 0, 3.2), 0, {"light_energy": 2.6, "light_range": 9.0})
+	_prop(a, "slumped", Vector3(-4.2, 0, 2.6), FACE_E)
+	_lamp(a, Vector3(0, 4.5, -3), cold, 1.6, 12.0)
+	_gaze(a, "Slumped", Vector3(-4.1, 0.6, 2.6), ["He was on the wall that night. It blinked, and he was here. Nobody came to look for him."], 0.7, 5.0)
+	var q := _say(a, "ShutThem", Vector3(0, 1.5, -3.6), Vector3(10, 3, 1.5), ["Nothing. Now shut your eyes, and look at what is left."])
+	q.note = "HOLD  Q     SHUT YOUR EYES"
+	for i in 5:
+		_after(a, Vector3(0, -0.15, -7.15 - 2.3 * i), Vector3(2.6, 0.3, 2.2))
+	_block(a, "Landing", Vector3(0, -0.5, -22), Vector3(10, 1, 9), "marble")
+	_block(a, "Scrap", Vector3(3.0, 1.7, -23.6), Vector3(3.2, 3.4, 0.4), "tiles", 0.0, 0.4)
+	_prop(a, "torch", Vector3(-0.6, 2.2, -26.2), N, {"light_energy": 3.0})
+	_block(a, "TorchWall", Vector3(-0.6, 1.8, -26.45), Vector3(2.0, 3.6, 0.4), "brick", 0.3)
+	_prop(a, "chair", Vector3(2.6, 0, -20.2), 2.4)
+	_name(a, "NOBODY'S SON", Vector3(3.0, 1.7, -23.88), FACE_N)
+	_checkpoint(a, Vector3(0, 1, -20.5), Vector3(9, 2, 2))
+	_say(a, "Him", Vector3(0, 1.5, -19.5), Vector3(9, 3, 1.5), ["A man in a long coat, running. You know the coat."])
+	for i in 3:
+		_after(a, Vector3(-6.15 - 2.3 * i, -0.15, -22), Vector3(2.2, 0.3, 2.6))
+	_block(a, "Stone", Vector3(-13.4, -0.5, -22), Vector3(3.2, 1, 3.2), "slabs", 0.3)
+	for i in 2:
+		_after(a, Vector3(-13.4, -0.15, -24.6 - 2.05 * i), Vector3(2.6, 0.3, 1.95))
+	var run := Runner.new()
+	run.route = PackedVector3Array([Vector3(0, 0, 2), Vector3(0, 0, -22), Vector3(-13.4, 0, -22), Vector3(-13.4, 0, -33)])
+	_own(a, run, "You")
+	var fall := func(nm: String, at: Vector3, size: Vector3, back: Vector3, yaw: float, lines: Array) -> void:
+		var x := _area(Abyss.new(), a, nm, at, size) as Abyss
+		var m := Marker3D.new()
+		m.position = back
+		m.rotation.y = yaw
+		_own(a, m, nm + "Back")
+		x.back_to = m
+		x.lines = PackedStringArray(lines)
+	fall.call("Fall", Vector3(0, -9, -2), Vector3(60, 3, 31), Vector3(0, 1, -4.6), 0.0, ["You fall for a while. Then you have not fallen."])
+	fall.call("Fall2", Vector3(0, -9, -47.5), Vector3(60, 3, 60), Vector3(-3.6, 1, -22), FACE_E, ["There is no bottom. It was never looked at, so nobody built one."])
+
+	# Three doors, and two of them come back.
+	var b := _group("ThreeDoors")
+	var c := Vector3(-13.4, 0, -40)
+	_room(b, c, Vector3(13, 4.4, 14), "plaster", "slabs", "ceiling", {"n": [0, 2.4, 3.0], "s": [0, 2.4, 3.0], "e": [0, 2.4, 3.0], "w": [0, 2.4, 3.0]}, 0.3, 0.3)
+	_lamp(b, c + Vector3(0, 3.6, 0), Color(1.0, 0.86, 0.66), 2.2, 12.0)
+	_prop(b, "lamp", c + Vector3(0, 4.4, 0), 0, {"light_energy": 0.0})
+	for p in [[-5, -5, 0.6], [5.2, -4.8, -0.7], [-5.1, 5.0, 2.3], [4.9, 5.2, -2.6]]:
+		_prop(b, "chair", c + Vector3(p[0], 0, p[1]), p[2])
+	for s in [-1, 1]:
+		_prop(b, "portrait", c + Vector3(s * 3.6, 2.0, -6.97), N)
+	var tunnel := func(g: Node, from: Vector3, yaw: float, deep: float, shut: bool) -> void:
+		var t := Node3D.new()
+		t.position = from
+		t.rotation.y = yaw
+		_own(g, t, "Tunnel")
+		_block(t, "Floor", Vector3(0, -0.25, -deep * 0.5), Vector3(2.8, 0.5, deep), "black")
+		_block(t, "Roof", Vector3(0, 3.1, -deep * 0.5), Vector3(2.8, 0.2, deep), "black")
+		for s in [-1, 1]:
+			_block(t, "Side", Vector3(s * 1.3, 1.5, -deep * 0.5), Vector3(0.2, 3.0, deep), "black")
+		if shut:
+			_block(t, "Back", Vector3(0, 1.5, -deep - 0.1), Vector3(2.8, 3.2, 0.2), "black")
+	tunnel.call(b, c + Vector3(0, 0, 12.4), N, 5.0, false)
+	var back := Marker3D.new()
+	back.position = c + Vector3(0, 1.5, 10.0)
+	_own(b, back, "BackIn")
+	var logic := FollowHim.new()
+	logic.position = c
+	_own(b, logic, "FollowHim")
+	var him := Runner.new()
+	_own(logic, him, "Him")
+	him.ahead = 1.5
+	for d in [["West", Vector3(-6.9, 0, 0), FACE_E], ["North", Vector3(0, 0, -7.4), N], ["East", Vector3(6.9, 0, 0), FACE_W]]:
+		tunnel.call(b, c + d[1], d[2], 6.0, true)
+		var out := Basis(Vector3.UP, d[2]) * Vector3.FORWARD
+		var l := _area(LoopTrigger.new(), b, d[0], c + d[1] + out * 3.6 + Vector3(0, 1.5, 0), Vector3(2.4, 3, 0.4)) as LoopTrigger
+		l.rotation.y = d[2]
+		logic.doors.append(l)
+	logic.back_in = back
+	logic.runner = him
+	logic.start = Vector3(0, 0, 4.5)
+	logic.right_lines = PackedStringArray(["Again.", "Once more. He never looked back, so you do not either.", "Out."])
+	logic.wrong_lines = PackedStringArray(["Not that way. Watch where he goes.", "Two of them come back here. He knows which.", "Shut your eyes first. Then follow him."])
+	_say(b, "Doors", c + Vector3(0, 1.5, 4.5), Vector3(6, 3, 1.5), ["Three doors. He took one of them."])
+
+	# The guards who were in the way when it blinked.
+	var e := _group("TheMissed")
+	var h := Vector3(60, 0, -60)
+	_room(e, h, Vector3(24, 6.5, 24), "concrete", "slabs", "ceiling", {"n": [0, 2.4, 3.0], "s": [0, 2.4, 3.0]}, 0.5, 0.4)
+	tunnel.call(e, h + Vector3(0, 0, 17.4), N, 5.0, false)
+	_block(e, "TunnelEnd", h + Vector3(0, 1.5, 17.5), Vector3(2.8, 3.2, 0.2), "black")
+	var on := Marker3D.new()
+	on.position = h + Vector3(0, 1.5, 15.2)
+	_own(e, on, "Onward")
+	logic.onward = on
+	_checkpoint(e, h + Vector3(0, 1, 13.6), Vector3(2.4, 2, 1))
+	for x in [-6.0, 6.0]:
+		for z in [-6.0, 0.0, 6.0]:
+			_prop(e, "column", h + Vector3(x, 0, z), 0, {"length": 6.5})
+	for p in [Vector3(-11, 3.6, -10), Vector3(11, 3.6, 10), Vector3(11, 3.6, -10), Vector3(-11, 3.6, 10)]:
+		_lamp(e, h + p, cold, 0.8, 9.0)
+	_prop(e, "brazier", h, 0, {"light_energy": 2.0, "light_range": 9.0})
+	for p in [Vector3(-2.4, 0, -2.2), Vector3(2.6, 0, 1.9), Vector3(-9.5, 0, 9.4)]:
+		_prop(e, "slumped", h + p, p.x)
+	var gate := _door(e, "WayIn", h + Vector3(0, 1.5, 12.2), Vector3(2.4, 3.0, 0.3), true)
+	var out_door := _door(e, "WayOut", h + Vector3(0, 1.5, -12.2), Vector3(2.4, 3.0, 0.3))
+	var spots := [h + Vector3(-9, 0, -9), h + Vector3(9, 0, -9), h + Vector3(0, 0, -10), h + Vector3(-9.5, 0, 3), h + Vector3(9.5, 0, 3)]
+	var one := _fight(e, "Missed", ["unseen_believer", "unseen_believer", "unseen_believer", "unseen_fast", "unseen_believer"], spots,
+		h + Vector3(0, 1.5, 7), Vector3(22, 3, 2), [gate], [], 0)
+	one.lines = PackedStringArray(["Guards. It blinked, and nobody has ever seen them since.", "Shut your eyes and you will."])
+	one.delay = 0.7
+	one.checkpoint = false
+	var two := _fight(e, "MissedMore", ["unseen_bound", "unseen_fast", "unseen_ranged", "unseen_fast", "unseen_ranged"], spots, Vector3.ZERO, Vector3.ZERO, [gate], [out_door], 2)
+	two.lines = PackedStringArray(["The big one did not even notice."])
+	two.first_delay = 1.6
+	two.delay = 0.8
+	one.cleared.connect(two.start, CONNECT_PERSIST)
+
+	# Nine years in a room. Each blink is some of them.
+	var y := _group("NineYears")
+	var r := h + Vector3(0, 0, -20.5)
+	_room(y, r, Vector3(7, 3.2, 7), "plaster", "slabs", "ceiling", {"n": [0, 1.6, 2.6], "s": [0, 2.4, 3.0]}, 0.1)
+	tunnel.call(y, h + Vector3(0, 0, -12.4), N, 4.2, false)
+	var years := _swap(y, "Years", r, ["Now", "First", "Third", "Sixth", "Ninth"])
+	years.bounds = AABB(Vector3(-3.6, 0, -4.2), Vector3(7.2, 3.2, 7.8))
+	years.not_while_inside = false
+	years.blink_only = true
+	years.one_per_look = true
+	years.once_per_visit = false
+	years.jolt = 0.3
+	years.lines = PackedStringArray(["The first year, you slept under the bed.", "The third, you stopped counting the doors.", "The sixth, you thought it had forgotten.", "The ninth, it knocked."])
+	var inside := _area(Area3D.new(), y, "InTheRoom", r + Vector3(0, 1.5, 0), Vector3(6.6, 3, 6.6))
+	inside.monitorable = false
+	years.armed_by = inside
+	for v in ["Now", "First", "Third", "Sixth"]:
+		_block(years.get_node(v), "Plug", Vector3(0, 1.3, -3.7), Vector3(1.6, 2.6, 0.38), "plaster", 0.1)
+	_lamp(years.get_node("Now"), Vector3(0, 2.6, 0), cold, 0.8, 7.0)
+	_prop(years.get_node("Now"), "chair", Vector3(0, 0, -1.6), 0.0)
+	_lamp(years.get_node("First"), Vector3(1.8, 1.4, -2.0), Color(1.0, 0.7, 0.4), 1.4, 7.0)
+	_prop(years.get_node("First"), "bed", Vector3(-1.9, 0, -1.6))
+	_prop(years.get_node("First"), "candle", Vector3(1.8, 0, -2.6), 0, {"light_energy": 1.0})
+	_lamp(years.get_node("Third"), Vector3(0, 2.6, 0), Color(1.0, 0.82, 0.55), 1.7, 8.0)
+	_prop(years.get_node("Third"), "bed", Vector3(-1.9, 0, -1.6))
+	_prop(years.get_node("Third"), "table", Vector3(1.6, 0, -1.8))
+	_prop(years.get_node("Third"), "chair", Vector3(1.6, 0, -0.7), PI)
+	_lamp(years.get_node("Sixth"), Vector3(0, 2.6, 0), Color(1.0, 0.92, 0.74), 2.6, 9.0)
+	_prop(years.get_node("Sixth"), "bed", Vector3(-1.9, 0, -1.6))
+	_prop(years.get_node("Sixth"), "table", Vector3(1.6, 0, -1.8))
+	_prop(years.get_node("Sixth"), "chair", Vector3(1.6, 0, -0.7), PI)
+	_prop(years.get_node("Sixth"), "portrait", Vector3(3.47, 1.8, 0.4), FACE_W)
+	_prop(years.get_node("Sixth"), "bottle_rack", Vector3(-3.1, 0, 1.8), FACE_E)
+	_lamp(years.get_node("Ninth"), Vector3(0, 2.4, 1.0), Color(0.95, 0.16, 0.08), 2.4, 9.0)
+	_prop(years.get_node("Ninth"), "bed", Vector3(-1.9, 0, -1.6))
+	_prop(years.get_node("Ninth"), "table", Vector3(2.4, 0, 1.4), 0.7)
+	_prop(years.get_node("Ninth"), "chair", Vector3(1.0, 0, 2.2), 2.0)
+	_say(y, "Walled", r + Vector3(0, 1.5, 1.5), Vector3(6, 3, 1), ["A room with no way on. You have waited in one of those before."])
+
+	# The inside of its eyelid.
+	var z := _group("Eyelid")
+	var o := h + Vector3(0, 0, -34)
+	_block(z, "Floor", o + Vector3(0, -0.5, -1.5), Vector3(14, 1, 17), "slabs", 0.6)
+	for s in [-1, 1]:
+		_prop(z, "brazier", o + Vector3(s * 5.6, 0, -2.0), 0, {"light_energy": 3.0, "light_range": 10.0})
+		_prop(z, "column", o + Vector3(s * 5.6, 0, 3.0), 0, {"length": 5.0})
+	_lamp(z, o + Vector3(0, 4.0, -4.5), Color(1.0, 0.5, 0.35), 2.6, 12.0)
+	_checkpoint(z, o + Vector3(0, 1, 4.5), Vector3(8, 2, 1.5))
+	var eye := BlindDoor.new()
+	eye.position = o + Vector3(0, BlindDoor.FLOOR, -10.6)
+	eye.lines = PackedStringArray(["It opens when yours are shut. It always did."])
+	_own(z, eye, "Eye")
+	_say(z, "Lids", o + Vector3(0, 1.5, 2.0), Vector3(12, 3, 1.5), ["The inside of its eyelid. It is asleep in here, and only in here."])
+	_block(z, "WayFloor", o + Vector3(0, -0.25, -13.5), Vector3(2.8, 0.5, 7.4), "black")
+	_block(z, "WayRoof", o + Vector3(0, 3.1, -14.0), Vector3(2.8, 0.2, 6.4), "black")
+	_block(z, "WayBack", o + Vector3(0, 1.5, -17.2), Vector3(2.8, 3.4, 0.2), "black")
+	for s in [-1, 1]:
+		_block(z, "WaySide", o + Vector3(s * 1.4, 1.5, -14.0), Vector3(0.2, 3.4, 6.4), "black")
+	_exit(z, o + Vector3(0, 1.5, -14.5), Vector3(2.6, 3, 1.0), "blind_spot", ["It only ever blinked once. You were looking right at it, and you blinked first."])
+	fall.call("Fall3", o + Vector3(0, -9, -4), Vector3(60, 3, 40), o + Vector3(0, 1, 4), 0.0, [])
+
+	# Scraps, adrift.
+	var drift := _group("Adrift")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 23
+	var made := ["brick", "marble", "tiles", "plaster", "wood", "dark_brick", "rust", "concrete"]
+	for i in 34:
+		var near: Vector3 = [Vector3(0, 0, -11), Vector3(-9, 0, -20), o + Vector3(0, 0, -2)][i % 3]
+		var ang := rng.randf() * TAU
+		var spot: Vector3 = near + Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(13, 30) + Vector3.UP * rng.randf_range(-7, 11)
+		if spot.z < -26 and spot.x < 40 or spot.distance_to(h) < 24 or absf(spot.x - h.x) < 9 and spot.z > -90 and spot.x > 40:
+			continue
+		var size := Vector3(rng.randf_range(1, 4.5), rng.randf_range(0.3, 3.4), rng.randf_range(0.4, 3))
+		var s := _block(drift, "Scrap", spot, size, made[i % made.size()], rng.randf() * 0.6, rng.randf() * 0.5, false)
+		s.rotation = Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU
+	for p in [["chair", Vector3(6.5, 1.5, -11), 1.1], ["bed", Vector3(-8, 3.0, -12), 2.0], ["table", Vector3(8, -2.2, -16), 0.4], ["portrait", Vector3(-6.4, 0.8, -8), 1.0], ["chair", Vector3(-7.5, -1.8, -17), 2.7]]:
+		var thing := _prop(drift, p[0], p[1], p[2])
+		thing.rotation = Vector3(p[2], p[2] * 1.7, p[2] * 0.6)
+
+
+func _after(g: Node, at: Vector3, size: Vector3) -> AfterBlock:
+	var b := AfterBlock.new()
+	b.size = size
+	b.position = at
+	_own(g, b, "After")
+	return b
+
+
+func _name(g: Node, who: String, at: Vector3, yaw: float) -> void:
+	var n := HiddenName.new()
+	n.who = who
+	n.position = at
+	n.rotation.y = yaw
+	_own(g, n, "HiddenName")
 
 
 func _stairway() -> void:

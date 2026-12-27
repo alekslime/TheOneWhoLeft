@@ -10,6 +10,7 @@ const STORY := {
 	"THE ABATTOIR": "res://scenes/story/abattoir.tscn",
 	"THE GUEST HOUSE": "res://scenes/story/mansion.tscn",
 	"THE BREACH": "res://scenes/story/breach.tscn",
+	"THE BLIND SPOT": "res://scenes/story/blind_spot.tscn",
 	"THE STAIRWAY": "res://scenes/story/stairway.tscn",
 	"HEAVEN": "res://scenes/story/plaza.tscn",
 }

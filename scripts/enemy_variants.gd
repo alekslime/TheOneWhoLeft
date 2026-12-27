@@ -12,6 +12,7 @@ static func apply(enemy: Node3D, kind: String) -> void:
 			_health(enemy, 45.0)
 			enemy.move_speed = 11.5
 			enemy.attack_damage = 9.0
+			enemy.windup = 0.2
 			_look(enemy, Color(1.0, 0.6, 0.55), Color(1.0, 0.16, 0.1), Vector3(0.9, 1.0, 0.9))
 		"bloated":       # slow, bursts when it dies
 			_health(enemy, 110.0)
@@ -22,6 +23,8 @@ static func apply(enemy: Node3D, kind: String) -> void:
 			_health(enemy, 110.0)
 			enemy.burst_count = 5
 			_look(enemy, Color(0.8, 0.7, 1.0), Color(0.75, 0.4, 1.0), Vector3.ONE * 1.12)
+		"unseen":        # two eyes in the dark, and the rest only in the afterimage
+			enemy.add_child(preload("res://scripts/story/unseen_enemy.gd").new())
 		"warden":        # the boss: a giant Bound
 			_health(enemy, 600.0)        # it also shrugs off most of the damage, see the_bound.gd
 			enemy.move_speed = 5.5
@@ -30,6 +33,9 @@ static func apply(enemy: Node3D, kind: String) -> void:
 			enemy.rage_on_kill = 100.0
 			_look(enemy, Color(0.5, 0.2, 0.18), Color(1.0, 0.3, 0.1), Vector3.ONE * 1.35)
 			_grow_collider(enemy, 1.35)
+			enemy.set_meta("boss_title", "THE WARDEN")
+			enemy.set_meta("boss_music", "boss")
+			enemy.add_to_group("boss")
 
 
 static func _health(enemy: Node3D, amount: float) -> void:

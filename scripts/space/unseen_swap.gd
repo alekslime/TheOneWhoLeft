@@ -45,6 +45,10 @@ signal swapped(state: int)
 @export var force_after := 0.0
 ## A fight that begins when the last version comes in.
 @export var last_starts: Encounter
+## One change for each time you look away, however long you do.
+@export var one_per_look := false
+## Only your eyes being shut counts, not looking the other way: for a room you stand in.
+@export var blink_only := false
 ## Kept by checkpoints. Off for one that only dresses the place and keeps changing (wrap).
 @export var remember := true
 
@@ -122,7 +126,7 @@ func _physics_process(delta: float) -> void:
 		_unseen = 0.0
 		_since_seen = true
 		return
-	if wrap and not _since_seen:
+	if (wrap or one_per_look) and not _since_seen:
 		return
 	_unseen += delta
 	if _unseen >= delay:
@@ -151,6 +155,10 @@ func advance() -> void:
 
 
 func _seen(cam: Camera3D) -> bool:
+	if Blink.shut:                       # nothing is seen with your eyes shut, not even where you stand
+		return not_while_inside and _holds(cam)
+	if blink_only:
+		return true
 	var box := bounds if bounds.size != Vector3.ZERO else _box()
 	var xf := global_transform
 	var eye := xf.affine_inverse() * cam.global_position
@@ -167,6 +175,11 @@ func _seen(cam: Camera3D) -> bool:
 		if box.has_point(xf.affine_inverse() * (cam.global_position + fwd * d)):
 			return true
 	return false
+
+
+func _holds(cam: Camera3D) -> bool:
+	var box := bounds if bounds.size != Vector3.ZERO else _box()
+	return box.grow(0.3).has_point(global_transform.affine_inverse() * cam.global_position)
 
 
 # What the version showing now and the next one take up, in this node's space (meshes only:

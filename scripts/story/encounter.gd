@@ -18,7 +18,8 @@ const DustMotes := preload("res://scripts/kit/dust_motes.gd")
 const ARRIVE_SOUND := "res://assets/sounds/arena/wet.ogg"
 
 ## Who appears, one per marker in order (going round again if there are more enemies than
-## markers): believer, fast, ranged, bound, frenzied, bloated, choirmaster, warden.
+## markers): believer, fast, ranged, bound, frenzied, bloated, choirmaster, warden; and
+## unseen_believer, unseen_fast, unseen_ranged, unseen_bound.
 @export var enemies: PackedStringArray = ["believer"]
 @export var trigger: Area3D
 ## Optional: this one waits until that fight is won.
@@ -147,6 +148,12 @@ func _puff(n: int, size: float, c: Color, speed: Vector2, glow: bool) -> CPUPart
 static func entry(id: String) -> Dictionary:
 	for t in Waves.ENEMY_TYPES + [Waves.BOSS]:
 		if t["name"] == id:
+			return t
+	if id.begins_with("unseen_"):             # any of them, but nobody has ever seen it
+		var t := entry(id.trim_prefix("unseen_"))
+		if not t.is_empty() and not t.has("variant"):
+			t = t.duplicate()
+			t["variant"] = "unseen"
 			return t
 	return {}
 

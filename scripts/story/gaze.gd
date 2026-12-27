@@ -42,7 +42,7 @@ func _physics_process(delta: float) -> void:
 	var best_angle := INF
 	for id in _things:
 		var t: Dictionary = _things[id]
-		if not t["on"]:
+		if not t["on"] or Blink.shut:
 			continue
 		var to: Vector3 = t["at"] - camera.global_position
 		var far := to.length()

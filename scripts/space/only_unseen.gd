@@ -45,7 +45,7 @@ func _physics_process(delta: float) -> void:
 	for c: Node3D in _boxes:
 		if not is_instance_valid(c):
 			continue
-		if _in_sight(cam, _boxes[c]):
+		if not Blink.shut and _in_sight(cam, _boxes[c]):
 			_away[c] = 0.0
 			if c.visible:
 				_show(c, false)

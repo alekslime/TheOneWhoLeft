@@ -13,6 +13,7 @@ var _curtain: ColorRect
 var _line: Label
 var _eye: TextureRect
 var _note: Label
+var _noting: Tween
 var _eyes: Array = []
 var _queue: Array = []               # [text, seconds, spoken by the god?]
 var _busy: bool = false
@@ -82,11 +83,14 @@ func say(text: String, seconds: float = 3.2, god: bool = false) -> void:
 
 
 # A few small words at the top, at once, whatever is being said below.
-func note(text: String) -> void:
+func note(text: String, seconds := 1.6) -> void:
 	_note.text = text
-	var t := create_tween()
+	if _noting:
+		_noting.kill()
+	_noting = create_tween()
+	var t := _noting
 	t.tween_property(_note, "modulate:a", 0.8, 0.3)
-	t.tween_interval(1.6)
+	t.tween_interval(seconds)
 	t.tween_property(_note, "modulate:a", 0.0, 0.8)
 
 

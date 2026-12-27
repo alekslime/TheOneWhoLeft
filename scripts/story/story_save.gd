@@ -11,9 +11,13 @@ const VERSION := 1
 static var allow_tools := false
 
 
+static func from_tools() -> bool:
+	return Array(OS.get_cmdline_args()).any(func(a: String) -> bool: return a.begins_with("res://tools/"))
+
+
 # A level began, or a checkpoint was reached in it.
 static func write(scene: String, checkpoint: Dictionary) -> void:
-	if not allow_tools and Array(OS.get_cmdline_args()).any(func(a: String) -> bool: return a.begins_with("res://tools/")):
+	if not allow_tools and from_tools():
 		return
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f == null:

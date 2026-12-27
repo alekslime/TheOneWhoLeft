@@ -13,6 +13,7 @@ const Gaze := preload("res://scripts/story/gaze.gd")
 const TheOne := preload("res://scripts/story/the_one.gd")
 const ArenaAudio := preload("res://scripts/arena_audio.gd")
 const Pace := preload("res://scripts/story/pace.gd")
+const StoryHud := preload("res://scripts/story/story_hud.gd")
 const StorySave := preload("res://scripts/story/story_save.gd")
 
 @export var title := ""
@@ -47,6 +48,9 @@ func _ready() -> void:
 	player.add_child(TheOne.new())
 	ui = StoryUI.new()
 	add_child(ui)
+	var hud := StoryHud.new()
+	hud.name = "StoryHud"
+	add_child(hud)
 	gaze = Gaze.new()
 	gaze.ui = ui
 	gaze.camera = player.get_node("Head/Camera3D")

@@ -45,10 +45,7 @@ var _watched: float = 0.0            # grade: how red the world is
 
 
 func _ready() -> void:
-	MusicManager.set_process(false)          # the House has its own silence
-	for layer in MusicManager.current_targets:
-		if layer:
-			layer.volume_db = -80.0
+	MusicManager.play("")                    # the House has its own silence
 
 	_sky = Looks.make(Looks.SKY)
 	var sky := Sky.new()
@@ -86,12 +83,9 @@ func _ready() -> void:
 	_gaze.looked_away.connect(_on_looked_away)
 
 	_player.set_calm(true)
+	_player.blink.enabled = false            # nothing in the House is looking
 	_set_grade(1.0)
 	_begin()
-
-
-func _exit_tree() -> void:
-	MusicManager.set_process(true)
 
 
 func _begin() -> void:

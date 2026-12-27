@@ -72,7 +72,7 @@ func _build_reactive_hud(parent: Control) -> void:
 	health_bar.visible = false
 	health_label.visible = false
 	rage_bar_root.visible = false
-	for path in ["res://ui/hud/wing_health.gd", "res://ui/hud/rage_eye.gd"]:
+	for path in ["res://ui/hud/wing_health.gd", "res://ui/hud/rage_eye.gd", "res://ui/hud/blink_eye.gd"]:
 		var widget: Control = load(path).new()
 		parent.add_child(widget)
 		parent.move_child(widget, death_screen.get_index())   # stays under the death screen

@@ -6,6 +6,8 @@ extends Area3D
 signal entered
 
 @export var lines: PackedStringArray = []
+## Shown small at the top instead of spoken: a key and what it does.
+@export var note := ""
 @export var god := false
 @export var once := true
 ## Optional: says nothing until this fight is won.
@@ -33,6 +35,8 @@ func _on_enter(body: Node3D) -> void:
 			level.calm = false
 	if level:
 		level.say(lines, god)
+		if note != "":
+			level.ui.note(note, 6.0)
 
 
 # For checkpoints (story_level.gd).

@@ -1139,8 +1139,8 @@ solid = false
 [node name="Exit" type="Area3D" parent="Beam" unique_id=1733571571 node_paths=PackedStringArray("after")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -1)
 script = ExtResource("25_vv6v0")
-next_scene = "res://scenes/story/stairway.tscn"
-lines = PackedStringArray("Nine years he was punished for you. It is over now.", "Hell has no warden. Up there is the thing that built it.")
+next_scene = "res://scenes/story/blind_spot.tscn"
+lines = PackedStringArray("Nine years he was punished for you. It is over now.", "Hell has no warden. Between here and the way up is the place the Wheel missed.")
 after = NodePath("../../Breach/Warden")
 
 [node name="Shape" type="CollisionShape3D" parent="Beam/Exit" unique_id=1175264280]
