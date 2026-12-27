@@ -21,8 +21,8 @@ func _ready() -> void:
 	for s in 2:
 		var e := MeshInstance3D.new()
 		var ball := SphereMesh.new()
-		ball.radius = 0.032
-		ball.height = 0.064
+		ball.radius = 0.024
+		ball.height = 0.048
 		ball.radial_segments = 8
 		ball.rings = 4
 		e.mesh = ball

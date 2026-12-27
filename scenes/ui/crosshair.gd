@@ -13,6 +13,7 @@ const COLOR_CRIT := Color(1.0, 1.0, 1.0, 1.0)
 var spread := 0.0          # 0 = tight, 1 = fully spread
 var on_enemy := false
 var crit_flash := 0.0      # 0-1, decays quickly
+var _drawn: Array = []
 
 @onready var player = get_tree().get_first_node_in_group("player")
 
@@ -36,7 +37,10 @@ func _process(delta: float) -> void:
 	spread = lerp(spread, target_spread, minf(delta * 12.0, 1.0))
 	crit_flash = move_toward(crit_flash, 0.0, delta * 6.0)
 	_check_enemy_aim()
-	queue_redraw()
+	var look := [snappedf(spread, 0.02), crit_flash, on_enemy, UI.light]
+	if look != _drawn:
+		_drawn = look
+		queue_redraw()
 
 func _check_enemy_aim() -> void:
 	if not player:

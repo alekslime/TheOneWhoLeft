@@ -548,14 +548,14 @@ order = PackedInt32Array(2, 0, 1)
 back_in = NodePath("../BackIn")
 onward = NodePath("../../TheMissed/Onward")
 runner = NodePath("Him")
-start = Vector3(0, 0, 4.5)
+start = Vector3(0, 0, 3)
 right_lines = PackedStringArray("Again.", "Once more. He never looked back, so you do not either.", "Out.")
 wrong_lines = PackedStringArray("Not that way. Watch where he goes.", "Two of them come back here. He knows which.", "Shut your eyes first. Then follow him.")
 
 [node name="Him" type="Node3D" parent="ThreeDoors/FollowHim" unique_id=1293139087]
 script = ExtResource("18_j1fe5")
 route = PackedVector3Array()
-ahead = 1.5
+ahead = 0.3
 
 [node name="Tunnel2" type="Node3D" parent="ThreeDoors" unique_id=690458416]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -20.3, 0, -40)

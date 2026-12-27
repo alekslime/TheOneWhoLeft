@@ -15,6 +15,7 @@ var _flash := 0.0
 var _named := 0.0
 var _name := ""
 var _alt := ""
+var _drawn: Array = []
 
 
 func _ready() -> void:
@@ -37,12 +38,16 @@ func _process(delta: float) -> void:
 	_open = move_toward(_open, to, delta * 9.0)
 	_flash = move_toward(_flash, 0.0, delta * 2.5)
 	_named = maxf(_named - delta, 0.0)
-	queue_redraw()
+	# Drawing it costs half a millisecond: only when it would look different.
+	var look := [snappedf(_open, 0.02), snappedf(_flash, 0.05), snappedf(minf(_named, 0.5), 0.05), snappedf(minf(blink.sure, 0.8), 0.05), _name, UI.light]
+	if look != _drawn:
+		_drawn = look
+		queue_redraw()
 
 
 func _show_gun(w: BaseWeapon) -> void:
 	_name = w.weapon_name.to_upper()
-	_alt = "E   " + w.alt_name if w.alt_name != "" else ""
+	_alt = preload("res://menus/menu_kit.gd").keys("{alt_fire}   ") + w.alt_name if w.alt_name != "" else ""
 	_named = NAME_TIME
 
 
@@ -52,7 +57,7 @@ func _draw() -> void:
 	var ink: Color = UI.outline() if UI.light else Color(0, 0, 0, 0.9)
 	var bone: Color = Color.WHITE if UI.light else UI.BONE
 	var sure: float = clampf(_player.blink.sure / Blink.SURE, 0.0, 1.0)
-	var ready: bool = _open >= 0.999
+	var ready: bool = _open >= 0.99
 	var line := bone if ready else Color(bone, 0.5)
 	line = line.lerp(UI.BLOOD, minf(sure * 3.0, 1.0)).lerp(Color.WHITE, _flash)
 	var top := PackedVector2Array()

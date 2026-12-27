@@ -33,7 +33,7 @@ func _point_the_way() -> void:
 		return
 	var door := runner.to_local(doors[order[step]].global_position)
 	door.y = 0.0
-	runner.route = PackedVector3Array([start, start.lerp(door + Vector3(0, 0, 5), 0.6), door + Vector3(0, 0, 3.0), door])
+	runner.route = PackedVector3Array([start, door - door.normalized() * 7.0, door])     # to the middle, and in
 
 
 func _through(i: int) -> void:

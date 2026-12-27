@@ -13,6 +13,7 @@ var charges := 3
 var fill := [1.0, 1.0, 1.0]
 var pop := [0.0, 0.0, 0.0]       # flash when a shard comes back
 var burst := [0.0, 0.0, 0.0]     # the ghost shard falling away when used
+var _drawn: Array = []
 
 
 func _ready() -> void:
@@ -37,7 +38,11 @@ func _process(delta: float) -> void:
 	for i in 3:
 		pop[i] = move_toward(pop[i], 0.0, delta * 4.0)
 		burst[i] = move_toward(burst[i], 0.0, delta * 3.0)
-	queue_redraw()
+	# Only when it would look different: drawing these every frame is a tenth of a frame's work.
+	var look := [charges, fill.map(func(f): return snappedf(f, 0.02)), pop.duplicate(), burst.duplicate(), UI.light]
+	if look != _drawn:
+		_drawn = look
+		queue_redraw()
 
 
 func _draw() -> void:

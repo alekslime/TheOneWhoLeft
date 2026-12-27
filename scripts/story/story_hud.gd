@@ -20,7 +20,7 @@ var _rank: Label
 var _bar: ColorRect
 var _feed: Label
 var _feed_left := 0.0
-var _last_rank := 0
+var _last_rank := -1
 var _boss_box: Control
 var _boss_name: Label
 var _fill: ColorRect
@@ -124,14 +124,16 @@ func _show_style(delta: float) -> void:
 	var on: bool = meter.style > 0.5
 	_style.modulate.a = move_toward(_style.modulate.a, 1.0 if on else 0.0, delta * (5.0 if on else 1.2))
 	_style.visible = _style.modulate.a > 0.0
+	_feed_left -= delta
+	if not _style.visible and meter.rank == _last_rank:
+		return
 	if meter.rank != _last_rank:
 		if meter.rank > _last_rank:
 			_rank.scale = Vector2.ONE * 1.6
 			create_tween().tween_property(_rank, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK)
 		_last_rank = meter.rank
-	_rank.text = meter.get_rank_name()
-	_rank.add_theme_color_override("font_color", RANK_COLORS[meter.rank])
-	_bar.color = RANK_COLORS[meter.rank]
+		_rank.text = meter.get_rank_name()
+		_rank.add_theme_color_override("font_color", RANK_COLORS[meter.rank])
+		_bar.color = RANK_COLORS[meter.rank]
 	_bar.size.x = 130.0 * (fmod(meter.style, Meter.RANK_STEP) / Meter.RANK_STEP if meter.style < 100.0 else 1.0)
-	_feed_left -= delta
 	_feed.modulate.a = clampf(_feed_left * 2.0, 0.0, 1.0)

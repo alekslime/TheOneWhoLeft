@@ -1670,7 +1670,7 @@ func _blind_spot() -> void:
 	_own(b, logic, "FollowHim")
 	var him := Runner.new()
 	_own(logic, him, "Him")
-	him.ahead = 1.5
+	him.ahead = 0.3
 	for d in [["West", Vector3(-6.9, 0, 0), FACE_E], ["North", Vector3(0, 0, -7.4), N], ["East", Vector3(6.9, 0, 0), FACE_W]]:
 		tunnel.call(b, c + d[1], d[2], 6.0, true)
 		var out := Basis(Vector3.UP, d[2]) * Vector3.FORWARD
@@ -1679,7 +1679,7 @@ func _blind_spot() -> void:
 		logic.doors.append(l)
 	logic.back_in = back
 	logic.runner = him
-	logic.start = Vector3(0, 0, 4.5)
+	logic.start = Vector3(0, 0, 3.0)
 	logic.right_lines = PackedStringArray(["Again.", "Once more. He never looked back, so you do not either.", "Out."])
 	logic.wrong_lines = PackedStringArray(["Not that way. Watch where he goes.", "Two of them come back here. He knows which.", "Shut your eyes first. Then follow him."])
 	_say(b, "Doors", c + Vector3(0, 1.5, 4.5), Vector3(6, 3, 1.5), ["Three doors. He took one of them."])
