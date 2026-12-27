@@ -2,13 +2,5 @@
 
 [ext_resource type="Script" uid="uid://mg51uwyev8rj" path="res://music/music_manager.gd" id="1_73e63"]
 
-[node name="Node" type="Node" unique_id=634783044]
+[node name="MusicManager" type="Node"]
 script = ExtResource("1_73e63")
-
-[node name="LayerAmbient" type="AudioStreamPlayer" parent="." unique_id=137018755]
-
-[node name="LayerRythm" type="AudioStreamPlayer" parent="." unique_id=1980649526]
-
-[node name="LayerMelody" type="AudioStreamPlayer" parent="." unique_id=1434001640]
-
-[node name="LayerIntense" type="AudioStreamPlayer" parent="." unique_id=1720139974]
