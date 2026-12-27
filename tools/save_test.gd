@@ -80,7 +80,7 @@ func _run() -> void:
 
 func _button(root: Node, text: String) -> Button:
 	for b: Button in root.find_children("*", "Button", true, false):
-		if b.text == text and b.is_visible_in_tree():
+		if b.text.to_upper() == text and b.is_visible_in_tree():
 			return b
 	return null
 
