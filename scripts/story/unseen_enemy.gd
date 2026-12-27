@@ -46,4 +46,4 @@ func _process(_delta: float) -> void:
 	var ahead := model.global_basis.z.normalized()
 	for i in 2:
 		_eyes[i].visible = not dead and head != Vector3.INF
-		_eyes[i].global_position = head + ahead * 0.16 + model.global_basis.x.normalized() * (0.045 if i else -0.045)
+		_eyes[i].global_position = head + Vector3.DOWN * 0.1 + ahead * 0.17 + model.global_basis.x.normalized() * (0.045 if i else -0.045)

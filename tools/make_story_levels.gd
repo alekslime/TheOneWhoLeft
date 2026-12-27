@@ -1787,11 +1787,18 @@ func _blind_spot() -> void:
 		var near: Vector3 = [Vector3(0, 0, -11), Vector3(-9, 0, -20), o + Vector3(0, 0, -2)][i % 3]
 		var ang := rng.randf() * TAU
 		var spot: Vector3 = near + Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(13, 30) + Vector3.UP * rng.randf_range(-7, 11)
-		if spot.z < -26 and spot.x < 40 or spot.distance_to(h) < 24 or absf(spot.x - h.x) < 9 and spot.z > -90 and spot.x > 40:
+		if spot.x < -14 and spot.y > -1.5 or spot.z < -26 and spot.x < 40 or spot.distance_to(h) < 24 or absf(spot.x - h.x) < 9 and spot.z > -90 and spot.x > 40:
 			continue
 		var size := Vector3(rng.randf_range(1, 4.5), rng.randf_range(0.3, 3.4), rng.randf_range(0.4, 3))
 		var s := _block(drift, "Scrap", spot, size, made[i % made.size()], rng.randf() * 0.6, rng.randf() * 0.5, false)
 		s.rotation = Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU
+	# From the middle of the Stone, looking west, some of it is a house.
+	var home := Anamorph.new()
+	home.position = Vector3(-13.4 - 17.0, 4.6, -22)
+	home.rotation.y = FACE_E
+	home.eye = Vector3(0, 1.55 - 4.6, 16.8)      # his eyes, standing there
+	_own(drift, home, "Home")
+	_gaze(drift, "HomeSeen", Vector3(-13.4 - 17.0, 4.0, -22), ["From right here, the wreckage is your house. Somebody left a light on.", "One step over, it is wreckage."], 1.1, 17.6)
 	for p in [["chair", Vector3(6.5, 1.5, -11), 1.1], ["bed", Vector3(-8, 3.0, -12), 2.0], ["table", Vector3(8, -2.2, -16), 0.4], ["portrait", Vector3(-6.4, 0.8, -8), 1.0], ["chair", Vector3(-7.5, -1.8, -17), 2.7]]:
 		var thing := _prop(drift, p[0], p[1], p[2])
 		thing.rotation = Vector3(p[2], p[2] * 1.7, p[2] * 0.6)
