@@ -234,6 +234,8 @@ func _parry() -> void:
 func _remnant() -> void:
 	var gun := _gun("The Remnant")
 	var foe := _enemy("bound", Vector3(0, 1, -4))
+	for i in 3:                              # until the shots can find it
+		await get_tree().physics_frame
 	_look_at(foe.global_position)
 	gun.try_alt()
 	await _wait(0.8)
