@@ -66,6 +66,23 @@ How it works: each doorway has its own camera that draws what lies beyond it, an
 
 ---
 
+## The Blink
+
+The Wheel blinked once, and that is how you got out. You can do it too.
+
+Hold **Q** and your eyes shut. You see the room as it was, burned on the inside of your lids. While they are shut, and for a moment after, everything hunting you goes for the place where it last saw you. The first shot once you look again does not miss its mark.
+
+<table>
+<tr>
+<td width="50%"><img alt="A pillared hall in negative between two closing eyelids, with pale figures in it" src="docs/screenshots/blind-shut.jpg" width="100%"><br><sub><b>Eyes shut.</b> There are things in the afterimage that were not in the room.</sub></td>
+<td width="50%"><img alt="A pale blue guard with burning eyes close to the camera" src="docs/screenshots/blind-unseen.jpg" width="100%"><br><sub><b>The unseen.</b> The Wheel blinked, and nobody has seen these guards since. All you get is two embers in the dark.</sub></td>
+</tr>
+</table>
+
+Some things are only ever there in the afterimage: a floor, a man running, nine names scratched on nine walls.
+
+---
+
 ## Screenshots
 
 *Captured in the game engine, with the HUD and weapons hidden.*
@@ -109,6 +126,18 @@ How it works: each doorway has its own camera that draws what lies beyond it, an
 </tr>
 </table>
 
+### The Blind Spot
+
+<img alt="A bridge of light over a black void with a pale man running along it" src="docs/screenshots/blind-bridge.jpg" width="100%">
+<sub><b>What the Wheel missed.</b> There is no floor. Shut your eyes, look again, and run.</sub>
+
+<table>
+<tr>
+<td width="50%"><img alt="A farmhouse with one lit window hanging in the dark" src="docs/screenshots/blind-home.jpg" width="100%"><br><sub><b>Your house.</b> From this one spot. Take a step and it is wreckage.</sub></td>
+<td width="50%"><img alt="A huge open eye at the end of a red stone floor" src="docs/screenshots/blind-eye.jpg" width="100%"><br><sub><b>The way out.</b> It opens when yours are shut.</sub></td>
+</tr>
+</table>
+
 ### The Stairway
 
 <table>
@@ -145,10 +174,12 @@ How it works: each doorway has its own camera that draws what lies beyond it, an
 
 ## How to play
 
-- **Story** starts in the House and goes down through Hell, the Guest House and the Stairway to Heaven. **CHAPTERS** on the title screen jumps to any part of it.
+- **Story** starts in the House and goes down through Hell, the Guest House, the Blind Spot and the Stairway to Heaven. **CHAPTERS** on the title screen jumps to any part of it.
 - The story saves at every checkpoint. **CONTINUE** on the title screen picks up where you died or quit.
 - **ENDLESS** is the arenas: wave after wave, in Hell or in Heaven.
-- **LOW GRAPHICS** in the pause menu helps on slower machines.
+- **Every gun has a second fire** on **E**. Heads take the most damage. When something raises an arm to hit you, punch it aside with **F**.
+- **DIFFICULTY** is in SETTINGS, on the title screen and when you pause. So is a volume for the music.
+- **LOW GRAPHICS** in the settings helps on slower machines.
 
 ### ENDLESS
 
@@ -211,6 +242,7 @@ It is a lie. They have been digging toward your house ever since.
 | **The Abattoir** | Prisoners go in. Guards come out. |
 | **The Guest House** | A trap in the shape of a home. The Hostess has never lost a guest. |
 | **The Breach** | The yard, and the Warden, who was on duty the night you left. |
+| **The Blind Spot** | What the Wheel missed, the one time it blinked. |
 | **The Stairway** | The kid who climbed out behind you got this far. |
 | **Heaven** | There is nobody in it. It was only ever the guard tower. |
 

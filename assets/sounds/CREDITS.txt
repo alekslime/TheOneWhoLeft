@@ -173,3 +173,7 @@ sfx/thud.ogg
     "Meat Slime Hit Layer 3" by qubodup, CC0
     https://freesound.org/people/qubodup/sounds/877027/
 
+
+
+made/*.ogg and ../music/*.ogg
+    Made for this game in code: tools/audio/sfx.py and tools/audio/score.py. No samples.

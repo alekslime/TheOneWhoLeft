@@ -17,6 +17,9 @@ edited in the editor; a loud, simple myth in the manner of DOOM, DUSK and ULTRAK
   everybody can walk out.
 - **Why the rooms are wrong:** after he escaped, Hell was rebuilt so that no road leads out.
 
+- **The Blink:** he can do what the Wheel did. Eyes shut (Q), he sees the afterimage of the room, nothing
+  can find him, and some things exist only there (`scenes/player/blink.gd`).
+
 Rules for new lines: short and mean. Nobody knows his name or his face. The Wheel is "it". Say plainly
 where he is and who is in the way. No family, no war, no guilt.
 
@@ -32,9 +35,10 @@ where he is and who is in the way. No family, no war, no guilt.
 | **The Abattoir** | Prisoners go in, guards come out. Eight rooms round a hub: three switches start the line | the corridor that never ends (dolly zoom), the way in heals over (changes when you look away), a cold store that grows behind you, a drum walked all the way round, the long way round the sorting room's walls, a window that shows the workshop from above, then up the wall, over the ceiling and back over the intake upside down | the biggest of Hell: a fight in every room, three waves in the workshop |
 | **The Guest House** | A trap in the shape of a home. A guest book nobody signed out of; a dining room laid for sixteen and one at the head, with his name on the chair | recursive: a hall with no ends; the wardrobe makes you small, the dollhouse is the ballroom; the guests sit down while you look at the portraits | the Hostess: cannot be shot, only moves when you look away; then supper |
 | **The Breach** | The prison yard. Two keys wake the Warden: one in his watch room, one at the top of the stairs he had broken | open sky; his tower is that night again whenever you look away; a door standing alone in the yard opens into the inside of an eye, walked all round, its pupil showing the yard from above; the missing steps are there only while you are not looking at them (go up backwards) | a fight for each key, then the Warden, who was on duty that night and was punished for it |
+| **The Blind Spot** | What the Wheel missed the one time it blinked, adrift in the dark | floors that are only there in the afterimage; three doors, and the man running through the right one is him, nine years ago; a room that is another year at every blink; wreckage that is his house from one spot; a shut eye that opens when yours are shut | guards nobody can see: two embers, and the rest only after a blink |
 | **The Stairway** | The kid who climbed out behind him got this far. She knows the way up | loop: it climbs until you look down the middle | none |
 | **Heaven** | Nobody is in it. It was only ever the guard tower | the endless mode's drowned marble city (heaven_arena.gd in story mode, run by story/heaven_story.gd): the gate opens behind you, the rotunda shuts on you; an impossible triangle over the plaza closes only from where you come in, the kid stands in the water's reflection with nobody above, and the causeway goes on until the third time | two groups in the plaza, then the Wheel; after it, everybody it kept on the causeway |
-| **Ending** | Every door in Hell opens. They walk out past him, and he is the last to leave | | |
+| **Ending** | Every door in Hell opens. They walk out past him, and he is the last to leave. What is said depends on how many of the nine names were found; the score's missing last note is played here | | |
 
 ## How each space trick works (and what it costs)
 
@@ -71,11 +75,17 @@ the inspector (add one with "Add Child Node" and its name):
 | `Encounter` | a fight: who (`enemies`), where (its Marker3D children), what starts it (`trigger`), which doors shut (`lock`) and open (`reward`), which fight must come first (`after`), what is said when it begins (`lines`). Each arrival is announced by a tear of ash and a wet sound `warn` seconds before; anything placed under a marker (a carcass on a hook) vanishes when its enemy comes out |
 | `Checkpoint` | walk in and the level is saved: for the last steps before a boss |
 | `GazePoint` | something to look at, and what is said |
-| `StoryTrigger` | lines said when you walk in |
+| `StoryTrigger` | lines said when you walk in; `note` shows a key and what it does, `{blink}` written as the key it is on |
 | `LevelExit` | the way to the next scene |
 | `Portal`, `LoopTrigger`, `GravityZone` | the space tricks |
 | `UnseenSwap` | a place in versions (its children); it changes to the next one when you are not looking. Set `state` in the inspector to edit each version. `needs_seen` makes each change wait for a GazePoint to be looked at; `last_starts` begins a fight at the last version; `remember` off leaves it out of checkpoints |
 | `OnlyUnseen` | its children are there only while you are not looking at them |
+| `AfterBlock` | a floor that is only there in the afterimage: while the player's eyes are shut and for `Blink.AFTER` seconds after (`space/after_image.gd` draws such things) |
+| `Abyss` | where there is no floor: whoever falls in is back at `back_to` |
+| `Runner`, `FollowHim` | him, nine years ago, running along `route`; a room whose `doors` lead back into it unless taken in the `order` he takes them |
+| `BlindDoor` | an eye as big as a gate, open while yours are shut |
+| `Anamorph` | wreckage that is a picture when seen from `eye` |
+| `HiddenName` | a name on a wall, found by looking at it in the afterimage. `story/story_names.gd` lists them and which level each is in |
 | `KitBall` | a ball to stand on, or inside (`hollow`) |
 | `DollyZone`, `WarpZone` | the corridor that stretches; the picture that ripples and turns |
 | `PowerSwitch`, `Breaker` | a lever you walk up to (it can start a fight); the power that comes on when every switch is thrown (opens doors, wakes machines, starts fights) |
@@ -99,17 +109,16 @@ A new node whose state matters after a respawn needs `checkpoint_state()` and `r
 - `tools/story_test.tscn` plays every level from start to exit. Run it after an edit. Its walking routes are
   fixed, so moving a wall into one needs a new route.
 - `tools/house_test.tscn` does the same for the House, and `tools/body_test.tscn` checks that your own body never blocks your view.
+- `tools/combat_test.tscn` tries the Blink, the parry, every gun's second fire and the music.
 - `tools/story_tour.tscn -- out=<dir>` takes pictures of them (`clean` hides the HUD, `fight` starts the fights); `tools/house_tour.tscn` does the House.
 - `tools/make_story_levels.tscn -- cellar` laid the levels out the first time. Running it again
   **overwrites** that level, edits included.
 
 ## Menu
 
-`BEGIN` (story from the House) · `CHAPTERS` (every level above, all open) · `ENDLESS` (today's
-wave mode, Hell or Heaven) · `QUIT`.
+`CONTINUE` (the last checkpoint, kept on disk) · `BEGIN` (story from the House) · `CHAPTERS` (every level above, all open) · `ENDLESS` (today's
+wave mode, Hell or Heaven) · `NAMES` (once one is found) · `SETTINGS` · `CONTROLS` · `QUIT`.
 
 ## Still open
 
-- No boss bar for the Warden, the Hostess or the Wheel in story mode (the bar belongs to the wave HUD).
-- Checkpoints last until you quit the game; the title screen has no CONTINUE.
 - Difficulty is a first guess. It has only been tested by a script that cannot die.
