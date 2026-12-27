@@ -80,7 +80,7 @@ func _do_melee() -> void:
 		player.shake(0.04)
 
 	# Punching an incoming projectile parries it
-	if _try_parry():
+	if _try_parry() or _parry_blow():
 		return
 
 	# Find target in front of player
@@ -196,6 +196,8 @@ func _try_parry() -> bool:
 		return false
 
 	best.parry(_parry_direction(origin, forward), PARRY_DAMAGE)
+	if GameManager.juice:
+		GameManager.juice.play("parry", -2.0, 1.15, 0.05)
 	GameManager.register_parry()
 
 	# Feedback
@@ -208,6 +210,44 @@ func _try_parry() -> bool:
 		hud.flash_crit()
 	cooldown_timer = 0.15
 	_hitstop(0.07)
+	return true
+
+
+# Punching someone whose blow is already raised knocks it aside, and leaves them open.
+const BLOW_REACH := 3.2
+const BLOW_DAMAGE := 25.0
+
+func _parry_blow() -> bool:
+	var origin: Vector3 = camera.global_position
+	var forward: Vector3 = -camera.global_transform.basis.z
+	var best: Node3D = null
+	var best_dist := BLOW_REACH
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not e.has_method("is_striking") or not e.is_striking():
+			continue
+		var to_e: Vector3 = e.global_position + Vector3.UP * 0.3 - origin
+		var d := to_e.length()
+		if d < best_dist and forward.dot(to_e / maxf(d, 0.01)) > PARRY_CONE:
+			best = e
+			best_dist = d
+	if best == null:
+		return false
+	best.parried(1.6)
+	GameManager.last_melee_time = Time.get_ticks_msec() / 1000.0
+	best.take_damage(BLOW_DAMAGE)
+	GameManager.register_parry()
+	if GameManager.juice:
+		GameManager.juice.play("parry", 0.0, 1.0, 0.05)
+		GameManager.juice.enemy_hit(best, best.global_position + Vector3.UP * 0.4, forward, BLOW_DAMAGE, true, 1.4)
+		GameManager.juice.muzzle(origin + forward * 1.1, forward, 0.9, Color(0.75, 0.9, 1.0))
+	player.shake(0.14)
+	player.add_rage(12.0)
+	var hud = get_tree().get_first_node_in_group("hud")
+	if hud and hud.has_method("flash_crit"):
+		hud.flash_crit()
+	cooldown_timer = 0.15
+	combo_step = 0
+	_hitstop(0.09)
 	return true
 
 

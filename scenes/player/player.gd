@@ -13,6 +13,7 @@ extends CharacterBody3D
 
 var weapon_manager = null
 var footstep_timer := 0.0
+var _step_db := 0.0
 var is_dead := false
 var current_audio_pitch := 1.0
 
@@ -140,6 +141,13 @@ var rage_timer := 0.0
 var rage_vignette_alpha := 0.0
 var gore_ads := false
 
+# --- BLINK (blink.gd): eyes shut, nothing can see you ---
+var blink: Blink
+
+# --- SENSES (senses.gd): what being hurt, dashing, sliding and landing sound and look like ---
+const Senses := preload("res://scenes/player/senses.gd")
+var senses: Node
+
 const STEP_HEIGHT := 0.4
 
 # --- GRAVITY FRAME ---
@@ -162,11 +170,18 @@ func _ready() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	default_camera_y = camera.position.y
 	default_head_y = head.position.y
+	_step_db = footstep_sound.volume_db
 	if body_shape and body_shape.shape is CapsuleShape3D:
 		_capsule = (body_shape.shape as CapsuleShape3D).duplicate()
 		body_shape.shape = _capsule
 	_update_dash_hud()
 	_gun_rest = weapon_manager.transform
+	blink = Blink.new()
+	blink.name = "Blink"
+	add_child(blink)
+	senses = Senses.new()
+	senses.name = "Senses"
+	add_child(senses)
 
 
 # Between fights in a story level: walk, gun down. A fight sets it back (story/pace.gd).
@@ -208,7 +223,6 @@ const AUDIO_PITCH_EASE := 5.0   # per real second
 func _process(delta: float) -> void:
 	var real := delta / maxf(Engine.time_scale, 0.001)
 	current_audio_pitch = lerpf(current_audio_pitch, GameManager.slowmo_target, 1.0 - exp(-AUDIO_PITCH_EASE * real))
-	footstep_sound.pitch_scale = current_audio_pitch
 	rage_breathing_sound.pitch_scale = current_audio_pitch
 	rage_activate_sound.pitch_scale = current_audio_pitch
 
@@ -301,6 +315,7 @@ func _handle_jump() -> void:
 			jump_v *= 1.6          # slam bounce: jump right after landing a slam
 			slam_jump_timer = 0.0
 		velocity.y = jump_v
+		senses.jump()
 		jump_buffer_timer = 0.0
 		coyote_timer = 0.0
 		if is_sliding:
@@ -357,6 +372,7 @@ func _handle_dash_input(wish_dir: Vector3) -> void:
 	last_dash_time = Time.get_ticks_msec() / 1000.0
 	fov_kick = 7.0
 	shake(0.05)
+	senses.dash()
 	if is_sliding:
 		_end_slide()
 	is_slamming = false
@@ -407,6 +423,7 @@ func _start_slide(wish_dir: Vector3) -> void:
 	slide_speed = maxf(horiz.length(), SLIDE_SPEED)
 	is_sliding = true
 	shake(0.03)
+	senses.slide(true)
 
 
 func _process_slide(delta: float, wish_dir: Vector3) -> void:
@@ -422,6 +439,7 @@ func _process_slide(delta: float, wish_dir: Vector3) -> void:
 
 func _end_slide() -> void:
 	if is_sliding:
+		senses.slide(false)
 		is_sliding = false
 		slide_cooldown = SLIDE_COOLDOWN
 
@@ -475,6 +493,7 @@ func _slam_impact() -> void:
 	last_slam_time = Time.get_ticks_msec() / 1000.0
 	slam_jump_timer = SLAM_BOUNCE_WINDOW
 	shake(0.22)
+	senses.slam()
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(e) or e.get("is_dead") == true:
 			continue
@@ -533,11 +552,14 @@ func _handle_camera_fov(delta: float) -> void:
 
 
 
-func take_damage(amount: float) -> void:
-	if is_dead or is_dashing:
-		return   # dashing makes you invulnerable
-	current_health -= amount
+# `from`: where it came from, for the mark on the HUD that points that way.
+# `always`: reaches you even with your eyes shut (the Hostess).
+func take_damage(amount: float, from := Vector3.INF, always := false) -> void:
+	if is_dead or is_dashing or (Blink.shut and not always):
+		return   # nothing touches you in a dash, or while your eyes are shut
+	current_health -= amount * GameManager.damage_taken
 	shake(0.06)
+	senses.hurt(amount, from)
 	if weapon_manager and weapon_manager.current_weapon:
 		if weapon_manager.current_weapon.has_method("on_player_damaged"):
 			weapon_manager.current_weapon.on_player_damaged()
@@ -617,6 +639,7 @@ func _handle_landing_bob(delta: float) -> void:
 	var on_floor = is_on_floor()
 	if was_in_air and on_floor:
 		land_bob_timer = LAND_BOB_DURATION
+		senses.land()
 		shake(0.02)
 		if weapon_manager and weapon_manager.current_weapon:
 			if weapon_manager.current_weapon.has_method("on_player_land"):
@@ -633,9 +656,11 @@ func _handle_footsteps(delta: float) -> void:
 	var on_floor = is_on_floor()
 	var speed = Vector3(velocity.x, 0, velocity.z).length()
 	if on_floor and speed > 1.0 and not is_sliding and not is_dashing:
-		var interval = 0.56 if calm else 0.3
+		var interval = 0.56 if calm else (0.46 if wary else 0.3)
 		footstep_timer -= delta
 		if footstep_timer <= 0:
+			footstep_sound.pitch_scale = current_audio_pitch * randf_range(0.88, 1.1)
+			footstep_sound.volume_db = _step_db + randf_range(-2.5, 0.5) - (5.0 if calm or wary else 0.0)
 			footstep_sound.play()
 			footstep_timer = interval
 	else:
