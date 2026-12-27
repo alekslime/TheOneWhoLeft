@@ -23,8 +23,14 @@ var ads_amount: float = 0.0             # 0 = at the hip, 1 = aiming
 var _hip: Transform3D
 
 # ── Crit ──────────────────────────────────────────────────────────────────────
-const CRIT_CHANCE: float = 0.15
-const CRIT_MULTIPLIER: float = 3.0
+# Nothing here is luck. A shot is a crit if it goes through the head (crit_spot.gd), or if it is the
+# first to land after a blink, when nobody saw it coming (blink.gd).
+var head_multiplier: float = 2.5
+var unseen_multiplier: float = 3.0
+
+# ── Second fire (E) ───────────────────────────────────────────────────────────
+var alt_name: String = ""               # shown when the gun comes up
+var alt_cost: int = 1
 
 # ── Input buffer: a click during the cooldown fires the moment the gun is ready,
 #    so tapping fast never eats shots. Automatic weapons turn this off. ─────────
@@ -120,6 +126,24 @@ func try_fire() -> void:
 	_fire()
 	_after_fire()
 
+func try_alt() -> void:
+	if is_reloading or not can_fire or alt_name == "":
+		return
+	if current_ammo < alt_cost:
+		if current_ammo <= 0:
+			start_reload()
+		else:
+			_dry()
+		return
+	_alt()
+
+func _alt() -> void:
+	pass
+
+func _dry() -> void:
+	if GameManager.juice:
+		GameManager.juice.play("dry", -4.0)
+
 func start_reload() -> void:
 	if is_reloading or current_ammo == magazine_size:
 		return
@@ -206,12 +230,6 @@ func do_shake(intensity: float) -> void:
 		if current == null or intensity > float(current):
 			player.shake(intensity)
 
-# ── Damage calc ───────────────────────────────────────────────────────────────
-func calculate_damage() -> float:
-	if randf() < CRIT_CHANCE:
-		return damage * CRIT_MULTIPLIER
-	return damage
-
 # ── Gun feel ─────────────────────────────────────────────────────────────────
 # All the tuning for how a gun feels lives here, one dictionary per weapon.
 #   kick/roll  camera kick in degrees        fov     FOV punch
@@ -267,6 +285,8 @@ func _after_fire() -> void:
 		if bool(f["shell"]):
 			_eject_shell(fp.global_position, cam)
 
+static var _last_casing_ms: int = 0
+
 func _eject_shell(muzzle_pos: Vector3, cam: Camera3D) -> void:
 	# Built in code (no scene or audio asset needed): a little brass cylinder that bounces off the floor.
 	var shell := RigidBody3D.new()
@@ -300,6 +320,17 @@ func _eject_shell(muzzle_pos: Vector3, cam: Camera3D) -> void:
 		vel += (player as CharacterBody3D).velocity * 0.6
 	shell.linear_velocity = vel
 	shell.angular_velocity = Vector3(randf_range(-20.0, 20.0), randf_range(-20.0, 20.0), randf_range(-20.0, 20.0))
+	if Time.get_ticks_msec() - _last_casing_ms > 90:       # the repeater throws more than anyone can hear
+		_last_casing_ms = Time.get_ticks_msec()
+		var tink := AudioStreamPlayer3D.new()
+		tink.stream = load("res://assets/sounds/made/casing_%d.ogg" % randi_range(1, 3))
+		tink.volume_db = 4.0
+		tink.pitch_scale = randf_range(0.9, 1.12)
+		tink.max_polyphony = 1
+		shell.add_child(tink)
+		shell.contact_monitor = true
+		shell.max_contacts_reported = 1
+		shell.body_entered.connect(func(_b): tink.play(), CONNECT_ONE_SHOT)
 	get_tree().create_timer(1.6).timeout.connect(shell.queue_free)
 
 func _flash_muzzle_light(energy: float) -> void:
@@ -322,16 +353,38 @@ func _flash_muzzle_light(energy: float) -> void:
 var _muzzle_light: OmniLight3D = null
 var _muzzle_tween: Tween = null
 
+# Portal.cast, and the skulls that lean out of their capsules (crit_spot.gd).
+func cast(space: PhysicsDirectSpaceState3D, query: PhysicsRayQueryParameters3D) -> Dictionary:
+	var result: Dictionary = Portal.cast(space, query)
+	var path: Array = result.get("path", [])
+	for i in path.size():
+		var head := CritSpot.on_the_way(get_tree(), path[i][0], path[i][1], query.exclude)
+		if head.is_empty():
+			continue
+		var dir: Vector3 = path[i][0].direction_to(path[i][1])
+		path[i][1] = head[1]
+		return {"collider": head[0], "position": head[1], "normal": -dir, "dir": dir, "path": path.slice(0, i + 1)}
+	return result
+
 # ── Hit handling shared by every weapon ──────────────────────────────────────
 # Applies damage, plays the enemy reaction (blood, knockback, gibs), reports the hit
 # for the hit marker. Returns the damage dealt (0 for walls).
 func _apply_hit(hit: Object, pos: Vector3, normal: Vector3, dir: Vector3,
-		dmg_override: float = -1.0, is_crit: bool = false, shove_override: float = -1.0) -> float:
+		dmg_override: float = -1.0, shove_override: float = -1.0) -> float:
 	var dmg := 0.0
 	if hit != null and hit.has_method("take_damage"):
-		dmg = dmg_override if dmg_override >= 0.0 else calculate_damage()
+		dmg = dmg_override if dmg_override >= 0.0 else damage
+		var crit := false
+		if player and player.get("blink") and player.blink.take_sure_shot():
+			dmg *= unseen_multiplier
+			crit = true
+			_ring("sure", -1.0)
+		elif CritSpot.hit(hit, pos, dir):
+			dmg *= head_multiplier
+			crit = true
+			GameManager.last_head_time = Time.get_ticks_msec() / 1000.0
+			_ring("head", -5.0)
 		hit.take_damage(dmg)
-		var crit: bool = is_crit or dmg > damage * 1.5
 		var j = GameManager.juice
 		if j:
 			var shove: float = shove_override if shove_override >= 0.0 else float(_feel_profile()["shove"])
@@ -340,6 +393,16 @@ func _apply_hit(hit: Object, pos: Vector3, normal: Vector3, dir: Vector3,
 	else:
 		report_hit(hit, pos, normal, 0.0)
 	return dmg
+
+var _rang: int = -1
+
+# Once a shot, however many pellets of it land there.
+func _ring(kind: String, db: float) -> void:
+	if _rang == Engine.get_process_frames():
+		return
+	_rang = Engine.get_process_frames()
+	if GameManager.juice:
+		GameManager.juice.play(kind, db, 1.0, 0.04)
 
 # `path`: the pieces the shot flew if it went through portals (Portal.cast).
 func _tracer(to: Vector3, path: Array = []) -> void:
@@ -354,7 +417,7 @@ func _tracer(to: Vector3, path: Array = []) -> void:
 
 # ── Hit reporting (drives hit markers, hit sounds, enemy flash, wall sparks) ──
 func report_hit(hit: Object, pos: Vector3, normal: Vector3, dmg: float, crit: bool = false) -> void:
-	GameManager.report_hit(hit, pos, normal, dmg, crit or dmg > damage * 1.5)
+	GameManager.report_hit(hit, pos, normal, dmg, crit)
 
 # ── Override in child weapons ─────────────────────────────────────────────────
 func _fire() -> void:

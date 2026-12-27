@@ -37,7 +37,7 @@ func _burst(enemy: Node3D) -> void:
 	if player:
 		var d: float = player.global_position.distance_to(at)
 		if d < RADIUS and _in_sight(at, player):
-			player.take_damage(PLAYER_DAMAGE * lerpf(1.0, 0.33, d / RADIUS))
+			player.take_damage(PLAYER_DAMAGE * lerpf(1.0, 0.33, d / RADIUS), at)
 	for other in get_tree().get_nodes_in_group("enemies"):
 		if other != enemy and not other.get("is_dead") and other.has_method("take_damage") \
 				and other.global_position.distance_to(at) < RADIUS:

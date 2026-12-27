@@ -1,6 +1,7 @@
 extends BaseWeapon
 
 # THE REMNANT: heavy revolver. One hard-hitting hitscan round at a time, snappy cadence.
+# E fans the hammer: everything left in the cylinder, as fast as the hand goes.
 
 @export var range: float = 200.0
 @export var bullet_trace_scene: PackedScene   # unused now (tracers come from GunJuice), kept so the scene still loads
@@ -11,7 +12,8 @@ var animator = null
 
 func _ready() -> void:
 	weapon_name = "The Remnant"
-	damage = 45.0
+	damage = 50.0
+	alt_name = "FAN THE HAMMER"
 	fire_rate = 0.36
 	magazine_size = 6
 	reload_time = 1.6
@@ -43,6 +45,29 @@ func _ready() -> void:
 	)
 	if animator: animator.remnant_equip()
 
+const FAN_RATE: float = 0.085
+const FAN_SPREAD: float = 0.045
+var _fanning: bool = false
+
+func _alt() -> void:
+	if _fanning:
+		return
+	_fanning = true
+	var first := true
+	while current_ammo > 0 and visible and not is_reloading and is_inside_tree():
+		_fire()
+		_after_fire()
+		can_fire = false                  # the hand is busy
+		if not first and player and player.has_method("shake"):
+			do_shake(0.14)
+		first = false
+		await get_tree().create_timer(FAN_RATE, false).timeout
+	_fanning = false
+
+func on_holster() -> void:
+	super()
+	_fanning = false
+
 func _fire() -> void:
 	current_ammo -= 1
 	can_fire = false
@@ -55,11 +80,14 @@ func _fire() -> void:
 	var cam := get_camera()
 	if cam:
 		var forward: Vector3 = -cam.global_transform.basis.z
+		if _fanning:                      # not aimed so much as thrown
+			forward = (forward + cam.global_transform.basis.x * randf_range(-FAN_SPREAD, FAN_SPREAD)
+					+ cam.global_transform.basis.y * randf_range(-FAN_SPREAD, FAN_SPREAD)).normalized()
 		var from: Vector3 = cam.global_position
 		var end: Vector3 = from + forward * range
 		var query := PhysicsRayQueryParameters3D.create(from, end)
 		query.exclude = [get_tree().get_first_node_in_group("player")]
-		var result: Dictionary = Portal.cast(cam.get_world_3d().direct_space_state, query)
+		var result: Dictionary = cast(cam.get_world_3d().direct_space_state, query)
 		if result.has("collider"):
 			end = result["position"]
 			var dealt: float = _apply_hit(result["collider"], end, result["normal"], result["dir"])

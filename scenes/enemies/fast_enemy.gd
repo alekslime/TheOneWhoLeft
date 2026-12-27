@@ -138,7 +138,7 @@ func _animate(delta: float) -> void:
 	if state == State.CHASE and speed > 1.0 and not is_staggered:
 		model.face(model.global_position + Vector3(velocity.x, 0.0, velocity.z))
 	elif state != State.LEAP:
-		model.face(player.global_position)
+		model.face(Blink.spot(player))
 	match state:
 		State.WINDUP:
 			if changed:
@@ -190,7 +190,7 @@ func _start_windup() -> void:
 
 func _commit_lunge() -> void:
 	# Aim once, then fly straight. No steering: you can read it and sidestep it.
-	var target: Vector3 = player.global_position + player.velocity * 0.12
+	var target: Vector3 = Blink.last_seen if Blink.lost else player.global_position + player.velocity * 0.12
 	lunge_dir = target - global_position
 	lunge_dir.y = 0.0
 	lunge_dir = lunge_dir.normalized()
@@ -229,7 +229,10 @@ func _update_state(delta: float) -> void:
 			if action_timer <= 0.0:
 				state = State.CHASE
 			return
-	var dist = global_position.distance_to(player.global_position)
+	var dist = global_position.distance_to(Blink.spot(player))
+	if Blink.lost:
+		state = State.CHASE if dist > 2.0 else State.IDLE      # it circles where you were
+		return
 	if dist <= attack_range:
 		state = State.ATTACK
 	elif dist <= chase_range:
@@ -256,7 +259,7 @@ func _handle_state(delta: float) -> void:
 			leap_time += delta
 			if not leap_hit and global_position.distance_to(player.global_position) <= attack_range * 1.4:
 				leap_hit = true
-				player.take_damage(LEAP_DAMAGE)
+				player.take_damage(LEAP_DAMAGE, global_position)
 				if player.has_method("shake"):
 					player.shake(0.12)
 			if (leap_time > 0.12 and is_on_floor()) or leap_time > 1.2:
@@ -274,7 +277,7 @@ func _chase(delta: float) -> void:
 	if orbit_timer <= 0.0:
 		orbit_timer = randf_range(ORBIT_SWITCH_MIN, ORBIT_SWITCH_MAX)
 		orbit_dir = -orbit_dir
-	var to_p: Vector3 = player.global_position - global_position
+	var to_p: Vector3 = Blink.spot(player) - global_position
 	to_p.y = 0.0
 	var dist: float = to_p.length()
 	var radial: Vector3 = to_p.normalized()
@@ -292,14 +295,31 @@ func _chase(delta: float) -> void:
 func _face_player() -> void:
 	if player == null:
 		return
-	look_at(Vector3(player.global_position.x, global_position.y, player.global_position.z), Vector3.UP)
+	var at := Blink.spot(player)
+	if Vector2(at.x - global_position.x, at.z - global_position.z).length() > 0.05:
+		look_at(Vector3(at.x, global_position.y, at.z), Vector3.UP)
 
 
 func _on_attack_timer_timeout() -> void:
 	if state == State.ATTACK and player != null:
-		player.take_damage(attack_damage)
+		player.take_damage(attack_damage, global_position)
 		_swing_time = attack_timer.wait_time
 		model.play("leap", CLIP_SWIPE[1], CLIP_SWIPE[0])
+
+
+# Gathering itself to leap, or in the air: a punch now knocks it out of it (melee_system.gd).
+func is_striking() -> bool:
+	return not is_dead and state in [State.WINDUP, State.LEAP]
+
+
+func parried(seconds: float) -> void:
+	is_leaping = false
+	leap_hit = true
+	velocity = Vector3.ZERO
+	_set_look(null)
+	state = State.RECOVER
+	action_timer = seconds
+	leap_cooldown_timer = LEAP_COOLDOWN_MAX
 
 
 func take_damage(amount: float) -> void:

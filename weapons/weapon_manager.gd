@@ -36,6 +36,9 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("fire") and current_weapon:
 		current_weapon.try_fire()
 
+	if event.is_action_pressed("alt_fire") and current_weapon:
+		current_weapon.try_alt()
+
 	# Reload
 	if event.is_action_pressed("reload") and current_weapon:
 		current_weapon.start_reload()
@@ -53,6 +56,8 @@ func _equip(index: int) -> void:
 	if current_weapon:
 		current_weapon.on_holster()
 		current_weapon.visible = false
+		if GameManager.juice:
+			GameManager.juice.play("draw", -4.0, 1.0, 0.08)
 	current_index = index
 	current_weapon = weapons[index]
 	current_weapon.visible = true

@@ -1,7 +1,7 @@
 extends BaseWeapon
 
-# THE HOLLOW ROUND: launcher. Slow heavy shell that implodes on impact. Explosion juice
-# (flash, rumble, shake) lives in the projectile via GameManager.juice.boom().
+# THE HOLLOW ROUND: launcher. A slow heavy shell that sticks, pulls, and implodes
+# (hollow_round_projectile.gd). E closes every shell that is out, right now, wherever it is.
 
 @export var projectile_scene: PackedScene
 @export var projectile_speed: float = 38.0
@@ -12,7 +12,9 @@ var animator = null
 
 func _ready() -> void:
 	weapon_name = "The Hollow Round"
-	damage = 65.0
+	damage = 90.0
+	alt_name = "CLOSE IT"
+	alt_cost = 0
 	fire_rate = 0.9
 	magazine_size = 4
 	reload_time = 2.2
@@ -41,6 +43,13 @@ func _ready() -> void:
 	)
 	if animator: animator.hollow_equip()
 
+func try_alt() -> void:                 # costs nothing, and works while reloading
+	var out := get_tree().get_nodes_in_group("hollow_shell")
+	if out.is_empty():
+		_dry()
+	for shell in out:
+		shell.close()
+
 func _fire() -> void:
 	current_ammo -= 1
 	can_fire = false
@@ -57,9 +66,20 @@ func _fire() -> void:
 			var projectile = projectile_scene.instantiate()
 			GameManager.world().add_child(projectile)
 			projectile.global_position = spawn_pos
-			projectile.look_at(spawn_pos + forward, Vector3.UP)
+			# From the eye to the muzzle first, so a shell never starts on the far side of a wall.
+			var reach := PhysicsRayQueryParameters3D.create(cam.global_position, spawn_pos)
+			reach.exclude = [player.get_rid()]
+			if not cam.get_world_3d().direct_space_state.intersect_ray(reach).is_empty():
+				projectile.global_position = cam.global_position
+			else:                        # and to where the crosshair is, not beside it
+				var aim := PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position + forward * 90.0)
+				aim.exclude = [player.get_rid()]
+				var seen := cam.get_world_3d().direct_space_state.intersect_ray(aim)
+				var to: Vector3 = seen["position"] if seen else aim.to
+				if to.distance_to(cam.global_position) > 3.0:
+					forward = spawn_pos.direction_to(to)
 			var player_node = get_tree().get_first_node_in_group("player")
-			projectile.setup(forward, calculate_damage(), player_node)
+			projectile.setup(forward, damage * (unseen_multiplier if player_node.blink.take_sure_shot() else 1.0), player_node)
 			projectile.speed = projectile_speed
 	else:
 		push_warning("Hollow Round: No projectile scene assigned!")

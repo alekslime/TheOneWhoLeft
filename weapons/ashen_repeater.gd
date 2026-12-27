@@ -1,6 +1,7 @@
 extends BaseWeapon
 
 # ASHEN REPEATER: hold-to-fire SMG. Spread blooms the longer you hold, shake climbs with it.
+# E burns a third of the magazine into one line that goes through everyone standing in it.
 
 @export var range: float = 150.0
 @export var bullet_trace_scene: PackedScene   # unused now (tracers come from GunJuice), kept so the scene still loads
@@ -21,7 +22,11 @@ var animator = null
 
 func _ready() -> void:
 	weapon_name = "Ashen Repeater"
-	damage = 12.0
+	damage = 14.0
+	head_multiplier = 2.0
+	unseen_multiplier = 7.0
+	alt_name = "ASH LANCE"
+	alt_cost = 13
 	fire_rate = 0.075
 	magazine_size = 40
 	reload_time = 1.4
@@ -52,13 +57,78 @@ func _ready() -> void:
 	if animator: animator.ashen_equip()
 
 func _process(delta: float) -> void:
-	if visible and Input.is_action_pressed("fire"):
+	if visible and Input.is_action_pressed("fire") and get_parent().is_processing_input():
 		fire_held_timer += delta
 		current_spread = clampf(current_spread + SPREAD_BUILD_RATE * delta, SPREAD_MIN, SPREAD_MAX)
 		try_fire()
 	else:
 		fire_held_timer = 0.0
 		current_spread = move_toward(current_spread, SPREAD_MIN, SPREAD_DECAY_RATE * delta)
+
+const LANCE_DAMAGE: float = 85.0
+const LANCE_WIDTH: float = 0.35        # it catches who it nearly misses
+const LANCE_COOLDOWN: float = 0.9
+
+func _alt() -> void:
+	var cam := get_camera()
+	if cam == null:
+		return
+	current_ammo -= alt_cost
+	can_fire = false
+	fire_timer.start(LANCE_COOLDOWN)
+	if animator: animator.ashen_fire()
+	var space := cam.get_world_3d().direct_space_state
+	var up: Vector3 = cam.global_transform.basis.y
+	var right: Vector3 = cam.global_transform.basis.x
+	var from: Vector3 = cam.global_position
+	var forward: Vector3 = -cam.global_transform.basis.z
+	var struck: Array = []
+	var middle: Array = []
+	var end: Vector3 = from + forward * range
+	for off in [Vector3.ZERO, right * LANCE_WIDTH, -right * LANCE_WIDTH, up * LANCE_WIDTH, -up * LANCE_WIDTH]:
+		var skip: Array[RID] = [player.get_rid()]
+		var at: Vector3 = from
+		var to: Vector3 = from + forward * range + off
+		var path: Array = []
+		for i in 14:
+			var query := PhysicsRayQueryParameters3D.create(at, to)
+			query.exclude = skip
+			var result: Dictionary = cast(space, query)
+			path.append_array(result.get("path", []))
+			if not result.has("collider"):
+				break
+			var hit = result["collider"]
+			to = query.to
+			at = result["position"]
+			if off == Vector3.ZERO:
+				end = at
+			if not hit.has_method("take_damage"):
+				if off == Vector3.ZERO:
+					_apply_hit(hit, at, result["normal"], result["dir"])
+				break
+			skip.append(hit.get_rid())
+			if not struck.has(hit):
+				struck.append(hit)
+				_apply_hit(hit, at, result["normal"], result["dir"], LANCE_DAMAGE, 0.8)
+		if off == Vector3.ZERO:
+			middle = path
+	var j = GameManager.juice
+	if j:
+		j.play("lance", 0.0, 1.0, 0.04)
+		var muzzle_at: Vector3 = fire_point.global_position if fire_point else from
+		for i in middle.size():
+			j.tracer(muzzle_at if i == 0 else middle[i][0], middle[i][1], Color(1.0, 0.95, 0.85), 0.12, 0.35)
+			j.tracer(muzzle_at if i == 0 else middle[i][0], middle[i][1], Color(1.0, 0.35, 0.1, 0.5), 0.34, 0.22)
+		j.muzzle(muzzle_at, forward, 0.9)
+	if player:
+		player.kick(6.0, randf_range(-1.5, 1.5))
+		player.fov_kick += 9.0
+	do_shake(0.24)
+	_flash_muzzle_light(12.0)
+	ammo_changed.emit(current_ammo, magazine_size)
+	on_fire.emit()
+	if current_ammo <= 0:
+		on_empty.emit()
 
 func _fire() -> void:
 	current_ammo -= 1
@@ -82,7 +152,7 @@ func _fire() -> void:
 		var end: Vector3 = from + direction * range
 		var query := PhysicsRayQueryParameters3D.create(from, end)
 		query.exclude = [get_tree().get_first_node_in_group("player")]
-		var result: Dictionary = Portal.cast(cam.get_world_3d().direct_space_state, query)
+		var result: Dictionary = cast(cam.get_world_3d().direct_space_state, query)
 		if result.has("collider"):
 			end = result["position"]
 			_apply_hit(result["collider"], end, result["normal"], result["dir"])

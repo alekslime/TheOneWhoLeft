@@ -116,7 +116,9 @@ func _on_body_entered(body: Node) -> void:
 		_destroy()
 		return
 	if body.is_in_group("player"):
-		body.take_damage(damage)
+		if Blink.shut:
+			return   # it goes through where you are not
+		body.take_damage(damage, global_position - direction * 4.0)
 		_destroy()
 	elif not body.is_in_group("enemies"):
 		_destroy()

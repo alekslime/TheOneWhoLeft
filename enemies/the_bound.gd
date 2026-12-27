@@ -25,7 +25,8 @@ func _ready() -> void:
 	move_speed = 3.0            # slow and heavy
 	attack_damage = 30.0        # hits very hard
 	attack_range = 2.0
-	attack_cooldown = 1.8
+	attack_cooldown = 2.0
+	windup = 0.6                # a step back is enough, if you see it
 	rage_on_kill = 25.0
 	corpse_time = 2.6           # long enough to see the death animation
 	_add_chains()
@@ -38,7 +39,10 @@ func _physics_process(delta: float) -> void:
 		model.play("idle", 0.15)
 		return
 	_swing_time -= delta
-	model.face(player.global_position)
+	if _reeling > 0.0:
+		model.play("idle", 0.2)
+		return
+	model.face(Blink.spot(player))
 	if _swing_time > 0.0:
 		return
 	var speed := Vector2(velocity.x, velocity.z).length()
@@ -50,7 +54,7 @@ func _physics_process(delta: float) -> void:
 func _do_attack() -> void:
 	super()
 	_swing_time = 1.1
-	model.play("attack", 0.9, 0.25)
+	model.play("attack", 0.8, 0.0)
 
 func die() -> void:
 	if is_dead:
@@ -120,6 +124,7 @@ func _apply_stun() -> void:
 	if is_stunned:
 		return  # don't stack stuns
 	is_stunned = true
+	_raised = 0.0
 	# Visual feedback — flash white or tint blue (placeholder)
 	await get_tree().create_timer(stun_duration).timeout
 	if not is_dead:

@@ -5,12 +5,17 @@ const PATH := "user://settings.cfg"
 const DEFAULTS := {
 	"sensitivity": 0.0012,
 	"volume": 1.0,          # 0..1
+	"music": 0.8,           # 0..1, on top of the volume
+	"difficulty": 1.0,      # 0 merciful, 1 as it was meant, 2 watched (DAMAGE_TAKEN)
 	"fov": 90.0,
 	"resolution": 0.5,      # 3D render scale; the CRT effect hides most of the difference
 	"shake": 1.0,           # 0..1
 	"fullscreen": true,
 	"low_graphics": false,  # cheaper look for integrated GPUs (see _apply_low_graphics)
 }
+
+const DAMAGE_TAKEN := [0.55, 1.0, 1.6]
+const DIFFICULTY := ["MERCY", "HELL", "NO MERCY"]
 
 static var values: Dictionary = {}
 
@@ -57,6 +62,13 @@ static func apply(key: String, tree: SceneTree) -> void:
 			var master := AudioServer.get_bus_index("Master")
 			AudioServer.set_bus_volume_db(master, linear_to_db(maxf(v, 0.0001)))
 			AudioServer.set_bus_mute(master, v <= 0.0)
+		"music":
+			var music := AudioServer.get_bus_index("Music")
+			if music >= 0:
+				AudioServer.set_bus_volume_db(music, linear_to_db(maxf(v, 0.0001)) - 3.0)
+				AudioServer.set_bus_mute(music, v <= 0.0)
+		"difficulty":
+			GameManager.damage_taken = DAMAGE_TAKEN[clampi(roundi(v), 0, 2)]
 		"resolution":
 			tree.root.scaling_3d_scale = clampf(v, 0.25, 1.0)
 		"fullscreen":

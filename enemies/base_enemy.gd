@@ -9,6 +9,7 @@ extends CharacterBody3D
 @export var attack_cooldown: float = 1.0
 @export var gives_rage: bool = true
 @export var rage_on_kill: float = 25.0
+@export var windup: float = 0.0          # seconds a blow is raised before it falls
 @export var corpse_time: float = 0.6    # how long the body stays after dying
 
 # --- Activation LOD: skip navigation + move_and_slide entirely when the
@@ -29,6 +30,8 @@ var current_health: float
 var is_dead: bool = false
 var player: Node3D = null
 var attack_timer: float = 0.0
+var _raised: float = 0.0            # seconds until the raised blow falls (0 = none)
+var _reeling: float = 0.0           # seconds it cannot act, after a parried blow
 var _active: bool = true
 var _range_check_timer: float = 0.0
 const GRAVITY: float = 25.0
@@ -67,8 +70,20 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	attack_timer -= delta
-	_update_navigation()
-	_try_attack()
+	if _reeling > 0.0:
+		_reeling -= delta
+		velocity.x = move_toward(velocity.x, 0.0, 40.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 40.0 * delta)
+	elif _raised > 0.0:
+		velocity.x *= 0.8                # it commits: a step back is enough
+		velocity.z *= 0.8
+		_raised -= delta
+		if _raised <= 0.0:
+			_raised = 0.0
+			_strike()
+	else:
+		_update_navigation()
+		_try_attack()
 	move_and_slide()
 	_check_stuck(delta)
 
@@ -76,7 +91,12 @@ func _physics_process(delta: float) -> void:
 func _update_navigation() -> void:
 	if not player:
 		return
-	var dir = (player.global_position - global_position).normalized()
+	var to: Vector3 = Blink.spot(player) - global_position
+	if Blink.lost and Vector2(to.x, to.z).length() < 1.0:      # nobody there
+		velocity.x = 0.0
+		velocity.z = 0.0
+		return
+	var dir := to.normalized()
 	if _sidestep_time > 0.0:
 		dir = (dir * 0.25 + _sidestep_dir).normalized()
 	velocity.x = dir.x * move_speed
@@ -112,16 +132,37 @@ func _check_stuck(delta: float) -> void:
 
 
 func _try_attack() -> void:
-	if not player or attack_timer > 0.0:
+	if not player or attack_timer > 0.0 or Blink.lost:
 		return
 	if global_position.distance_to(player.global_position) <= attack_range:
 		attack_timer = attack_cooldown
 		_do_attack()
 
 
+# Raises the blow; it falls `windup` seconds later, if you are still there. A punch before that
+# knocks it aside (melee_system.gd).
 func _do_attack() -> void:
-	if player.has_method("take_damage"):
-		player.take_damage(attack_damage)
+	_raised = maxf(windup, 0.001)
+	if windup > 0.0 and GameManager.juice:
+		var far := global_position.distance_to(player.global_position)
+		GameManager.juice.play("swing", -5.0 - far, 1.0, 0.1)
+
+
+func _strike() -> void:
+	if player.has_method("take_damage") and not Blink.lost \
+			and global_position.distance_to(player.global_position) <= attack_range * 1.35:
+		player.take_damage(attack_damage, global_position)
+
+
+func is_striking() -> bool:
+	return _raised > 0.0 and not is_dead
+
+
+# The blow was knocked aside.
+func parried(seconds: float) -> void:
+	_raised = 0.0
+	_reeling = seconds
+	attack_timer = maxf(attack_timer, seconds + 0.2)
 
 
 func take_damage(amount: float) -> void:

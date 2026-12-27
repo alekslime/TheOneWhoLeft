@@ -184,6 +184,10 @@ class Eye extends StaticBody3D:
 	var body: MeshInstance3D
 	var _wince: Tween
 
+	# How far from the middle a shot still counts as in the pupil (crit_spot.gd).
+	func pupil() -> float:
+		return 0.3
+
 	func _flinch() -> void:
 		mat.set_shader_parameter("hurt", 1.0 - current_health / max_health)
 		if _wince:
@@ -438,6 +442,18 @@ func _move(delta: float) -> void:
 
 # ── The fight ────────────────────────────────────────────────────────────────
 
+func boss_title() -> String:
+	return "THE WHEEL"
+
+
+func boss_left() -> float:
+	return current_health / max_health
+
+
+func boss_marks() -> Array:
+	return marks
+
+
 func is_awake() -> bool:
 	return state in [State.WAKING, State.FIGHTING, State.REELING]
 
@@ -446,6 +462,8 @@ func is_awake() -> bool:
 func reset() -> void:
 	state = State.WATCHING
 	is_dead = false
+	if is_in_group("boss"):
+		remove_from_group("boss")
 	_windup = 0.0
 	_y = HOVER_Y
 	for b in _beams:
@@ -486,6 +504,7 @@ func warm_up() -> void:
 func wake(strength: float) -> void:
 	reset()
 	_strength = strength
+	add_to_group("boss")
 	for r in _rings:
 		for eye in r[4]:
 			eye.max_health = EYE_HEALTH * strength
@@ -739,7 +758,7 @@ func _update_beams(delta: float) -> void:
 			_say("charge", -5.0)
 		if eye is Eye:
 			eye.mat.set_shader_parameter("glare", smoothstep(0.0, BEAM_AIM + BEAM_LOCK, t))
-		if t < BEAM_AIM:
+		if t < BEAM_AIM and not Blink.lost:
 			b["aim"] = _feet()
 		var from: Vector3 = eye.global_position
 		from += from.direction_to(b["aim"]) * 0.9
@@ -760,7 +779,7 @@ func _update_beams(delta: float) -> void:
 				var near := Geometry3D.get_closest_point_to_segment(player.global_position, from, to)
 				if near.distance_to(player.global_position) < BEAM_RADIUS:
 					b["hit"] = true
-					player.take_damage(BEAM_DAMAGE)
+					player.take_damage(BEAM_DAMAGE, from)
 		_lay_beam(b["mesh"], from, to, width)
 
 
@@ -831,7 +850,7 @@ func _update_waves(delta: float) -> void:
 		var away := Vector2(at.x - global_position.x, at.z - global_position.z).length()
 		if absf(away - w[1]) < 0.5 and at.y - 0.9 < 0.5:      # feet
 			w[2] = true
-			player.take_damage(WAVE_DAMAGE)
+			player.take_damage(WAVE_DAMAGE, global_position)
 
 
 # A fan of slow shots. Parried ones fly back at the eye you are looking at.

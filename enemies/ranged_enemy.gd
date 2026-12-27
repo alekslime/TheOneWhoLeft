@@ -245,11 +245,13 @@ func _move_along_nav(delta: float) -> void:
 func _face_player() -> void:
 	if player == null:
 		return
-	look_at(Vector3(player.global_position.x, global_position.y, player.global_position.z), Vector3.UP)
+	var at := Blink.spot(player)
+	if Vector2(at.x - global_position.x, at.z - global_position.z).length() > 0.05:
+		look_at(Vector3(at.x, global_position.y, at.z), Vector3.UP)
 
 
 func _handle_burst(delta: float) -> void:
-	if is_dead or is_staggered or player == null:
+	if is_dead or is_staggered or player == null or Blink.lost:
 		_cancel_windup()
 		return
 	if state != State.ATTACK and state != State.REPOSITION:
@@ -323,7 +325,7 @@ func _animate(delta: float) -> void:
 	if state == State.REPOSITION and speed > 1.0 and _casting == "" and not is_staggered and not is_dodging:
 		model.face(model.global_position + Vector3(velocity.x, 0.0, velocity.z))
 	else:
-		model.face(player.global_position)
+		model.face(Blink.spot(player))
 	if is_winding_up and windup_timer > THROW_LEAD:
 		if _casting != "cast":
 			_casting = "cast"

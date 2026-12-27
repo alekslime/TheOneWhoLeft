@@ -7,7 +7,7 @@ extends Node
 #   - enemy hit reaction: blood burst, knockback shove, squash pop, gibs on kill
 #   - boom(): big explosion feedback (flash, rumble, camera shake)
 
-const POOL_SIZE := 12
+const POOL_SIZE := 20
 const DIR := "res://assets/sounds/sfx/"
 # kind -> file in DIR. Real recordings, see assets/sounds/CREDITS.txt.
 const FILES := {
@@ -18,6 +18,10 @@ const FILES := {
 	"roar": "roar",        # the boss calling for help
 	"bell": "bell",        # the wheel's warnings in Heaven
 }
+
+# Made, not recorded (tools/audio/sfx.py).
+const MADE_DIR := "res://assets/sounds/made/"
+const MADE := ["head", "sure", "dash", "jump", "land", "slam", "draw", "lance", "swing", "parry", "dry", "ready", "rank"]
 
 var _streams: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
@@ -40,6 +44,10 @@ func _ready() -> void:
 		var path: String = DIR + String(FILES[kind]) + ".ogg"
 		if ResourceLoader.exists(path):
 			_streams[kind] = load(path)
+
+	for kind in MADE:
+		if ResourceLoader.exists(MADE_DIR + kind + ".ogg"):
+			_streams[kind] = load(MADE_DIR + kind + ".ogg")
 
 	var g := Gradient.new()
 	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
@@ -274,6 +282,37 @@ func boom(pos: Vector3) -> void:
 	tw.tween_property(l, "light_energy", 0.0, 0.3)
 	tw.tween_callback(l.queue_free)
 	muzzle(pos, Vector3.UP, 5.0, Color(1.0, 0.5, 0.2))
+
+
+# The Hollow Round closing: everything goes in, then comes out again as pieces.
+func implode(pos: Vector3) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	for wave in [[90, Color(0.16, 0.02, 0.4), 0.09, 26.0, -70.0, 0.4, Vector3.ZERO], [70, Color(0.62, 0.05, 0.04), 0.13, 19.0, 0.0, 0.9, Vector3(0, -14, 0)],
+			[34, Color(0.05, 0.02, 0.03), 0.22, 11.0, 0.0, 1.6, Vector3(0, -16, 0)]]:
+		var p := CPUParticles3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3.ONE * wave[2]
+		box.material = _unshaded(wave[1])
+		p.mesh = box
+		p.amount = wave[0]
+		p.lifetime = wave[5]
+		p.one_shot = true
+		p.explosiveness = 1.0
+		p.spread = 180.0
+		p.initial_velocity_min = wave[3] * 0.4
+		p.initial_velocity_max = wave[3]
+		p.radial_accel_min = wave[4]
+		p.radial_accel_max = wave[4]
+		p.gravity = wave[6]
+		p.angular_velocity_max = 500.0
+		p.scale_amount_min = 0.4
+		p.scale_amount_max = 1.4
+		p.finished.connect(p.queue_free)
+		scene.add_child(p)
+		p.global_position = pos
+		p.emitting = true
 
 
 func _unshaded(c: Color) -> StandardMaterial3D:

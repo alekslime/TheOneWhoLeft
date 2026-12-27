@@ -17,6 +17,12 @@ var time_elapsed: float = 0.0
 var is_timing: bool = false
 var health_drop_toggle: bool = false
 
+# The DIFFICULTY setting: how much of every blow the player takes (game_settings.gd).
+var damage_taken: float = 1.0
+# When (seconds) the last headshot and the last sure shot after a blink landed.
+var last_head_time: float = -10.0
+var last_unseen_time: float = -10.0
+
 # Timestamps (seconds) set by the melee system, used to tell if a kill was a melee kill.
 var last_melee_time: float = -10.0
 
@@ -133,6 +139,7 @@ func _build_kill_info() -> Dictionary:
 	var info: Dictionary = {
 		"air": false, "melee": false, "slide": false, "dash": false,
 		"slam": false, "weapon": -1, "distance": 99.0,
+		"head": now - last_head_time < 0.05, "unseen": now - last_unseen_time < 0.05,
 	}
 	var player = get_tree().get_first_node_in_group("player")
 	if player:

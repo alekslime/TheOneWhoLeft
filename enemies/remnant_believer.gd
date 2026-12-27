@@ -11,8 +11,9 @@ const ModelScript = preload("res://enemies/enemy_model.gd")
 # --- Animation tuning ---
 const RUN_CLIP_SPEED := 3.2      # m/s the run clip covers at this model size (stops foot sliding)
 const STOP_DISTANCE := 1.35      # stands and swipes from here instead of pushing into the camera
-const ATTACK_START := 0.25       # skip the wind-up so the swipe lands with the damage
+const ATTACK_START := 0.0        # the arm goes up; the swipe lands with the damage
 const ATTACK_ANIM_SPEED := 1.3
+const WINDUP := 0.3              # long enough to see, short enough to be afraid of
 const DEATH_ANIM_SPEED := 1.5
 
 @onready var model: ModelScript = $Model
@@ -25,7 +26,8 @@ func _ready() -> void:
 	move_speed = 7.5            # fast — closes distance quickly
 	attack_damage = 12.0
 	attack_range = 1.4
-	attack_cooldown = 0.65      # attacks frequently
+	attack_cooldown = 0.8       # attacks frequently
+	windup = WINDUP
 	rage_on_kill = 25.0
 	corpse_time = 2.6           # long enough to see the death animation
 
@@ -34,7 +36,10 @@ func _physics_process(delta: float) -> void:
 	if is_dead or not player:
 		return
 	_swing_time -= delta
-	model.face(player.global_position)
+	if _reeling > 0.0:
+		model.play("idle", 0.3)
+		return
+	model.face(Blink.spot(player))
 	if _swing_time > 0.0:
 		return
 	var speed := Vector2(velocity.x, velocity.z).length()
@@ -44,7 +49,7 @@ func _physics_process(delta: float) -> void:
 		model.play("idle")
 
 func _update_navigation() -> void:
-	if player and global_position.distance_to(player.global_position) <= STOP_DISTANCE:
+	if player and not Blink.lost and global_position.distance_to(player.global_position) <= STOP_DISTANCE:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		return

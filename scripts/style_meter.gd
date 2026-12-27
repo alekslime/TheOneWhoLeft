@@ -72,6 +72,8 @@ func _update_rank() -> void:
 		rank_changed.emit(rank, RANKS[rank])
 		if went_up:
 			bonus.emit("RANK UP")
+			if GameManager.juice:
+				GameManager.juice.play("rank", -5.0, 0.85 + rank * 0.08, 0.0)
 
 
 func _add_style(points: float) -> void:
@@ -101,6 +103,12 @@ func _on_kill(info: Dictionary) -> void:
 	if info.get("slam", false):
 		points += 6.0
 		tags.append("SLAM")
+	if info.get("head", false):
+		points += 6.0
+		tags.append("HEADSHOT")
+	if info.get("unseen", false):
+		points += 9.0
+		tags.append("UNSEEN")
 	var dist: float = float(info.get("distance", 99.0))
 	if dist <= close_range:
 		points += 3.0

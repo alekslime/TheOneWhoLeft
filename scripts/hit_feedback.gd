@@ -54,6 +54,7 @@ func _process(delta: float) -> void:
 func _on_hit(hit: Object, pos: Vector3, normal: Vector3, _damage: float, crit: bool, is_enemy: bool) -> void:
 	if not is_enemy:
 		_spawn_sparks(pos, normal)
+		_bullet_hole(pos, normal)
 		return
 	var killed: bool = hit != null and is_instance_valid(hit) and hit.get("is_dead") == true
 	if killed:
@@ -156,13 +157,15 @@ func _flash_enemy(enemy: Node3D) -> void:
 		enemy.set_meta("hf_meshes", meshes)
 	for m in meshes:
 		if is_instance_valid(m):
+			if m.material_overlay != _flash_material:
+				m.set_meta("hf_overlay", m.material_overlay)      # its edge light (enemy_model.gd)
 			m.material_overlay = _flash_material
 	# Clear the flash shortly after (ignore time scale so hitstop doesn't hold it).
 	var timer := get_tree().create_timer(0.06, true, false, true)
 	timer.timeout.connect(func():
 		for m in meshes:
-			if is_instance_valid(m):
-				m.material_overlay = null
+			if is_instance_valid(m) and m.material_overlay == _flash_material:
+				m.material_overlay = m.get_meta("hf_overlay", null)
 	)
 
 
@@ -171,6 +174,63 @@ func _collect_meshes(node: Node, out: Array) -> void:
 		out.append(node)
 	for child in node.get_children():
 		_collect_meshes(child, out)
+
+
+# ── Bullet holes ─────────────────────────────────────────────────────────────
+
+const HOLES := 48
+var _holes: Array[Decal] = []
+var _hole_i := 0
+static var _hole_tex: ImageTexture
+
+
+func _bullet_hole(pos: Vector3, normal: Vector3) -> void:
+	if normal.length() < 0.5:
+		return
+	if _hole_tex == null:
+		_hole_tex = _make_hole()
+	_holes = _holes.filter(func(d): return is_instance_valid(d))
+	var decal: Decal
+	if _holes.size() < HOLES:
+		decal = Decal.new()
+		decal.texture_albedo = _hole_tex
+		decal.distance_fade_enabled = true
+		decal.distance_fade_begin = 22.0
+		decal.distance_fade_length = 6.0
+		GameManager.world().add_child(decal)
+		_holes.append(decal)
+	else:
+		_hole_i = (_hole_i + 1) % _holes.size()
+		decal = _holes[_hole_i]
+	var side := Vector3.RIGHT if absf(normal.y) > 0.9 else Vector3.UP
+	var x := side.cross(normal).normalized().rotated(normal, randf() * TAU)
+	var s := randf_range(0.13, 0.22)
+	decal.size = Vector3(s, 0.16, s)
+	decal.global_transform = Transform3D(Basis(x, normal, x.cross(normal)), pos)
+	decal.reset_physics_interpolation()
+
+
+# A black pit, a chipped pale rim and a few cracks.
+static func _make_hole() -> ImageTexture:
+	const N := 48
+	var img := Image.create(N, N, true, Image.FORMAT_RGBA8)
+	var r := RandomNumberGenerator.new()
+	r.seed = 4
+	var edge: Array = []
+	for i in 24:
+		edge.append(r.randf_range(0.75, 1.25))
+	for y in N:
+		for x in N:
+			var p := Vector2(x + 0.5, y + 0.5) / N * 2.0 - Vector2.ONE
+			var a := (p.angle() / TAU + 0.5) * 24.0
+			var ragged: float = lerpf(edge[int(a) % 24], edge[(int(a) + 1) % 24], fposmod(a, 1.0))
+			var d := p.length() / ragged
+			var pit := smoothstep(0.42, 0.3, d)
+			var rim := smoothstep(0.78, 0.5, d)
+			var c := Color(0.42, 0.39, 0.36).lerp(Color(0.015, 0.012, 0.01), pit)
+			img.set_pixel(x, y, Color(c, maxf(pit * 0.95, rim * 0.5)))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
 
 
 # ── Wall sparks ──────────────────────────────────────────────────────────────
