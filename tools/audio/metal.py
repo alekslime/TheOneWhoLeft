@@ -5,7 +5,8 @@ grind against each other inside it, and a stopped string stops dead. So a part i
 beginning to end first, and only then goes through the amplifier, the speaker and the gate.
 
 A bar of riff is written as sixteenths:
-    x  xN   palm-muted low string (N semitones over the root)      .   silence
+    x  xN   chug: the lowest string of eight, palm-muted (N semitones over the root)
+    oN      the same string let ring, no chord on it               .   silence
     N       power chord that rings                                 -   the note before goes on
     tN      picked fast, half muted                                hN  a squeal
     sN      a chord that falls off the neck
@@ -39,6 +40,20 @@ def _string(freq, ex, damp, t60):
     return out
 
 
+def chug(f, sec, vel=1.0):
+    """The heel of the hand on the thickest string: a hard click, a knock from the box, and gone."""
+    n = int(sec * SR)
+    t = np.arange(n) / SR
+    fr = f * 2 ** (.55 * vel * np.exp(-t * 38) / 12)
+    ex = signal.lfilter([.8], [1, -.2], rng.uniform(-1, 1, int(SR / f)))
+    k = max(int(SR / f * .09), 1)
+    ex[k:] -= .9 * ex[:-k].copy()
+    x = _string(fr, ex, .40, np.full(n, .22))
+    pick = filt(rng.standard_normal(n), "bandpass", [1400, 5200]) * np.exp(-t * 420)
+    knock = np.sin(2 * np.pi * np.cumsum(2 * f * (1 + .5 * np.exp(-t * 60))) / SR) * np.exp(-t * 34)
+    return (x + .55 * pick + .4 * knock) * vel
+
+
 def string(f, sec, mute=False, vel=1.0, fall=0.0, vib=0.0, glide=None):
     """One string, picked hard: it starts sharp and settles. fall: semitones it slides down by the end."""
     n = int(sec * SR)
@@ -62,7 +77,7 @@ def string(f, sec, mute=False, vel=1.0, fall=0.0, vib=0.0, glide=None):
 def _speaker():
     """Twelve inches of paper in a closed box, as an impulse: a drawn response, made minimum phase."""
     f = np.fft.rfftfreq(4096, 1 / SR)
-    pts = [(1, -60), (45, -22), (75, 4), (105, 13), (150, 12), (260, 6), (430, 0), (700, -1.5), (1100, -1), (1800, 0),
+    pts = [(1, -60), (45, -22), (75, 4), (105, 13), (150, 12), (260, 6), (430, 2.5), (700, 0), (1100, -1), (1800, 0),
            (2700, 2.5), (3600, 4), (4600, 2), (5600, -4), (7000, -14), (10000, -34), (22050, -70)]
     db = np.interp(np.log(np.maximum(f, 1)), np.log([p[0] for p in pts]), [p[1] for p in pts])
     r = np.random.default_rng(4)
@@ -79,9 +94,10 @@ def _speaker():
 SPEAKER = _speaker()
 
 
-def amp(x, gain=26.0):
+def amp(x, gain=26.0, depth=0.0):
     """Tight in front, filthy behind. x: a clean performance at about full scale."""
     x = x / (np.sqrt((x[np.abs(x) > 1e-4] ** 2).mean()) + 1e-9) * .22
+    low = x
     x = filt(x, "highpass", 125, 1)
     x = peak(filt(x, "highpass", 70, 2), 850, .6, 7)        # the pedal in front: lows out, middle up
     up = signal.resample_poly(x, 4, 1)
@@ -92,6 +108,7 @@ def amp(x, gain=26.0):
     up = signal.sosfilt(sos, up)
     up = np.clip(up * 1.5, -.95, .9)
     y = signal.resample_poly(up, 1, 4)[: x.size]
+    y = y + depth * np.tanh(filt(low, "bandpass", [70, 210], 1) * 5)   # what the tight front end took away, put back behind it
     return signal.fftconvolve(y, SPEAKER)[: x.size]
 
 
@@ -107,7 +124,7 @@ def read(bars, step):
                 a, n, d, k = notes[-1]
                 notes[-1] = (a, n, d + step, k)
             elif tok != ".":
-                kind = tok[0] if tok[0] in "xths" else "c"
+                kind = tok[0] if tok[0] in "xthso" else "c"
                 num = tok if kind == "c" else tok[1:]
                 notes.append((at * step, int(num or 0) + up, step, kind))
             at += 1
@@ -120,9 +137,10 @@ def hits(notes):
 
 
 def guitars(sec, notes, gain=26.0, width=1.0):
-    """The part played twice, once in each ear, by hands that do not quite agree."""
+    """The part played four times, two in each ear, by hands that do not quite agree."""
     out = Loop(sec)
-    for side in (0, 1):
+    for take in range(4):
+        side = take % 2
         di = Loop(sec)
         gate = np.zeros(di.n)
         for a, n, d, kind in notes:
@@ -130,8 +148,11 @@ def guitars(sec, notes, gain=26.0, width=1.0):
             f = hz(n) * (1 + rng.uniform(-.0012, .0012))
             vel = rng.uniform(.9, 1.0)
             if kind == "x":
-                x = string(f, d * .92, True, vel) + .35 * string(f * 2, d * .92, True, vel)
-                on = d * .8
+                x = 1.25 * chug(f, d * .92, vel)
+                on = min(d * .74, .13)
+            elif kind == "o":
+                x = 1.2 * string(f, d, False, vel) + .3 * chug(f, d, vel)
+                on = d * .93
             elif kind == "t":
                 x = np.concatenate([string(f * 2, d / 2, True, vel) + .5 * string(f * 2.997, d / 2, True, vel) for _ in (0, 1)])
                 on = d
@@ -145,12 +166,13 @@ def guitars(sec, notes, gain=26.0, width=1.0):
             x = x * env(x.size, .0005, .004)
             di.add(a + late, x)
             i, m = int((a + late) * SR), int(on * SR)
-            gate[np.arange(i, i + m) % di.n] = 1.0
+            fade = .30 + .70 * np.exp(-np.maximum(np.arange(m) / SR - .022, 0) * 30) if kind == "x" else 1.0
+            gate[np.arange(i, i + m) % di.n] = fade          # a chug is all front
         w = SR * 2                                          # warmed up by the end of the loop
-        wet = amp(np.concatenate([di.x[0][-w:], di.x[0]]), gain * (1.0 if side else .88))[w:]
+        wet = amp(np.concatenate([di.x[0][-w:], di.x[0]]), gain * (1.0, .9, .55, .6)[take], .24)[w:]
         soft = signal.fftconvolve(np.concatenate([gate[-w:], gate]), np.hanning(265) / np.hanning(265).sum(), "same")
         wet *= np.roll(soft, 100)[w:]
-        out.add(0, wet, .5, width * (1 if side else -1))
+        out.add(0, wet, .36 if take < 2 else .24, width * (1 if side else -1) * (1 if take < 2 else .6))
     return out
 
 

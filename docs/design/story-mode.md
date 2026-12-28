@@ -71,12 +71,12 @@ into a scene in the editor and wire with exported properties.
 Quiet is dread, a fight is metal. Every set in `assets/music/` is four stems in step: `bed` (always),
 `rhythm`, `riff` and `rage`. `music/music_manager.gd` brings the band in on the beat when enemies are near.
 All of it is written and played by `tools/audio/score.py` on the instruments in `metal.py` and `synth.py`;
-riffs are written as text there, sixteen steps to a bar.
+riffs are written as text there, sixteen steps to a bar, mostly chugs on the lowest of eight strings.
 
 | Set | Where | |
 |---|---|---|
-| `hell` | Cellar, Abattoir | 132, chugging, half the speed in the middle |
-| `forge` | Hall of Hooks, Breach | 112, threes and fives against a four |
+| `hell` | Cellar, Abattoir | 132, one chugging bar over and over, half the speed in the middle |
+| `forge` | Hall of Hooks, Breach | 112, chugs in threes against a four |
 | `boss` | the Warden | 164, thrash |
 | `guest` | Guest House | 104, a waltz with a music box |
 | `blind`, `dark` | Corridor, Rooms, Blind Spot; Lights Out, Other House | 60, sludge over a heartbeat |
