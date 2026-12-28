@@ -191,7 +191,6 @@ func _lights_day_room() -> void:
 	var spots := [c + Vector3(-9, 0, -9), c + Vector3(9, 0, -9), c + Vector3(0, 0, -9.5), c + Vector3(-9.5, 0, 6), c + Vector3(9.5, 0, 6)]
 	var one := _fight(d, "Patients", ["stitched_believer", "stitched_believer", "stitched_believer", "stitched_believer"], spots, c + Vector3(0, 1.5, 6), Vector3(22, 3, 1.5), [gate], [], 1)
 	one.lines = PackedStringArray(["The patients. They sewed their eyes shut, and now nothing you do is real to them.", "Blink. While the picture lasts, it is."])
-	one.checkpoint = false
 	var two := _fight(d, "Relatives", ["twins", "stitched_fast", "stitched_fast", "stitched_ranged"], spots, Vector3.ZERO, Vector3.ZERO, [gate], [out], 2)
 	two.lines = PackedStringArray(["Five of one man. Only one of him leaves a mark on your eyes."])
 	two.first_delay = 1.8
@@ -290,9 +289,7 @@ func _lights_theatre() -> void:
 	var spots := [c + Vector3(-9, 0, -4), c + Vector3(9, 0, -4), c + Vector3(0, 0, -11), c + Vector3(-11, 0, 4), c + Vector3(11, 0, 4)]
 	var one := _fight(t, "Surgeons", ["stitched_believer", "stitched_believer", "stitched_ranged", "unseen_fast", "unseen_fast"], spots, c + Vector3(0, 1.5, 9), Vector3(20, 3, 1.5), [gate], [], 1)
 	one.lines = PackedStringArray(["The operating theatre. Full house. None of them can see you."])
-	one.checkpoint = false
 	var two := _fight(t, "TheTall", ["stitched_bound", "twins", "stitched_ranged", "stitched_ranged"], spots, Vector3.ZERO, Vector3.ZERO, [gate], [], 2)
-	two.checkpoint = false
 	two.first_delay = 1.6
 	var three := _fight(t, "Matinee", ["twins", "twins", "stitched_fast", "stitched_fast", "stitched_bound"], spots, Vector3.ZERO, Vector3.ZERO, [gate], [out], 2)
 	three.lines = PackedStringArray(["They want an encore."])
@@ -390,7 +387,6 @@ func _other_dining() -> void:
 	var spots := [c + Vector3(-8.5, 0, -5), c + Vector3(8.5, 0, -5), c + Vector3(0, 0, -6), c + Vector3(-8.5, 0, 4), c + Vector3(8.5, 0, 4)]
 	var one := _fight(d, "Visitors", ["twins", "twins", "believer", "believer"], spots, c + Vector3(0, 1.5, 6.4), Vector3(20, 3, 1.4), [gate], [], 1)
 	one.lines = PackedStringArray(["They came for you while you were out. They have been trying on your chairs."])
-	one.checkpoint = false
 	var two := _fight(d, "Overstayed", ["twins", "stitched_fast", "stitched_believer", "stitched_ranged", "unseen_believer", "unseen_believer"], spots, Vector3.ZERO, Vector3.ZERO, [gate], [out], 2)
 	two.lines = PackedStringArray(["Some of them you will have to look at twice."])
 	two.first_delay = 1.6
@@ -446,7 +442,6 @@ func _other_nine() -> void:
 	var spots := [r + Vector3(-9, 0, -7), r + Vector3(9, 0, -7), r + Vector3(0, 0, -8), r + Vector3(-9.5, 0, 3), r + Vector3(9.5, 0, 3)]
 	var one := _fight(y, "Guards", ["unseen_believer", "stitched_believer", "unseen_fast", "stitched_fast", "unseen_ranged"], spots, r + Vector3(0, 1.5, 7), Vector3(22, 3, 1.4), [gate], [], 1)
 	one.lines = PackedStringArray(["The Wheel sent them for you. Nobody told them there were two."])
-	one.checkpoint = false
 	var two := _fight(y, "Everybody", ["twins", "stitched_bound", "unseen_bound", "twins", "stitched_ranged", "unseen_fast"], spots, Vector3.ZERO, Vector3.ZERO, [gate], [out], 2)
 	two.first_delay = 1.6
 	two.lines = PackedStringArray(["Your cellar was never this full."])

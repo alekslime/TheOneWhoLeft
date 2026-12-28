@@ -73,6 +73,7 @@ func _ready() -> void:
 	_snd.unit_size = 14.0
 	add_child(_snd)
 	_behind = AfterFigure.new()
+	_behind.name = "Behind"             # checkpoints go by name
 	_behind.pose = "reach"
 	_behind.visible = false
 	add_child(_behind)

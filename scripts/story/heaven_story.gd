@@ -191,6 +191,8 @@ func _on_stare() -> void:
 
 
 func _let_it_walk(real: float) -> void:
+	if _it == null:                      # just put back here, and it has not opened its eye yet
+		return
 	AfterImage.show_on(_it_meshes[1], _it_mat)
 	var wheel: Node3D = arena.wheel()
 	SpaceFX.hold(self, {"split": wheel.found() * 0.09, "warp": wheel.found() * 0.12})
@@ -285,9 +287,10 @@ func restore_checkpoint(was: Variant) -> void:
 	elif int(was) == Stage.STARE:
 		stage = Stage.GATE
 		arena.put_in_rotunda()
-		stage = Stage.WHEEL
+		stage = Stage.STARE
 		(func():
 			await get_tree().create_timer(1.0, false).timeout
+			stage = Stage.WHEEL
 			add_to_group("fight")
 			arena.wheel().wake(strength)
 			arena.wheel().skip_to_stare()).call_deferred()
