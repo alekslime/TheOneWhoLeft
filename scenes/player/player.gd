@@ -555,7 +555,7 @@ func _handle_camera_fov(delta: float) -> void:
 # `from`: where it came from, for the mark on the HUD that points that way.
 # `always`: reaches you even with your eyes shut (the Hostess).
 func take_damage(amount: float, from := Vector3.INF, always := false) -> void:
-	if is_dead or is_dashing or (Blink.shut and not always):
+	if is_dead or is_dashing or (Blink.hidden and not always):
 		return   # nothing touches you in a dash, or while your eyes are shut
 	current_health -= amount * GameManager.damage_taken
 	shake(0.06)

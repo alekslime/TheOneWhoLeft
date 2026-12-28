@@ -6,6 +6,8 @@ extends Node
 # Hold the key and they stay shut (MIN_SHUT to MAX_SHUT seconds).
 #  - Shut: nothing can hurt you, shots pass through where you stand, and every enemy loses you, until
 #    LOST seconds after you look again.
+#  - Held past SAFE you see more: the afterimage lasts up to twice as long. But you are not hidden any
+#    longer, and whatever walks behind your eyes (story/lodger.gd) has had all that time to walk.
 #  - You are not looking either. Whatever only changes behind your back changes now (UnseenSwap,
 #    OnlyUnseen), and the Hostess is free to move.
 #  - Open again: the next shot that lands within SURE seconds cannot miss what matters (a crit), and
@@ -17,10 +19,11 @@ signal shut_eyes
 signal opened_eyes
 
 const MIN_SHUT := 0.42               # longer than UnseenSwap needs, so a tap is enough
-const MAX_SHUT := 1.5
+const SAFE := 1.5
+const MAX_SHUT := 3.2
 const LOST := 0.9
 const SURE := 2.2
-const AFTER := 4.0
+const AFTER := 4.0                   # and up to twice this, the longer they were shut
 const COOLDOWN := 5.0
 const KILL_REFUND := 1.0             # each kill gives back this much of the cooldown
 const CLOSE_TIME := 0.07
@@ -28,6 +31,8 @@ const OPEN_TIME := 0.2
 
 # Read by everybody.
 static var shut := false             # eyes closed right now
+static var hidden := false           # ... and nothing can touch you
+static var shut_for := 0.0           # seconds, while they are
 static var lost := false             # nothing knows where the player is
 static var last_seen := Vector3.ZERO # where they think the player still is
 static var after := 0.0              # the afterimage: 1 just after opening, 0 when it has faded
@@ -37,8 +42,10 @@ const SHADER := preload("res://scenes/player/blink.gdshader")
 var player: CharacterBody3D
 var cooldown := 0.0
 var enabled := true                  # the House: he does not know yet
+var measured := false                # in total darkness: you see for as long as you have held (dark_sight.gd)
+var rest := COOLDOWN
 var sure := 0.0                      # seconds left in which the next hit is a crit
-var _shut_for := 0.0
+var _fade := AFTER                   # how long this afterimage lasts
 var _lost_for := 0.0
 var _sure_frame := -1
 var _was_ready := true
@@ -89,8 +96,10 @@ func _exit_tree() -> void:
 
 static func _reset() -> void:
 	shut = false
+	hidden = false
 	lost = false
 	after = 0.0
+	shut_for = 0.0
 
 
 func _sound(file: String, db: float) -> AudioStreamPlayer:
@@ -109,7 +118,7 @@ static func spot(who: Node3D) -> Vector3:
 
 
 func ready_in() -> float:            # 1 = can blink, 0 = just did
-	return 1.0 - clampf(cooldown / COOLDOWN, 0.0, 1.0)
+	return 1.0 - clampf(cooldown / rest, 0.0, 1.0)
 
 
 func can_blink() -> bool:
@@ -120,9 +129,10 @@ func close_eyes() -> void:
 	if not can_blink():
 		return
 	shut = true
+	hidden = true
 	lost = true
 	last_seen = player.global_position
-	_shut_for = 0.0
+	shut_for = 0.0
 	_eye.global_transform = player.camera.global_transform
 	_eye.fov = player.camera.fov
 	_eye.cull_mask = player.camera.cull_mask | AfterImage.BIT
@@ -137,10 +147,14 @@ func open_eyes() -> void:
 	if not shut:
 		return
 	shut = false
+	hidden = false
 	after = 1.0
+	_fade = AFTER * (1.0 + clampf((shut_for - SAFE) / (MAX_SHUT - SAFE), 0.0, 1.0))
+	if measured:
+		_fade = 1.2 + 2.5 * shut_for
 	sure = SURE
-	cooldown = COOLDOWN
-	_lost_for = LOST
+	cooldown = rest
+	_lost_for = LOST if shut_for <= SAFE else 0.0      # held too long, they never lost you
 	_heart.stop()
 	_open_snd.play()
 	if player.has_method("shake"):
@@ -168,9 +182,12 @@ func _physics_process(delta: float) -> void:
 			open_eyes()
 		lost = false
 	elif shut:
-		_shut_for += real
+		shut_for += real
+		if shut_for > SAFE and hidden:       # they have found you standing there
+			hidden = false
+			lost = false
 		MusicManager.muffle(0.1)
-		if _shut_for >= MAX_SHUT or (_shut_for >= MIN_SHUT and not Input.is_action_pressed("blink")):
+		if shut_for >= MAX_SHUT or (shut_for >= MIN_SHUT and not Input.is_action_pressed("blink")):
 			open_eyes()
 	else:
 		cooldown = maxf(cooldown - real, 0.0)
@@ -178,7 +195,7 @@ func _physics_process(delta: float) -> void:
 			GameManager.juice.play("ready", -4.0, 1.0, 0.0)
 		_was_ready = cooldown <= 0.0
 		sure = maxf(sure - real, 0.0)
-		after = maxf(after - real / AFTER, 0.0)
+		after = maxf(after - real / _fade, 0.0)
 		_lost_for -= real
 		lost = _lost_for > 0.0
 		if Input.is_action_just_pressed("blink"):
@@ -188,4 +205,4 @@ func _physics_process(delta: float) -> void:
 	if _screen.visible:
 		_mat.set_shader_parameter("lids", _lids)
 		_mat.set_shader_parameter("ghost", 1.0 if shut else after)
-		_mat.set_shader_parameter("dark", clampf(_shut_for / 0.9, 0.0, 1.0))
+		_mat.set_shader_parameter("dark", clampf(shut_for / 0.9, 0.0, 1.0))
