@@ -25,7 +25,7 @@ void fragment() {
 		float e = min(d.x, min(d.y, d.z));
 		shape = 0.9 * smoothstep(0.09, 0.02, e) + 0.3 * smoothstep(1.1, 0.0, e) + 0.14 * n;
 	} else {
-		shape = 0.22 + 0.9 * pow(1.0 - abs(dot(normalize(NORMAL), VIEW)), 1.6) + 0.2 * n;
+		shape = 0.05 + 1.15 * pow(1.0 - abs(dot(normalize(NORMAL), VIEW)), 1.7) + 0.16 * n;
 	}
 	float going = smoothstep(0.0, 0.28, left) * (left < 0.28 ? 0.45 + 0.55 * step(0.4, fract(TIME * 7.0)) : 1.0);
 	ALBEDO = tint * shape * going * (0.55 + 0.6 * left);
@@ -33,6 +33,7 @@ void fragment() {
 """
 
 static var _shader: Shader
+static var _core: StandardMaterial3D
 
 
 static func there() -> bool:
@@ -47,6 +48,22 @@ static func material(tint := Color(0.45, 0.95, 0.9), box := Vector3.ZERO) -> Sha
 	m.set_shader_parameter("tint", tint)
 	m.set_shader_parameter("box", box)
 	m.set_shader_parameter("left", 1.0)
+	return m
+
+
+# What stands behind the glow of a figure: nothing at all, so that only its edge burns. Drawn only while
+# the figure is.
+static func core(mesh: Mesh) -> MeshInstance3D:
+	if _core == null:
+		_core = StandardMaterial3D.new()
+		_core.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_core.disable_fog = true
+		_core.albedo_color = Color(0.004, 0.003, 0.004)
+	var m := MeshInstance3D.new()
+	m.mesh = mesh
+	m.material_override = _core
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.layers = BIT
 	return m
 
 

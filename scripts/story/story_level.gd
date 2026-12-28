@@ -26,6 +26,9 @@ const StorySave := preload("res://scripts/story/story_save.gd")
 ## Exploring is a walk with the gun down and the light low; a fight brings back speed and red light
 ## (story/pace.gd). Off: full speed everywhere, as before.
 @export var dread := true
+## No light but the lamps, and the afterimage shows the room itself (space/dark_sight.gd). It lasts for
+## as long as you dared to keep your eyes shut.
+@export var black := false
 
 # Outlives the scene. Empty = begin at the beginning.
 static var checkpoint := {}
@@ -60,7 +63,12 @@ func _ready() -> void:
 		gaze.add(id, p.global_position, p.size, p.reach, p.hold, p.urgent)
 		gaze.enable(id, p.active)
 	gaze.seen.connect(_on_seen)
-	_add_dust()
+	if black:
+		player.camera.add_child(DarkSight.new())
+		player.blink.measured = true
+		player.blink.rest = 2.6
+	else:
+		_add_dust()
 	if dread:
 		var pace := Pace.new()
 		pace.name = "Pace"
