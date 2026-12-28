@@ -148,7 +148,11 @@ func _blink() -> void:
 	# A tap is a whole blink, and nobody can keep them shut for ever.
 	_p.blink.cooldown = 0.0
 	Input.action_press("blink")
-	await _wait(Blink.MAX_SHUT + 0.3)
+	await _wait(Blink.SAFE + 0.4)
+	_p.current_health = 100.0
+	_p.take_damage(5.0)
+	_check(Blink.shut and _p.current_health < 100.0, "held too long, they are still shut and hide nobody")
+	await _wait(Blink.MAX_SHUT - Blink.SAFE - 0.1)
 	_check(not Blink.shut, "they open by themselves after %.1f s" % Blink.MAX_SHUT)
 	Input.action_release("blink")
 

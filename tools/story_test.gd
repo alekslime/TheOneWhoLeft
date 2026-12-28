@@ -188,7 +188,8 @@ func _won(nm: String, secs := 20.0) -> void:
 		t += 10.0 / Engine.physics_ticks_per_second
 	_check("%s won (%d enemies)" % [nm, e.enemies.size()], e.done and met.get(nm, 0) > 0, "started %s, alive %s" % [e.running, e.alive])
 	await _frames(80)                       # doors
-	await _die(nm)
+	if e.checkpoint:
+		await _die(nm)
 
 
 # Walk to `at` while looking at `look` (backwards, say); gives up after `secs`.
