@@ -4,11 +4,14 @@ extends Node3D
 #  - Only the eyes of the outermost ring are awake. Shoot them all out and the ring shatters,
 #    the wheel sinks and reels for a moment, and the next ring wakes.
 #  - With all three rings gone its heart lies open.
+#  - In the story (`stares`) that does not end it: nothing that is looking can die. The one eye behind
+#    the heart opens and burns you for as long as it sees you, until blink() (heaven_story.gd).
 #  - It attacks with beams (a thin line follows you, stops, then fires: move or take cover),
 #    a wave along the floor (jump)
 #    and bursts of shots (knock them back into its eyes)
 
 signal died
+signal stare_began
 signal ring_broken(left: int)      # how many rings are still whole
 signal touched_floor(at: Vector3, strength: float)      # for rings in the water
 
@@ -37,6 +40,9 @@ const WAVE_WINDUP := 0.6           # it rears up, then drops
 const WAVE_SPEED := 13.0
 const WAVE_REACH := 29.0
 const WAVE_DAMAGE := 18.0
+const STARE_Y := 8.6
+const STARE_BURN := 6.5            # a second, once it has found you
+const GREAT := 5.2                 # the last eye's radius
 const SHOT := preload("res://enemies/EnemyProjectile.tscn")
 const SHOT_DAMAGE := 12.0
 
@@ -225,7 +231,7 @@ class Heart extends StaticBody3D:
 			stopped.emit()
 
 
-enum State { WATCHING, WAKING, FIGHTING, REELING, DYING, GONE }
+enum State { WATCHING, WAKING, FIGHTING, REELING, DYING, GONE, STARING }
 
 # Read by the wave spawner and the HUD's boss bar.
 var max_health: float = 1.0
@@ -236,6 +242,12 @@ var state: State = State.WATCHING
 
 var player: Node3D
 var anger: float = 0.0             # 1 = a wave has just begun
+
+var stares := false
+var _great: MeshInstance3D
+var _great_mat: ShaderMaterial
+var _found := 0.0                  # seconds it has had you in sight
+var _ball: SphereMesh
 
 var _mirror: Node3D                # parent of the upside-down copies
 var _pairs: Array = []             # [mesh, its copy under the floor]
@@ -269,6 +281,7 @@ func build(mirror: Node3D, layers: int) -> void:
 	ball.height = 2.0
 	ball.radial_segments = 20
 	ball.rings = 10
+	_ball = ball
 	for i in RINGS.size():
 		var c: Array = RINGS[i]
 		var pivot := Node3D.new()
@@ -306,7 +319,7 @@ func build(mirror: Node3D, layers: int) -> void:
 	_heart_body.collision_layer = 0
 	_heart_body.collision_mask = 0
 	_heart_body.hurt.connect(func(): _heart_mat.set_shader_parameter("hurt", 1.0 - 0.75 * _heart_body.current_health / _heart_body.max_health))
-	_heart_body.stopped.connect(_die)
+	_heart_body.stopped.connect(func(): _begin_stare() if stares else _die())
 	var heart_shape := CollisionShape3D.new()
 	heart_shape.shape = SphereShape3D.new()
 	heart_shape.shape.radius = 1.4
@@ -402,6 +415,8 @@ func _physics_process(delta: float) -> void:
 				_start_ring(_ring + 1)
 		State.FIGHTING:
 			_attack(delta)
+		State.STARING:
+			_stare(delta)
 	_update_beams(delta)
 	_update_waves(delta)
 	_update_pieces(delta)
@@ -420,6 +435,9 @@ func _move(delta: float) -> void:
 		State.REELING:
 			goal = STAGGER_Y
 			spin = 0.35
+		State.STARING:
+			goal = STARE_Y
+			spin = 0.0
 		State.DYING:
 			goal = FIGHT_Y
 			spin = 0.0
@@ -455,13 +473,14 @@ func boss_marks() -> Array:
 
 
 func is_awake() -> bool:
-	return state in [State.WAKING, State.FIGHTING, State.REELING]
+	return state in [State.WAKING, State.FIGHTING, State.REELING, State.STARING]
 
 
 # Whole again and only watching. Called whenever you enter the rotunda.
 func reset() -> void:
 	state = State.WATCHING
 	is_dead = false
+	_drop_great()
 	if is_in_group("boss"):
 		remove_from_group("boss")
 	_windup = 0.0
@@ -890,10 +909,107 @@ func _update_heart(delta: float) -> void:
 	thump.tween_property(_heart, "scale", Vector3.ONE, 0.25)
 
 
+# ── The last eye (story) ─────────────────────────────────────────────────────
+
+func _begin_stare() -> void:
+	if state == State.STARING:
+		return
+	state = State.STARING
+	for b in _beams:
+		_end_beam(b)
+	_beams.clear()
+	_heart_body.set_deferred("collision_layer", 0)
+	_heart_body.remove_from_group.call_deferred("enemies")
+	_heart.visible = false
+	_great_mat = _material(EYE_SHADER)
+	_great_mat.set_shader_parameter("seed", 0.37)
+	_great_mat.set_shader_parameter("hurt", 0.55)
+	_great_mat.set_shader_parameter("glare", 1.0)              # it does not blink by itself
+	_great = _mesh(_ball, _great_mat, self)
+	_great.scale = Vector3.ONE * GREAT
+	_found = -3.0
+	var m := _great_mat
+	create_tween().tween_method(func(x): m.set_shader_parameter("open", x), 0.0, 1.0, 1.6)
+	_say("groan", 4.0, 0.6)
+	_sound("bell", 0.0, 0.5)
+	_shake(0.35)
+	stare_began.emit()
+
+
+# Straight to it, for whoever died there.
+func skip_to_stare() -> void:
+	for r in _rings:
+		r[3].visible = false
+		for eye in r[4]:
+			eye.is_dead = true
+			eye.visible = false
+	_heart_body.current_health = 0.0
+	_heart_body.is_dead = true
+	_begin_stare()
+
+
+# How far it has you: 0 out of sight, 1 burning.
+func found() -> float:
+	return clampf(_found, 0.0, 1.0) if state == State.STARING else 0.0
+
+
+func _stare(delta: float) -> void:
+	_great_mat.set_shader_parameter("player", player.global_position + Vector3.UP * 0.5)
+	var from := global_position
+	var query := PhysicsRayQueryParameters3D.create(from, player.global_position + Vector3.UP * 0.5, 1)
+	query.exclude = [(player as CollisionObject3D).get_rid()]
+	var hidden: bool = Blink.shut or not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	_found = maxf(_found - delta * 3.0, 0.0) if hidden and _found > 0.0 else _found + delta
+	_found = minf(_found, 1.4)
+	if _found >= 1.0 and not hidden:
+		_burning -= delta
+		if _burning <= 0.0:
+			_burning = 0.5
+			player.take_damage(STARE_BURN * 0.5, from, true)
+
+var _burning := 0.0
+
+
+# The lid comes down for the first time in nine years. What was let in is in there when it opens.
+func blink(who: Mesh) -> void:
+	if state != State.STARING:
+		return
+	state = State.REELING
+	_timer = 1000.0
+	_found = 0.0
+	var m := _great_mat
+	var t := create_tween()
+	t.tween_method(func(x): m.set_shader_parameter("open", x), 1.0, 0.0, 1.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_interval(2.4)
+	t.tween_callback(func():
+		var it := MeshInstance3D.new()
+		it.mesh = who
+		var black := StandardMaterial3D.new()
+		black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		black.albedo_color = Color(0.0, 0.0, 0.0)
+		it.material_override = black
+		_great.add_child(it)
+		var to := (player.global_position - global_position).normalized()
+		it.global_transform = Transform3D(Basis.looking_at(-to, Vector3.UP) * 2.4, global_position + to * (GREAT - 0.2) - Vector3.UP * 3.6)
+		_say("groan", 5.0, 1.5)
+		_shake(0.5))
+	t.tween_method(func(x): m.set_shader_parameter("open", x), 0.0, 1.25, 0.25)
+	t.tween_interval(3.2)
+	t.tween_callback(_die)
+
+
+func _drop_great() -> void:
+	if _great:
+		_drop_mesh(_great)
+		_great = null
+
+
 # ── The end ──────────────────────────────────────────────────────────────────
 
 func _die() -> void:
 	state = State.DYING
+	_drop_great()
+	_heart.visible = true
 	died.emit()                        # before the gate has its own message
 	for b in _beams:
 		_end_beam(b)

@@ -49,14 +49,14 @@ func _ready() -> void:
 # What is said depends on how many names you found on the walls (hidden_name.gd).
 static func lines() -> PackedStringArray:
 	var known := Names.count()
-	var out := PackedStringArray(["Every door in Hell opened at once.", "They walked out past you. It took nine days."])
+	var out := PackedStringArray(["Every door in Hell opened at once.", "They walked out past you for nine days. Something with no face held the door."])
 	if known == 0:
 		out.append_array(["Not one of them ever learned your name.", "This time, you were the last to leave."])
 	elif known < Names.ALL.size():
-		var them := "One of them you called by name. It" if known == 1 else "%s of them you called by name. They" % ["", "", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][known]
+		var them := "One of them you called by name. It" if known == 1 else "%s of them you called by name. They" % ["", "", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][known]
 		out.append_array([them.replace("It", "That one") + " turned round.", "This time, you were the last to leave."])
 	else:
-		out.append_array(["You called out nine names, and nine people turned round.", "One of them asked for yours. You had to think. Then you said it."])
+		out.append_array(["You called out eleven names, and eleven people turned round.", "One of them asked for yours. You had to think. Then you said it."])
 	return out
 
 
