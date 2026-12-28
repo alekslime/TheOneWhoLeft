@@ -17,8 +17,9 @@ fi
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 
-# story_test runs one level per process: each starts clean, and a failure names its level.
-STORY_LEVELS=(cellar hooks corridor rooms abattoir mansion breach blind_spot stairway plaza)
+# story_test runs one level per process: each starts clean, and a failure names its level. The two
+# longest go in parts (PARTS in story_test.gd), so none runs into the time limit on a slow machine.
+STORY_LEVELS=(cellar hooks corridor rooms lights_out.{1,2,3,4} abattoir mansion breach blind_spot other_house.{1,2} stairway plaza)
 RUNS=()
 for t in "${TESTS[@]}"; do
 	if [ "$t" = story_test ]; then

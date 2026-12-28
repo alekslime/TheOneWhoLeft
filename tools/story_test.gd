@@ -4,9 +4,16 @@ extends Node
 #   godot --path . res://tools/story_test.tscn -- [cellar hooks ...]
 # With `die` the player also dies after every fight and before every boss, and goes on from the
 # checkpoint.
+# A long level can be played in parts, at the same time: lights_out.1 lights_out.2 ... (PARTS says where
+# each part begins).
 # Prints PASS/FAIL per check and "RESULT n failed".
 
-const ALL := ["cellar", "hooks", "corridor", "rooms", "abattoir", "mansion", "breach", "blind_spot", "stairway", "plaza"]
+const ALL := ["cellar", "hooks", "corridor", "rooms", "lights_out", "abattoir", "mansion", "breach", "blind_spot", "other_house", "stairway", "plaza"]
+
+const PARTS := {
+	"lights_out": [Vector3.INF, Vector3(0, 1, -61.5), Vector3(0, 1, -101.4), Vector3(0, 1, -176.6)],
+	"other_house": [Vector3.INF, Vector3(7.5, 1, -58)],
+}
 
 var level: StoryLevel
 var player: CharacterBody3D
@@ -20,14 +27,29 @@ func _ready() -> void:
 	var ids := Array(OS.get_cmdline_user_args()).filter(func(a: String) -> bool: return not a.contains("="))   # out=... is not a level
 	dying = ids.has("die")
 	ids.erase("die")
-	for id in ids if not ids.is_empty() else ALL:
-		print("== " + id)
+	for asked: String in ids if not ids.is_empty() else ALL:
+		var id := asked.get_slice(".", 0)
+		var part := int(asked.get_slice(".", 1)) if asked.contains(".") else 0
+		print("== " + asked)
 		StoryLevel.checkpoint = {}
 		_load("res://scenes/story/%s.tscn" % id)
 		met.clear()
 		await _frames(20)
 		_static_checks()
-		await call("_" + id)
+		if part == 0 and PARTS.has(id):
+			for k in PARTS[id].size():
+				await call("_%s_%d" % [id, k + 1])
+		elif part > 0:
+			if PARTS[id][part - 1] != Vector3.INF:
+				player.global_position = PARTS[id][part - 1]
+				await _frames(30)
+			await call("_%s_%d" % [id, part])
+			if part < PARTS[id].size():
+				level.free()
+				await _frames(3)
+				continue
+		else:
+			await call("_" + id)
 		_check("the exit was taken", level.leaving, str(player.global_position))
 		_check("the next scene exists", _next_ok())
 		level.free()
@@ -83,6 +105,13 @@ func _next_ok() -> bool:
 
 func _static_checks() -> void:
 	var space := level.get_world_3d().direct_space_state
+	for f: AfterFigure in level.find_children("*", "AfterFigure", true, false):
+		var at := f.global_position
+		var on := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.9, at + Vector3.DOWN * 0.8)
+		on.exclude = [player.get_rid()]
+		var tall := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.0, at + Vector3.UP * (2.1 if f.pose in ["stand", "walk"] else 1.05))
+		tall.exclude = [player.get_rid()]
+		_check("%s stands where somebody could" % level.get_path_to(f), not space.intersect_ray(on).is_empty() and space.intersect_ray(tall).is_empty(), "%s %s" % [f.pose, at])
 	for e: Encounter in level.find_children("*", "Encounter", true, false):
 		for id in e.enemies:
 			if Encounter.entry(id).is_empty():
@@ -105,6 +134,7 @@ func _physics_process(_delta: float) -> void:
 		met[e.name] = maxi(met.get(e.name, 0), e.alive.size())
 		for enemy in e.alive:
 			if is_instance_valid(enemy) and enemy.is_inside_tree() and not enemy.get("is_dead"):
+				enemy.remove_meta(&"ward")      # stitched, or one of five: combat_test.gd tries those
 				enemy.take_damage(100000.0)
 
 
@@ -561,6 +591,169 @@ func _blind_spot() -> void:
 	await _go(h + Vector3(0, 0, -50), 4.0, func(): return level.leaving)
 
 
+# Eyes shut for `secs`.
+func _hold(secs: float) -> void:
+	while not player.blink.can_blink():
+		await _frames(5)
+	Input.action_press("blink")
+	await _frames(int(secs * Engine.physics_ticks_per_second))
+	Input.action_release("blink")
+	await _frames(4)
+
+
+func _lodger_catches(l: Lodger) -> void:
+	_check("the Lodger is up", l.awake)
+	await _frames(90)
+	while not player.blink.can_blink():
+		await _frames(5)
+	var was: Vector3 = l.global_position
+	await _frames(40)
+	_check("it stands still while you look", l.global_position.distance_to(was) < 0.01, str(l.global_position - was))
+	await _hold(0.6)
+	_check("and walks while you do not", l.global_position.distance_to(was) > 1.0, str(l.global_position - was))
+	killing = false
+	player.current_health = 100.0
+	var times: int = l.times
+	for i in 4:
+		if l.times == times:
+			await _hold(Blink.MAX_SHUT)
+	_check("shut them for too long and it has you", l.times == times + 1 and player.current_health < 100.0 and not player.is_dead, "%d, %.0f" % [l.times, player.current_health])
+	killing = true
+	await _frames(60)
+	_check("then it is gone from in front of you", l.away() > 8.0, "%.1f" % l.away())
+
+
+func _lights_out_1() -> void:
+	await _route([Vector3(0, 1, -5), Vector3(0, 1, -12)])
+	var off: LightsOut = level.find_child("LightsOut", true, false)
+	await _route([Vector3(0, 1, -28)])
+	await _frames(150)
+	_check("the lights go out", off.done and not (level.get_node("Lamps").get_child(0) as Node3D).visible)
+	await _route([Vector3(0, 1, -31)])
+	var beds := level.get_node("Beds")
+	var l: Lodger = beds.get_node("Lodger")
+	await _lodger_catches(l)
+	await _walk_to(Vector3(1.5, 1, -44.9), "the lamp")
+	await _frames(20)
+	var lamp: SafeLight = beds.get_node("SafeLight")
+	_check("in the light", lamp.holds(player.global_position), str(player.global_position))
+	var times: int = l.times
+	for i in 3:
+		await _hold(Blink.MAX_SHUT)
+	_check("it does not come into a light", l.times == times and l.global_position.distance_to(player.global_position) < 6.0, "%d %s" % [l.times, l.global_position])
+	await _die("the lamp in the ward")
+	beds = level.get_node("Beds")
+	await _walk_to(Vector3(11.2, 1, -40.2), "the east switch")
+	_check("the east switch", beds.get_node("East").on, str(player.global_position))
+	await _walk_to(Vector3(-11.2, 1, -49.6), "the west switch")
+	_check("the west switch", beds.get_node("West").on, str(player.global_position))
+	await _walk_to(Vector3(0, 1, -56.4), "the ward door")
+	await _route([Vector3(0, 1, -61.5)])
+	await _frames(10)
+	_check("it stays outside", not level.get_node("Beds/Lodger").visible)
+
+
+func _lights_out_2() -> void:
+	await _route([Vector3(0, 1, -65)])
+	await _won("Patients")
+	await _won("Relatives", 30.0)
+	await _route([Vector3(0, 1, -80), Vector3(0, 1, -84.6)])
+	var roll: RollCall = level.get_node("RollCall/RollCall")
+	for i in 3:
+		await _route([Vector3(0, 1, -84.6)])
+		await _hold(1.4)
+		var seat: Node3D = roll._figures[roll.odd][0]
+		await _stare(seat.global_position + Vector3.UP, 1.3)
+		_check("found him, %d" % (i + 1), roll.found == i + 1, str(roll.found))
+	await _die("the roll call")
+	await _route([Vector3(-2.4, 1, -86), Vector3(-2.2, 1, -96.4), Vector3(0, 1, -98), Vector3(0, 1, -101.4)])
+
+
+func _lights_out_3() -> void:
+	await _hold(0.6)
+	await _route([Vector3(0, 1, -112), Vector3(9, 1, -112), Vector3(9, 1, -121.2)])
+	_check("over the first beams", player.global_position.distance_to(Vector3(9, 1, -121.2)) < 1.5, str(player.global_position))
+	await _hold(1.6)
+	await _route([Vector3(-5.6, 1, -121.2)])
+	_check("over what was never there", player.global_position.x < -4.5 and player.global_position.y > 0.0, str(player.global_position))
+	await _route([Vector3(-5.6, 1, -130), Vector3(1, 1, -130), Vector3(1, 1, -138), Vector3(0, 1, -141), Vector3(0, 1, -147.5)])
+	await _go(Vector3(0, 1, -152), 1.5)
+	_check("a wall", player.global_position.z > -150.0, str(player.global_position))
+	for i in 3:
+		await _hold(0.7)
+		await _route([Vector3(0, 1, -153.0 - 6.6 * i)])
+		_check("through wall %d" % (i + 1), player.global_position.z < -152.0 - 6.6 * i, str(player.global_position))
+	await _route([Vector3(0, 1, -169.6), Vector3(0, 1, -176.6)])
+
+
+func _lights_out_4() -> void:
+	await _route([Vector3(0, 1, -180)])
+	await _won("Surgeons")
+	await _won("TheTall", 30.0)
+	await _won("Matinee", 40.0)
+	await _route([Vector3(2.5, 1, -190), Vector3(0, 1, -202)])
+	await _go(Vector3(0, 1, -208.5), 5.0, func(): return level.leaving)
+
+
+# Along the navigation mesh.
+func _walk_to(at: Vector3, what: String) -> void:
+	var map := player.get_world_3d().navigation_map
+	var path := NavigationServer3D.map_get_path(map, player.global_position, at, true)
+	_check("a way to %s" % what, path.size() > 1 and path[-1].distance_to(at) < 1.6, "%d" % path.size())
+	for p in path:
+		if not await _go(p, 6.0):
+			print("   stuck at %s on the way to %s" % [player.global_position, p])
+
+
+func _other_house_1() -> void:
+	await _route([Vector3(2.4, 1, 0), Vector3(2.0, 1, -3), Vector3(0, 1, -3.4), Vector3(0, 1, -9)])
+	await _go(Vector3(4, 1, -9), 1.5)
+	_check("your hall has no door", player.global_position.x < 1.7, str(player.global_position))
+	await _hold(0.7)
+	await _go(Vector3(3.6, 1, -9), 3.0)
+	_check("and now it has", player.global_position.x > 2.6, str(player.global_position))
+	await _route([Vector3(4.6, 1, -11), Vector3(7.5, 1, -11.6)])
+	await _hold(0.7)
+	await _route([Vector3(7.5, 1, -14.5)])
+	_check("into the wall", player.global_position.z < -13.6, str(player.global_position))
+	await _route([Vector3(7.5, 1, -26), Vector3(7.5, 1, -30.5)])
+	await _won("Visitors")
+	await _won("Overstayed", 30.0)
+	await _route([Vector3(15, 1, -36), Vector3(12, 1, -43.5), Vector3(7.5, 1, -44), Vector3(7.5, 1, -48)])
+	var bad: Liar = level.get_node("Dining/Liar")
+	player.current_health = 100.0
+	await _route([Vector3(7.5, 1, -49.4)])
+	await _hold(1.6)
+	await _stare(bad.global_position + Vector3.UP * 0.4, 1.0)
+	_check("a liar is found out", bad.done, str(bad.global_position))
+	await _route([Vector3(7.5, 1, -55), Vector3(7.5, 1, -58)])
+
+
+func _other_house_2() -> void:
+	var l: Lodger = level.get_node("NineYears/Lodger")
+	await _route([Vector3(7.5, 1, -63)])
+	_check("the Lodger is up", l.awake)
+	for z in [-66.1, -80.6, -87.6]:
+		await _route([Vector3(7.5, 1, z + 1.6)])
+		await _hold(0.6)
+		await _route([Vector3(7.5, 1, z - 1.4)])
+		_check("through the wall at %.0f" % z, player.global_position.z < z - 0.5, str(player.global_position))
+	await _route([Vector3(7.5, 1, -94), Vector3(7.5, 1, -97.5), Vector3(7.5, 1, -100)])
+	_check("it stops", not l.visible)
+	await _won("Guards")
+	await _won("Everybody", 40.0)
+	await _route([Vector3(7.5, 1, -105), Vector3(7.5, 1, -119), Vector3(7.5, 1, -119.9)])
+	var pact: Pact = level.get_node("Table/Pact")
+	await _hold(0.6)
+	_check("looking too soon does not count", pact.held == 0)
+	for i in 3:
+		await _hold(Blink.MAX_SHUT + 0.1)
+	_check("it has said it", pact.done, str(pact.held))
+	await _frames(300)
+	await _route([Vector3(10, 1, -121), Vector3(10, 1, -125.5), Vector3(7.5, 1, -126)])
+	await _go(Vector3(7.5, 1, -142), 8.0, func(): return level.leaving)
+
+
 func _stairway() -> void:
 	var loop: LoopTrigger = level.get_node("Loop")
 	await _route([Vector3(0, 1, 5.5), Vector3(5.2, 1, 5.2)])
@@ -609,8 +802,25 @@ func _plaza() -> void:
 					eye.take_damage(1000.0)
 		if wheel._heart_body.collision_layer:
 			wheel._heart_body.take_damage(1000.0)
+		if wheel.state == wheel.State.STARING:
+			break
 		await _frames(5)
 		t += 5.0 / Engine.physics_ticks_per_second
+	_check("it does not die of being shot", wheel.state == wheel.State.STARING and not wheel.is_dead, str(wheel.state))
+	await _frames(60)
+	await _die("the last eye")
+	city = level.get_node("Heaven")
+	await _frames(150)
+	wheel = city.wheel()
+	_check("it is still staring", wheel.state == wheel.State.STARING, str(wheel.state))
+	for i in 8:
+		if wheel.state == wheel.State.STARING:
+			await _hold(Blink.MAX_SHUT)
+	_check("the Wheel blinks", wheel.state != wheel.State.STARING, str(wheel.state))
+	t = 0.0
+	while not wheel.is_dead and t < 14.0:
+		await _frames(10)
+		t += 10.0 / Engine.physics_ticks_per_second
 	_check("the wheel goes blind (%.0f s)" % t, wheel.is_dead, str(wheel.state))
 	await _frames(400)
 	var kid: Ghost = level.get_node("TheWayOn/Kid")

@@ -6,7 +6,7 @@ extends Node3D
 
 const PLAYER := preload("res://scenes/player/player.tscn")
 const HUD := preload("res://scenes/ui/hud.tscn")
-const PARTS := ["blink", "head", "parry", "remnant", "grief", "repeater", "hollow", "music"]
+const PARTS := ["blink", "head", "parry", "remnant", "grief", "repeater", "hollow", "music", "stitched", "twins", "liar"]
 const ENEMY := {
 	"believer": "res://enemies/RemnantBeliever.tscn", "bound": "res://enemies/TheBound.tscn",
 	"fast": "res://scenes/enemies/fast_enemy.tscn", "ranged": "res://enemies/RangedEnemy.tscn",
@@ -151,6 +151,76 @@ func _blink() -> void:
 	await _wait(Blink.MAX_SHUT + 0.3)
 	_check(not Blink.shut, "they open by themselves after %.1f s" % Blink.MAX_SHUT)
 	Input.action_release("blink")
+
+
+func _stitched() -> void:
+	var foe := _enemy("believer", Vector3(0, 1, -6))
+	Encounter.Variants.apply(foe, "stitched")
+	await _wait(0.3)
+	var was: float = foe.current_health
+	foe.take_damage(10.0)
+	_check(foe.current_health == was, "one of the stitched does not feel it")
+	Input.action_press("blink")
+	await _wait(0.6)
+	Input.action_release("blink")
+	await _wait(0.2)
+	await _picture("stitched")
+	foe.take_damage(10.0)
+	_check(foe.current_health == was - 10.0, "until there is an afterimage")
+
+
+func _twins() -> void:
+	var fight := Encounter.new()
+	fight.enemies = PackedStringArray(["twins"])
+	fight.warn = 0.0
+	fight.first_delay = 0.05
+	fight.health_drop = -1
+	add_child(fight)
+	fight.global_position = Vector3(0, 0, -9)
+	fight.start()
+	await _wait(0.6)
+	_check(fight.alive.size() == 5, "five of him (%d)" % fight.alive.size())
+	var real: Node3D = null
+	var false_one: Node3D = null
+	for e in fight.alive:
+		e.set_physics_process(false)
+		if Ward.on(e).real:
+			real = e
+		else:
+			false_one = e
+	false_one.take_damage(5000.0)
+	_check(not false_one.is_dead and fight.alive.size() == 5, "four of them cannot be killed")
+	Blink.after = 0.9
+	await _wait(0.1)
+	await _picture("twins")
+	real.take_damage(5000.0)
+	await _wait(0.6)
+	_check(fight.done, "and when the real one dies they are all gone")
+	fight.queue_free()
+
+
+func _liar() -> void:
+	for seen in [true, false]:
+		var l := Liar.new()
+		add_child(l)
+		l.global_position = Vector3(0, 0, -5)
+		await _wait(0.2)
+		_p.current_health = 100.0
+		if seen:
+			_look_at(Vector3(0, 0.4, -5))
+			Blink.after = 0.95
+			await _wait(0.8)
+			await _picture("liar")
+			_check(l.done and _p.current_health == 100.0, "looked at in the afterimage, it is found out")
+			for p in get_children().filter(func(n): return n is Area3D):
+				p.queue_free()
+		else:
+			Blink.after = 0.0
+			await _wait(0.1)
+			_p.global_position = Vector3(0, 1, -4)
+			await _wait(0.2)
+			_check(l.done and _p.current_health < 100.0, "walked up to, it bites")
+		l.queue_free()
 
 
 func _head() -> void:
