@@ -1,29 +1,36 @@
 """The score of The One Who Left. Writes assets/music/*.ogg.
-    python tools/audio/score.py [hell forge boss heaven guest title ending blind dark]
+    python tools/audio/score.py [hell forge boss heaven guest title ending blind dark won under]
     (one process for each name at the same time is a lot faster)
 
 ONE SHORT. Everything here is made from one tune, and the tune has a hole in it: its last note, the
 one every ear waits for, is never played. They count the prisoners every night and the count comes
 out one short; so does the music. It is played once, in the ending.
 
-Each fight set is four stems of exactly the same length, heard together (music/music_manager.gd):
-bed (always), rhythm, riff and rage come in as the fight gets worse. The bed is dread; the other three
-are a metal band (metal.py), and its riffs are made of the notes of the tune as well: 0 1 0 7 6 3 1. Mostly the first one: the riffs are
-one bar on the lowest string, over and over, and only the end of every fourth bar is anything else.
+Each fight set is five stems of exactly the same length, heard together (music/music_manager.gd):
+bed (always; dread) and, from engine.py, pulse, rhythm, riff and rage, which come in as the fight gets
+worse. Their riffs are made of the notes of the tune as well: 0 1 0 7 6 3 1. Mostly the first one.
 """
 import sys
 import os
 import numpy as np
 from synth import *
-import metal as m
+import synth
+import engine
 
+ONLY = os.environ.get("ONLY", "").split()                    # ONLY="rhythm riff" renders just those stems
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "music")
 # beat, length, semitones over the root. Beat 7 is where the root should come back.
 TUNE = [(0, 1.5, 0), (1.5, .5, 1), (2, 1, 0), (3, 1, 7), (4, 1.5, 6), (5.5, .5, 3), (6, 1, 1)]
 MISSING = (7, 2, 0)
 
 
+def wanted(name):
+    return not ONLY or name.split("_")[-1] in ONLY
+
+
 def out(name, x, db, q=4):
+    if not wanted(name):
+        return
     write(os.path.join(OUT, name + ".ogg"), level(x, db), q)
 
 
@@ -32,29 +39,25 @@ def tune(loop, at, beat, play, root, stretch=1.0, gain=1.0, pan=0.0):
         loop.add(at + b * beat * stretch, play(hz(root + s), d * beat * stretch), gain, pan)
 
 
-def band(name, sec, bars, step, drums, dbs=(-16.5, -16.0), gain=26.0):
-    """Riff and rhythm stems from the same page. drums(kit, notes) plays the kit."""
-    notes = m.read(bars, step)
-    kit = m.Kit(sec, step)
-    drums(kit, notes)
-    out(name + "_rhythm", kit.done().x, dbs[0], 5)
-    ri = m.guitars(sec, notes, gain)
-    ri.x *= .8
-    ri.mix(m.low_end(sec, notes), .62)
-    m.duck(ri, kit.kicks)
-    ri.verb(.5, .06, 4500, .012, 300)
-    out(name + "_riff", ri.x, dbs[1], 5)
-    return notes, kit
+REST = " -" * 15
 
 
-def melody(at, beat, root, stretch=2.0):
-    return [(at + b * beat * stretch, root + s, d * beat * stretch * .97) for b, d, s in TUNE]
+def fight(name, sec, song, step, low=0, size=16, snare=(8,), saucers=(), bar=0.0, slow=2):
+    """The four stems of a fight. saucers: (bar, semitones over E1); slow: how much longer its tune takes."""
+    if ONLY and "bed" in ONLY:
+        return
+    song = [(h, c, low + (up[0] if up else 0)) for h, c, *up in song]
+    beat = step * 4
+    stems = engine.song(sec, song, step, size, snare, [(b * bar, n) for b, n in saucers], beat * slow)
+    for stem, x in stems.items():
+        write(os.path.join(OUT, "%s_%s.ogg" % (name, stem)), x, 5)
 
 
-# ── Hell: 132, low E, everything rusted ──────────────────────────────────────
+# ── Hell: 140, low C, everything rusted ──────────────────────────────────────
 
 def hell():
-    beat = 60 / 132
+    hz = lambda n: synth.hz(n - 4)                          # C, as low as a string goes and still is a note
+    beat = 60 / 140
     bar = beat * 4
     six = beat / 4
     bars = 48
@@ -68,46 +71,18 @@ def hell():
         bed.add(i * 8 * bar + bar, voices(hz(s + 7), l * bar * .6, "oo", 6, 3.0, 4.0), .22)
     for b in (3, 11, 19, 27, 35, 43):
         bed.add(b * bar, clang(rng.uniform(140, 260), 3.0, .3), .22, rng.uniform(-.8, .8))
-    tune(bed, 12 * bar, beat, lambda f, d: bell(f, 5.0, .4), 24, 2.0, .22, -.3)
-    tune(bed, 28 * bar, beat, lambda f, d: bell(f, 5.0, .4), 24, 1.0, .22, .3)
-    tune(bed, 40 * bar, beat, lambda f, d: bell(f, 5.0, .4), 24, 2.0, .22, .3)
+    tune(bed, 12 * bar, beat, lambda f, d: bell(f, 5.0, .4), 20, 2.0, .22, -.3)
+    tune(bed, 28 * bar, beat, lambda f, d: bell(f, 5.0, .4), 20, 1.0, .22, .3)
+    tune(bed, 40 * bar, beat, lambda f, d: bell(f, 5.0, .4), 20, 2.0, .22, .3)
     bed.verb(4.5, .5, 2200)
     out("hell_bed", bed.x, -24, 3)
 
-    A = ["x . x x x . x x x . x x o1 - x x"] * 3 + ["x . x x x . x x x . x x 6 - 3 1"]
-    A2 = A[:3] + ["x . x x x . x x h12 - - - s7 - - -"]
-    B = ["o0 - . x x . . x x . . x o1 - . ."] * 3 + ["o0 - . x x . . x 6 - - - 3 - 1 -"]           # half the speed, twice the weight
-    C = ["x x x x x x x x x x x x x x x x"] * 3 + ["x x x x x x x x o1 - x x o3 - o1 -"]           # no gaps left
-    song = A + A2 + A + A2 + B + B + C + C + A + A2 + B + B
-
-    def drums(kit, notes):
-        kit.feet(m.hits(notes))
-        for b in range(bars):
-            at, part = b * bar, b // 8
-            if part == 2:
-                kit.bar(at, (8,), "china", 4, b % 4 == 0)
-            elif part == 3:
-                kit.bar(at, (4, 12), "open", 4, b % 4 == 0)
-            elif part == 5:
-                kit.bar(at, (8,), "hat", 4, b % 4 == 0, (12,))
-            else:
-                kit.bar(at, (4, 12), "hat", 2, b % 4 == 0, (14,) if b % 4 == 3 else ())
-            if b % 8 == 7:
-                kit.fill(at + 8 * six, 8)
-    band("hell", sec, [(t, 0) for t in song], six, drums)
-
-    pulses = [(i * six, [0, 0, 0, 12, 0, 0, 1, 0][i % 8], six * .7) for i in range(bars * 16) if i // 128 != 2 or i % 16 < 6]
-    ra = m.machine(sec, pulses, 6)
-    ra.x *= .8
-    line = []
-    for start in (8, 12, 24, 28):                           # most of the time the riff has the room to itself
-        line += melody(start * bar, beat, 36 if start < 24 else 48)
-    ra.mix(m.solo(sec, line, echo=beat * .75, pan=.15), .9)
-    for b in (*range(16, 24), *range(40, 48)):               # when the riff halves, a crowd comes in on top
-        ra.add(b * bar, m.shout(24 + [0, 1, 0, 6][b % 4], bar * .4), .5)
-        ra.add(b * bar + 8 * six, m.shout(24 + [1, 3, 7, 3][b % 4], bar * .3), .4)
-    ra.verb(1.3, .16, 5000, .02, 300)
-    out("hell_rage", ra.x, -17)
+    # held, chugged. The first bar is the hook; the fourth is the only one that leaves it.
+    A = [("0 - - - - - - - - - b1 - - - - -", "x x x . x x . x x . x1 x1 . x1 x1 ."), ("0 - - - - - 3 - - - 1 - - - - -", "x x x . x x x3 . x3 x3 x1 x1 . x1 x1 x1"),
+         ("0 - - - - - - - - - b1 - - - - -", "x x x . x x . x x . x1 x1 . x1 x1 ."), ("0 - - - - - 7 - - - 6 - - - - -", "x x x . x x x7 . x7 x7 x6 x6 x6 x6 x6 x6")]
+    C = [("0" + REST, "o0 - - - - - . . . . x x x . x x"), ("b1" + REST, "o1 - - - - - . . . . x1 x1 x1 . x1 x1"),
+         ("0" + REST, "o0 - - - - - . . . . x x x . x x"), ("s6" + REST, "o6 - - - - - . . x6 x6 x6 x6 x6 x6 x6 x6")]
+    fight("hell", sec, (A * 4 + C + A * 2 + C + A * 4), six, low=-4, saucers=[(8, 32), (32, 32), (40, 44)], bar=bar)
 
 
 # ── The forge: 112, a machine that stamps people ─────────────────────────────
@@ -131,35 +106,12 @@ def forge():
     bed.verb(5.0, .5, 2000)
     out("forge_bed", bed.x, -24, 3)
 
-    # Three and three and three against a drummer who counts to four. A press does not get tired.
-    A = ["x x . x x . x x . x x . x . o1 -"] * 3 + ["x x . x x . x x . x x . 6 - 3 1"]
-    B = ["o0 - x x . x x . x x . x x . x ."] * 3 + ["o0 - x x . x x . h12 - - - s7 - - -"]
-    C = ["o0 - - - . . x x . . x x . . . ."] * 3 + ["o0 - - - . . x x o1 - - - o3 - o1 -"]
-    song = A * 4 + B * 2 + C * 2 + A * 2
-
-    def drums(kit, notes):
-        kit.feet(m.hits(notes))
-        for b in range(bars):
-            at, part = b * bar, b // 8
-            if part == 3:
-                kit.bar(at, (8,), "china", 4, True)
-            elif part in (2, 4):
-                kit.bar(at, (4, 12), "open", 4, b % 4 == 0, (14,) if b % 2 else ())
-            else:
-                kit.bar(at, (8,), "hat", 2, b % 4 == 0, (12,) if b % 4 == 1 else ())
-            if b % 8 == 7:
-                kit.fill(at + 10 * six, 6, 140)
-            kit.lp.add(at + 4 * six, clang(410, .6), .16, -.6)
-    band("forge", sec, [(t, -1) for t in song], six, drums, gain=30.0)
-
-    ra = m.machine(sec, [(i * six, -1 + [0, 0, 12, 0, 0, 12][i % 6], six * .6) for i in range(bars * 16)], 5, 160, 3200, 7.0, 7)
-    ra.mix(m.solo(sec, [n for s, r in ((8, 35), (12, 47), (24, 35), (28, 35)) for n in melody(s * bar, beat, r)],
-                  echo=beat * .75, pan=-.15), .85)
-    for b in range(bars):
-        if b // 8 in (1, 3, 4):
-            ra.add(b * bar, m.shout(23 + [0, 1, 0, 6][b % 4], bar * .35), .5)
-    ra.verb(1.2, .15, 5000, .02, 300)
-    out("forge_rage", ra.x, -17)
+    # Threes against a drummer who counts to four. A press does not get tired.
+    A = [("0" + REST, "x x . x x . x x . x x . x x . x"), ("0 - - - - - - - - - - - b1 - - -", "x x . x x . x x . x x . x1 x1 x1 x1"),
+         ("0" + REST, "x x . x x . x x . x x . x x . x"), ("3 - - - - - - - 1 - - - - - - -", "x3 x3 . x3 x3 . x3 x3 x1 x1 . x1 x1 . x1 x1")]
+    C = [("0" + REST, "o0 - - - . . o0 - - - . . x x x x"), ("6" + REST, "o6 - - - . . o6 - - - . . x6 x6 x6 x6"),
+         ("0" + REST, "o0 - - - . . o0 - - - . . x x x x"), ("b1 - - - - - - - s0 - - - - - - -", "o1 - - - . . x1 x1 x x x x x x x x")]
+    fight("forge", sec, A * 4 + C * 2 + A * 4, six, low=-1, saucers=[(8, 35), (24, 35), (32, 47)], bar=bar)
 
 
 # ── The wardens: 164, no air at all ──────────────────────────────────────────
@@ -180,38 +132,11 @@ def boss():
     bed.verb(3.5, .45, 2600)
     out("boss_bed", bed.x, -22, 3)
 
-    roots = [0, 0, 1, 1, 0, 0, 6, 3]
-    R = ["x x x x x . x x x x x . o1 - o3 -"] * 3 + ["x x x x x . x x 7 - 6 - 3 - 1 -"]
-    F = R[:3] + ["x x x x x . x x h12 - - - s6 - - -"]
-    T = ["x x x x x x x x x x x x x x x x"] * 3 + ["x x x x x x x x o1 - o1 - o3 - o6 -"]
-    song = (R + F + T + T) * 2
-
-    def drums(kit, notes):
-        kit.feet(m.hits(notes))
-        for b in range(bars):
-            at = b * bar
-            if b % 8 == 7:
-                kit.bar(at, (4, 12), "china", 4, True)
-                kit.fill(at + 8 * six, 8, 190)
-            elif b // 8 in (1, 3):                          # a blast
-                kit.bar(at, (2, 6, 10, 14), "open", 2, b % 4 == 0)
-            else:
-                kit.bar(at, (4, 12), "hat", 2, b % 4 == 0, (12,) if b % 2 else ())
-    band("boss", sec, [(t, roots[b // 4]) for b, t in enumerate(song)], six, drums, (-16.0, -15.5), 30.0)
-
-    pulses = [(i * six, roots[i // 64] + (12 if i % 8 == 6 else 0), six * .65) for i in range(bars * 16)]
-    ra = m.machine(sec, pulses, 4, 180, 3600, 6.0, 4)
-    for i in (0, 1):                                         # two of them, and they do not like each other
-        line = []
-        for start, root in ((8, 37), (12, 37), (24, 42), (28, 39)):
-            line += melody(start * bar, beat, root + i * (12 if start % 8 else 7))
-        ra.mix(m.solo(sec, line, echo=beat * .75, pan=-.4 + .8 * i), .65)
-    for b in range(bars):
-        ra.add(b * bar, m.shout(24 + roots[b // 4], bar * .4), .5)
-        if b % 2:
-            ra.add(b * bar + 12 * six, m.shout(25 + roots[b // 4], bar * .2), .5)
-    ra.verb(1.3, .16, 5000, .02, 300)
-    out("boss_rage", ra.x, -16.5)
+    A = [("0 - - - - - - - 3 - - - 1 - - -", "x x x x x . x x x3 x3 . x3 x1 x1 . x1"), ("0 - - - - - - - 6 - - - b3 - - -", "x x x x x . x x x6 x6 . x6 x3 x3 x3 x3"),
+         ("0 - - - - - - - 3 - - - 1 - - -", "x x x x x . x x x3 x3 . x3 x1 x1 . x1"), ("7 - - - - - - - s6 - - - - - - -", "x7 x7 x7 x7 x7 . x7 x7 x6 x6 x6 x6 x6 x6 x6 x6")]
+    C = [("0" + REST, "o0 - - - - - - - . . . . x x x x"), ("b1" + REST, "o1 - - - - - - - . . . . x1 x1 x1 x1"),
+         ("6" + REST, "o6 - - - - - - - . . . . x6 x6 x6 x6"), ("s3" + REST, "x3 x3 x3 x3 x3 x3 x3 x3 x3 x3 x3 x3 x3 x3 x3 x3")]
+    fight("boss", sec, A * 3 + C + A * 4, six, saucers=[(4, 36), (16, 48)], bar=bar)
 
 
 # ── Heaven: 96, an organ and a choir that has nobody in it ───────────────────
@@ -234,40 +159,11 @@ def heaven():
     out("heaven_bed", bed.x, -23, 3)
 
     six = beat / 4
-    low = [0, 1, -2, 0, 6, -1]
-    P = ["o0 - . x x . x x x . x x x . x ."] * 3 + ["o0 - . x x . x x x x x x x x x x"]
-
-    def drums(kit, notes):
-        kit.feet(m.hits(notes))
-        for b in range(bars):
-            at = b * bar
-            kit.bar(at, (4, 12), "open", 4, b % 2 == 0, (8,) if b % 4 == 3 else ())
-            for x, g in [(3, .55), (6, .6), (14, .6), (15, .7)]:
-                kit.lp.add(at + x * six, tom(62 if x < 8 else 78, 1.0), g, -.3 if x < 8 else .3)
-            if b % 4 == 0:
-                kit.lp.add(at, bell(hz(12), 5, 1.2), .6)
-            if b // 4 in (2, 5):                             # the last chords of each half do not rest
-                kit.feet([at + x * six for x in range(16)], .7)
-            if b % 4 == 3:
-                kit.fill(at + 8 * six, 8, 150)
-    band("heaven", sec, [(P[b % 4], low[b // 4]) for b in range(bars)], six, drums, (-17, -16.5))
-
-    ra = Loop(sec)
-    for i, c in enumerate(chords):                           # the organ has started to grind its teeth
-        for b in range(4):
-            for x in range(8):
-                n = c[0] + [0, 12, 0, 7, 0, 12, 1, 7][x]
-                y = organ(hz(n + 12), beat * .4, .01, .08)
-                ra.add((i * 4 + b) * bar + x * beat / 2, np.stack([drive(y[0], 4), drive(y[1], 4)]), .22, -.3 + .08 * x)
-    line = []
-    for start, root in ((0, 36), (4, 37), (8, 34), (12, 36), (16, 42), (20, 35)):
-        tune(ra, start * bar, beat, lambda f, d: voices(f, d, "ah", 12, .06, .4), root, 2.0, .9)
-        tune(ra, start * bar, beat, lambda f, d: strings(f * 2, d, 5200, 7, .03, .2, 6.4), root, 2.0, .6, .2)
-        line += melody(start * bar, beat, root)
-        ra.add(start * bar, m.shout(root - 12, bar * .8), .5)
-    ra.mix(m.solo(sec, line, echo=beat * .75, pan=.1), 1.0)
-    ra.verb(2.4, .26, 5000, .02, 250)
-    out("heaven_rage", ra.x, -17)
+    under = [0, 1, -2, 0, 6, -1]
+    A = [("0" + REST, "x . x x x . x x x . x x x x . x"), ("0 - - - - - - - b1 - - - - - - -", "x . x x x . x x x1 . x1 x1 x1 x1 . x1"),
+         ("0" + REST, "x . x x x . x x x . x x x x . x"), ("0 - - - - - - - - - - - - - - -", "o0 - - - . . x x x x x x x x x x")]
+    song = [(*A[b % 4], under[b // 4]) for b in range(bars)]
+    fight("heaven", sec, song, six, saucers=[(4, 37), (12, 36)], bar=bar, slow=1)
 
 
 # ── The Guest House: a waltz on a music box, 104 ─────────────────────────────
@@ -292,38 +188,10 @@ def guest():
     out("guest_bed", bed.x, -23, 3)
 
     six = beat / 4
-    W = ["0 - . x x x x . x x . x"] * 3 + ["0 - . x x x x . o6 - o1 -"]
-
-    def drums(kit, notes):                                    # one, two, three, on somebody's head
-        kit.feet(m.hits(notes))
-        for b in range(bars):
-            at = b * bar
-            for x in (4, 8):
-                kit.hit(kit.s, at + x * six, .85)
-            for x in range(0, 12, 2):
-                kit.hit(kit.h, at + x * six, .28 if x % 4 == 0 else .18, .35)
-            if b % 4 == 0:
-                kit.hit(kit.c, at, .4, -.4)
-            if b % 4 == 3:
-                kit.fill(at + 6 * six, 6, 150)
-            kit.lp.add(at + 4 * six, clang(900, .25), .12, .5)
-    band("guest", sec, [(W[b % 4], roots[b % 16]) for b in range(bars)], six, drums, (-17, -16.5))
-
-    ra = Loop(sec)
-    line = []
-    for b in range(bars):
-        r = roots[b % 16]
-        for i, n in enumerate(box[b % 16]):                  # the music box, played by the guitar
-            if n is not None:
-                ra.add(b * bar + i * beat, strings(hz(n + 24), beat * .95, 5200, 6, .02, .15, 8), .5, .2)
-                line.append((b * bar + i * beat, n + 24, beat * .95))
-        for i, n in enumerate([0, 7, 12, 7, 6, 7]):          # cellos sawing in circles
-            ra.add(b * bar + i * beat / 2, strings(hz(12 + r + n), beat * .42, 2600, 5, .012, .08), .6, -.25)
-        if b % 2 == 0:
-            ra.add(b * bar, m.shout(24 + r, bar * .6), .5)
-    ra.mix(m.solo(sec, line, echo=beat, pan=.1), .9)
-    ra.verb(1.6, .22, 4800, .02, 250)
-    out("guest_rage", ra.x, -17)
+    A = [("0 - - - - - - - - - - -", "x . x x x x x . x x x x"), ("0 - - - - - - - b1 - - -", "x . x x x x x . x1 x1 x1 x1"),
+         ("0 - - - - - - - - - - -", "x . x x x x x . x x x x"), ("0 - - - 7 - - - 6 - - -", "x x x x x7 x7 x7 x7 x6 x6 x6 x6")]
+    song = [(*A[b % 4], roots[b % 16]) for b in range(bars)]
+    fight("guest", sec, song, six, size=12, snare=(4, 8), bar=bar)
 
 
 # ── The Blind Spot: the bed only, and a heartbeat in the other stems ─────────
@@ -342,30 +210,10 @@ def blind():
         bed.add(16 + (8 - b) * 2 - 4, v, .16, -.3)
     bed.verb(5, .5, 1800)
     out("blind_bed", bed.x, -25, 3)
-    # Sixty beats a minute, tuned down to where the notes come apart.
-    D = ["0 - - - . . x x o0 - - - . . x x"] * 3 + ["0 - - - . . x x o1 - - - s6 - - -"]
-
-    def drums(kit, notes):
-        kit.feet(m.hits(notes))
-        for b in range(12):
-            at = b * 4.0
-            for i in range(4):                               # the heart does not stop for the band
-                for d, g in ((0, .55), (.28, .38)):
-                    kit.lp.add(at + i + d, kick(.1, .5), g)
-            kit.bar(at, (8,), "open", 4, True, (12,) if b % 2 else ())
-            if b % 4 == 3:
-                kit.fill(at + 12 / 4, 4, 110)
-    band("blind", sec, [(D[b % 4], -5) for b in range(12)], .25, drums, (-17.5, -17), 34.0)
-
-    ra = m.machine(sec, [(i * .25, -5 + (12 if i % 7 == 6 else 0), .16) for i in range(192)], 3, 110, 1900, 8.0, 8)
-    ra.x *= .7
-    for start in (0, 16, 32):
-        tune(ra, start, 1.0, lambda f, d: voices(f, d, "ah", 12, .05, .5), 31, 2.0, .8)
-        for i in range(4):
-            ra.add(start + i * 4, m.shout(19 + [0, 1, 0, 6][i], 1.6), .6)
-    ra.mix(m.solo(sec, [n for s in (0, 16, 32) for n in melody(s, 1.0, 31)], echo=.75, pan=.2), .9)
-    ra.verb(2.2, .24, 3800, .02, 200)
-    out("blind_rage", ra.x, -17.5)
+    # A hundred and twenty now: the heart in the bed is the slow half of it.
+    A = [("0" + REST, "x x x . . . x x x . . . x x . x"), ("0 - - - - - - - b1 - - - - - - -", "x x x . . . x x x1 . . . x1 x1 . x1"),
+         ("0" + REST, "x x x . . . x x x . . . x x . x"), ("6 - - - - - - - s7 - - - - - - -", "x6 x6 x6 . . . x6 x6 x7 x7 x7 x7 x7 x7 x7 x7")]
+    fight("blind", sec, A * 6, .125, low=-5, saucers=[(8, 31), (16, 43)], bar=2.0)
 
 
 # ── Lights out: a music box in another room, and something breathing in step with it ──────────
@@ -384,32 +232,10 @@ def dark():
     bed.add(26, strings(hz(41), 6, 2600, 6, 5, .1), .12, -.4)
     bed.verb(5.5, .55, 1700)
     out("dark_bed", bed.x, -27, 3)
-    # The slowest one. Long enough between the blows to hear what is behind you.
-    D = ["0 - - - - - . . . . . . x x . x"] * 3 + ["0 - - - - - . . o1 - - - s1 - - -"]
-
-    def drums(kit, notes):
-        kit.feet(m.hits(notes))
-        for b in range(12):
-            at = b * 4.0
-            for half in (0, 2):                              # a heart, and one that is not yours half a beat behind
-                for d, g in ((0, .7), (.3, .45), (.92, .32), (1.2, .22)):
-                    kit.lp.add(at + half + d, kick(.12, .5), g, 0 if d < .9 else .5)
-            kit.bar(at, (8,), "china", 8, True)
-            kit.lp.add(at + 3.5, clang(96, 2.0, .4), .2, -.6)
-            if b % 4 == 3:
-                kit.fill(at + 3, 4, 100)
-    band("dark", sec, [(D[b % 4], -7) for b in range(12)], .25, drums, (-18, -17), 38.0)
-
-    ra = m.machine(sec, [(b * 4 + x * .25, -7, .14) for b in range(12) for x in (7, 8, 10, 11, 13, 14, 15)], 4, 100, 2400, 9.0, 9)
-    ra.x *= .8
-    for start in (0, 16, 32):
-        tune(ra, start, 1.0, lambda f, d: voices(f, d, "ah", 10, .03, .4), 29, 2.0, .8, .3)
-        tune(ra, start, 1.0, lambda f, d: musicbox(f, 1.6), 53, 2.0, .35)
-        for i in range(4):
-            ra.add(start + i * 4, m.shout(17 + [0, 0, 0, 6][i], 1.4), .6)
-    ra.mix(m.solo(sec, [n for s in (0, 16, 32) for n in melody(s, 1.0, 41)], echo=.75, pan=-.2), .9)
-    ra.verb(2.2, .26, 3900, .02, 200)
-    out("dark_rage", ra.x, -17.5)
+    # Fewer blows than anywhere, and longer ones. Long enough between them to hear what is behind you.
+    A = [("0" + REST, "o0 - - - - - - - . . . . x x x x"), ("0" + REST, "o0 - - - - - - - . . x x . . x x"),
+         ("b1" + REST, "o1 - - - - - - - . . . . x1 x1 x1 x1"), ("6 - - - - - - - s3 - - - - - - -", "o6 - - - . . x6 x6 x3 x3 x3 x3 x3 x3 x3 x3")]
+    fight("dark", sec, A * 6, .125, low=-7, saucers=[(8, 29)], bar=2.0)
 
 
 # ── Alone, on a piano, in a locked room ──────────────────────────────────────
@@ -463,7 +289,52 @@ def ending():
     print("the note falls at %.2f s" % home)
 
 
+# The last blow of a fight, left to ring. In C; the game tunes it to whatever was playing.
+def won():
+    sec = 6.0
+    kit = engine.Kit(sec, .1)
+    kit.foot(0, 1.1, False)
+    kit.hit(kit.s, 0, 1.2)
+    kit.crash_(0, 1.2)
+    notes = [(0.0, -4, 4.6, "c")]
+    engine.M._note = engine.held
+    ring = engine.scoop(engine.M.guitars(sec, notes, .8, 1.0, 170).x) * .7 + engine.bass(sec, notes) * .6
+    n = ring.shape[1]
+    ring *= np.clip(1 - np.arange(n) / SR / 5.2, 0, 1) ** .8
+    x = level((ring + kit.done())[:, : int(5.6 * SR)], -14)
+    x[:, -SR // 2:] *= np.linspace(1, 0, SR // 2)
+    write(os.path.join(OUT, "won.ogg"), x, 5)
+
+
+# ── The other side ───────────────────────────────────────────────────────────
+
+def under():
+    """Only heard with the eyes shut, and as long as the afterimage lasts: a very long way down. The
+    saucer is a whale here, and the tune goes backwards, so the note it lacks is the first."""
+    sec = 40.0
+    x = Loop(sec)
+    x.add(0, drone(hz(-4), sec, 60, 170, .8), .9)
+    x.add(0, drone(hz(-3.6), sec, 50, 130, .5), .5)
+    t = t_axis(sec)
+    swell = .5 + .5 * np.sin(2 * np.pi * 5 / sec * t) * np.sin(2 * np.pi * 2 / sec * t)
+    water = np.stack([filt(rng.standard_normal(t.size), "bandpass", [90, 420]) for _ in (0, 1)]) * swell
+    x.add(0, water, .16)
+    whale = engine.saucer(24.0, [(6.0, 32)], .5, 5.0)         # and then at half the speed
+    slow = np.stack([np.interp(np.arange(int(sec * SR)) * .6, np.arange(c.size), c) for c in whale])
+    x.add(0, filt(slow, "lowpass", 900, 2), 1.1)
+    for b, d, s in TUNE:
+        v = felt_piano(hz(20 + s), 5)[::-1].copy()
+        x.add(8 + (8 - b) * 3, v, .5, .5 * np.sin(b))
+    for _ in range(26):                                       # what comes out of a mouth
+        f0, n = rng.uniform(260, 700), int(rng.uniform(.05, .13) * SR)
+        q = np.arange(n) / SR
+        x.add(rng.uniform(0, sec), np.sin(2 * np.pi * (f0 * q + f0 * 5 * q * q)) * np.sin(np.pi * np.arange(n) / n) ** 2, rng.uniform(.02, .07), rng.uniform(-.8, .8))
+    x.verb(6.0, .6, 1100, .03, 40)
+    x.run(lambda c: filt(c, "lowpass", 1500, 2))
+    out("under", x.x, -20, 4)
+
+
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["hell", "forge", "boss", "heaven", "guest", "blind", "dark", "title", "ending"]:
+    for name in sys.argv[1:] or ["hell", "forge", "boss", "heaven", "guest", "blind", "dark", "title", "ending", "won", "under"]:
         rng.bit_generator.state = np.random.default_rng(9).bit_generator.state
         globals()[name]()
