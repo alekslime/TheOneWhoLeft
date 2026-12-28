@@ -137,10 +137,11 @@ class Loop:
         return self
 
     def run(self, fn):
-        """A filter or distortion over the loop, warmed up by one pass of itself."""
-        y = np.concatenate([self.x, self.x], axis=1)
+        """A filter or distortion over the loop, warmed up by the end of it."""
+        w = min(SR * 2, self.n)
+        y = np.concatenate([self.x[:, -w:], self.x], axis=1)
         y = np.stack([fn(y[0]), fn(y[1])])
-        self.x = y[:, self.n:]
+        self.x = y[:, w:]
         return self
 
     def verb(self, sec, wet, dark=3500, pre=0.02, low=180):

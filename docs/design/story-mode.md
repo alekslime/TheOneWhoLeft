@@ -66,6 +66,22 @@ where he is and who is in the way. No family, no war, no guilt.
 All of them are built as **reusable nodes** (`Portal`, `LoopTrigger`, `GravityZone`, `UnseenSwap`, `OnlyUnseen`, `KitBall`, `DollyZone`, `WarpZone`) that you drop
 into a scene in the editor and wire with exported properties.
 
+## The music
+
+Quiet is dread, a fight is metal. Every set in `assets/music/` is four stems in step: `bed` (always),
+`rhythm`, `riff` and `rage`. `music/music_manager.gd` brings the band in on the beat when enemies are near.
+All of it is written and played by `tools/audio/score.py` on the instruments in `metal.py` and `synth.py`;
+riffs are written as text there, sixteen steps to a bar.
+
+| Set | Where | |
+|---|---|---|
+| `hell` | Cellar, Abattoir | 132, chugging, half the speed in the middle |
+| `forge` | Hall of Hooks, Breach | 112, threes and fives against a four |
+| `boss` | the Warden | 164, thrash |
+| `guest` | Guest House | 104, a waltz with a music box |
+| `blind`, `dark` | Corridor, Rooms, Blind Spot; Lights Out, Other House | 60, sludge over a heartbeat |
+| `heaven` | Stairway (bed only), Heaven | 96, with organ and choir |
+
 ## Editing the levels
 
 Open a scene in `scenes/story/` and move things. All of it is made of these nodes, with their settings in
