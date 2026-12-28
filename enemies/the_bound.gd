@@ -105,7 +105,7 @@ func _update_navigation() -> void:
 	super()
 
 func take_damage(amount: float, source: String = "") -> void:
-	if is_dead:
+	if is_dead or Ward.stops(self):
 		return
 	if source == "hollow_round":
 		# Full damage + stun — no reduction

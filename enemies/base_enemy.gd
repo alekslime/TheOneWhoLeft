@@ -166,7 +166,7 @@ func parried(seconds: float) -> void:
 
 
 func take_damage(amount: float) -> void:
-	if is_dead:
+	if is_dead or Ward.stops(self):
 		return
 	current_health -= amount
 	if hit_sound and not hit_sound.playing:

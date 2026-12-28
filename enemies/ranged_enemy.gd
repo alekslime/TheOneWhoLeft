@@ -359,7 +359,7 @@ func _fire_projectile() -> void:
 
 
 func take_damage(amount: float) -> void:
-	if is_dead:
+	if is_dead or Ward.stops(self):
 		return
 	current_health -= amount
 	damage_accumulator += amount

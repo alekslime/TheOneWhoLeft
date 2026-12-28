@@ -14,12 +14,14 @@ signal cleared
 const Waves := preload("res://scripts/wave_spawner.gd")
 const Variants := preload("res://scripts/enemy_variants.gd")
 const PICKUP := preload("res://pickupable/HealthPickup.tscn")
+const Twin := preload("res://scripts/story/twin.gd")
 const DustMotes := preload("res://scripts/kit/dust_motes.gd")
 const ARRIVE_SOUND := "res://assets/sounds/arena/wet.ogg"
 
 ## Who appears, one per marker in order (going round again if there are more enemies than
 ## markers): believer, fast, ranged, bound, frenzied, bloated, choirmaster, warden; and
-## unseen_believer, unseen_fast, unseen_ranged, unseen_bound.
+## unseen_believer, unseen_fast, unseen_ranged, unseen_bound (never been seen); stitched_ the same
+## (hurt only in the afterimage); twins (five of one man, and only one of them is there).
 @export var enemies: PackedStringArray = ["believer"]
 @export var trigger: Area3D
 ## Optional: this one waits until that fight is won.
@@ -149,30 +151,54 @@ static func entry(id: String) -> Dictionary:
 	for t in Waves.ENEMY_TYPES + [Waves.BOSS]:
 		if t["name"] == id:
 			return t
-	if id.begins_with("unseen_"):             # any of them, but nobody has ever seen it
-		var t := entry(id.trim_prefix("unseen_"))
+	if id == "twins":
+		return entry("believer")
+	for kind in ["unseen", "stitched"]:       # any of the plain ones, made so (enemy_variants.gd)
+		if not id.begins_with(kind + "_"):
+			continue
+		var t := entry(id.trim_prefix(kind + "_"))
 		if not t.is_empty() and not t.has("variant"):
 			t = t.duplicate()
-			t["variant"] = "unseen"
+			t["variant"] = kind
 			return t
 	return {}
 
 
 func _spawn(id: String, at: Node3D) -> void:
+	if id == "twins":
+		_spawn_twins(at)
+		return
+	_spawn_one(id, at.global_position)
+
+
+func _spawn_twins(at: Node3D) -> void:
+	var pack: Array = []
+	var real := randi() % Twin.COUNT
+	for i in Twin.COUNT:
+		var out := Vector3(cos(i * TAU / Twin.COUNT), 0, sin(i * TAU / Twin.COUNT)) * 1.3
+		var t := Twin.new()
+		t.pack = pack
+		t.real = i == real
+		pack.append(t)
+		_spawn_one("believer", at.global_position + out).add_child(t)
+
+
+func _spawn_one(id: String, at: Vector3) -> Node3D:
 	var t := entry(id)
 	if t.is_empty():
 		push_warning("Encounter %s: no enemy called '%s'" % [name, id])
-		return
+		return null
 	var e: Node3D = (load(t["path"]) as PackedScene).instantiate()
 	for far in ["chase_range", "activation_range"]:
 		if far in e:
 			e.set(far, 9999.0)
 	get_parent().add_child(e)
-	e.global_position = at.global_position + Vector3.UP
+	e.global_position = at + Vector3.UP
 	if t.has("variant"):
 		Variants.apply(e, t["variant"])
 	e.set_meta("home", e.global_position)
 	alive.append(e)
+	return e
 
 
 func _physics_process(_delta: float) -> void:

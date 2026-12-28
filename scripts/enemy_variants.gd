@@ -25,6 +25,9 @@ static func apply(enemy: Node3D, kind: String) -> void:
 			_look(enemy, Color(0.8, 0.7, 1.0), Color(0.75, 0.4, 1.0), Vector3.ONE * 1.12)
 		"unseen":        # two eyes in the dark, and the rest only in the afterimage
 			enemy.add_child(preload("res://scripts/story/unseen_enemy.gd").new())
+		"stitched":      # can only be hurt while there is an afterimage
+			_look(enemy, Color(0.78, 0.8, 0.74), Color(0.3, 0.5, 0.45), Vector3(0.94, 1.06, 0.94))
+			enemy.add_child(preload("res://scripts/story/stitched.gd").new())
 		"warden":        # the boss: a giant Bound
 			_health(enemy, 600.0)        # it also shrugs off most of the damage, see the_bound.gd
 			enemy.move_speed = 5.5
