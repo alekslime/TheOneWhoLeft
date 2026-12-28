@@ -29,6 +29,8 @@ const PLACES := {
 }
 # How much of each stem, from the intensity: [silent below, full above].
 const CURVES := [[-1.0, 0.0], [0.05, 0.25], [0.28, 0.45], [0.66, 0.86]]
+const MIX := [1.0, 1.0, 1.2, 0.7]    # the riff is in front of everything
+const BED_UNDER_RIFF := 0.35         # the bed makes way for it, so that there is nothing between two chugs
 # Seconds between two beats, where the band may come in (score.py).
 const BEATS := {"hell": 60.0 / 132.0, "forge": 60.0 / 112.0, "boss": 60.0 / 164.0, "heaven": 60.0 / 96.0, "guest": 60.0 / 104.0,
 	"blind": 0.5, "dark": 0.5}
@@ -181,7 +183,10 @@ func _write(i: int) -> void:
 	if sync == null:
 		return
 	for k in sync.stream_count:
-		sync.set_sync_stream_volume(k, linear_to_db(maxf(_gains[i][k], 0.0001)))
+		var loud: float = _gains[i][k]
+		if sync.stream_count == STEMS.size():
+			loud *= MIX[k] * (lerpf(1.0, BED_UNDER_RIFF, _gains[i][2]) if k == 0 else 1.0)
+		sync.set_sync_stream_volume(k, linear_to_db(maxf(loud, 0.0001)))
 	_players[i].volume_db = linear_to_db(maxf(_fades[i], 0.0001))
 
 
