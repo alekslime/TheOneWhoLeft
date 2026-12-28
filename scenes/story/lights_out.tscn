@@ -1,0 +1,2215 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_level.gd" id="1_jxn8y"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_igk3o"]
+[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="3_tgjhh"]
+[ext_resource type="PackedScene" path="res://scenes/story/grade.tscn" id="4_nvhe8"]
+[ext_resource type="PackedScene" path="res://menus/PauseMenu.tscn" id="5_go6h1"]
+[ext_resource type="Script" path="res://menus/pause_menu.gd" id="6_1suug"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="7_00u0c"]
+[ext_resource type="Script" path="res://scenes/player/player.gd" id="8_d62pj"]
+[ext_resource type="PackedScene" path="res://assets/ui/DeathScreenOverlay.tscn" id="9_08iq0"]
+[ext_resource type="Script" path="res://shaders/death_screen_overlay.gd" id="10_q47yi"]
+[ext_resource type="Script" path="res://scripts/kit/kit_trim.gd" id="11_h7vjv"]
+[ext_resource type="Script" path="res://scripts/kit/kit_block.gd" id="12_fxlnw"]
+[ext_resource type="Script" path="res://scripts/kit/kit_prop.gd" id="13_477hj"]
+[ext_resource type="Script" path="res://scripts/story/gaze_point.gd" id="14_d54fp"]
+[ext_resource type="Script" path="res://scripts/story/after_figure.gd" id="15_4qo2r"]
+[ext_resource type="Script" path="res://scripts/story/lights_out.gd" id="16_4yp0h"]
+[ext_resource type="Script" path="res://scripts/story/story_trigger.gd" id="17_y3sqa"]
+[ext_resource type="Script" path="res://scripts/story/power_switch.gd" id="18_lotqr"]
+[ext_resource type="Script" path="res://scripts/kit/kit_door.gd" id="19_xtbuc"]
+[ext_resource type="Script" path="res://scripts/story/breaker.gd" id="20_oro5k"]
+[ext_resource type="Script" path="res://scripts/story/safe_light.gd" id="21_5p81d"]
+[ext_resource type="Script" path="res://scripts/story/lodger.gd" id="22_npw6w"]
+[ext_resource type="Script" path="res://scripts/story/liar.gd" id="23_7i60t"]
+[ext_resource type="Script" path="res://scripts/story/hidden_name.gd" id="24_osagg"]
+[ext_resource type="Script" path="res://scripts/story/encounter.gd" id="25_716w0"]
+[ext_resource type="Script" path="res://scripts/story/roll_call.gd" id="26_cmu8e"]
+[ext_resource type="Script" path="res://scripts/space/after_block.gd" id="27_p3pyv"]
+[ext_resource type="Script" path="res://scripts/space/abyss.gd" id="28_17k1j"]
+[ext_resource type="Script" path="res://scripts/space/two_worlds.gd" id="29_dfviv"]
+[ext_resource type="Script" path="res://scripts/story/checkpoint.gd" id="30_dtgw0"]
+[ext_resource type="Script" path="res://scripts/story/level_exit.gd" id="31_07uk3"]
+
+[sub_resource type="Environment" id="Environment_5i3ge"]
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.5, 0.6, 1)
+ambient_light_energy = 0.035
+fog_enabled = true
+fog_light_color = Color(0, 0, 0, 1)
+fog_density = 0.004
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l5r6l"]
+size = Vector3(7.8, 3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s25b6"]
+size = Vector3(7.8, 3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fs5lu"]
+size = Vector3(23, 3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lg7k4"]
+size = Vector3(18, 3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j6mul"]
+size = Vector3(22, 3, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_afl4q"]
+size = Vector3(22, 3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h5tfu"]
+size = Vector3(14, 3, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rg2lr"]
+size = Vector3(70, 3, 17)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_n4ad8"]
+size = Vector3(70, 3, 13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nqwkd"]
+size = Vector3(70, 3, 11)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_acvjf"]
+size = Vector3(3, 3, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d8yp0"]
+size = Vector3(3, 3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bt20p"]
+size = Vector3(4.8, 3, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vpb7w"]
+size = Vector3(4.8, 3, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_80tfy"]
+size = Vector3(4, 2, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lnu4h"]
+size = Vector3(20, 3, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1v4xm"]
+size = Vector3(3.4, 3, 1)
+
+[node name="Level" type="Node3D" unique_id=1995441587]
+script = ExtResource("1_jxn8y")
+title = "LIGHTS OUT"
+opening = PackedStringArray("The ward. They put out their own eyes, so that the Wheel could not look out of them.", "It has no use for them in here. So nobody comes.")
+ambience = -1
+black = true
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=464664150 groups=["hud"] instance=ExtResource("2_igk3o")]
+script = ExtResource("3_tgjhh")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=944084923 instance=ExtResource("4_nvhe8")]
+layer = 0
+
+[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=252563126 instance=ExtResource("5_go6h1")]
+layer = 20
+visible = false
+script = ExtResource("6_1suug")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=2004408079 groups=["player"] instance=ExtResource("7_00u0c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 4)
+script = ExtResource("8_d62pj")
+
+[node name="DeathScreenOverlay" type="CanvasLayer" parent="." unique_id=2101101841 groups=["death_overlay"] instance=ExtResource("9_08iq0")]
+script = ExtResource("10_q47yi")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=792455268]
+environment = SubResource("Environment_5i3ge")
+
+[node name="Admission" type="Node3D" parent="." unique_id=1942437781]
+
+[node name="Trim" type="Node3D" parent="Admission" unique_id=160997195]
+script = ExtResource("11_h7vjv")
+doors = {
+"n": [0, 2.4, 2.8]
+}
+style = "tile"
+busy = {
+"e": [[0.79999995, 2.0], [-2.2, -1.0]],
+"w": [[2.8000002, 4.0]]
+}
+
+[node name="Floor" type="StaticBody3D" parent="Admission" unique_id=2093010238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+script = ExtResource("12_fxlnw")
+size = Vector3(10.8, 0.5, 12.8)
+surface = "slabs"
+blood = 0.35
+
+[node name="Ceiling" type="StaticBody3D" parent="Admission" unique_id=1868293386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, 0)
+script = ExtResource("12_fxlnw")
+size = Vector3(10.8, 0.4, 12.8)
+surface = "ceiling"
+blood = 0.35
+
+[node name="WallNa" type="StaticBody3D" parent="Admission" unique_id=1978245598]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 1.8, -6.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(4.2, 3.6, 0.4)
+surface = "tiles"
+blood = 0.35
+wall_height = 3.6
+
+[node name="WallNb" type="StaticBody3D" parent="Admission" unique_id=182581695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.8, -6.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(4.2, 3.6, 0.4)
+surface = "tiles"
+blood = 0.35
+wall_height = 3.6
+
+[node name="WallNtop" type="StaticBody3D" parent="Admission" unique_id=1028256825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -6.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.4, 0.7999999, 0.4)
+surface = "tiles"
+blood = 0.35
+above_floor = 2.8
+wall_height = 3.6
+
+[node name="WallS" type="StaticBody3D" parent="Admission" unique_id=1273486202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 6.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(10.8, 3.6, 0.4)
+surface = "tiles"
+blood = 0.35
+wall_height = 3.6
+
+[node name="WallE" type="StaticBody3D" parent="Admission" unique_id=1510532596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 1.8, 0)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 3.6, 12)
+surface = "tiles"
+blood = 0.35
+wall_height = 3.6
+
+[node name="WallW" type="StaticBody3D" parent="Admission" unique_id=590174093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 1.8, 0)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 3.6, 12)
+surface = "tiles"
+blood = 0.35
+wall_height = 3.6
+
+[node name="Table" type="Node3D" parent="Admission" unique_id=1405681574]
+transform = Transform3D(0.9800666, 0, 0.19866933, 0, 1, 0, -0.19866933, 0, 0.9800666, -2.8, 0, -2.6)
+script = ExtResource("13_477hj")
+kind = "table"
+
+[node name="Chair" type="Node3D" parent="Admission" unique_id=771721144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, -3.7)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Slumped" type="Node3D" parent="Admission" unique_id=1690230833]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.6, 0, 1.4)
+script = ExtResource("13_477hj")
+kind = "slumped"
+
+[node name="Slumped2" type="Node3D" parent="Admission" unique_id=1551790744]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.6, 0, -1.6)
+script = ExtResource("13_477hj")
+kind = "slumped"
+
+[node name="Bed" type="Node3D" parent="Admission" unique_id=1440384597]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 3.4)
+script = ExtResource("13_477hj")
+kind = "bed"
+
+[node name="Desk" type="Marker3D" parent="Admission" unique_id=860873260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.9, -2.6)
+script = ExtResource("14_d54fp")
+lines = PackedStringArray("ADMISSIONS. One line in the book, over and over: DO NOT LET IT SEE OUT.")
+size = 0.6
+reach = 4.0
+
+[node name="Sewn" type="Marker3D" parent="Admission" unique_id=1213685434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0.7, 0)
+script = ExtResource("14_d54fp")
+lines = PackedStringArray("He sewed them shut himself. Neat work, for somebody who could not see the second one.")
+size = 1.2
+reach = 4.5
+
+[node name="Trim2" type="Node3D" parent="Admission" unique_id=247540101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -17.8)
+script = ExtResource("11_h7vjv")
+size = Vector3(8, 3.2, 22)
+doors = {
+"n": [0, 2.0, 2.6],
+"s": [0, 2.4, 2.8]
+}
+style = "tile"
+busy = {
+"e": [[7.0199995, 7.1799994], [2.8199997, 2.9799995], [4.3999987, 5.5999994], [-1.3800011, -1.2200012], [-5.58, -5.42], [-4.000002, -2.8000011], [-9.780001, -9.620001]],
+"w": [[7.0199995, 7.1799994], [8.599998, 9.799999], [2.8199997, 2.9799995], [-1.3800011, -1.2200012], [0.19999886, 1.3999996], [-5.58, -5.42], [-9.780001, -9.620001], [-8.200001, -7.0]]
+}
+
+[node name="Floor2" type="StaticBody3D" parent="Admission" unique_id=1090133898]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -17.8)
+script = ExtResource("12_fxlnw")
+size = Vector3(8.8, 0.5, 22.8)
+surface = "slabs"
+blood = 0.3
+
+[node name="Ceiling2" type="StaticBody3D" parent="Admission" unique_id=475891170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -17.8)
+script = ExtResource("12_fxlnw")
+size = Vector3(8.8, 0.4, 22.8)
+surface = "ceiling"
+blood = 0.3
+
+[node name="WallNa2" type="StaticBody3D" parent="Admission" unique_id=1009380541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 1.6, -29)
+script = ExtResource("12_fxlnw")
+size = Vector3(3.4, 3.2, 0.4)
+surface = "tiles"
+blood = 0.3
+wall_height = 3.2
+
+[node name="WallNb2" type="StaticBody3D" parent="Admission" unique_id=1813149561]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 1.6, -29)
+script = ExtResource("12_fxlnw")
+size = Vector3(3.4, 3.2, 0.4)
+surface = "tiles"
+blood = 0.3
+wall_height = 3.2
+
+[node name="WallNtop2" type="StaticBody3D" parent="Admission" unique_id=811241650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, -29)
+script = ExtResource("12_fxlnw")
+size = Vector3(2, 0.6, 0.4)
+surface = "tiles"
+blood = 0.3
+above_floor = 2.6
+wall_height = 3.2
+
+[node name="WallSa" type="StaticBody3D" parent="Admission" unique_id=1384866052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 1.6, -6.5999994)
+script = ExtResource("12_fxlnw")
+size = Vector3(3.2, 3.2, 0.4)
+surface = "tiles"
+blood = 0.3
+wall_height = 3.2
+
+[node name="WallSb" type="StaticBody3D" parent="Admission" unique_id=1201355640]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 1.6, -6.5999994)
+script = ExtResource("12_fxlnw")
+size = Vector3(3.2, 3.2, 0.4)
+surface = "tiles"
+blood = 0.3
+wall_height = 3.2
+
+[node name="WallStop" type="StaticBody3D" parent="Admission" unique_id=459594999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -6.5999994)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.4, 0.40000004, 0.4)
+surface = "tiles"
+blood = 0.3
+above_floor = 2.8
+wall_height = 3.2
+
+[node name="WallE2" type="StaticBody3D" parent="Admission" unique_id=884007152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.6, -17.8)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 3.2, 22)
+surface = "tiles"
+blood = 0.3
+wall_height = 3.2
+
+[node name="WallW2" type="StaticBody3D" parent="Admission" unique_id=247869229]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 1.6, -17.8)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 3.2, 22)
+surface = "tiles"
+blood = 0.3
+wall_height = 3.2
+
+[node name="Stall" type="StaticBody3D" parent="Admission" unique_id=416445816]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 1.2, -10.7)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.2, 2.4, 0.16)
+surface = "tiles"
+blood = 0.3
+
+[node name="Chair2" type="Node3D" parent="Admission" unique_id=424730425]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.2, 0, -8.6)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Figure" type="Node3D" parent="Admission" unique_id=686498964]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.2, 0, -8.6)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "sit"
+lines = PackedStringArray()
+
+[node name="Stall2" type="StaticBody3D" parent="Admission" unique_id=1065256316]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 1.2, -10.7)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.2, 2.4, 0.16)
+surface = "tiles"
+blood = 0.3
+
+[node name="Figure2" type="Node3D" parent="Admission" unique_id=1761578952]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 0, -8.6)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "slump"
+lines = PackedStringArray()
+
+[node name="Stall3" type="StaticBody3D" parent="Admission" unique_id=632352287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 1.2, -14.9)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.2, 2.4, 0.16)
+surface = "tiles"
+blood = 0.3
+
+[node name="Figure3" type="Node3D" parent="Admission" unique_id=815251432]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 0, -12.8)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "slump"
+lines = PackedStringArray()
+
+[node name="Stall4" type="StaticBody3D" parent="Admission" unique_id=461519764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 1.2, -14.9)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.2, 2.4, 0.16)
+surface = "tiles"
+blood = 0.3
+
+[node name="Chair3" type="Node3D" parent="Admission" unique_id=836738854]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.2, 0, -12.8)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Figure4" type="Node3D" parent="Admission" unique_id=1664958953]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.2, 0, -12.8)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "sit"
+lines = PackedStringArray()
+
+[node name="Stall5" type="StaticBody3D" parent="Admission" unique_id=338101588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 1.2, -19.1)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.2, 2.4, 0.16)
+surface = "tiles"
+blood = 0.3
+
+[node name="Chair4" type="Node3D" parent="Admission" unique_id=1134180652]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.2, 0, -17)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Figure5" type="Node3D" parent="Admission" unique_id=2120989502]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.2, 0, -17)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "sit"
+lines = PackedStringArray()
+
+[node name="Stall6" type="StaticBody3D" parent="Admission" unique_id=1312777934]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 1.2, -19.1)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.2, 2.4, 0.16)
+surface = "tiles"
+blood = 0.3
+
+[node name="Figure6" type="Node3D" parent="Admission" unique_id=1782937037]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.75, 0, -17)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "slump"
+lines = PackedStringArray()
+
+[node name="Stall7" type="StaticBody3D" parent="Admission" unique_id=851522230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 1.2, -23.3)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.2, 2.4, 0.16)
+surface = "tiles"
+blood = 0.3
+
+[node name="Figure7" type="Node3D" parent="Admission" unique_id=1281830913]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.75, 0, -21.2)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "slump"
+lines = PackedStringArray()
+
+[node name="Stall8" type="StaticBody3D" parent="Admission" unique_id=110001586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 1.2, -23.3)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.2, 2.4, 0.16)
+surface = "tiles"
+blood = 0.3
+
+[node name="Chair5" type="Node3D" parent="Admission" unique_id=1578907895]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.2, 0, -21.2)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Figure8" type="Node3D" parent="Admission" unique_id=1095948682]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.2, 0, -21.2)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "sit"
+lines = PackedStringArray()
+
+[node name="Stall9" type="StaticBody3D" parent="Admission" unique_id=1789791725]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 1.2, -27.5)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.2, 2.4, 0.16)
+surface = "tiles"
+blood = 0.3
+
+[node name="Chair6" type="Node3D" parent="Admission" unique_id=1012712236]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.2, 0, -25.4)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Figure9" type="Node3D" parent="Admission" unique_id=619720523]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.2, 0, -25.4)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "sit"
+lines = PackedStringArray()
+
+[node name="Stall10" type="StaticBody3D" parent="Admission" unique_id=1718980861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 1.2, -27.5)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.2, 2.4, 0.16)
+surface = "tiles"
+blood = 0.3
+
+[node name="LightsOut" type="Area3D" parent="Admission" unique_id=1175097949 node_paths=PackedStringArray("lamps")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -19.5)
+script = ExtResource("16_4yp0h")
+lamps = NodePath("../../Lamps")
+lines = PackedStringArray("Lights out.", "Shut your eyes. What is left on them is all the light there is.")
+
+[node name="Shape" type="CollisionShape3D" parent="Admission/LightsOut" unique_id=865657043]
+shape = SubResource("BoxShape3D_l5r6l")
+
+[node name="Teach" type="Area3D" parent="Admission" unique_id=88961127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -21.6)
+script = ExtResource("17_y3sqa")
+lines = PackedStringArray()
+note = "HOLD  {blink}     THE LONGER YOU DO, THE LONGER YOU SEE"
+
+[node name="Shape" type="CollisionShape3D" parent="Admission/Teach" unique_id=620152599]
+shape = SubResource("BoxShape3D_s25b6")
+
+[node name="Coat" type="Marker3D" parent="Admission" unique_id=360057626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 1.5, -25.4)
+script = ExtResource("14_d54fp")
+lines = PackedStringArray("A coat on a hook. A very long coat.")
+size = 0.6
+reach = 6.5
+
+[node name="Lamps" type="Node3D" parent="." unique_id=1615944513]
+
+[node name="Light" type="OmniLight3D" parent="Lamps" unique_id=2124109793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 1)
+light_color = Color(0.55, 0.72, 1, 1)
+light_energy = 1.7
+omni_range = 9.0
+
+[node name="Light2" type="OmniLight3D" parent="Lamps" unique_id=730415631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, -9.5)
+light_color = Color(0.55, 0.72, 1, 1)
+light_energy = 1.5
+omni_range = 7.5
+
+[node name="Light3" type="OmniLight3D" parent="Lamps" unique_id=2110742948]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, -16.9)
+light_color = Color(0.55, 0.72, 1, 1)
+light_energy = 1.5
+omni_range = 7.5
+
+[node name="Light4" type="OmniLight3D" parent="Lamps" unique_id=1348949935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, -24.3)
+light_color = Color(0.55, 0.72, 1, 1)
+light_energy = 1.5
+omni_range = 7.5
+
+[node name="Beds" type="Node3D" parent="." unique_id=779585317]
+
+[node name="Trim" type="Node3D" parent="Beds" unique_id=687798423]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -43.6)
+script = ExtResource("11_h7vjv")
+size = Vector3(24, 3.4, 28)
+doors = {
+"n": [0, 2.0, 2.6],
+"s": [0, 2.0, 2.6]
+}
+style = "tile"
+busy = {
+"e": [[10.129997, 10.269997], [5.529999, 5.669998], [0.9300003, 1.0699997], [-3.670002, -3.5300026], [-8.470001, -8.330002], [7.0, 8.199997], [-2.2000008, -1.0000038], [-7.4000015, -6.2000046]],
+"s": [[4.4, 5.6]],
+"w": [[10.129997, 10.269997], [5.529999, 5.669998], [0.9300003, 1.0699997], [-3.670002, -3.5300026], [-8.470001, -8.330002], [11.599998, 12.799999], [3.4000015, 4.5999985], [-3.0, -1.800003]]
+}
+
+[node name="Floor" type="StaticBody3D" parent="Beds" unique_id=1584205431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -43.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(24.8, 0.5, 28.8)
+surface = "slabs"
+blood = 0.4
+
+[node name="Ceiling" type="StaticBody3D" parent="Beds" unique_id=928713120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6000001, -43.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(24.8, 0.4, 28.8)
+surface = "ceiling"
+blood = 0.4
+
+[node name="WallNa" type="StaticBody3D" parent="Beds" unique_id=1175811427]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 1.7, -57.8)
+script = ExtResource("12_fxlnw")
+size = Vector3(11.4, 3.4, 0.4)
+surface = "tiles"
+blood = 0.4
+wall_height = 3.4
+
+[node name="WallNb" type="StaticBody3D" parent="Beds" unique_id=1067637872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 1.7, -57.8)
+script = ExtResource("12_fxlnw")
+size = Vector3(11.4, 3.4, 0.4)
+surface = "tiles"
+blood = 0.4
+wall_height = 3.4
+
+[node name="WallNtop" type="StaticBody3D" parent="Beds" unique_id=290167897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -57.8)
+script = ExtResource("12_fxlnw")
+size = Vector3(2, 0.8000001, 0.4)
+surface = "tiles"
+blood = 0.4
+above_floor = 2.6
+wall_height = 3.4
+
+[node name="WallSa" type="StaticBody3D" parent="Beds" unique_id=201687569]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 1.7, -29.399998)
+script = ExtResource("12_fxlnw")
+size = Vector3(11.4, 3.4, 0.4)
+surface = "tiles"
+blood = 0.4
+wall_height = 3.4
+
+[node name="WallSb" type="StaticBody3D" parent="Beds" unique_id=1352285643]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 1.7, -29.399998)
+script = ExtResource("12_fxlnw")
+size = Vector3(11.4, 3.4, 0.4)
+surface = "tiles"
+blood = 0.4
+wall_height = 3.4
+
+[node name="WallStop" type="StaticBody3D" parent="Beds" unique_id=400755319]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -29.399998)
+script = ExtResource("12_fxlnw")
+size = Vector3(2, 0.8000001, 0.4)
+surface = "tiles"
+blood = 0.4
+above_floor = 2.6
+wall_height = 3.4
+
+[node name="WallE" type="StaticBody3D" parent="Beds" unique_id=1717092050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 1.7, -43.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 3.4, 28)
+surface = "tiles"
+blood = 0.4
+wall_height = 3.4
+
+[node name="WallW" type="StaticBody3D" parent="Beds" unique_id=1054425074]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 1.7, -43.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 3.4, 28)
+surface = "tiles"
+blood = 0.4
+wall_height = 3.4
+
+[node name="Curtain" type="StaticBody3D" parent="Beds" unique_id=635125848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 1.25, -33.4)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.4, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain2" type="StaticBody3D" parent="Beds" unique_id=1245069628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.25, -33.4)
+script = ExtResource("12_fxlnw")
+size = Vector3(15.3, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain3" type="StaticBody3D" parent="Beds" unique_id=391911590]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.05, 1.25, -33.4)
+script = ExtResource("12_fxlnw")
+size = Vector3(1.9, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain4" type="StaticBody3D" parent="Beds" unique_id=541383012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 1.25, -38)
+script = ExtResource("12_fxlnw")
+size = Vector3(8.4, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain5" type="StaticBody3D" parent="Beds" unique_id=1009626152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.25, -38)
+script = ExtResource("12_fxlnw")
+size = Vector3(5.8, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain6" type="StaticBody3D" parent="Beds" unique_id=638223782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 1.25, -38)
+script = ExtResource("12_fxlnw")
+size = Vector3(5.4, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain7" type="StaticBody3D" parent="Beds" unique_id=814633709]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.05, 1.25, -42.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(1.9, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain8" type="StaticBody3D" parent="Beds" unique_id=182879646]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 1.25, -42.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(8.3, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain9" type="StaticBody3D" parent="Beds" unique_id=132363190]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 1.25, -42.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(9.4, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain10" type="StaticBody3D" parent="Beds" unique_id=343463118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.55, 1.25, -47.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.9, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain11" type="StaticBody3D" parent="Beds" unique_id=1102875291]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 1.25, -47.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.8, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain12" type="StaticBody3D" parent="Beds" unique_id=416443977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 1.25, -47.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(10.3, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain13" type="StaticBody3D" parent="Beds" unique_id=1905749263]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 1.25, -47.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(1.4, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain14" type="StaticBody3D" parent="Beds" unique_id=2052096509]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.05, 1.25, -52)
+script = ExtResource("12_fxlnw")
+size = Vector3(11.9, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain15" type="StaticBody3D" parent="Beds" unique_id=1423871995]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 1.25, -52)
+script = ExtResource("12_fxlnw")
+size = Vector3(5.3, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain16" type="StaticBody3D" parent="Beds" unique_id=1368441312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 1.25, -52)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.4, 2.5, 0.14)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain17" type="StaticBody3D" parent="Beds" unique_id=676932504]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.25, -35.7)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.14, 2.5, 4.5)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain18" type="StaticBody3D" parent="Beds" unique_id=965532224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.25, -40.3)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.14, 2.5, 4.5)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain19" type="StaticBody3D" parent="Beds" unique_id=358797710]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.25, -40.3)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.14, 2.5, 4.5)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain20" type="StaticBody3D" parent="Beds" unique_id=1894596350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 1.25, -44.9)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.14, 2.5, 4.5)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain21" type="StaticBody3D" parent="Beds" unique_id=1060802412]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.25, -44.9)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.14, 2.5, 4.5)
+surface = "cloth"
+blood = 0.35
+
+[node name="Curtain22" type="StaticBody3D" parent="Beds" unique_id=2127099128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.25, -49.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.14, 2.5, 4.5)
+surface = "cloth"
+blood = 0.35
+
+[node name="Bed" type="Node3D" parent="Beds" unique_id=212789577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 0, -31.4)
+script = ExtResource("13_477hj")
+kind = "bed"
+
+[node name="Figure" type="Node3D" parent="Beds" unique_id=626305290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 0.55, -31.3)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "lie"
+lines = PackedStringArray()
+
+[node name="Bed2" type="Node3D" parent="Beds" unique_id=243138577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -30.6)
+script = ExtResource("13_477hj")
+kind = "bed"
+
+[node name="Bed3" type="Node3D" parent="Beds" unique_id=27043473]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.9, 0, -35)
+script = ExtResource("13_477hj")
+kind = "bed"
+
+[node name="Bed4" type="Node3D" parent="Beds" unique_id=237250606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 0, -36)
+script = ExtResource("13_477hj")
+kind = "bed"
+
+[node name="Figure2" type="Node3D" parent="Beds" unique_id=1257560458]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 0.55, -35.9)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "lie"
+lines = PackedStringArray()
+
+[node name="Bed5" type="Node3D" parent="Beds" unique_id=745879686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 0, -39.6)
+script = ExtResource("13_477hj")
+kind = "bed"
+
+[node name="Figure3" type="Node3D" parent="Beds" unique_id=2079997417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 0.55, -39.5)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "lie"
+lines = PackedStringArray()
+
+[node name="Bed6" type="Node3D" parent="Beds" unique_id=1338996272]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 0, -40.6)
+script = ExtResource("13_477hj")
+kind = "bed"
+
+[node name="Bed7" type="Node3D" parent="Beds" unique_id=628568509]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 0, -45.2)
+script = ExtResource("13_477hj")
+kind = "bed"
+
+[node name="Figure4" type="Node3D" parent="Beds" unique_id=1748661148]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 0.55, -45.1)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "lie"
+lines = PackedStringArray()
+
+[node name="Bed8" type="Node3D" parent="Beds" unique_id=1395844101]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -10.6, 0, -46)
+script = ExtResource("13_477hj")
+kind = "bed"
+
+[node name="Figure5" type="Node3D" parent="Beds" unique_id=1076030459]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -10.6, 0.55, -45.9)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "lie"
+lines = PackedStringArray()
+
+[node name="Bed9" type="Node3D" parent="Beds" unique_id=741307484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -49.4)
+script = ExtResource("13_477hj")
+kind = "bed"
+
+[node name="Figure6" type="Node3D" parent="Beds" unique_id=529194968]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.55, -49.3)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "lie"
+lines = PackedStringArray()
+
+[node name="Bed10" type="Node3D" parent="Beds" unique_id=940662528]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.7, 0, -50.4)
+script = ExtResource("13_477hj")
+kind = "bed"
+
+[node name="Figure7" type="Node3D" parent="Beds" unique_id=1721027736]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.7, 0.55, -50.3)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "lie"
+lines = PackedStringArray()
+
+[node name="Bed11" type="Node3D" parent="Beds" unique_id=798431553]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8, 0, -55.6)
+script = ExtResource("13_477hj")
+kind = "bed"
+
+[node name="Figure8" type="Node3D" parent="Beds" unique_id=18851489]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8, 0.55, -55.5)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "lie"
+lines = PackedStringArray()
+
+[node name="Bed12" type="Node3D" parent="Beds" unique_id=1674137101]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8, 0, -55.2)
+script = ExtResource("13_477hj")
+kind = "bed"
+
+[node name="Figure9" type="Node3D" parent="Beds" unique_id=868452380]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8, 0.55, -55.1)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "lie"
+lines = PackedStringArray()
+
+[node name="East" type="Node3D" parent="Beds" unique_id=682385959]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.98, 1.4, -40.2)
+script = ExtResource("18_lotqr")
+lines = PackedStringArray("One.")
+
+[node name="West" type="Node3D" parent="Beds" unique_id=161386631]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.98, 1.4, -49.6)
+script = ExtResource("18_lotqr")
+lines = PackedStringArray("Another.")
+
+[node name="WardDoor" type="StaticBody3D" parent="Beds" unique_id=1718374079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -58)
+script = ExtResource("19_xtbuc")
+size = Vector3(2, 2.6, 0.3)
+surface = "rust"
+
+[node name="WardPower" type="Node" parent="Beds" unique_id=793289405 node_paths=PackedStringArray("switches", "opens")]
+script = ExtResource("20_oro5k")
+switches = [NodePath("../East"), NodePath("../West")]
+opens = [NodePath("../WardDoor")]
+lines = PackedStringArray("A door, somewhere ahead.")
+left_lines = PackedStringArray("Two switches. One on each side of the ward.")
+
+[node name="SafeLight" type="Node3D" parent="Beds" unique_id=2062728076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -44.9)
+script = ExtResource("21_5p81d")
+radius = 2.3
+height = 3.4
+lines = PackedStringArray("It stopped at the edge. It does not walk into a light you are standing in.")
+
+[node name="Wake" type="Area3D" parent="Beds" unique_id=1949022985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -30.8)
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Beds/Wake" unique_id=558455744]
+shape = SubResource("BoxShape3D_fs5lu")
+
+[node name="Ends" type="Area3D" parent="Beds" unique_id=1495838102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -61.4)
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Beds/Ends" unique_id=1860845923]
+shape = SubResource("BoxShape3D_lg7k4")
+
+[node name="Lodger" type="Node3D" parent="Beds" unique_id=891273655 node_paths=PackedStringArray("wakes", "ends")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -25.6)
+script = ExtResource("22_npw6w")
+wakes = NodePath("../Wake")
+ends = NodePath("../Ends")
+lines = PackedStringArray("That was not a coat.", "It only walks while your eyes are shut.")
+caught_lines = PackedStringArray("It has no face. It put it very close to yours.", "It only walks while your eyes are shut. So be quick.", "Stand in a light.")
+end_lines = PackedStringArray("It will not come in here. They will not have it.")
+
+[node name="Liar" type="Node3D" parent="Beds" unique_id=1744589881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0, -33)
+script = ExtResource("23_7i60t")
+bite_lines = PackedStringArray("It was pretending.")
+found_lines = PackedStringArray()
+
+[node name="Liar2" type="Node3D" parent="Beds" unique_id=1386385316]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 0, -44.6)
+script = ExtResource("23_7i60t")
+bite_lines = PackedStringArray()
+found_lines = PackedStringArray("It was pretending. It is dead of being seen.")
+
+[node name="HiddenName" type="Node3D" parent="Beds" unique_id=1578820698]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.6, -57.58)
+script = ExtResource("24_osagg")
+who = "THE NIGHT NURSE"
+
+[node name="DayRoom" type="Node3D" parent="." unique_id=1028929591]
+
+[node name="Trim" type="Node3D" parent="DayRoom" unique_id=2004801807]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -70.4)
+script = ExtResource("11_h7vjv")
+size = Vector3(24, 5.5, 24)
+doors = {
+"n": [0, 2.0, 2.6],
+"s": [0, 2.0, 2.6]
+}
+style = "tile"
+busy = {
+"e": [[-3.5999985, -2.4000015], [2.4000015, 3.5999985]],
+"w": [[-3.5999985, -2.4000015], [2.4000015, 3.5999985]]
+}
+
+[node name="Floor" type="StaticBody3D" parent="DayRoom" unique_id=899970528]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -70.4)
+script = ExtResource("12_fxlnw")
+size = Vector3(24.8, 0.5, 24.8)
+surface = "slabs"
+blood = 0.5
+
+[node name="Ceiling" type="StaticBody3D" parent="DayRoom" unique_id=1848282374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.7, -70.4)
+script = ExtResource("12_fxlnw")
+size = Vector3(24.8, 0.4, 24.8)
+surface = "ceiling"
+flesh = 0.2
+blood = 0.5
+
+[node name="WallNa" type="StaticBody3D" parent="DayRoom" unique_id=2073778766]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 2.75, -82.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(11.4, 5.5, 0.4)
+surface = "tiles"
+flesh = 0.2
+blood = 0.5
+wall_height = 5.5
+
+[node name="WallNb" type="StaticBody3D" parent="DayRoom" unique_id=1557574468]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 2.75, -82.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(11.4, 5.5, 0.4)
+surface = "tiles"
+flesh = 0.2
+blood = 0.5
+wall_height = 5.5
+
+[node name="WallNtop" type="StaticBody3D" parent="DayRoom" unique_id=737130443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.05, -82.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(2, 2.9, 0.4)
+surface = "tiles"
+flesh = 0.2
+blood = 0.5
+above_floor = 2.6
+wall_height = 5.5
+
+[node name="WallSa" type="StaticBody3D" parent="DayRoom" unique_id=1802399693]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 2.75, -58.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(11.4, 5.5, 0.4)
+surface = "tiles"
+flesh = 0.2
+blood = 0.5
+wall_height = 5.5
+
+[node name="WallSb" type="StaticBody3D" parent="DayRoom" unique_id=485476245]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 2.75, -58.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(11.4, 5.5, 0.4)
+surface = "tiles"
+flesh = 0.2
+blood = 0.5
+wall_height = 5.5
+
+[node name="WallStop" type="StaticBody3D" parent="DayRoom" unique_id=1710939019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.05, -58.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(2, 2.9, 0.4)
+surface = "tiles"
+flesh = 0.2
+blood = 0.5
+above_floor = 2.6
+wall_height = 5.5
+
+[node name="WallE" type="StaticBody3D" parent="DayRoom" unique_id=1455661940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 2.75, -70.4)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 5.5, 24)
+surface = "tiles"
+flesh = 0.2
+blood = 0.5
+wall_height = 5.5
+
+[node name="WallW" type="StaticBody3D" parent="DayRoom" unique_id=1641712396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 2.75, -70.4)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 5.5, 24)
+surface = "tiles"
+flesh = 0.2
+blood = 0.5
+wall_height = 5.5
+
+[node name="Column" type="Node3D" parent="DayRoom" unique_id=1681653015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -76.4)
+script = ExtResource("13_477hj")
+kind = "column"
+length = 5.5
+
+[node name="Column2" type="Node3D" parent="DayRoom" unique_id=242261977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -64.4)
+script = ExtResource("13_477hj")
+kind = "column"
+length = 5.5
+
+[node name="Column3" type="Node3D" parent="DayRoom" unique_id=1851202080]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -76.4)
+script = ExtResource("13_477hj")
+kind = "column"
+length = 5.5
+
+[node name="Column4" type="Node3D" parent="DayRoom" unique_id=1039139060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -64.4)
+script = ExtResource("13_477hj")
+kind = "column"
+length = 5.5
+
+[node name="Brazier" type="Node3D" parent="DayRoom" unique_id=582220094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -70.4)
+script = ExtResource("13_477hj")
+kind = "brazier"
+light_energy = 2.4
+
+[node name="Brazier2" type="Node3D" parent="DayRoom" unique_id=1882039972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -70.4)
+script = ExtResource("13_477hj")
+kind = "brazier"
+light_energy = 2.4
+
+[node name="Light" type="OmniLight3D" parent="DayRoom" unique_id=1345245252]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, -77.4)
+light_color = Color(0.55, 0.72, 1, 1)
+light_energy = 1.5
+omni_range = 11.0
+
+[node name="Light2" type="OmniLight3D" parent="DayRoom" unique_id=1730481169]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, -63.4)
+light_color = Color(0.55, 0.72, 1, 1)
+light_energy = 1.5
+omni_range = 11.0
+
+[node name="Chair" type="Node3D" parent="DayRoom" unique_id=1232029166]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.5, 0, -73.4)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Chair2" type="Node3D" parent="DayRoom" unique_id=782533866]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.5, 0, -67.4)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Chair3" type="Node3D" parent="DayRoom" unique_id=419080163]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 10.5, 0, -73.4)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Chair4" type="Node3D" parent="DayRoom" unique_id=762016809]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 10.5, 0, -67.4)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="WayIn" type="StaticBody3D" parent="DayRoom" unique_id=1119653188]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -58)
+script = ExtResource("19_xtbuc")
+start_open = true
+size = Vector3(2, 2.6, 0.3)
+surface = "rust"
+
+[node name="WayOut" type="StaticBody3D" parent="DayRoom" unique_id=1891800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -82.8)
+script = ExtResource("19_xtbuc")
+size = Vector3(2, 2.6, 0.3)
+surface = "rust"
+
+[node name="Patients" type="Node3D" parent="DayRoom" unique_id=714571564 node_paths=PackedStringArray("trigger", "lock")]
+script = ExtResource("25_716w0")
+enemies = PackedStringArray("stitched_believer", "stitched_believer", "stitched_believer", "stitched_believer")
+trigger = NodePath("Trigger")
+lock = [NodePath("../WayIn")]
+checkpoint = false
+lines = PackedStringArray("The patients. They sewed their eyes shut, and now nothing you do is real to them.", "Blink. While the picture lasts, it is.")
+
+[node name="Spot" type="Marker3D" parent="DayRoom/Patients" unique_id=17168131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -79.4)
+
+[node name="Spot2" type="Marker3D" parent="DayRoom/Patients" unique_id=1017269217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -79.4)
+
+[node name="Spot3" type="Marker3D" parent="DayRoom/Patients" unique_id=1880070092]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -79.9)
+
+[node name="Spot4" type="Marker3D" parent="DayRoom/Patients" unique_id=725812754]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -64.4)
+
+[node name="Spot5" type="Marker3D" parent="DayRoom/Patients" unique_id=1699045479]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -64.4)
+
+[node name="Trigger" type="Area3D" parent="DayRoom/Patients" unique_id=790834577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -64.4)
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="DayRoom/Patients/Trigger" unique_id=238906342]
+shape = SubResource("BoxShape3D_j6mul")
+
+[node name="Relatives" type="Node3D" parent="DayRoom" unique_id=1495414011 node_paths=PackedStringArray("lock", "reward")]
+script = ExtResource("25_716w0")
+enemies = PackedStringArray("twins", "stitched_fast", "stitched_fast", "stitched_ranged")
+lock = [NodePath("../WayIn")]
+reward = [NodePath("../WayOut")]
+first_delay = 1.8
+lines = PackedStringArray("Five of one man. Only one of him leaves a mark on your eyes.")
+health_drop = 2
+
+[node name="Spot" type="Marker3D" parent="DayRoom/Relatives" unique_id=635060350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -79.4)
+
+[node name="Spot2" type="Marker3D" parent="DayRoom/Relatives" unique_id=1888217514]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -79.4)
+
+[node name="Spot3" type="Marker3D" parent="DayRoom/Relatives" unique_id=689972519]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -79.9)
+
+[node name="Spot4" type="Marker3D" parent="DayRoom/Relatives" unique_id=387285228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -64.4)
+
+[node name="Spot5" type="Marker3D" parent="DayRoom/Relatives" unique_id=701277350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -64.4)
+
+[node name="Rule" type="Area3D" parent="DayRoom" unique_id=385165602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -61.4)
+script = ExtResource("17_y3sqa")
+lines = PackedStringArray()
+note = "{blink}  THEN SHOOT     THEY ONLY FEEL IT IN THE AFTERIMAGE"
+
+[node name="Shape" type="CollisionShape3D" parent="DayRoom/Rule" unique_id=642722484]
+shape = SubResource("BoxShape3D_afl4q")
+
+[node name="RollCall" type="Node3D" parent="." unique_id=1030329066]
+
+[node name="Trim" type="Node3D" parent="RollCall" unique_id=1005763384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -91.2)
+script = ExtResource("11_h7vjv")
+size = Vector3(16, 4, 16)
+doors = {
+"n": [0, 2.0, 2.6],
+"s": [0, 2.0, 2.6]
+}
+style = "tile"
+
+[node name="Floor" type="StaticBody3D" parent="RollCall" unique_id=1576970323]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -91.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(16.8, 0.5, 16.8)
+surface = "slabs"
+blood = 0.2
+
+[node name="Ceiling" type="StaticBody3D" parent="RollCall" unique_id=806552362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -91.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(16.8, 0.4, 16.8)
+surface = "ceiling"
+blood = 0.2
+
+[node name="WallNa" type="StaticBody3D" parent="RollCall" unique_id=1188365964]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 2, -99.399994)
+script = ExtResource("12_fxlnw")
+size = Vector3(7.4, 4, 0.4)
+surface = "tiles"
+blood = 0.2
+wall_height = 4.0
+
+[node name="WallNb" type="StaticBody3D" parent="RollCall" unique_id=952760196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 2, -99.399994)
+script = ExtResource("12_fxlnw")
+size = Vector3(7.4, 4, 0.4)
+surface = "tiles"
+blood = 0.2
+wall_height = 4.0
+
+[node name="WallNtop" type="StaticBody3D" parent="RollCall" unique_id=1599319897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, -99.399994)
+script = ExtResource("12_fxlnw")
+size = Vector3(2, 1.4, 0.4)
+surface = "tiles"
+blood = 0.2
+above_floor = 2.6
+wall_height = 4.0
+
+[node name="WallSa" type="StaticBody3D" parent="RollCall" unique_id=1275074069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 2, -83)
+script = ExtResource("12_fxlnw")
+size = Vector3(7.4, 4, 0.4)
+surface = "tiles"
+blood = 0.2
+wall_height = 4.0
+
+[node name="WallSb" type="StaticBody3D" parent="RollCall" unique_id=1759625596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 2, -83)
+script = ExtResource("12_fxlnw")
+size = Vector3(7.4, 4, 0.4)
+surface = "tiles"
+blood = 0.2
+wall_height = 4.0
+
+[node name="WallStop" type="StaticBody3D" parent="RollCall" unique_id=1429748757]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, -83)
+script = ExtResource("12_fxlnw")
+size = Vector3(2, 1.4, 0.4)
+surface = "tiles"
+blood = 0.2
+above_floor = 2.6
+wall_height = 4.0
+
+[node name="WallE" type="StaticBody3D" parent="RollCall" unique_id=1441304069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 2, -91.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 4, 16)
+surface = "tiles"
+blood = 0.2
+wall_height = 4.0
+
+[node name="WallW" type="StaticBody3D" parent="RollCall" unique_id=2110532077]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 2, -91.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 4, 16)
+surface = "tiles"
+blood = 0.2
+wall_height = 4.0
+
+[node name="SafeLight" type="Node3D" parent="RollCall" unique_id=325196932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -91.2)
+script = ExtResource("21_5p81d")
+radius = 2.8
+height = 4.0
+energy = 5.0
+lines = PackedStringArray()
+
+[node name="Light" type="OmniLight3D" parent="RollCall" unique_id=1759462924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3, -97.2)
+light_color = Color(0.55, 0.72, 1, 1)
+light_energy = 0.55
+omni_range = 6.5
+
+[node name="Light2" type="OmniLight3D" parent="RollCall" unique_id=573122866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -85.2)
+light_color = Color(0.55, 0.72, 1, 1)
+light_energy = 0.55
+omni_range = 6.5
+
+[node name="Light3" type="OmniLight3D" parent="RollCall" unique_id=1713021471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3, -85.2)
+light_color = Color(0.55, 0.72, 1, 1)
+light_energy = 0.55
+omni_range = 6.5
+
+[node name="Light4" type="OmniLight3D" parent="RollCall" unique_id=2084519357]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -97.2)
+light_color = Color(0.55, 0.72, 1, 1)
+light_energy = 0.55
+omni_range = 6.5
+
+[node name="RollOut" type="StaticBody3D" parent="RollCall" unique_id=1717561793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -99.6)
+script = ExtResource("19_xtbuc")
+size = Vector3(2, 2.6, 0.3)
+surface = "rust"
+
+[node name="RollCall" type="Node3D" parent="RollCall" unique_id=620559054 node_paths=PackedStringArray("opens")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -91.2)
+script = ExtResource("26_cmu8e")
+lines = PackedStringArray()
+round_lines = PackedStringArray("Him. He is not on your eyes at all.", "Him again. He moved while you were not looking. They all did.", "He got up.")
+wrong_lines = PackedStringArray("No. That one was always here.", "Look for the chair that is empty when you blink.")
+opens = [NodePath("../RollOut")]
+
+[node name="Nine" type="Area3D" parent="RollCall" unique_id=1576500353]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -84.6)
+script = ExtResource("17_y3sqa")
+lines = PackedStringArray("Nine patients. The book says eight.", "Shut your eyes, look again, and find the one who is not there.")
+
+[node name="Shape" type="CollisionShape3D" parent="RollCall/Nine" unique_id=467386820]
+shape = SubResource("BoxShape3D_h5tfu")
+
+[node name="Drop" type="Node3D" parent="." unique_id=387854062]
+
+[node name="Edge" type="StaticBody3D" parent="Drop" unique_id=1728011611]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -101.8)
+script = ExtResource("12_fxlnw")
+size = Vector3(8, 1, 4.4)
+surface = "slabs"
+flesh = 0.2
+
+[node name="SafeLight" type="Node3D" parent="Drop" unique_id=1190143571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -101.4)
+script = ExtResource("21_5p81d")
+radius = 1.9
+height = 3.6
+lines = PackedStringArray("The rest of the ward fell in. The beams held.")
+
+[node name="Beam" type="StaticBody3D" parent="Drop" unique_id=1194830810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -108.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(1.25, 0.5, 8.849998)
+surface = "rust"
+
+[node name="Beam2" type="StaticBody3D" parent="Drop" unique_id=1499624034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, -0.25, -112)
+script = ExtResource("12_fxlnw")
+size = Vector3(10.25, 0.5, 1.25)
+surface = "rust"
+
+[node name="Beam3" type="StaticBody3D" parent="Drop" unique_id=1169007168]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -0.25, -112)
+script = ExtResource("12_fxlnw")
+size = Vector3(7.25, 0.5, 1.25)
+surface = "rust"
+
+[node name="Beam4" type="StaticBody3D" parent="Drop" unique_id=2121740560]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -0.25, -115)
+script = ExtResource("12_fxlnw")
+size = Vector3(1.25, 0.5, 7.25)
+surface = "rust"
+
+[node name="Island" type="StaticBody3D" parent="Drop" unique_id=2114219743]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -0.5, -121.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(5, 1, 5)
+surface = "slabs"
+flesh = 0.2
+
+[node name="SafeLight2" type="Node3D" parent="Drop" unique_id=1392736652]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -121.2)
+script = ExtResource("21_5p81d")
+radius = 2.0
+height = 3.6
+lines = PackedStringArray()
+
+[node name="After" type="StaticBody3D" parent="Drop" unique_id=1979705885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, -0.15, -121.2)
+script = ExtResource("27_p3pyv")
+size = Vector3(2, 0.3, 2.2)
+
+[node name="After2" type="StaticBody3D" parent="Drop" unique_id=1117734979]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, -0.15, -121.2)
+script = ExtResource("27_p3pyv")
+size = Vector3(2, 0.3, 2.2)
+
+[node name="After3" type="StaticBody3D" parent="Drop" unique_id=1902345388]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, -0.15, -121.2)
+script = ExtResource("27_p3pyv")
+size = Vector3(2, 0.3, 2.2)
+
+[node name="After4" type="StaticBody3D" parent="Drop" unique_id=1061718191]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, -0.15, -121.2)
+script = ExtResource("27_p3pyv")
+size = Vector3(2, 0.3, 2.2)
+
+[node name="After5" type="StaticBody3D" parent="Drop" unique_id=630629280]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -0.15, -121.2)
+script = ExtResource("27_p3pyv")
+size = Vector3(2, 0.3, 2.2)
+
+[node name="Island2" type="StaticBody3D" parent="Drop" unique_id=165439056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, -0.5, -121.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(4, 1, 4)
+surface = "slabs"
+flesh = 0.2
+
+[node name="Beam5" type="StaticBody3D" parent="Drop" unique_id=242073619]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, -0.25, -126.7)
+script = ExtResource("12_fxlnw")
+size = Vector3(1.25, 0.5, 7.8499985)
+surface = "rust"
+
+[node name="Beam6" type="StaticBody3D" parent="Drop" unique_id=1368402726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8, -0.25, -130)
+script = ExtResource("12_fxlnw")
+size = Vector3(9.65, 0.5, 1.25)
+surface = "rust"
+
+[node name="Beam7" type="StaticBody3D" parent="Drop" unique_id=1777760428]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, -0.25, -130)
+script = ExtResource("12_fxlnw")
+size = Vector3(7.85, 0.5, 1.25)
+surface = "rust"
+
+[node name="Beam8" type="StaticBody3D" parent="Drop" unique_id=1621629874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -0.25, -133.5)
+script = ExtResource("12_fxlnw")
+size = Vector3(1.25, 0.5, 8.25)
+surface = "rust"
+
+[node name="FarEdge" type="StaticBody3D" parent="Drop" unique_id=1887124639]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -140.7)
+script = ExtResource("12_fxlnw")
+size = Vector3(8, 1, 5.8)
+surface = "slabs"
+flesh = 0.2
+
+[node name="SafeLight3" type="Node3D" parent="Drop" unique_id=1034031061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -141)
+script = ExtResource("21_5p81d")
+radius = 1.9
+height = 3.6
+lines = PackedStringArray()
+
+[node name="Figure" type="Node3D" parent="Drop" unique_id=1884967212]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.4, 0, -112)
+script = ExtResource("15_4qo2r")
+faces_you = true
+lines = PackedStringArray()
+
+[node name="Figure2" type="Node3D" parent="Drop" unique_id=1871656932]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -14.4, 0, -130)
+script = ExtResource("15_4qo2r")
+pose = "crouch"
+faces_you = true
+lines = PackedStringArray()
+
+[node name="Fall" type="Area3D" parent="Drop" unique_id=1589564497 node_paths=PackedStringArray("back_to")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9, -111)
+script = ExtResource("28_17k1j")
+back_to = NodePath("../FallBack")
+lines = PackedStringArray("You fall. Nobody saw it, so it did not happen.")
+
+[node name="Shape" type="CollisionShape3D" parent="Drop/Fall" unique_id=1946808817]
+shape = SubResource("BoxShape3D_rg2lr")
+
+[node name="FallBack" type="Marker3D" parent="Drop" unique_id=746267846]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -101.4)
+
+[node name="Fall2" type="Area3D" parent="Drop" unique_id=706701041 node_paths=PackedStringArray("back_to")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9, -126)
+script = ExtResource("28_17k1j")
+back_to = NodePath("../FallBack2")
+lines = PackedStringArray()
+
+[node name="Shape" type="CollisionShape3D" parent="Drop/Fall2" unique_id=130913987]
+shape = SubResource("BoxShape3D_n4ad8")
+
+[node name="FallBack2" type="Marker3D" parent="Drop" unique_id=1024614263]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9, 1, -121.2)
+
+[node name="Fall3" type="Area3D" parent="Drop" unique_id=1140876276 node_paths=PackedStringArray("back_to")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9, -138)
+script = ExtResource("28_17k1j")
+back_to = NodePath("../FallBack3")
+lines = PackedStringArray()
+
+[node name="Shape" type="CollisionShape3D" parent="Drop/Fall3" unique_id=1032029865]
+shape = SubResource("BoxShape3D_nqwkd")
+
+[node name="FallBack3" type="Marker3D" parent="Drop" unique_id=1425267774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 1, -121.2)
+
+[node name="WakeAgain" type="Area3D" parent="Drop" unique_id=926752635]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -105.6)
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Drop/WakeAgain" unique_id=769818598]
+shape = SubResource("BoxShape3D_acvjf")
+
+[node name="EndsHere" type="Area3D" parent="Drop" unique_id=1148776101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -174)
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Drop/EndsHere" unique_id=2114460958]
+shape = SubResource("BoxShape3D_d8yp0")
+
+[node name="Lodger" type="Node3D" parent="Drop" unique_id=1697858271 node_paths=PackedStringArray("wakes", "ends")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.2, 0, -100.4)
+script = ExtResource("22_npw6w")
+wakes = NodePath("../WakeAgain")
+ends = NodePath("../EndsHere")
+lines = PackedStringArray("It is behind you. It goes where you went.")
+caught_lines = PackedStringArray("It has no face. It put it very close to yours.", "It only walks while your eyes are shut. So be quick.", "Stand in a light.")
+end_lines = PackedStringArray("The door is iron. You hear it stop on the other side, and wait.")
+
+[node name="Walls" type="Node3D" parent="." unique_id=1547792002]
+
+[node name="Trim" type="Node3D" parent="Walls" unique_id=816172876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -159.2)
+script = ExtResource("11_h7vjv")
+size = Vector3(5, 3.2, 30.4)
+doors = {
+"n": [0, 2.0, 2.6],
+"s": [0, 2.4, 2.8]
+}
+style = "tile"
+busy = {
+"e": [[8.949997, 9.449997], [2.3499908, 2.8499908], [-4.25, -3.75]],
+"w": [[8.949997, 9.449997], [2.3499908, 2.8499908], [-4.25, -3.75]]
+}
+
+[node name="Floor" type="StaticBody3D" parent="Walls" unique_id=1966664253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -159.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(5.8, 0.5, 31.199999)
+surface = "slabs"
+blood = 0.5
+
+[node name="Ceiling" type="StaticBody3D" parent="Walls" unique_id=1046984711]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -159.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(5.8, 0.4, 31.199999)
+surface = "ceiling"
+blood = 0.5
+
+[node name="WallNa" type="StaticBody3D" parent="Walls" unique_id=985066972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 1.6, -174.59999)
+script = ExtResource("12_fxlnw")
+size = Vector3(1.9, 3.2, 0.4)
+surface = "tiles"
+blood = 0.5
+wall_height = 3.2
+
+[node name="WallNb" type="StaticBody3D" parent="Walls" unique_id=516613792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 1.6, -174.59999)
+script = ExtResource("12_fxlnw")
+size = Vector3(1.9, 3.2, 0.4)
+surface = "tiles"
+blood = 0.5
+wall_height = 3.2
+
+[node name="WallNtop" type="StaticBody3D" parent="Walls" unique_id=960582033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, -174.59999)
+script = ExtResource("12_fxlnw")
+size = Vector3(2, 0.6, 0.4)
+surface = "tiles"
+blood = 0.5
+above_floor = 2.6
+wall_height = 3.2
+
+[node name="WallSa" type="StaticBody3D" parent="Walls" unique_id=544992825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 1.6, -143.8)
+script = ExtResource("12_fxlnw")
+size = Vector3(1.7, 3.2, 0.4)
+surface = "tiles"
+blood = 0.5
+wall_height = 3.2
+
+[node name="WallSb" type="StaticBody3D" parent="Walls" unique_id=1355660544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 1.6, -143.8)
+script = ExtResource("12_fxlnw")
+size = Vector3(1.7, 3.2, 0.4)
+surface = "tiles"
+blood = 0.5
+wall_height = 3.2
+
+[node name="WallStop" type="StaticBody3D" parent="Walls" unique_id=1464924710]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -143.8)
+script = ExtResource("12_fxlnw")
+size = Vector3(2.4, 0.40000004, 0.4)
+surface = "tiles"
+blood = 0.5
+above_floor = 2.8
+wall_height = 3.2
+
+[node name="WallE" type="StaticBody3D" parent="Walls" unique_id=260459783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 1.6, -159.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 3.2, 30.4)
+surface = "tiles"
+blood = 0.5
+wall_height = 3.2
+
+[node name="WallW" type="StaticBody3D" parent="Walls" unique_id=34437608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 1.6, -159.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 3.2, 30.4)
+surface = "tiles"
+blood = 0.5
+wall_height = 3.2
+
+[node name="LidWall" type="Node3D" parent="Walls" unique_id=245164947]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -150)
+script = ExtResource("29_dfviv")
+keep_clear = AABB(-2.5, -1.6, -0.25, 5, 3.2, 0.5)
+
+[node name="Wall" type="StaticBody3D" parent="Walls/LidWall" unique_id=1861522094]
+script = ExtResource("12_fxlnw")
+size = Vector3(5, 3.2, 0.5)
+surface = "tiles"
+blood = 0.5
+
+[node name="LidWall2" type="Node3D" parent="Walls" unique_id=2043894128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -156.6)
+script = ExtResource("29_dfviv")
+keep_clear = AABB(-2.5, -1.6, -0.25, 5, 3.2, 0.5)
+
+[node name="Wall" type="StaticBody3D" parent="Walls/LidWall2" unique_id=901815763]
+script = ExtResource("12_fxlnw")
+size = Vector3(5, 3.2, 0.5)
+surface = "tiles"
+blood = 0.5
+
+[node name="LidWall3" type="Node3D" parent="Walls" unique_id=548942128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -163.2)
+script = ExtResource("29_dfviv")
+keep_clear = AABB(-2.5, -1.6, -0.25, 5, 3.2, 0.5)
+
+[node name="Wall" type="StaticBody3D" parent="Walls/LidWall3" unique_id=13628112]
+script = ExtResource("12_fxlnw")
+size = Vector3(5, 3.2, 0.5)
+surface = "tiles"
+blood = 0.5
+
+[node name="WallSaid" type="Area3D" parent="Walls" unique_id=306401899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -147.6)
+script = ExtResource("17_y3sqa")
+lines = PackedStringArray("A wall. It is only there because you are looking at it.")
+
+[node name="Shape" type="CollisionShape3D" parent="Walls/WallSaid" unique_id=1179805754]
+shape = SubResource("BoxShape3D_bt20p")
+
+[node name="WallSaid2" type="Area3D" parent="Walls" unique_id=267256080]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -154.2)
+script = ExtResource("17_y3sqa")
+lines = PackedStringArray("Another. You will have to blink again. So will it be.")
+
+[node name="Shape" type="CollisionShape3D" parent="Walls/WallSaid2" unique_id=933699358]
+shape = SubResource("BoxShape3D_vpb7w")
+
+[node name="SafeLight" type="Node3D" parent="Walls" unique_id=1430201976]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -169.6)
+script = ExtResource("21_5p81d")
+radius = 2.1
+lines = PackedStringArray()
+
+[node name="Figure" type="Node3D" parent="Walls" unique_id=1644820458]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.3, 0, -153)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "slump"
+lines = PackedStringArray()
+
+[node name="Figure2" type="Node3D" parent="Walls" unique_id=80390462]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.3, 0, -160)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "slump"
+lines = PackedStringArray()
+
+[node name="Theatre" type="Node3D" parent="." unique_id=1281974606]
+
+[node name="Trim" type="Node3D" parent="Theatre" unique_id=1412886241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -189.2)
+script = ExtResource("11_h7vjv")
+size = Vector3(28, 7, 28)
+doors = {
+"n": [0, 2.0, 2.6],
+"s": [0, 2.0, 2.6]
+}
+style = "tile"
+busy = {
+"e": [[-8.100006, -6.899994], [-3.100006, -1.8999939], [1.8999939, 3.100006], [6.899994, 8.100006]],
+"w": [[-8.100006, -6.899994], [-3.100006, -1.8999939], [1.8999939, 3.100006], [6.899994, 8.100006]]
+}
+
+[node name="Floor" type="StaticBody3D" parent="Theatre" unique_id=1141956421]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -189.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(28.8, 0.5, 28.8)
+surface = "slabs"
+blood = 0.6
+
+[node name="Ceiling" type="StaticBody3D" parent="Theatre" unique_id=909217859]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, -189.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(28.8, 0.4, 28.8)
+surface = "ceiling"
+flesh = 0.4
+blood = 0.6
+
+[node name="WallNa" type="StaticBody3D" parent="Theatre" unique_id=607014541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.7, 3.5, -203.4)
+script = ExtResource("12_fxlnw")
+size = Vector3(13.4, 7, 0.4)
+surface = "tiles"
+flesh = 0.4
+blood = 0.6
+wall_height = 7.0
+
+[node name="WallNb" type="StaticBody3D" parent="Theatre" unique_id=987122908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7, 3.5, -203.4)
+script = ExtResource("12_fxlnw")
+size = Vector3(13.4, 7, 0.4)
+surface = "tiles"
+flesh = 0.4
+blood = 0.6
+wall_height = 7.0
+
+[node name="WallNtop" type="StaticBody3D" parent="Theatre" unique_id=717160259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, -203.4)
+script = ExtResource("12_fxlnw")
+size = Vector3(2, 4.4, 0.4)
+surface = "tiles"
+flesh = 0.4
+blood = 0.6
+above_floor = 2.6
+wall_height = 7.0
+
+[node name="WallSa" type="StaticBody3D" parent="Theatre" unique_id=98864997]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.7, 3.5, -175)
+script = ExtResource("12_fxlnw")
+size = Vector3(13.4, 7, 0.4)
+surface = "tiles"
+flesh = 0.4
+blood = 0.6
+wall_height = 7.0
+
+[node name="WallSb" type="StaticBody3D" parent="Theatre" unique_id=622756594]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7, 3.5, -175)
+script = ExtResource("12_fxlnw")
+size = Vector3(13.4, 7, 0.4)
+surface = "tiles"
+flesh = 0.4
+blood = 0.6
+wall_height = 7.0
+
+[node name="WallStop" type="StaticBody3D" parent="Theatre" unique_id=624153694]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, -175)
+script = ExtResource("12_fxlnw")
+size = Vector3(2, 4.4, 0.4)
+surface = "tiles"
+flesh = 0.4
+blood = 0.6
+above_floor = 2.6
+wall_height = 7.0
+
+[node name="WallE" type="StaticBody3D" parent="Theatre" unique_id=1012365864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 3.5, -189.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 7, 28)
+surface = "tiles"
+flesh = 0.4
+blood = 0.6
+wall_height = 7.0
+
+[node name="WallW" type="StaticBody3D" parent="Theatre" unique_id=1386840067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.2, 3.5, -189.2)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 7, 28)
+surface = "tiles"
+flesh = 0.4
+blood = 0.6
+wall_height = 7.0
+
+[node name="Column" type="Node3D" parent="Theatre" unique_id=1629643568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -196.2)
+script = ExtResource("13_477hj")
+kind = "column"
+length = 7.0
+
+[node name="Column2" type="Node3D" parent="Theatre" unique_id=124505841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -182.2)
+script = ExtResource("13_477hj")
+kind = "column"
+length = 7.0
+
+[node name="Column3" type="Node3D" parent="Theatre" unique_id=1600460566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -196.2)
+script = ExtResource("13_477hj")
+kind = "column"
+length = 7.0
+
+[node name="Column4" type="Node3D" parent="Theatre" unique_id=570898287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -182.2)
+script = ExtResource("13_477hj")
+kind = "column"
+length = 7.0
+
+[node name="Table" type="Node3D" parent="Theatre" unique_id=977974276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -189.2)
+script = ExtResource("13_477hj")
+kind = "table"
+
+[node name="Light" type="OmniLight3D" parent="Theatre" unique_id=1513562699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -189.2)
+light_color = Color(0.8, 0.9, 1, 1)
+light_energy = 3.4
+omni_range = 16.0
+
+[node name="Light2" type="OmniLight3D" parent="Theatre" unique_id=1499841624]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 3.5, -201.2)
+light_color = Color(1, 0.45, 0.3, 1)
+light_energy = 1.3
+omni_range = 9.0
+
+[node name="Light3" type="OmniLight3D" parent="Theatre" unique_id=166554568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.5, -201.2)
+light_color = Color(1, 0.45, 0.3, 1)
+light_energy = 1.3
+omni_range = 9.0
+
+[node name="Light4" type="OmniLight3D" parent="Theatre" unique_id=1401256635]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 3.5, -177.2)
+light_color = Color(1, 0.45, 0.3, 1)
+light_energy = 1.3
+omni_range = 9.0
+
+[node name="Light5" type="OmniLight3D" parent="Theatre" unique_id=1989405185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.5, -177.2)
+light_color = Color(1, 0.45, 0.3, 1)
+light_energy = 1.3
+omni_range = 9.0
+
+[node name="Figure" type="Node3D" parent="Theatre" unique_id=1683392370]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13, 0, -196.7)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "sit"
+lines = PackedStringArray()
+
+[node name="Chair" type="Node3D" parent="Theatre" unique_id=22575308]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13, 0, -196.7)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Figure2" type="Node3D" parent="Theatre" unique_id=969480983]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13, 0, -191.7)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "sit"
+lines = PackedStringArray()
+
+[node name="Chair2" type="Node3D" parent="Theatre" unique_id=1678450473]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13, 0, -191.7)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Figure3" type="Node3D" parent="Theatre" unique_id=1173979496]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13, 0, -186.7)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "sit"
+lines = PackedStringArray()
+
+[node name="Chair3" type="Node3D" parent="Theatre" unique_id=109750742]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13, 0, -186.7)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Figure4" type="Node3D" parent="Theatre" unique_id=554121377]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13, 0, -181.7)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "sit"
+lines = PackedStringArray()
+
+[node name="Chair4" type="Node3D" parent="Theatre" unique_id=913996704]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13, 0, -181.7)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Figure5" type="Node3D" parent="Theatre" unique_id=1380543258]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13, 0, -196.7)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "sit"
+lines = PackedStringArray()
+
+[node name="Chair5" type="Node3D" parent="Theatre" unique_id=2022546072]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13, 0, -196.7)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Figure6" type="Node3D" parent="Theatre" unique_id=1624579936]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13, 0, -191.7)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "sit"
+lines = PackedStringArray()
+
+[node name="Chair6" type="Node3D" parent="Theatre" unique_id=1949883240]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13, 0, -191.7)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Figure7" type="Node3D" parent="Theatre" unique_id=340775188]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13, 0, -186.7)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "sit"
+lines = PackedStringArray()
+
+[node name="Chair7" type="Node3D" parent="Theatre" unique_id=334826925]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13, 0, -186.7)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="Figure8" type="Node3D" parent="Theatre" unique_id=1830629708]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13, 0, -181.7)
+script = ExtResource("15_4qo2r")
+who = "prisoner"
+pose = "sit"
+lines = PackedStringArray()
+
+[node name="Chair8" type="Node3D" parent="Theatre" unique_id=1372278752]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13, 0, -181.7)
+script = ExtResource("13_477hj")
+kind = "chair"
+
+[node name="TheatreIn" type="StaticBody3D" parent="Theatre" unique_id=1325040732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -174.8)
+script = ExtResource("19_xtbuc")
+start_open = true
+size = Vector3(2, 2.6, 0.3)
+surface = "rust"
+
+[node name="TheatreOut" type="StaticBody3D" parent="Theatre" unique_id=1584842465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -203.59999)
+script = ExtResource("19_xtbuc")
+size = Vector3(2, 2.6, 0.3)
+surface = "rust"
+
+[node name="Liar" type="Node3D" parent="Theatre" unique_id=1611016973]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, -179.7)
+script = ExtResource("23_7i60t")
+bite_lines = PackedStringArray()
+found_lines = PackedStringArray()
+
+[node name="Liar2" type="Node3D" parent="Theatre" unique_id=1697794847]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -179.7)
+script = ExtResource("23_7i60t")
+honest = true
+bite_lines = PackedStringArray()
+found_lines = PackedStringArray()
+
+[node name="Liar3" type="Node3D" parent="Theatre" unique_id=314034340]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, -199.7)
+script = ExtResource("23_7i60t")
+honest = true
+bite_lines = PackedStringArray()
+found_lines = PackedStringArray()
+
+[node name="Liar4" type="Node3D" parent="Theatre" unique_id=1663303060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -199.7)
+script = ExtResource("23_7i60t")
+bite_lines = PackedStringArray()
+found_lines = PackedStringArray()
+
+[node name="Checkpoint" type="Area3D" parent="Theatre" unique_id=1592793519]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -176.59999)
+script = ExtResource("30_dtgw0")
+
+[node name="Shape" type="CollisionShape3D" parent="Theatre/Checkpoint" unique_id=1245859158]
+shape = SubResource("BoxShape3D_80tfy")
+
+[node name="Surgeons" type="Node3D" parent="Theatre" unique_id=1148562479 node_paths=PackedStringArray("trigger", "lock")]
+script = ExtResource("25_716w0")
+enemies = PackedStringArray("stitched_believer", "stitched_believer", "stitched_ranged", "unseen_fast", "unseen_fast")
+trigger = NodePath("Trigger")
+lock = [NodePath("../TheatreIn")]
+checkpoint = false
+lines = PackedStringArray("The operating theatre. Full house. None of them can see you.")
+
+[node name="Spot" type="Marker3D" parent="Theatre/Surgeons" unique_id=1773319037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -193.2)
+
+[node name="Spot2" type="Marker3D" parent="Theatre/Surgeons" unique_id=90691654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -193.2)
+
+[node name="Spot3" type="Marker3D" parent="Theatre/Surgeons" unique_id=854046419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -200.2)
+
+[node name="Spot4" type="Marker3D" parent="Theatre/Surgeons" unique_id=697873031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -185.2)
+
+[node name="Spot5" type="Marker3D" parent="Theatre/Surgeons" unique_id=916236775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -185.2)
+
+[node name="Trigger" type="Area3D" parent="Theatre/Surgeons" unique_id=1863401662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -180.2)
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Theatre/Surgeons/Trigger" unique_id=371589300]
+shape = SubResource("BoxShape3D_lnu4h")
+
+[node name="TheTall" type="Node3D" parent="Theatre" unique_id=751615597 node_paths=PackedStringArray("lock")]
+script = ExtResource("25_716w0")
+enemies = PackedStringArray("stitched_bound", "twins", "stitched_ranged", "stitched_ranged")
+lock = [NodePath("../TheatreIn")]
+first_delay = 1.6
+checkpoint = false
+lines = PackedStringArray()
+health_drop = 2
+
+[node name="Spot" type="Marker3D" parent="Theatre/TheTall" unique_id=1916919507]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -193.2)
+
+[node name="Spot2" type="Marker3D" parent="Theatre/TheTall" unique_id=2115603299]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -193.2)
+
+[node name="Spot3" type="Marker3D" parent="Theatre/TheTall" unique_id=1384589758]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -200.2)
+
+[node name="Spot4" type="Marker3D" parent="Theatre/TheTall" unique_id=1666659384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -185.2)
+
+[node name="Spot5" type="Marker3D" parent="Theatre/TheTall" unique_id=173308514]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -185.2)
+
+[node name="Matinee" type="Node3D" parent="Theatre" unique_id=1939412070 node_paths=PackedStringArray("lock", "reward")]
+script = ExtResource("25_716w0")
+enemies = PackedStringArray("twins", "twins", "stitched_fast", "stitched_fast", "stitched_bound")
+lock = [NodePath("../TheatreIn")]
+reward = [NodePath("../TheatreOut")]
+first_delay = 1.6
+lines = PackedStringArray("They want an encore.")
+health_drop = 2
+
+[node name="Spot" type="Marker3D" parent="Theatre/Matinee" unique_id=1392645871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -193.2)
+
+[node name="Spot2" type="Marker3D" parent="Theatre/Matinee" unique_id=1228389909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -193.2)
+
+[node name="Spot3" type="Marker3D" parent="Theatre/Matinee" unique_id=828574999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -200.2)
+
+[node name="Spot4" type="Marker3D" parent="Theatre/Matinee" unique_id=1371762271]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -185.2)
+
+[node name="Spot5" type="Marker3D" parent="Theatre/Matinee" unique_id=1055874230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -185.2)
+
+[node name="Trim2" type="Node3D" parent="Theatre" unique_id=1739210902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -206.6)
+script = ExtResource("11_h7vjv")
+size = Vector3(3.6, 3, 5.2)
+doors = {
+"s": [0, 2.0, 2.6]
+}
+style = "steel"
+
+[node name="Floor2" type="StaticBody3D" parent="Theatre" unique_id=924433681]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -206.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(4.4, 0.5, 6)
+surface = "plate"
+
+[node name="Ceiling2" type="StaticBody3D" parent="Theatre" unique_id=1743622578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -206.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(4.4, 0.4, 6)
+surface = "steel"
+
+[node name="WallN" type="StaticBody3D" parent="Theatre" unique_id=801686714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -209.40001)
+script = ExtResource("12_fxlnw")
+size = Vector3(4.4, 3, 0.4)
+surface = "steel"
+wall_height = 3.0
+
+[node name="WallSa2" type="StaticBody3D" parent="Theatre" unique_id=1660877430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.5, -203.8)
+script = ExtResource("12_fxlnw")
+size = Vector3(1.1999999, 3, 0.4)
+surface = "steel"
+wall_height = 3.0
+
+[node name="WallSb2" type="StaticBody3D" parent="Theatre" unique_id=1887110159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.5, -203.8)
+script = ExtResource("12_fxlnw")
+size = Vector3(1.1999999, 3, 0.4)
+surface = "steel"
+wall_height = 3.0
+
+[node name="WallStop2" type="StaticBody3D" parent="Theatre" unique_id=2063640587]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -203.8)
+script = ExtResource("12_fxlnw")
+size = Vector3(2, 0.4, 0.4)
+surface = "steel"
+above_floor = 2.6
+wall_height = 3.0
+
+[node name="WallE2" type="StaticBody3D" parent="Theatre" unique_id=1282775711]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, -206.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 3, 5.2)
+surface = "steel"
+wall_height = 3.0
+
+[node name="WallW2" type="StaticBody3D" parent="Theatre" unique_id=821604424]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.5, -206.6)
+script = ExtResource("12_fxlnw")
+size = Vector3(0.4, 3, 5.2)
+surface = "steel"
+wall_height = 3.0
+
+[node name="SafeLight" type="Node3D" parent="Theatre" unique_id=1778138618]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -206.6)
+script = ExtResource("21_5p81d")
+radius = 1.6
+height = 3.0
+lines = PackedStringArray()
+checkpoint = false
+
+[node name="Figure9" type="Node3D" parent="Theatre" unique_id=1032713101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, -208.8)
+script = ExtResource("15_4qo2r")
+faces_you = true
+lines = PackedStringArray("Do not look round.")
+heard_at = 6.0
+
+[node name="Exit" type="Area3D" parent="Theatre" unique_id=873808529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -208)
+script = ExtResource("31_07uk3")
+next_scene = "res://scenes/story/abattoir.tscn"
+lines = PackedStringArray("The Wheel blinked once, nine years ago. The doors shut, and you count who got out.", "Two.")
+
+[node name="Shape" type="CollisionShape3D" parent="Theatre/Exit" unique_id=1130061686]
+shape = SubResource("BoxShape3D_1v4xm")
+
+[connection signal="cleared" from="DayRoom/Patients" to="DayRoom/Relatives" method="start"]
+[connection signal="cleared" from="Theatre/Surgeons" to="Theatre/TheTall" method="start"]
+[connection signal="cleared" from="Theatre/TheTall" to="Theatre/Matinee" method="start"]

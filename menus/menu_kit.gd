@@ -156,7 +156,7 @@ static func controls(parent: Container) -> void:
 		_pair(parent, row[0], keys(row[1]), 26, BLOOD)
 
 
-# The nine, and where the missing ones are.
+# The names, and where the missing ones are.
 static func names(parent: Container) -> void:
 	for who: String in Names.ALL:
 		var place := ""

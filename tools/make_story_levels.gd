@@ -5,8 +5,8 @@ extends Node
 
 const DIR := "res://scenes/story/"
 const NEXT := {
-	"cellar": "hooks", "hooks": "corridor", "corridor": "rooms", "rooms": "abattoir", "abattoir": "mansion",
-	"mansion": "breach", "breach": "blind_spot", "blind_spot": "stairway", "stairway": "plaza",
+	"cellar": "hooks", "hooks": "corridor", "corridor": "rooms", "rooms": "lights_out", "lights_out": "abattoir", "abattoir": "mansion",
+	"mansion": "breach", "breach": "blind_spot", "blind_spot": "other_house", "other_house": "stairway", "stairway": "plaza",
 }
 const TRIM := true            # rooms get skirting, cornices, door frames (KitTrim); false = bare boxes
 const N := 0.0               # yaw of something facing +Z, -Z, +X, -X

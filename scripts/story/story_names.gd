@@ -5,8 +5,8 @@ extends RefCounted
 const StorySave := preload("res://scripts/story/story_save.gd")
 const PATH := "user://names.cfg"
 const ALL := {                       # name -> the level it is in
-	"MARTA": "cellar", "OLD JONAS": "hooks", "ILSE": "corridor", "THE TWINS": "rooms", "TOBIAS": "abattoir",
-	"MISS ADA": "mansion", "CORPORAL WREN": "breach", "NOBODY'S SON": "blind_spot", "PIP": "stairway",
+	"MARTA": "cellar", "OLD JONAS": "hooks", "ILSE": "corridor", "THE TWINS": "rooms", "THE NIGHT NURSE": "lights_out", "TOBIAS": "abattoir",
+	"MISS ADA": "mansion", "CORPORAL WREN": "breach", "NOBODY'S SON": "blind_spot", "THE LAST TENANT": "other_house", "PIP": "stairway",
 }
 
 static var _found: Array = []

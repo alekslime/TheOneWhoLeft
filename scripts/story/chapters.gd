@@ -7,10 +7,12 @@ const STORY := {
 	"THE HALL OF HOOKS": "res://scenes/story/hooks.tscn",
 	"THE CORRIDOR": "res://scenes/story/corridor.tscn",
 	"THE ROOMS": "res://scenes/story/rooms.tscn",
+	"LIGHTS OUT": "res://scenes/story/lights_out.tscn",
 	"THE ABATTOIR": "res://scenes/story/abattoir.tscn",
 	"THE GUEST HOUSE": "res://scenes/story/mansion.tscn",
 	"THE BREACH": "res://scenes/story/breach.tscn",
 	"THE BLIND SPOT": "res://scenes/story/blind_spot.tscn",
+	"THE OTHER HOUSE": "res://scenes/story/other_house.tscn",
 	"THE STAIRWAY": "res://scenes/story/stairway.tscn",
 	"HEAVEN": "res://scenes/story/plaza.tscn",
 }
