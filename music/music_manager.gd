@@ -2,9 +2,10 @@ extends Node
 # The score (tools/audio/score.py makes it; assets/music/). An autoload.
 #
 # Every place has a set: four stems of the same length that always play together, in step
-# (AudioStreamSynchronized). The bed is always there. The rhythm comes in when a fight starts, the
-# riff once it has got going, and the last stem when it is out of hand: rage, a crowd, or hardly any
-# health left. Walking away from a fight takes them out again in the opposite order.
+# (AudioStreamSynchronized). The bed is always there, and it is dread. The other three are a metal
+# band: the drums and the riff come in as soon as somebody wants you dead, and the last stem when it
+# is out of hand: rage, a crowd, or hardly any health left. They never fade in: they wait for the
+# next beat and hit it. Walking away from a fight fades them out again in the opposite order.
 #
 # Which set plays follows the scene by itself (PLACES). A level can change it: play("boss"), and
 # at_least(0.8, self) keeps the music up for a fight that has no enemies in it (the Hostess).
@@ -15,19 +16,22 @@ const DIR := "res://assets/music/"
 const BUS := "Music"
 const STEMS := ["bed", "rhythm", "riff", "rage"]
 const SETS := {                       # name -> how many stems, and how loud the set is as a whole (dB)
-	"hell": [4, 0.0], "boss": [4, 0.0], "heaven": [4, 0.0], "guest": [4, 0.0], "blind": [4, 0.0], "dark": [4, 0.0],
+	"hell": [4, 0.0], "forge": [4, 0.0], "boss": [4, 0.0], "heaven": [4, 0.0], "guest": [4, 0.0], "blind": [4, 0.0], "dark": [4, 0.0],
 	"title": [1, 0.0], "ending": [1, 0.0],
 }
 # scene file -> [set, the most intense it may get by itself]
 const PLACES := {
 	"TitleMenu": ["title", 0.0], "ending": ["ending", 0.0], "house": ["", 0.0],
-	"cellar": ["hell", 1.0], "hooks": ["hell", 1.0], "abattoir": ["hell", 1.0], "breach": ["hell", 1.0],
+	"cellar": ["hell", 1.0], "hooks": ["forge", 1.0], "abattoir": ["hell", 1.0], "breach": ["forge", 1.0],
 	"corridor": ["blind", 1.0], "rooms": ["blind", 1.0], "blind_spot": ["blind", 1.0],
 	"lights_out": ["dark", 1.0], "other_house": ["dark", 1.0], "mansion": ["guest", 1.0], "stairway": ["heaven", 0.0], "plaza": ["heaven", 1.0],
 	"heaven": ["heaven", 1.0], "test_level": ["hell", 1.0],
 }
 # How much of each stem, from the intensity: [silent below, full above].
-const CURVES := [[-1.0, 0.0], [0.05, 0.3], [0.35, 0.6], [0.75, 0.95]]
+const CURVES := [[-1.0, 0.0], [0.05, 0.25], [0.28, 0.45], [0.66, 0.86]]
+# Seconds between two beats, where the band may come in (score.py).
+const BEATS := {"hell": 60.0 / 132.0, "forge": 60.0 / 112.0, "boss": 60.0 / 164.0, "heaven": 60.0 / 96.0, "guest": 60.0 / 104.0,
+	"blind": 0.5, "dark": 0.5}
 const COMBAT_RANGE := 26.0
 const RISE := 1.1                     # intensity per second
 const FALL := 0.16
@@ -52,6 +56,7 @@ var _muffle := 0.0                    # 0 = open, 1 = under water
 var _muffle_hold := 0.0               # real seconds
 var _look := 0.0                      # time to the next head count
 var _want := 0.0
+var _beat := 0                        # the beat the active set was on last frame
 
 
 func _ready() -> void:
@@ -139,13 +144,17 @@ func _process(delta: float) -> void:
 		_look = 0.2
 		_want = _measure()
 	intensity = move_toward(intensity, minf(_want, ceiling), real * (RISE if _want > intensity else FALL))
+	var hit := _on_beat()
 	for i in 2:
 		var on := i == _active
 		_fades[i] = move_toward(_fades[i], 1.0 if on else 0.0, real / _fade_time)
 		if on:
 			for k in 4:
 				var to := smoothstep(CURVES[k][0], CURVES[k][1], intensity)
-				_gains[i][k] = move_toward(_gains[i][k], to, real * (2.5 if to > _gains[i][k] else 0.5))
+				if to <= _gains[i][k]:
+					_gains[i][k] = move_toward(_gains[i][k], to, real * 0.5)
+				elif hit:
+					_gains[i][k] = to
 		elif _fades[i] <= 0.0 and _players[i].playing:
 			_players[i].stop()
 		if _players[i].playing:
@@ -154,6 +163,17 @@ func _process(delta: float) -> void:
 	var shut := _muffle_hold > 0.0 or get_tree().paused
 	_muffle = move_toward(_muffle, 1.0 if shut else 0.0, real * (12.0 if shut else 1.6))
 	_low.cutoff_hz = OPEN_HZ * pow(MUFFLED_HZ / OPEN_HZ, _muffle)
+
+
+# True in the frame a beat falls (always, for a set without any).
+func _on_beat() -> bool:
+	if not BEATS.has(current) or not _players[_active].playing:
+		return true
+	var ahead := AudioServer.get_time_to_next_mix() + 0.02      # so that the pick is in it as well
+	var now := int((_players[_active].get_playback_position() + ahead) / BEATS[current])
+	var fell := now != _beat
+	_beat = now
+	return fell
 
 
 func _write(i: int) -> void:

@@ -393,3 +393,7 @@ func _music() -> void:
 	var fight: float = MusicManager._gains[MusicManager._active][2]
 	_check(calm < 0.05 and fight > 0.5, "a fight brings the riff in (%.2f to %.2f)" % [calm, fight])
 	_check(MusicManager._players[MusicManager._active].playing, "and it plays")
+	for s in MusicManager.SETS:
+		if MusicManager.SETS[s][0] == 4:
+			var beats: float = MusicManager._stream(s).get_sync_stream(0).get_length() / MusicManager.BEATS.get(s, 0.0)
+			_check(absf(beats - roundf(beats)) < 0.02, "%s: a whole number of beats (%.2f)" % [s, beats])
