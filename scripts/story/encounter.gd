@@ -48,6 +48,7 @@ var _last_at := Vector3.ZERO
 
 
 func _ready() -> void:
+	add_to_group("encounters")               # the music asks (music_manager.gd)
 	set_physics_process(false)
 	if trigger:
 		trigger.body_entered.connect(func(body): if body.is_in_group("player"): start())

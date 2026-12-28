@@ -1,0 +1,9 @@
+The music was written for this game (tools/audio/score.py). The metal band in it is made of:
+
+Guitars   Black And Green Guitars, Karoryfer Samples, CC0
+Bass      Black And Blue Basses, Karoryfer Samples, CC0 (it also plays the lowest string of the guitars)
+Drums     Big Rusty Drums, Karoryfer Samples, CC0
+Amps      5150 BlockLetter and 6505+, captured by Helga B for Neural Amp Modeler (github.com/pelennor2170/NAM_models)
+Speaker   Dauntless, by Resington
+
+None of these recordings are in the game or in this repository, only the music played with them.

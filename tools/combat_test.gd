@@ -382,18 +382,57 @@ func _music() -> void:
 		_check(same, "%s: %d stems of the same length" % [s, n])
 	MusicManager.play("hell", 0.2)
 	await _wait(1.0)
+	var riff := MusicManager.RIFF
 	for i in 40:                             # the last part's fight may still be fading
-		if MusicManager._gains[MusicManager._active][2] < 0.05:
+		if MusicManager._gains[MusicManager._active][riff] < 0.05:
 			break
 		await _wait(0.25)
-	var calm: float = MusicManager._gains[MusicManager._active][2]
+	var calm: float = MusicManager._gains[MusicManager._active][riff]
+	var far := _enemy("believer", Vector3(0, 1, -36))
+	far.set_physics_process(false)
+	await _wait(1.0)
+	var heard: Array = MusicManager._gains[MusicManager._active].duplicate()
+	_check(heard[1] > 0.5 and heard[riff] < 0.05, "somebody far off wakes only the engine (%.2f, riff %.2f)" % [heard[1], heard[riff]])
+	var foes: Array[Node3D] = [far]
 	for i in 5:
-		_enemy("believer", Vector3(i * 2 - 4, 1, -8))
+		foes.append(_enemy("believer", Vector3(i * 2 - 4, 1, -8)))
 	await _wait(2.5)
-	var fight: float = MusicManager._gains[MusicManager._active][2]
+	var fight: float = MusicManager._gains[MusicManager._active][riff]
 	_check(calm < 0.05 and fight > 0.5, "a fight brings the riff in (%.2f to %.2f)" % [calm, fight])
 	_check(MusicManager._players[MusicManager._active].playing, "and it plays")
+
+	# Under water.
+	var gun := AudioStreamPlayer.new()
+	add_child(gun)
+	_check(gun.bus == &"World", "every sound belongs to the world")
+	var dry := MusicManager._players[MusicManager._active].pitch_scale
+	_p.blink.cooldown = 0.0
+	Input.action_press("blink")
+	await _wait(0.4)
+	var at := AudioServer.get_bus_index("World")
+	_check(MusicManager.depth > 0.95 and AudioServer.is_bus_effect_enabled(at, 0) and MusicManager._world[0].cutoff_hz < 800.0, "eyes shut, the world is under water")
+	_check(AudioServer.get_bus_effect(at, 3) is AudioEffectHighPassFilter and AudioServer.is_bus_effect_enabled(at, 3), "and what the reverb piles up is taken out")
+	_check(MusicManager._players[MusicManager._active].pitch_scale < dry - 0.1, "the music sinks")
+	_check(MusicManager._under.playing and _p.blink._heart.bus == &"Under", "and something else is down there")
+	Input.action_release("blink")
+	await _wait(0.6)
+	_check(MusicManager.depth > 0.1 and MusicManager.depth < 0.7, "the afterimage is halfway up (%.2f)" % MusicManager.depth)
+	for i in 60:
+		if MusicManager.depth <= 0.0:
+			break
+		await _wait(0.25)
+	_check(not AudioServer.is_bus_effect_enabled(at, 0) and not MusicManager._under.playing, "and then it is dry again")
+
+	# The last one falls.
+	for e in foes:
+		if is_instance_valid(e):
+			e.queue_free()
+	for i in 20:
+		if MusicManager._won.playing:
+			break
+		await _wait(0.25)
+	_check(MusicManager._won.playing and MusicManager._gains[MusicManager._active][riff] < 0.05, "won: the band stops, one chord rings")
 	for s in MusicManager.SETS:
-		if MusicManager.SETS[s][0] == 4:
+		if MusicManager.BEATS.has(s):
 			var beats: float = MusicManager._stream(s).get_sync_stream(0).get_length() / MusicManager.BEATS.get(s, 0.0)
 			_check(absf(beats - roundf(beats)) < 0.02, "%s: a whole number of beats (%.2f)" % [s, beats])

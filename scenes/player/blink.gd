@@ -87,6 +87,8 @@ func _ready() -> void:
 	_close_snd = _sound("blink_shut", -5.0)
 	_open_snd = _sound("blink_open", -6.0)
 	_heart = _sound("blink_heart", -4.0)
+	for p in [_close_snd, _open_snd, _heart]:
+		p.bus = "Under"                      # these are in your head, not in the water
 	GameManager.kill_event.connect(func(_i): cooldown = maxf(cooldown - KILL_REFUND, 0.0))
 
 
@@ -139,7 +141,6 @@ func close_eyes() -> void:
 	_frozen.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_close_snd.play()
 	_heart.play()
-	MusicManager.muffle(MIN_SHUT)
 	shut_eyes.emit()
 
 
@@ -186,7 +187,6 @@ func _physics_process(delta: float) -> void:
 		if shut_for > SAFE and hidden:       # they have found you standing there
 			hidden = false
 			lost = false
-		MusicManager.muffle(0.1)
 		if shut_for >= MAX_SHUT or (shut_for >= MIN_SHUT and not Input.is_action_pressed("blink")):
 			open_eyes()
 	else:

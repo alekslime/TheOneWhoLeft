@@ -68,18 +68,34 @@ into a scene in the editor and wire with exported properties.
 
 ## The music
 
-Quiet is dread, a fight is metal. Every set in `assets/music/` is four stems in step: `bed` (always),
-`rhythm`, `riff` and `rage`. `music/music_manager.gd` brings the band in on the beat when enemies are near.
-All of it is written and played by `tools/audio/score.py` on the instruments in `metal.py` and `synth.py`;
-riffs are written as text there, sixteen steps to a bar, mostly chugs on the lowest of eight strings.
+Quiet is dread, a fight is metal. Every set in `assets/music/` is five stems in step, and
+`music/music_manager.gd` lets them in on the beat as it gets worse:
+
+| Stem | When |
+|---|---|
+| `bed` | always |
+| `pulse` | somebody is within 48 m, or a fight is about to start: an engine, far below |
+| `rhythm`, `riff` | enemies are close |
+| `rage` | a crowd, rage, hardly any health, or you are killing fast: both feet, and the saucer |
+
+When the last one falls the band stops on the beat and one chord rings (`won.ogg`).
+
+**Eyes shut is under water.** The guns, the steps and the music go dull, sway and slow down, only the
+engine still comes through, and `under.ogg` is heard, which is not there with the eyes open. The
+afterimage is the way back up. Every player without a bus is put on the bus `World` by itself; a sound
+that should stay clear with the eyes shut goes on the bus `Under` (the heartbeat and the lids do).
+
+All of it is written and played by `tools/audio/score.py`: the band is real recordings through captured
+amplifiers (`engine.py`, `metal.py`; get them once with `fetch_samples.py`, needs torch), the dread is
+`synth.py`. Riffs are written as text there, sixteen steps to a bar, a held chord and chugs at the same time.
 
 | Set | Where | |
 |---|---|---|
-| `hell` | Cellar, Abattoir | 132, one chugging bar over and over, half the speed in the middle |
+| `hell` | Cellar, Abattoir | 140 with the snare once a bar, in low C |
 | `forge` | Hall of Hooks, Breach | 112, chugs in threes against a four |
-| `boss` | the Warden | 164, thrash |
+| `boss` | the Warden | 164, the busiest feet |
 | `guest` | Guest House | 104, a waltz with a music box |
-| `blind`, `dark` | Corridor, Rooms, Blind Spot; Lights Out, Other House | 60, sludge over a heartbeat |
+| `blind`, `dark` | Corridor, Rooms, Blind Spot; Lights Out, Other House | 120 over a heartbeat of 60, the longest chords |
 | `heaven` | Stairway (bed only), Heaven | 96, with organ and choir |
 
 ## Editing the levels

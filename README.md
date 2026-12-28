@@ -201,7 +201,7 @@ Some things are only ever there in the afterimage: a floor, a man running, eleve
 - The story saves at every checkpoint. **CONTINUE** on the title screen picks up where you died or quit.
 - **ENDLESS** is the arenas: wave after wave, in Hell or in Heaven.
 - **Every gun has a second fire** on **E**. Heads take the most damage. When something raises an arm to hit you, punch it aside with **F**.
-- **The music is a metal band** that waits in the dark with you. It comes in on the beat when a fight starts, and gets worse when the fight does.
+- **The music is a metal band** that waits in the dark with you. It comes in on the beat when a fight starts, and gets worse when the fight does. Shut your eyes and all of it is under water.
 - **DIFFICULTY** is in SETTINGS, on the title screen and when you pause. So is a volume for the music.
 - **LOW GRAPHICS** in the settings helps on slower machines.
 

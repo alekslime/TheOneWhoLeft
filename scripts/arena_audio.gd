@@ -76,7 +76,7 @@ func _setup_bus() -> void:
 		AudioServer.add_bus()
 		idx = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(idx, BUS)
-		AudioServer.set_bus_send(idx, "Master")
+		AudioServer.set_bus_send(idx, "World")
 		_reverb = AudioEffectReverb.new()
 		_reverb.room_size = 0.5
 		_reverb.wet = 0.15
