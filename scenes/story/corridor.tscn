@@ -4074,3 +4074,5 @@ who = "lodger"
 pose = "stand"
 faces_you = true
 shy = 5.0
+
+[connection signal="cleared" from="Canteen/Supper" to="Canteen/Seconds" method="start"]

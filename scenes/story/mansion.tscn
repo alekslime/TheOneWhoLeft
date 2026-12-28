@@ -2363,3 +2363,5 @@ transform = Transform3D(0.5403, 0, 0.84147, 0, 1, 0, -0.84147, 0, 0.5403, -3, 0,
 script = ExtResource("90_after")
 who = "prisoner"
 pose = "slump"
+
+[connection signal="entered" from="Ballroom/SheTurns" to="HostessScene" method="start"]

@@ -2852,3 +2852,6 @@ faces_you = true
 shy = 3.5
 lines = PackedStringArray("Two of you got out.")
 heard_at = 10.0
+
+[connection signal="cleared" from="Workshop/Work1" to="Workshop/Work2" method="start"]
+[connection signal="cleared" from="Workshop/Work2" to="Workshop/Work3" method="start"]
