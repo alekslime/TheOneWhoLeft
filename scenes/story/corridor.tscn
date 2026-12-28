@@ -25,6 +25,7 @@
 [ext_resource type="Script" path="res://scripts/story/behind_you.gd" id="23_yp3em"]
 [ext_resource type="Script" path="res://scripts/story/level_exit.gd" id="24_c41d6"]
 [ext_resource type="Script" path="res://scripts/story/hidden_name.gd" id="new_hidden_name"]
+[ext_resource type="Script" path="res://scripts/story/after_figure.gd" id="90_after"]
 
 [sub_resource type="Environment" id="Environment_jmr6a"]
 background_mode = 1
@@ -4048,4 +4049,28 @@ transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, -18.5, 1.5, -24.6)
 script = ExtResource("new_hidden_name")
 who = "ILSE"
 
-[connection signal="cleared" from="Canteen/Supper" to="Canteen/Seconds" method="start"]
+[node name="Haunt" type="Node3D" parent="."]
+
+[node name="Figure1" type="Node3D" parent="Haunt"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -29.5)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "stand"
+faces_you = true
+shy = 6.0
+
+[node name="Figure2" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.0008, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0008, -19.5, 0, -26)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "lean"
+faces_you = true
+shy = 3.5
+
+[node name="Figure3" type="Node3D" parent="Haunt"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 15.9, 0, -24)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "stand"
+faces_you = true
+shy = 5.0

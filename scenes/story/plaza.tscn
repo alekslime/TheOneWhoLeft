@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/story/gaze_point.gd" id="16_6avnw"]
 [ext_resource type="Script" path="res://scripts/story/level_exit.gd" id="17_nhwj3"]
 [ext_resource type="Script" path="res://scripts/story/heaven_story.gd" id="18_1xq1w"]
+[ext_resource type="Script" path="res://scripts/story/after_figure.gd" id="90_after"]
 
 [sub_resource type="Environment" id="Environment_31cbg"]
 background_mode = 1
@@ -169,7 +170,7 @@ shape = SubResource("BoxShape3D_yekw6")
 
 [node name="FaithfulAgain" type="Node3D" parent="Enemies" unique_id=1768601810 node_paths=PackedStringArray("after")]
 script = ExtResource("14_8n6vv")
-enemies = PackedStringArray("choirmaster", "ranged", "bound", "fast", "fast", "ranged", "frenzied", "believer", "believer")
+enemies = PackedStringArray("choirmaster", "stitched_ranged", "bound", "stitched_fast", "fast", "ranged", "frenzied", "twins")
 after = NodePath("../Faithful")
 lines = PackedStringArray()
 health_drop = 2
@@ -320,3 +321,51 @@ crowd = [NodePath("../TheWayOn/Kid"), NodePath("../TheWayOn/Freed0"), NodePath("
 them = NodePath("../TheWayOn/Them")
 exit = NodePath("../TheWayOn/Exit")
 triangle = NodePath("../ImpossibleTriangle")
+
+[node name="Haunt" type="Node3D" parent="."]
+
+[node name="Figure1" type="Node3D" parent="Haunt"]
+transform = Transform3D(-1.0, 0, 0.00159, 0, 1, 0, -0.00159, 0, -1.0, 0, 0, 50)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "stand"
+faces_you = true
+shy = 8.0
+lines = PackedStringArray("It came up with you.")
+heard_at = 20.0
+
+[node name="Figure2" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.69671, 0, 0.71736, 0, 1, 0, -0.71736, 0, 0.69671, -6, 0, 28)
+script = ExtResource("90_after")
+who = "prisoner"
+pose = "slump"
+
+[node name="Figure3" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.69671, 0, -0.71736, 0, 1, 0, 0.71736, 0, 0.69671, 6, 0, 26)
+script = ExtResource("90_after")
+who = "prisoner"
+pose = "slump"
+
+[node name="Figure4" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.36236, 0, 0.93204, 0, 1, 0, -0.93204, 0, 0.36236, -9, 0, 18)
+script = ExtResource("90_after")
+who = "prisoner"
+pose = "slump"
+
+[node name="Figure5" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.36236, 0, -0.93204, 0, 1, 0, 0.93204, 0, 0.36236, 9, 0, 14)
+script = ExtResource("90_after")
+who = "prisoner"
+pose = "slump"
+
+[node name="Figure6" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.92106, 0, 0.38942, 0, 1, 0, -0.38942, 0, 0.92106, -5, 0, 8)
+script = ExtResource("90_after")
+who = "prisoner"
+pose = "slump"
+
+[node name="Figure7" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.92106, 0, -0.38942, 0, 1, 0, 0.38942, 0, 0.92106, 5, 0, 6)
+script = ExtResource("90_after")
+who = "prisoner"
+pose = "slump"

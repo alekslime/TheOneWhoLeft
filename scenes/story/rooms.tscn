@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/space/warp_zone.gd" id="16_0pih8"]
 [ext_resource type="Script" path="res://scripts/story/level_exit.gd" id="17_rpbc8"]
 [ext_resource type="Script" path="res://scripts/story/hidden_name.gd" id="new_hidden_name"]
+[ext_resource type="Script" path="res://scripts/story/after_figure.gd" id="90_after"]
 
 [sub_resource type="Environment" id="Environment_myd04"]
 background_mode = 1
@@ -2077,3 +2078,29 @@ shape = SubResource("BoxShape3D_rwhsq")
 transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -4.9, 1.7, -198)
 script = ExtResource("new_hidden_name")
 who = "THE TWINS"
+
+[node name="Haunt" type="Node3D" parent="."]
+
+[node name="Figure1" type="Node3D" parent="Haunt"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -3.5, 0, -4)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "stand"
+faces_you = true
+shy = 3.5
+
+[node name="Figure2" type="Node3D" parent="Haunt"]
+transform = Transform3D(-0.99914, 0, 0.04158, 0, 1, 0, -0.04158, 0, -0.99914, 57, 0, 4)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "stand"
+faces_you = true
+shy = 3.0
+
+[node name="Figure3" type="Node3D" parent="Haunt"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -1, 0, -204)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "crouch"
+faces_you = true
+shy = 3.0

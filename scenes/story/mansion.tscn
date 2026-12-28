@@ -27,6 +27,7 @@
 [ext_resource type="Script" path="res://scripts/space/unseen_swap.gd" id="25_e1wlm"]
 [ext_resource type="Script" path="res://scripts/story/level_exit.gd" id="26_2mc7q"]
 [ext_resource type="Script" path="res://scripts/story/hidden_name.gd" id="new_hidden_name"]
+[ext_resource type="Script" path="res://scripts/story/after_figure.gd" id="90_after"]
 
 [sub_resource type="Environment" id="Environment_4map1"]
 background_mode = 1
@@ -2261,7 +2262,7 @@ kind = "sitter"
 
 [node name="Supper" type="Node3D" parent="Dining" unique_id=717755320 node_paths=PackedStringArray("reward")]
 script = ExtResource("24_asmew")
-enemies = PackedStringArray("believer", "believer", "frenzied", "fast", "believer", "ranged")
+enemies = PackedStringArray("twins", "stitched_believer", "frenzied", "fast", "stitched_believer", "ranged")
 reward = [NodePath("../BackDoor")]
 lines = PackedStringArray("They are getting up. Nobody leaves the table.")
 health_drop = 2
@@ -2325,4 +2326,40 @@ transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 13.22, 1.3, 9.6)
 script = ExtResource("new_hidden_name")
 who = "MISS ADA"
 
-[connection signal="entered" from="Ballroom/SheTurns" to="HostessScene" method="start"]
+[node name="Haunt" type="Node3D" parent="."]
+
+[node name="Figure1" type="Node3D" parent="Haunt"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -9)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "stand"
+faces_you = true
+shy = 4.0
+
+[node name="Figure2" type="Node3D" parent="Haunt"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 2.5, 0, -66)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "stand"
+faces_you = true
+shy = 5.0
+
+[node name="Figure3" type="Node3D" parent="Haunt"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 4.5, 0, -104)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "lean"
+faces_you = true
+shy = 4.0
+
+[node name="Figure4" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.5403, 0, -0.84147, 0, 1, 0, 0.84147, 0, 0.5403, 3, 0, -56)
+script = ExtResource("90_after")
+who = "prisoner"
+pose = "slump"
+
+[node name="Figure5" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.5403, 0, 0.84147, 0, 1, 0, -0.84147, 0, 0.5403, -3, 0, -56)
+script = ExtResource("90_after")
+who = "prisoner"
+pose = "slump"

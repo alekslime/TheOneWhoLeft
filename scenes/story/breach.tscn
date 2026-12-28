@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://scripts/story/story_trigger.gd" id="24_afuo2"]
 [ext_resource type="Script" path="res://scripts/story/level_exit.gd" id="25_vv6v0"]
 [ext_resource type="Script" path="res://scripts/story/hidden_name.gd" id="new_hidden_name"]
+[ext_resource type="Script" path="res://scripts/story/after_figure.gd" id="90_after"]
 
 [sub_resource type="Shader" id="Shader_8jkah"]
 code = "
@@ -469,7 +470,7 @@ pattern = 5
 
 [node name="Keepers" type="Node3D" parent="Breach" unique_id=1001519757 node_paths=PackedStringArray("trigger")]
 script = ExtResource("14_ugjds")
-enemies = PackedStringArray("believer", "frenzied", "ranged", "fast", "believer", "ranged")
+enemies = PackedStringArray("stitched_believer", "frenzied", "unseen_ranged", "fast", "stitched_believer", "ranged")
 trigger = NodePath("Trigger")
 lines = PackedStringArray("Two keys to the Warden: one in his watch room, one at the top of the broken stairs.")
 health_drop = 2
@@ -614,7 +615,7 @@ reach = 12.0
 
 [node name="EyeFight" type="Node3D" parent="Breach" unique_id=719087895]
 script = ExtResource("14_ugjds")
-enemies = PackedStringArray("fast", "fast", "ranged", "believer", "frenzied")
+enemies = PackedStringArray("stitched_fast", "fast", "ranged", "twins", "frenzied")
 lines = PackedStringArray("Down in the yard, the cells are emptying.")
 
 [node name="Spot" type="Marker3D" parent="Breach/EyeFight" unique_id=500338801]
@@ -1151,3 +1152,33 @@ shape = SubResource("BoxShape3D_ic704")
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 9, 1.8, 31.8)
 script = ExtResource("new_hidden_name")
 who = "CORPORAL WREN"
+
+[node name="Haunt" type="Node3D" parent="."]
+
+[node name="Figure1" type="Node3D" parent="Haunt"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 2)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "stand"
+faces_you = true
+shy = 9.0
+lines = PackedStringArray("It walks out here at night. Nobody on the wall ever saw it. They only counted one short.")
+heard_at = 24.0
+
+[node name="Figure2" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.82534, 0, 0.56464, 0, 1, 0, -0.56464, 0, 0.82534, -11, 0, 12)
+script = ExtResource("90_after")
+who = "prisoner"
+pose = "slump"
+
+[node name="Figure3" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.82534, 0, -0.56464, 0, 1, 0, 0.56464, 0, 0.82534, 12, 0, 6)
+script = ExtResource("90_after")
+who = "prisoner"
+pose = "slump"
+
+[node name="Figure4" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.98007, 0, 0.19867, 0, 1, 0, -0.19867, 0, 0.98007, 6, 0, -14)
+script = ExtResource("90_after")
+who = "prisoner"
+pose = "slump"

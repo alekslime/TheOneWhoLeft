@@ -12,11 +12,11 @@ enum State { DREAD, FIGHT, AFTERMATH }
 const NEAR := 26.0                  # an enemy this close and alive means a fight
 const HURT_HOLDS := 6.0             # seconds of fight after being hit
 const AFTERMATH := 3.5
-const DARKER := 0.72                # ambient light while exploring
+const DARKER := 0.6                # ambient light while exploring
 const RED := Color(1.0, 0.2, 0.1)
 const FLOOD := 0.4                  # how far the ambient light goes toward RED in a fight
 const HUD_DIM := 0.3
-const LAMPS_DARKER := 0.7           # lamp colour while exploring (dims them: colour scales the light)
+const LAMPS_DARKER := 0.62           # lamp colour while exploring (dims them: colour scales the light)
 const LAMPS_FLOOD := 0.55           # how far the lamps turn red in a fight
 const BREATH := "res://assets/sounds/heavy breathing.mp3"
 

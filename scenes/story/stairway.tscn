@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/story/gaze_point.gd" id="18_u1cte"]
 [ext_resource type="Script" path="res://scripts/story/kid_stairs.gd" id="19_ym3rh"]
 [ext_resource type="Script" path="res://scripts/story/hidden_name.gd" id="new_hidden_name"]
+[ext_resource type="Script" path="res://scripts/story/after_figure.gd" id="90_after"]
 
 [sub_resource type="Environment" id="Environment_4lpfs"]
 background_mode = 1
@@ -870,3 +871,15 @@ lines = PackedStringArray("The kid. She followed you out, and you never looked b
 transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.9, 1.1, 3)
 script = ExtResource("new_hidden_name")
 who = "PIP"
+
+[node name="Haunt" type="Node3D" parent="."]
+
+[node name="Figure1" type="Node3D" parent="Haunt"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 9)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "stand"
+faces_you = true
+shy = 3.0
+lines = PackedStringArray("One floor below you. It is not in a hurry.")
+heard_at = 8.0

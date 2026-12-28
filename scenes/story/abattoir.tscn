@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://scripts/space/portal.gd" id="27_fm4xe"]
 [ext_resource type="Script" path="res://scripts/story/level_exit.gd" id="28_d5a5c"]
 [ext_resource type="Script" path="res://scripts/story/hidden_name.gd" id="new_hidden_name"]
+[ext_resource type="Script" path="res://scripts/story/after_figure.gd" id="90_after"]
 
 [sub_resource type="Environment" id="Environment_3v6gh"]
 background_mode = 1
@@ -634,7 +635,7 @@ surface = "rust"
 
 [node name="FloorFight" type="Node3D" parent="KillingFloor" unique_id=1982174454 node_paths=PackedStringArray("trigger", "after", "reward")]
 script = ExtResource("18_rhsge")
-enemies = PackedStringArray("believer", "bloated", "fast", "ranged", "believer", "bloated", "frenzied", "fast")
+enemies = PackedStringArray("stitched_believer", "bloated", "fast", "ranged", "stitched_believer", "bloated", "frenzied", "fast")
 trigger = NodePath("Trigger")
 after = NodePath("../../Intake/IntakeFight")
 reward = [NodePath("../ColdDoor"), NodePath("../BoilerDoor"), NodePath("../SortDoor")]
@@ -2432,7 +2433,7 @@ reach = 30.0
 
 [node name="Work1" type="Node3D" parent="Workshop" unique_id=1481753094 node_paths=PackedStringArray("trigger", "lock")]
 script = ExtResource("18_rhsge")
-enemies = PackedStringArray("believer", "fast", "ranged", "frenzied", "believer", "bloated")
+enemies = PackedStringArray("twins", "fast", "ranged", "frenzied", "stitched_believer", "bloated")
 trigger = NodePath("Trigger")
 lock = [NodePath("../../KillingFloor/WorkDoor")]
 lines = PackedStringArray("This is where they make guards.")
@@ -2491,7 +2492,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -38)
 
 [node name="Work3" type="Node3D" parent="Workshop" unique_id=1897505874 node_paths=PackedStringArray("after", "lock")]
 script = ExtResource("18_rhsge")
-enemies = PackedStringArray("choirmaster", "bloated", "ranged", "frenzied", "fast", "believer", "bound")
+enemies = PackedStringArray("choirmaster", "bloated", "stitched_ranged", "frenzied", "stitched_fast", "twins", "bound")
 after = NodePath("../Work2")
 lock = [NodePath("../../KillingFloor/WorkDoor")]
 first_delay = 1.5
@@ -2812,5 +2813,42 @@ transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 2.1, 1.6, -38.9)
 script = ExtResource("new_hidden_name")
 who = "TOBIAS"
 
-[connection signal="cleared" from="Workshop/Work1" to="Workshop/Work2" method="start"]
-[connection signal="cleared" from="Workshop/Work2" to="Workshop/Work3" method="start"]
+[node name="Haunt" type="Node3D" parent="."]
+
+[node name="Figure1" type="Node3D" parent="Haunt"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 22)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "stand"
+faces_you = true
+shy = 7.0
+
+[node name="Figure2" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.0008, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0008, -30, 0, -6)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "walk"
+faces_you = true
+shy = 4.0
+
+[node name="Figure3" type="Node3D" parent="Haunt"]
+transform = Transform3D(-0.80114, 0, -0.59847, 0, 1, 0, 0.59847, 0, -0.80114, 6, 0, 8)
+script = ExtResource("90_after")
+who = "prisoner"
+pose = "slump"
+
+[node name="Figure4" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.5403, 0, 0.84147, 0, 1, 0, -0.84147, 0, 0.5403, -9, 0, 12)
+script = ExtResource("90_after")
+who = "prisoner"
+pose = "slump"
+
+[node name="Figure5" type="Node3D" parent="Haunt"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -8, 0, -26)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "stand"
+faces_you = true
+shy = 3.5
+lines = PackedStringArray("Two of you got out.")
+heard_at = 10.0

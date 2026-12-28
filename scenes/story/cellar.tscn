@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/space/dolly_zone.gd" id="20_7itku"]
 [ext_resource type="Script" path="res://scripts/story/level_exit.gd" id="22_mkxrk"]
 [ext_resource type="Script" path="res://scripts/story/hidden_name.gd" id="new_hidden_name"]
+[ext_resource type="Script" path="res://scripts/story/after_figure.gd" id="90_after"]
 
 [sub_resource type="Environment" id="Environment_7y5t1"]
 background_mode = 1
@@ -1304,3 +1305,27 @@ after = NodePath("../Shelves/FirstBelievers")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="LearnBlink"]
 shape = SubResource("BoxShape3D_LearnBlink")
+
+[node name="Haunt" type="Node3D" parent="."]
+
+[node name="Figure1" type="Node3D" parent="Haunt"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 2, 0, -23.5)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "stand"
+faces_you = true
+shy = 6.0
+
+[node name="Figure2" type="Node3D" parent="Haunt"]
+transform = Transform3D(0.0008, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0008, 13, 0, -31)
+script = ExtResource("90_after")
+who = "lodger"
+pose = "stand"
+faces_you = true
+shy = 4.0
+
+[node name="Figure3" type="Node3D" parent="Haunt"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -6.3, 0, -12)
+script = ExtResource("90_after")
+who = "prisoner"
+pose = "slump"
