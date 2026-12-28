@@ -70,7 +70,9 @@ How it works: each doorway has its own camera that draws what lies beyond it, an
 
 The Wheel blinked once, and that is how you got out. You can do it too.
 
-Hold **Q** and your eyes shut. You see the room as it was, burned on the inside of your lids. While they are shut, and for a moment after, everything hunting you goes for the place where it last saw you. The first shot once you look again does not miss its mark.
+Hold **Q** and your eyes shut. You see the room as it was, burned on the inside of your lids. For the first second and a half, and for a moment after you look again, everything hunting you goes for the place where it last saw you. The first shot once you look again does not miss its mark.
+
+Keep them shut longer and the afterimage lasts longer. But you are no longer hidden, and there is something that only walks while your eyes are closed.
 
 <table>
 <tr>
@@ -79,7 +81,7 @@ Hold **Q** and your eyes shut. You see the room as it was, burned on the inside 
 </tr>
 </table>
 
-Some things are only ever there in the afterimage: a floor, a man running, nine names scratched on nine walls.
+Some things are only ever there in the afterimage: a floor, a man running, eleven names scratched on eleven walls.
 
 ---
 
@@ -138,6 +140,27 @@ Some things are only ever there in the afterimage: a floor, a man running, nine 
 </tr>
 </table>
 
+### Lights Out
+
+<img alt="Outlines of people sitting in a ring of chairs under a lamp, one of them red" src="docs/screenshots/lights-roll.jpg" width="100%">
+<sub><b>Roll call.</b> There is no light in this ward. You see it only just after you blink. The book says eight patients. Count the chairs.</sub>
+
+<table>
+<tr>
+<td width="50%"><img alt="Three pale outlined figures striding down a dark red hall" src="docs/screenshots/lights-patients.jpg" width="100%"><br><sub><b>The stitched.</b> They sewed their own eyes shut. They can only be hurt while the afterimage lasts.</sub></td>
+<td width="50%"><img alt="Narrow outlined beams over a black void, a thin red figure standing on one" src="docs/screenshots/lights-beams.jpg" width="100%"><br><sub><b>No floor.</b> It is out here too, and it knows the way.</sub></td>
+</tr>
+</table>
+
+### The Other House
+
+<table>
+<tr>
+<td width="50%"><img alt="An outlined kitchen with a thin red figure standing behind the table" src="docs/screenshots/other-kitchen.jpg" width="100%"><br><sub><b>Your kitchen.</b> The Wheel blinked once. Two of you got out.</sub></td>
+<td width="50%"><img alt="An outlined bedroom with a thin red figure bending over the bed" src="docs/screenshots/other-bed.jpg" width="100%"><br><sub><b>Your bed.</b> Nine years, every night.</sub></td>
+</tr>
+</table>
+
 ### The Stairway
 
 <table>
@@ -174,7 +197,7 @@ Some things are only ever there in the afterimage: a floor, a man running, nine 
 
 ## How to play
 
-- **Story** starts in the House and goes down through Hell, the Guest House, the Blind Spot and the Stairway to Heaven. **CHAPTERS** on the title screen jumps to any part of it.
+- **Story** starts in the House and goes down through Hell, Lights Out, the Guest House, the Blind Spot, the Other House and the Stairway to Heaven. **CHAPTERS** on the title screen jumps to any part of it.
 - The story saves at every checkpoint. **CONTINUE** on the title screen picks up where you died or quit.
 - **ENDLESS** is the arenas: wave after wave, in Hell or in Heaven.
 - **Every gun has a second fire** on **E**. Heads take the most damage. When something raises an arm to hit you, punch it aside with **F**.
@@ -239,10 +262,12 @@ It is a lie. They have been digging toward your house ever since.
 | **The Hall of Hooks** | The ones who tried to follow you. |
 | **The Corridor** | Every letter they ever wrote you. It has no end, for a man who never looks back. |
 | **The Rooms** | The part of Hell that was rebuilt so that nobody could do it again. |
+| **Lights Out** | The ward for those who would not look at the Wheel. Somebody in it is not a patient. |
 | **The Abattoir** | Prisoners go in. Guards come out. |
 | **The Guest House** | A trap in the shape of a home. The Hostess has never lost a guest. |
 | **The Breach** | The yard, and the Warden, who was on duty the night you left. |
 | **The Blind Spot** | What the Wheel missed, the one time it blinked. |
+| **The Other House** | Yours. The half of it you never saw, and who lived there. |
 | **The Stairway** | The kid who climbed out behind you got this far. |
 | **Heaven** | There is nobody in it. It was only ever the guard tower. |
 
@@ -260,7 +285,7 @@ They call it a god because it sees everything.
 
 It is a guard. It has rings of eyes around a heart, and it can only be hurt when it is blind.
 
-So put them out.
+So put them out. The last one will not go out. That one has to blink.
 
 ---
 
