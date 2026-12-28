@@ -15,7 +15,7 @@ const DIR := "res://assets/music/"
 const BUS := "Music"
 const STEMS := ["bed", "rhythm", "riff", "rage"]
 const SETS := {                       # name -> how many stems, and how loud the set is as a whole (dB)
-	"hell": [4, 0.0], "boss": [4, 0.0], "heaven": [4, 0.0], "guest": [4, 0.0], "blind": [4, 0.0],
+	"hell": [4, 0.0], "boss": [4, 0.0], "heaven": [4, 0.0], "guest": [4, 0.0], "blind": [4, 0.0], "dark": [4, 0.0],
 	"title": [1, 0.0], "ending": [1, 0.0],
 }
 # scene file -> [set, the most intense it may get by itself]
@@ -23,7 +23,7 @@ const PLACES := {
 	"TitleMenu": ["title", 0.0], "ending": ["ending", 0.0], "house": ["", 0.0],
 	"cellar": ["hell", 1.0], "hooks": ["hell", 1.0], "abattoir": ["hell", 1.0], "breach": ["hell", 1.0],
 	"corridor": ["blind", 1.0], "rooms": ["blind", 1.0], "blind_spot": ["blind", 1.0],
-	"mansion": ["guest", 1.0], "stairway": ["heaven", 0.0], "plaza": ["heaven", 1.0],
+	"lights_out": ["dark", 1.0], "other_house": ["dark", 1.0], "mansion": ["guest", 1.0], "stairway": ["heaven", 0.0], "plaza": ["heaven", 1.0],
 	"heaven": ["heaven", 1.0], "test_level": ["hell", 1.0],
 }
 # How much of each stem, from the intensity: [silent below, full above].

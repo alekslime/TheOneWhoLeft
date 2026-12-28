@@ -1,5 +1,5 @@
 """The score of The One Who Left. Writes assets/music/*.ogg.
-    python tools/audio/score.py [hell boss heaven guest title ending blind]
+    python tools/audio/score.py [hell boss heaven guest title ending blind dark]
 
 ONE SHORT. Everything here is made from one tune, and the tune has a hole in it: its last note, the
 one every ear waits for, is never played. They count the prisoners every night and the count comes
@@ -356,6 +356,50 @@ def blind():
     out("blind_rage", ra.x, -18)
 
 
+# ── Lights out: a music box in another room, and something breathing in step with it ──────────
+
+def dark():
+    sec = 48.0
+    bed = Loop(sec)
+    bed.add(0, drone(hz(-7), sec, 36, 130, .5), 1.0)
+    bed.add(0, drone(hz(-6.7), sec, 36, 110, .3), .6)
+    for i in range(6):                                          # in, and out
+        x = filt(rng.standard_normal(int(3.4 * SR)), "bandpass", [180, 620]) * env(int(3.4 * SR), 1.5, 1.6)
+        bed.add(i * 8 + 1, x, .07, -.5 if i % 2 else .5)
+    for at, slow in ((6, 1.5), (30, 1.9)):                      # it is winding down
+        for b, d, s in TUNE:
+            bed.add(at + b * slow, musicbox(hz(48 + s) * (1 - .004 * b), 2.6), .13, .55 - .1 * b)
+    bed.add(26, strings(hz(41), 6, 2600, 6, 5, .1), .12, -.4)
+    bed.verb(5.5, .55, 1700)
+    out("dark_bed", bed.x, -27, 3)
+    rh = Loop(sec)
+    for b in range(24):                                         # a heart, and one that is not yours half a beat behind
+        t = b * 2.0
+        for d, g in ((0, 1), (.3, .65), (.92, .4), (1.2, .28)):
+            rh.add(t + d, kick(.12, .5), g, 0 if d < .9 else .5)
+        if b % 3 == 2:
+            rh.add(t + 1.5, clang(96, 2.0, .4), .16, -.6)
+        for x in range(6):
+            rh.add(t + x / 3, hat(.015), .05, .7 - x * .25)
+    rh.verb(2.2, .35, 1900, .01, 50)
+    out("dark_rhythm", rh.x, -20)
+    ri = Loop(sec)
+    for b in range(24):
+        n = [-7, -7, -6, -7, -1, -7, -6, -4][b % 8]
+        ri.add(b * 2, bass(hz(n + 12), 1.7, 5), .9)
+        for d in (0, .66, 1.0, 1.33):
+            ri.add(b * 2 + d, chug(hz(n + 12), .2, True, 13), .55, -.3 if d in (0, 1.0) else .3)
+    ri.verb(1.6, .22, 2500, .01, 110)
+    out("dark_riff", ri.x, -18.5)
+    ra = Loop(sec)
+    for start in (0, 16, 32):
+        tune(ra, start, 1.0, lambda f, d: strings(f, d, 5200, 8, .01, .15, 14), 41, 2.0, .9, -.3)
+        tune(ra, start, 1.0, lambda f, d: voices(f, d, "ah", 10, .03, .4), 29, 2.0, 1.0, .3)
+        tune(ra, start, 1.0, lambda f, d: musicbox(f, 1.6), 53, 2.0, .35)
+    ra.verb(2.4, .3, 3900, .02, 200)
+    out("dark_rage", ra.x, -18)
+
+
 # ── Alone, on a piano, in a locked room ──────────────────────────────────────
 
 def title():
@@ -408,6 +452,6 @@ def ending():
 
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["hell", "boss", "heaven", "guest", "blind", "title", "ending"]:
+    for name in sys.argv[1:] or ["hell", "boss", "heaven", "guest", "blind", "dark", "title", "ending"]:
         rng.bit_generator.state = np.random.default_rng(9).bit_generator.state
         globals()[name]()
